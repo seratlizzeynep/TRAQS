@@ -18,3 +18,19 @@ describe("StatusBadge", () => {
     expect(screen.getByText("Not reviewed")).toBeTruthy();
   });
 });
+
+describe("StatusBadge with approvers", () => {
+  it("lists every approver with their decision after a click", () => {
+    show({
+      validation_status: "not_reviewed", validated_by: null, validated_at: null,
+      approvals: [
+        { user_id: 1, username: "ayse", vote: "validated", voted_at: "2026-12-02T14:30:00.000Z" },
+        { user_id: 2, username: "mehmet", vote: "not_reviewed", voted_at: null },
+      ],
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Not reviewed" }));
+    const text = screen.getByRole("status").textContent;
+    expect(text).toMatch(/ayse: Validated/);
+    expect(text).toMatch(/mehmet: waiting/);
+  });
+});

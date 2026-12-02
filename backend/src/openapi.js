@@ -456,6 +456,16 @@ export const openapi = {
         responses: { ...ok("The object", ref("Object")), 403: { description: "Only a Reviewer may set the status" }, 422: { description: "Unknown status" } },
       }),
     },
+    "/projects/{id}/reviewers": {
+      get: op("Users who can be chosen as approvers (project Reviewers and Admins, global admins)", "Objects", { params: [idParam], responses: ok("Users") }),
+    },
+    "/objects/{id}/approvers": {
+      put: op("Choose the approvers of an object; the status becomes Validated when all approved, Rejected when one rejected", "Objects", {
+        params: [idParam],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["user_ids"], properties: { user_ids: { type: "array", items: { type: "integer" } } } } } } },
+        responses: { ...ok("The object", ref("Object")), 422: { description: "A user cannot approve in this project" } },
+      }),
+    },
     "/links/{id}/clear-suspect": {
       post: op("Clear the suspect flag of a link; a written reason is required and is logged with user and time", "Links", {
         params: [idParam],
