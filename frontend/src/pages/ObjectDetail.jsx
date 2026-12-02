@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { get } from "../api.js";
+import { get, post } from "../api.js";
 import { ValueDisplay } from "../attributes/inputs.jsx";
 import { useAttributes } from "../attributes/useAttributes.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import LinksCard from "../links/LinksCard.jsx";
 import { can, roleIn } from "../permissions.js";
+import { STATUS, StatusBadge } from "../validation.jsx";
 
 // S4 (object detail) with S5 (AI assistant panel). The AI actions are not available yet.
 export default function ObjectDetail() {
@@ -32,13 +33,26 @@ export default function ObjectDetail() {
   if (state.loading) return <p>{t("common.loading")}</p>;
   if (state.error) return <p role="alert" className="error">{t(state.error.status === 404 ? "detail.notFound" : "common.error")}</p>;
   const { obj } = state;
+  const setValidation = async (e) => {
+    try {
+      const updated = await post(`/objects/${obj.id}/validation`, { status: e.target.value });
+      setState({ ...state, obj: { ...obj, ...updated } });
+    } catch (err) {
+      setState({ ...state, error: err });
+    }
+  };
   const off = { disabled: true, title: t("common.unavailable") };
 
   return (
     <section>
       <h1 className="screen-title">
         <span>S4 · {obj.display_id}</span>
-        <span className="badge yellow">{t("status.notReviewed")}</span>
+        <StatusBadge obj={obj} />
+        {can(roleIn(user, projectId), "review") && (
+          <select aria-label={t("col.status")} value={obj.validation_status} onChange={setValidation}>
+            {Object.entries(STATUS).map(([value, [key]]) => <option key={value} value={value}>{t(`status.${key}`)}</option>)}
+          </select>
+        )}
         <Link to={`/projects/${projectId}/modules`} className="muted">← {t("nav.modules")}</Link>
       </h1>
       <div className="cols">
