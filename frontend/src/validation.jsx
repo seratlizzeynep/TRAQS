@@ -10,11 +10,14 @@ export function StatusBadge({ obj }) {
   const [open, setOpen] = useState(false);
   const [key, color] = STATUS[obj.validation_status] ?? STATUS.not_reviewed;
   const approvals = obj.approvals ?? [];
+  // "Validated(2)": how many people validated it
+  const count = approvals.length > 0 ? approvals.filter((a) => a.vote === "validated").length : obj.validated_by ? 1 : 0;
+  const label = obj.validation_status === "validated" ? `${t(`status.${key}`)}(${count})` : t(`status.${key}`);
   if (!obj.validated_by && approvals.length === 0) return <span className={`badge ${color}`}>{t(`status.${key}`)}</span>;
   const fmt = (iso) => new Date(iso).toLocaleString(lang === "tr" ? "tr-TR" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
   return (
     <span>
-      <button type="button" className={`badge ${color}`} aria-expanded={open} onClick={() => setOpen(!open)}>{t(`status.${key}`)}</button>
+      <button type="button" className={`badge ${color}`} aria-expanded={open} onClick={() => setOpen(!open)}>{label}</button>
       {open && (approvals.length > 0 ? (
         <ul className="muted" role="status" style={{ margin: ".3rem 0", paddingLeft: "1.2rem", fontWeight: "normal", fontSize: ".85rem" }}>
           {approvals.map((a) => (
