@@ -78,6 +78,23 @@ export function createLinkService(db, { config: rawConfig = {}, attrs } = {}) {
       return rows.map(full).filter((l) => l.rule.status !== "ok");
     },
 
+    // Clears the suspect flag. A written reason is required; the clearance is logged with user and time.
+    clearSuspect(linkId, reason, user) {
+      const text = typeof reason === "string" ? reason.trim() : "";
+      if (!text) throw new HttpError(422, "reason is required to clear a suspect link");
+      return db.transaction(() => {
+        const l = this.get(linkId);
+        if (!l.suspect) throw new HttpError(409, "the link is not suspect");
+        db.prepare("UPDATE links SET suspect = 0 WHERE id = ?").run(l.id);
+        db.prepare(
+          "INSERT INTO suspect_clearances (link_id, source_id, target_id, type, reason, user_id, username, cleared_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+        ).run(l.id, l.source_id, l.target_id, l.type, text, user.id, user.username, new Date().toISOString());
+        return full(this.get(l.id));
+      })();
+    },
+
+    clearances: (linkId) => db.prepare("SELECT * FROM suspect_clearances WHERE link_id = ? ORDER BY id").all(linkId),
+
     remove: (id) => db.prepare("DELETE FROM links WHERE id = ?").run(id),
   };
 }

@@ -218,3 +218,22 @@ test("changing the heading makes links suspect (SW-10)", withApp(async (c, m) =>
   await c.patch(`/objects/${a.id}`, { heading: "A renamed" });
   assert.deepEqual((await c.get(`/objects/${a.id}/links`)).body.map((l) => l.suspect), [1]);
 }));
+
+test("a suspect link is cleared only with a reason, which is logged with user and time (SW-11)", withApp(async (c, m) => {
+  const a = await c.add(m, "A");
+  const b = await c.add(m, "B");
+  const l = (await link(c, a, b, "Verifies")).body;
+  assert.equal((await c.post(`/links/${l.id}/clear-suspect`, { reason: "x" })).status, 409); // not suspect yet
+  await c.patch(`/objects/${a.id}`, { text: "changed" });
+  for (const body of [{}, { reason: "" }, { reason: "   " }]) {
+    assert.equal((await c.post(`/links/${l.id}/clear-suspect`, body)).status, 422);
+  }
+  assert.deepEqual((await c.get(`/objects/${a.id}/links`)).body.map((x) => x.suspect), [1]); // still suspect
+  const ok = await c.post(`/links/${l.id}/clear-suspect`, { reason: " change is editorial " });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.suspect, 0);
+  const log = (await c.get(`/links/${l.id}/clearances`)).body;
+  assert.equal(log.length, 1);
+  assert.equal(log[0].reason, "change is editorial");
+  assert.ok(log[0].username && log[0].cleared_at);
+}));
