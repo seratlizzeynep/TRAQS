@@ -78,6 +78,7 @@ export function createApp(db, options = {}) {
   const projectOfModule = (m) => m.project_id;
   const projectOfObject = (o) => db.prepare("SELECT project_id FROM modules WHERE id = ?").get(o.module_id).project_id;
   // An object as returned by the API: its columns plus its attribute values.
+  const VALIDATION_STATUSES = ["not_reviewed", "validated", "rejected"];
   const objOut = (o) => ({ ...o, attributes: attrs.valuesForObject(o.id) });
 
   // ------------------------------------------------ projects & modules
@@ -229,6 +230,18 @@ export function createApp(db, options = {}) {
       db.prepare("UPDATE objects SET heading = ?, text = ? WHERE id = ?").run(heading, text, o.id);
       if (text !== o.text || heading !== o.heading) db.prepare("UPDATE links SET suspect = 1 WHERE source_id = ? OR target_id = ?").run(o.id, o.id);
     })();
+    res.json(objOut(find("objects", "Object", o.id)));
+  });
+
+  // Validation status (SW-47): only a Reviewer (or admin) sets it; reviewer name and date are stored.
+  api.post("/objects/:id/validation", (req, res) => {
+    const o = find("objects", "Object", id(req));
+    access(req, projectOfObject(o), "review");
+    const status = req.body?.status;
+    if (!VALIDATION_STATUSES.includes(status)) throw new HttpError(422, `status must be one of: ${VALIDATION_STATUSES.join(", ")}`);
+    const by = status === "not_reviewed" ? null : req.auth.user.username;
+    const at = status === "not_reviewed" ? null : new Date().toISOString();
+    db.prepare("UPDATE objects SET validation_status = ?, validated_by = ?, validated_at = ? WHERE id = ?").run(status, by, at, o.id);
     res.json(objOut(find("objects", "Object", o.id)));
   });
 

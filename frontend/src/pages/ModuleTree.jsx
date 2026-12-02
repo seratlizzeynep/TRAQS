@@ -7,6 +7,7 @@ import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import { can, roleIn } from "../permissions.js";
+import { StatusBadge } from "../validation.jsx";
 
 // Keeps a node if it or any descendant matches the search text.
 export function filterTree(nodes, q) {
@@ -198,7 +199,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
                       </td>
                     );
                   })}
-                  <td><span className="badge yellow">{t("status.notReviewed")}</span></td>
+                  <td><StatusBadge obj={node} /></td>
                   <td className="muted">—</td>
                   {writable && (
                     <td style={{ whiteSpace: "nowrap" }}>
