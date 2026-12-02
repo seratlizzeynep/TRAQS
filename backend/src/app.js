@@ -224,7 +224,11 @@ export function createApp(db, options = {}) {
     access(req, projectOfObject(o), "write");
     const heading = str(req.body, "heading", { max: 300 }) ?? o.heading;
     const text = str(req.body, "text") ?? o.text;
-    db.prepare("UPDATE objects SET heading = ?, text = ? WHERE id = ?").run(heading, text, o.id);
+    // The text change and the suspect flags are one transaction (SW-10); heading and text count, other attributes never flag links.
+    db.transaction(() => {
+      db.prepare("UPDATE objects SET heading = ?, text = ? WHERE id = ?").run(heading, text, o.id);
+      if (text !== o.text || heading !== o.heading) db.prepare("UPDATE links SET suspect = 1 WHERE source_id = ? OR target_id = ?").run(o.id, o.id);
+    })();
     res.json(objOut(find("objects", "Object", o.id)));
   });
 

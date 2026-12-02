@@ -195,3 +195,26 @@ test("links of an older database become 'Refers' links", () => {
   migrated.close();
   openDb(file).close(); // opening again must not migrate twice
 });
+
+test("changing the text of either end (or heading) makes its links suspect (SW-10)", withApp(async (c, m) => {
+  const a = await c.add(m, "A");
+  const b = await c.add(m, "B");
+  const x = await c.add(m, "X");
+  await link(c, a, b, "Verifies");
+  const suspect = async (o) => (await c.get(`/objects/${o.id}/links`)).body.map((l) => l.suspect);
+  await c.patch(`/objects/${a.id}`, { heading: "A", text: "" }); // nothing changed
+  assert.deepEqual(await suspect(a), [0]);
+  await c.patch(`/objects/${x.id}`, { heading: "X renamed" }); // heading change, no links
+  assert.deepEqual(await suspect(x), []);
+  await c.patch(`/objects/${b.id}`, { text: "new text" }); // target end changed
+  assert.deepEqual(await suspect(a), [1]);
+  assert.deepEqual(await suspect(x), []);
+}));
+
+test("changing the heading makes links suspect (SW-10)", withApp(async (c, m) => {
+  const a = await c.add(m, "A");
+  const b = await c.add(m, "B");
+  await link(c, a, b, "Verifies");
+  await c.patch(`/objects/${a.id}`, { heading: "A renamed" });
+  assert.deepEqual((await c.get(`/objects/${a.id}/links`)).body.map((l) => l.suspect), [1]);
+}));
