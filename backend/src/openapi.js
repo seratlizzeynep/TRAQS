@@ -456,6 +456,9 @@ export const openapi = {
         responses: { ...ok("The object", ref("Object")), 403: { description: "Only a Reviewer may set the status" }, 422: { description: "Unknown status" } },
       }),
     },
+    "/objects/{id}/impact": {
+      get: op("Impact query: every requirement, design item and test case below the object (recursive), with level, depth and validation status", "Traceability", { params: [idParam], responses: ok("Impact") }),
+    },
     "/projects/{id}/reviewers": {
       get: op("Users who can be chosen as approvers (project Reviewers and Admins, global admins)", "Objects", { params: [idParam], responses: ok("Users") }),
     },

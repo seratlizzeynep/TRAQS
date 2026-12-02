@@ -9,6 +9,7 @@ import LinksCard from "../links/LinksCard.jsx";
 import { can, roleIn } from "../permissions.js";
 import { StatusBadge } from "../validation.jsx";
 import ValidationCard from "../ValidationCard.jsx";
+import ImpactCard from "../ImpactCard.jsx";
 
 // S4 (object detail) with S5 (AI assistant panel). The AI actions are not available yet.
 export default function ObjectDetail() {
@@ -55,6 +56,7 @@ export default function ObjectDetail() {
           <ValidationCard key={obj.id} obj={obj} projectId={projectId} userId={user?.id} canWrite={can(roleIn(user, projectId), "write")} canReview={can(roleIn(user, projectId), "review")}
             onChange={(updated) => setState({ ...state, obj: { ...obj, ...updated } })} />
           <LinksCard key={obj.id} obj={obj} projectId={projectId} writable={can(roleIn(user, projectId), "write")} />
+          <ImpactCard key={obj.id} objectId={obj.id} />
           <div className="card"><div className="label">{t("detail.comments")}</div><span className="muted">{t("detail.noComments")}</span></div>
           <div className="toolbar">
             <button type="button" {...off}>{t("detail.classify")}</button>
