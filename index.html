@@ -7,78 +7,112 @@
 <meta name="description" content="TRAQS: a web-based requirements management and traceability application with a local AI agent for safety-critical projects. CMPE 491 Senior Design Project, TED University.">
 <style>
   :root{
-    --navy:#262a6b; --navy-d:#171a47; --gold:#f0c93a; --red:#d93b2b;
-    --ink:#1d2033; --muted:#5b6078; --bg:#f6f7fb; --card:#fff; --line:#e3e5f0;
+    --navy:#262a6b; --navy-d:#12143a; --navy-m:#1b1e55; --gold:#f0c93a; --gold-s:#fff6d2;
+    --ink:#171a33; --muted:#5b6078; --bg:#f5f6fb; --card:#ffffff; --line:#e4e6f2;
+    --green:#1f8f4e; --green-s:#dff5e7; --amber-s:#fff3cf; --amber:#8a6a00;
+    --shadow:0 1px 2px rgba(18,20,58,.06),0 8px 24px rgba(18,20,58,.07);
+    --shadow-h:0 2px 4px rgba(18,20,58,.08),0 16px 36px rgba(18,20,58,.13);
+    --r:16px;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  html{scroll-behavior:smooth;scroll-padding-top:76px;background:var(--navy-d)}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased}
   a{color:var(--navy)}
-  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-  header.nav{position:sticky;top:0;z-index:10;background:var(--navy-d);color:#fff}
-  header.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
-  .brand{font-weight:800;letter-spacing:.08em;color:#fff;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* nav */
+  header.nav{position:sticky;top:0;z-index:20;background:rgba(18,20,58,.88);backdrop-filter:saturate(160%) blur(12px);-webkit-backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid rgba(255,255,255,.08)}
+  header.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{font-weight:800;letter-spacing:.1em;color:#fff;text-decoration:none;font-size:1.1rem}
   .brand span{color:var(--gold)}
-  nav a{color:#cfd2ee;text-decoration:none;margin-left:18px;font-size:.92rem}
-  nav a:hover{color:var(--gold)}
-  html{background:var(--navy-d)}
-  .hero{background:linear-gradient(135deg,var(--navy-d),var(--navy));color:#fff;padding:56px 0 56px}
-  .frame{display:inline-block;max-width:720px;border:2px solid var(--gold);border-radius:16px;padding:28px 32px}
-  .frame h1{margin-top:0}
-  .frame .tagline{margin-top:8px}
-  .hero h1{font-size:clamp(2.4rem,6vw,4rem);margin:0 0 6px;letter-spacing:.06em}
+  nav{display:flex;gap:4px}
+  nav a{color:#c9cdf0;text-decoration:none;font-size:.9rem;padding:7px 12px;border-radius:999px;transition:.2s}
+  nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
+
+  /* hero */
+  .hero{position:relative;overflow:hidden;color:#fff;padding:96px 0 104px;background:radial-gradient(900px 420px at 85% -10%,rgba(240,201,58,.22),transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(120,130,255,.28),transparent 60%),linear-gradient(135deg,var(--navy-d),var(--navy))}
+  .hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 70% 30%,#000,transparent 70%);-webkit-mask-image:radial-gradient(circle at 70% 30%,#000,transparent 70%);pointer-events:none}
+  .hero .wrap{position:relative;z-index:1}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);border-radius:999px;padding:6px 16px;font-size:.82rem;color:#e6e8fb;margin-bottom:26px}
+  .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(240,201,58,.25)}
+  .hero h1{font-size:clamp(3rem,9vw,5.6rem);line-height:1;margin:0 0 18px;letter-spacing:.06em;font-weight:800}
   .hero h1 span{color:var(--gold)}
-  .hero p.tagline{font-size:1.2rem;color:#dfe1f7;max-width:680px;margin:8px 0 22px}
-  .badge{display:inline-block;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 14px;font-size:.85rem;color:#e8e9fb}
-  section{padding:56px 0}
-  section:nth-of-type(even){background:#fff}
-  h2{font-size:1.7rem;margin:0 0 8px;color:var(--navy)}
-  h2::after{content:"";display:block;width:48px;height:4px;background:var(--gold);border-radius:2px;margin-top:8px}
-  .lead{color:var(--muted);max-width:760px;margin:14px 0 28px}
-  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
-  .card h3{margin:0 0 6px;font-size:1.05rem;color:var(--navy)}
-  .card p{margin:0;color:var(--muted);font-size:.95rem}
-  .ico{font-size:1.5rem;margin-bottom:8px}
-  .person{text-align:center}
-  .avatar{width:64px;height:64px;border-radius:50%;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem;margin:0 auto 10px}
-  .role{color:var(--muted);font-size:.88rem}
-  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);font-size:.95rem}
-  th{background:var(--navy);color:#fff;font-weight:600}
-  tr:last-child td{border-bottom:none}
-  .soon{color:var(--muted);font-style:italic}
-  .timeline{position:relative;margin-top:28px}
-  .timeline::before{content:"";position:absolute;left:36px;top:8px;bottom:8px;width:2px;background:var(--line)}
-  .step{display:flex;gap:20px;margin-bottom:20px;position:relative}
-  .date{flex:0 0 74px;height:74px;border-radius:14px;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:1}
-  .date b{font-size:1.35rem;line-height:1;color:var(--gold)}
-  .date span{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
-  .step .body{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
-  .step h3{margin:0 0 8px;color:var(--navy);font-size:1.1rem}
-  .step h3 small{font-weight:400;color:var(--muted);font-size:.85rem}
-  .step ul{margin:0;padding:0;list-style:none}
-  .step li{padding:6px 0;border-top:1px solid var(--line);font-size:.95rem;color:var(--ink)}
-  .step li:first-child{border-top:none}
-  .tag{display:inline-block;background:#eef0fb;color:var(--navy);font-weight:700;font-size:.75rem;border-radius:6px;padding:1px 8px;margin-right:6px}
-  .pill{display:inline-block;font-size:.75rem;border-radius:999px;padding:1px 10px;margin-left:6px;white-space:nowrap}
-  .pill.now{background:#fff3cf;color:#8a6a00}
-  .pill.next{background:#eceef6;color:var(--muted)}
-  .note{color:var(--muted);font-size:.92rem;margin-top:8px}
-  .docs-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin:24px 0}
-  .doc{display:flex;flex-direction:column;gap:6px}
-  .doc .meta{color:var(--muted);font-size:.85rem}
-  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-  .btn{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;border-radius:8px;padding:8px 16px;font-size:.9rem;font-weight:600}
-  .btn:hover{background:var(--navy-d);color:var(--gold)}
+  .hero p.tagline{font-size:clamp(1.05rem,2vw,1.3rem);color:#dcdffa;max-width:640px;margin:0 0 34px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;text-decoration:none;border-radius:12px;padding:11px 20px;font-size:.92rem;font-weight:600;border:0;cursor:pointer;font-family:inherit;transition:.2s}
+  .btn:hover{background:var(--navy-d);transform:translateY(-1px)}
+  .btn.gold{background:var(--gold);color:var(--navy-d)}
+  .btn.gold:hover{background:#ffd957}
+  .btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}
+  .btn.ghost:hover{background:rgba(255,255,255,.18)}
   .btn.alt{background:#eef0fb;color:var(--navy)}
-  .viewer{margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-  .viewer iframe{width:100%;height:80vh;min-height:520px;border:0;display:block}
-  .viewer .fallback{padding:16px;font-size:.92rem;color:var(--muted)}
-  .pill.done{background:#dff3e3;color:#1c6b30}
-  @media(max-width:640px){.timeline::before{display:none}.date{flex-basis:60px;height:60px}}
-  footer{background:var(--navy-d);color:#b9bce0;padding:28px 0;text-align:center;font-size:.9rem}
-  @media(max-width:640px){nav{display:none}}
+  .btn.alt:hover{background:#e1e4f8}
+  .btn.sm{padding:7px 14px;font-size:.84rem;border-radius:10px}
+
+  /* sections */
+  section{padding:84px 0}
+  section.alt{background:#fff}
+  .kicker{color:var(--navy);font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.65}
+  h2{font-size:clamp(1.7rem,3.6vw,2.3rem);line-height:1.2;margin:6px 0 0;color:var(--ink);letter-spacing:-.01em}
+  .lead{color:var(--muted);max-width:720px;margin:14px 0 36px;font-size:1.05rem}
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);transition:.25s}
+  .grid .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-h)}
+  .card h3{margin:0 0 6px;font-size:1.05rem;color:var(--ink)}
+  .card p{margin:0;color:var(--muted);font-size:.95rem}
+  .ico{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#eef0ff,#e0e4ff);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:14px}
+  .person{text-align:center}
+  .avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--navy),#4a50c4);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.25rem;margin:0 auto 14px;box-shadow:0 6px 16px rgba(38,42,107,.3)}
+  .role{color:var(--muted);font-size:.88rem}
+  .about-points{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:8px}
+  .stat{background:linear-gradient(135deg,var(--navy),var(--navy-m));color:#fff;border-radius:var(--r);padding:22px}
+  .stat b{display:block;font-size:2rem;color:var(--gold);line-height:1.1}
+  .stat span{font-size:.9rem;color:#d6d9f6}
+
+  /* roadmap */
+  .timeline{position:relative;margin-top:8px}
+  .timeline::before{content:"";position:absolute;left:23px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--navy),var(--line))}
+  .step{display:flex;gap:22px;margin-bottom:22px;position:relative}
+  .step .dot{flex:0 0 48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 0 0 6px var(--bg);z-index:1}
+  section.alt .step .dot{box-shadow:0 0 0 6px #fff}
+  .step.done .dot{background:var(--green)}
+  .step .body{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 22px;box-shadow:var(--shadow)}
+  .step h3{margin:0 0 6px;color:var(--ink);font-size:1.1rem}
+  .step ul{margin:0;padding:0;list-style:none}
+  .step li{padding:9px 0;border-top:1px solid var(--line);font-size:.95rem;display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .step li:first-child{border-top:none}
+  .step li .txt{flex:1;min-width:220px}
+  .tag{display:inline-block;background:#eef0fb;color:var(--navy);font-weight:700;font-size:.72rem;border-radius:6px;padding:2px 8px;margin-right:6px}
+  .pill{display:inline-block;font-size:.74rem;font-weight:600;border-radius:999px;padding:2px 11px;white-space:nowrap}
+  .pill.now{background:var(--amber-s);color:var(--amber)}
+  .pill.next{background:#eceef6;color:var(--muted)}
+  .pill.done{background:var(--green-s);color:#17703d}
+  .note{color:var(--muted);font-size:.92rem;margin-top:10px}
+
+  /* reports */
+  .docs-grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));margin:8px 0 30px}
+  .doc{display:flex;flex-direction:column;gap:8px;cursor:pointer}
+  .doc.active{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy),var(--shadow-h)}
+  .doc .meta{color:var(--muted);font-size:.82rem}
+  .doc .btns{margin-top:auto;padding-top:10px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .tab{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:600;font-size:.88rem;font-family:inherit;color:var(--muted);cursor:pointer;transition:.2s}
+  .tab:hover{color:var(--navy);border-color:var(--navy)}
+  .tab[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .viewer{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;box-shadow:var(--shadow)}
+  .viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:#f1f2fa;border-bottom:1px solid var(--line);font-size:.9rem;font-weight:600;color:var(--navy);flex-wrap:wrap}
+  .viewer-bar span small{color:var(--muted);font-weight:400}
+  .viewer iframe{width:100%;height:82vh;min-height:520px;border:0;display:block;background:#e9eaf3}
+  .viewer .fallback{padding:12px 18px;font-size:.88rem;color:var(--muted);border-top:1px solid var(--line)}
+
+  footer{background:var(--navy-d);color:#b4b8e0;padding:36px 0;text-align:center;font-size:.9rem}
+  footer b{color:#fff;letter-spacing:.1em}
+  footer b span{color:var(--gold)}
+
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+  @media(max-width:760px){nav{display:none}section{padding:60px 0}.hero{padding:64px 0 72px}.timeline::before{left:19px}.step .dot{flex-basis:40px;height:40px;font-size:.9rem}.step{gap:14px}.viewer iframe{height:70vh}}
 </style>
 </head>
 <body>
@@ -99,25 +133,35 @@
 
 <div class="hero" id="top">
   <div class="wrap">
-    <div class="frame">
-      <h1>TRA<span>QS</span></h1>
-      <p class="tagline">Requirements management and traceability for safety-critical projects, with a local AI agent that helps and never decides on its own.</p>
-      <span class="badge">CMPE 491 · Senior Design Project I · TED University · 2026–2027 Fall</span>
+    <span class="eyebrow"><i></i>CMPE 491 · Senior Design Project I · TED University · 2026–2027 Fall</span>
+    <h1>TRA<span>QS</span></h1>
+    <p class="tagline">Requirements management and traceability for safety-critical projects, with a local AI agent that helps and never decides on its own.</p>
+    <div class="cta">
+      <a class="btn gold" href="#reports">Read the reports</a>
+      <a class="btn ghost" href="#docs">See the roadmap</a>
     </div>
   </div>
 </div>
 
 <section id="about">
   <div class="wrap">
+    <div class="kicker">About</div>
     <h2>About the Project</h2>
     <p class="lead">TRAQS is a web-based application that lets developers manage and trace requirements in projects involving safety-critical products, such as those in the defense, medical and aerospace industries. Requirements are defined hierarchically, linked to test cases and to each other, and kept under controlled change.</p>
+    <div class="about-points">
+      <div class="stat"><b>17</b><span>user requirements</span></div>
+      <div class="stat"><b>40</b><span>system requirements</span></div>
+      <div class="stat"><b>47</b><span>software requirements</span></div>
+      <div class="stat"><b>8</b><span>non-functional requirements</span></div>
+    </div>
   </div>
 </section>
 
-<section id="features">
+<section id="features" class="alt">
   <div class="wrap">
+    <div class="kicker">What it does</div>
     <h2>Key Features</h2>
-    <div class="grid" style="margin-top:24px">
+    <div class="grid reveal" style="margin-top:32px">
       <div class="card"><div class="ico">🗂️</div><h3>Hierarchical requirements</h3><p>Define and organize requirements in a structured, multi-level hierarchy.</p></div>
       <div class="card"><div class="ico">🔗</div><h3>Traceability links</h3><p>Connect requirements to test cases and to each other for end-to-end traceability.</p></div>
       <div class="card"><div class="ico">⚠️</div><h3>Impact analysis</h3><p>Identify related requirements automatically when something changes.</p></div>
@@ -130,27 +174,29 @@
 
 <section id="ai">
   <div class="wrap">
+    <div class="kicker">Assistant</div>
     <h2>AI Agent</h2>
     <p class="lead">TRAQS integrates an AI agent that supports the requirements engineering process. It runs locally using a language model, and every suggestion requires user approval.</p>
-    <div class="grid">
-      <div class="card"><h3>Analyze documents</h3><p>Reads project-related documents and generated requirements.</p></div>
-      <div class="card"><h3>Classify by domain</h3><p>Categorizes requirements by domain, such as defense or medical.</p></div>
-      <div class="card"><h3>Evaluate &amp; rewrite</h3><p>Assesses quality and rewrites requirements to the standards of the selected domain.</p></div>
-      <div class="card"><h3>Propose links</h3><p>Suggests links between requirements and test cases for the user to review.</p></div>
+    <div class="grid reveal">
+      <div class="card"><div class="ico">📄</div><h3>Analyze documents</h3><p>Reads project-related documents and generated requirements.</p></div>
+      <div class="card"><div class="ico">🏷️</div><h3>Classify by domain</h3><p>Categorizes requirements by domain, such as defense or medical.</p></div>
+      <div class="card"><div class="ico">✍️</div><h3>Evaluate &amp; rewrite</h3><p>Assesses quality and rewrites requirements to the standards of the selected domain.</p></div>
+      <div class="card"><div class="ico">🧭</div><h3>Propose links</h3><p>Suggests links between requirements and test cases for the user to review.</p></div>
     </div>
   </div>
 </section>
 
-<section id="team">
+<section id="team" class="alt">
   <div class="wrap">
+    <div class="kicker">People</div>
     <h2>Team</h2>
-    <div class="grid" style="margin-top:24px">
+    <div class="grid reveal" style="margin-top:32px">
       <div class="card person"><div class="avatar">ZS</div><strong>Zeynep Aybüke Seratlı</strong><div class="role">Team Member</div></div>
       <div class="card person"><div class="avatar">FK</div><strong>Fatma Eylül Karaoğlu</strong><div class="role">Team Member</div></div>
       <div class="card person"><div class="avatar">EE</div><strong>Ege Ersen</strong><div class="role">Team Member</div></div>
       <div class="card person"><div class="avatar">DÖ</div><strong>Doruk Özata</strong><div class="role">Team Member</div></div>
     </div>
-    <div class="grid" style="margin-top:20px">
+    <div class="grid reveal" style="margin-top:18px">
       <div class="card"><h3>Supervisor</h3><p>Mert Burkay Çöteli</p></div>
       <div class="card"><h3>Jury Members</h3><p>Eren Ulu<br>Ayşe Yasemin Seydim</p></div>
     </div>
@@ -159,108 +205,146 @@
 
 <section id="docs">
   <div class="wrap">
+    <div class="kicker">Plan</div>
     <h2>Roadmap &amp; Documents</h2>
-    <p class="lead">Our step-by-step plan for CMPE 491 Senior Design Project I (2026–2027 Fall). Each deliverable will be linked here as soon as it is submitted.</p>
+    <p class="lead">Our step-by-step plan for CMPE 491 Senior Design Project I (2026–2027 Fall). Each deliverable is linked here as soon as it is submitted; published documents open in the online viewer below.</p>
 
     <div class="timeline">
 
       <div class="step">
-        <div class="date"><b>1</b><span>Step</span></div>
+        <div class="dot">1</div>
         <div class="body">
           <h3>Project Proposal</h3>
           <ul>
-            <li><span class="tag">D1</span> Project proposal with group names, finalized and declared <span class="pill now">In progress</span></li>
-            <li><span class="tag">D1</span> Initial literature review <span class="pill now">In progress</span></li>
+            <li><div class="txt"><span class="tag">D1</span> Project proposal with group names, finalized and declared</div> <span class="pill now">In progress</span></li>
+            <li><div class="txt"><span class="tag">D1</span> Initial literature review</div> <span class="pill now">In progress</span></li>
           </ul>
         </div>
       </div>
 
-      <div class="step">
-        <div class="date"><b>2</b><span>Step</span></div>
+      <div class="step done">
+        <div class="dot">2</div>
         <div class="body">
           <h3>Project Specifications</h3>
           <ul>
-            <li><span class="tag">D2</span> <a href="docs/TRAQS_Project_Specifications_Report.pdf">Project Specifications Report</a>; project assignment finalized <span class="pill done">Published</span></li>
-            <li><span class="tag">D3</span> TODO / Backlog document (first version) <span class="pill next">Upcoming</span></li>
+            <li><div class="txt"><span class="tag">D2</span> Project Specifications Report; project assignment finalized</div> <button class="btn alt sm" data-open="spec">View online</button> <span class="pill done">Published</span></li>
+            <li><div class="txt"><span class="tag">D3</span> TODO / Backlog document (first version)</div> <button class="btn alt sm" data-open="todo">View online</button> <span class="pill done">Published</span></li>
           </ul>
         </div>
       </div>
 
-      <div class="step">
-        <div class="date"><b>3</b><span>Step</span></div>
+      <div class="step done">
+        <div class="dot">3</div>
         <div class="body">
           <h3>Analysis</h3>
           <ul>
-            <li><span class="tag">D4</span> <a href="docs/TRAQS_Analysis_Report.pdf">Project Analysis Report</a>: requirements, use cases, system models, UI mock-ups <span class="pill done">Published</span></li>
-            <li><span class="tag">D5</span> TODO / Backlog document (updated) <span class="pill next">Upcoming</span></li>
+            <li><div class="txt"><span class="tag">D4</span> Project Analysis Report: requirements, use cases, system models, UI mock-ups</div> <button class="btn alt sm" data-open="analysis">View online</button> <span class="pill done">Published</span></li>
+            <li><div class="txt"><span class="tag">D5</span> TODO / Backlog document (updated)</div> <button class="btn alt sm" data-open="todo">View online</button> <span class="pill done">Published</span></li>
           </ul>
         </div>
       </div>
 
       <div class="step">
-        <div class="date"><b>4</b><span>Step</span></div>
+        <div class="dot">4</div>
         <div class="body">
           <h3>High-Level Design</h3>
           <ul>
-            <li><span class="tag">D6</span> High-Level Design Report: architecture, subsystem decomposition, data management, security <span class="pill next">Upcoming</span></li>
-            <li><span class="tag">D7</span> TODO / Backlog document (updated) <span class="pill next">Upcoming</span></li>
+            <li><div class="txt"><span class="tag">D6</span> High-Level Design Report: architecture, subsystem decomposition, data management, security</div> <span class="pill next">Upcoming</span></li>
+            <li><div class="txt"><span class="tag">D7</span> TODO / Backlog document (updated)</div> <button class="btn alt sm" data-open="todo">View online</button> <span class="pill done">Published</span></li>
           </ul>
         </div>
       </div>
 
       <div class="step">
-        <div class="date"><b>5</b><span>Step</span></div>
+        <div class="dot">5</div>
         <div class="body">
           <h3>Presentations &amp; Demonstration</h3>
           <ul>
-            <li><span class="tag">D8</span> Recorded oral presentation, poster and initial product demonstration at the Year-end Exhibition <span class="pill next">Upcoming</span></li>
+            <li><div class="txt"><span class="tag">D8</span> Recorded oral presentation, poster and initial product demonstration at the Year-end Exhibition</div> <span class="pill next">Upcoming</span></li>
           </ul>
         </div>
       </div>
 
     </div>
 
-    <p class="note">The TODO / Backlog document is updated throughout the semester, and every version is published on this page.</p>
+    <p class="note">The TODO / Backlog document is updated throughout the semester; the version shown here is the current one.</p>
   </div>
 </section>
 
-<section id="reports">
+<section id="reports" class="alt">
   <div class="wrap">
+    <div class="kicker">Documents</div>
     <h2>Project Reports</h2>
-    <p class="lead">The submitted reports of the project are available here. Read the Analysis Report online below or download it as a PDF.</p>
+    <p class="lead">Select a report to read it online, right on this page.</p>
 
     <div class="docs-grid">
-      <div class="card doc">
-        <h3>Analysis Report</h3>
-        <p>Current and proposed system, functional and non-functional requirements (17 UR, 40 SR, 47 SW, 8 NFR), scenarios, use cases, class and dynamic models, and UI mock-ups.</p>
-        <div class="meta">PDF · 23 pages · November 6, 2026</div>
-        <div class="btns">
-          <a class="btn" href="docs/TRAQS_Analysis_Report.pdf" target="_blank" rel="noopener">Open PDF</a>
-          <a class="btn alt" href="docs/TRAQS_Analysis_Report.pdf" download>Download</a>
-        </div>
-      </div>
-      <div class="card doc">
+      <div class="card doc" data-doc="spec">
         <h3>Project Specifications Report</h3>
         <p>Project description, constraints, professional and ethical issues, and the initial list of user requirements.</p>
         <div class="meta">PDF · 7 pages · October 20, 2026</div>
-        <div class="btns">
-          <a class="btn" href="docs/TRAQS_Project_Specifications_Report.pdf" target="_blank" rel="noopener">Open PDF</a>
-          <a class="btn alt" href="docs/TRAQS_Project_Specifications_Report.pdf" download>Download</a>
-        </div>
+        <div class="btns"><button class="btn sm" data-open="spec">View online</button></div>
+      </div>
+      <div class="card doc" data-doc="analysis">
+        <h3>Analysis Report</h3>
+        <p>Current and proposed system, functional and non-functional requirements (17 UR, 40 SR, 47 SW, 8 NFR), scenarios, use cases, class and dynamic models, and UI mock-ups.</p>
+        <div class="meta">PDF · 23 pages · November 6, 2026</div>
+        <div class="btns"><button class="btn sm" data-open="analysis">View online</button></div>
+      </div>
+      <div class="card doc" data-doc="todo">
+        <h3>TODO / Backlog</h3>
+        <p>Every requirement of the project as a work item, grouped by user requirement, with its priority and whether it is done.</p>
+        <div class="meta">PDF · 6 pages · December 2, 2026</div>
+        <div class="btns"><button class="btn sm" data-open="todo">View online</button></div>
       </div>
     </div>
 
-    <h3 style="color:var(--navy);margin:32px 0 4px">Analysis Report (online view)</h3>
-    <div class="viewer">
-      <iframe src="docs/TRAQS_Analysis_Report.pdf#view=FitH" title="TRAQS Analysis Report"></iframe>
-      <div class="fallback">If the report does not appear in your browser, <a href="docs/TRAQS_Analysis_Report.pdf" target="_blank" rel="noopener">open the PDF directly</a>.</div>
+    <div id="viewer-box">
+      <div class="tabs" role="tablist" aria-label="Reports">
+        <button class="tab" role="tab" data-tab="spec" aria-selected="false">Project Specifications</button>
+        <button class="tab" role="tab" data-tab="analysis" aria-selected="true">Analysis Report</button>
+        <button class="tab" role="tab" data-tab="todo" aria-selected="false">TODO / Backlog</button>
+      </div>
+      <div class="viewer">
+        <div class="viewer-bar"><span id="viewer-title">Analysis Report <small>· online view</small></span></div>
+        <iframe id="viewer-frame" src="docs/TRAQS_Analysis_Report.pdf#toolbar=0&navpanes=0&view=FitH" title="TRAQS report viewer"></iframe>
+        <div class="fallback">If the report does not appear in your browser, <a id="viewer-direct" href="docs/TRAQS_Analysis_Report.pdf" target="_blank" rel="noopener">open it in a new tab</a>.</div>
+      </div>
     </div>
   </div>
 </section>
 
 <footer>
-  <div class="wrap">TRAQS · CMPE 491 Senior Design Project · Department of Computer Engineering, TED University</div>
+  <div class="wrap"><b>TRA<span>QS</span></b><br>CMPE 491 Senior Design Project · Department of Computer Engineering, TED University</div>
 </footer>
 
+<script>
+  var DOCS = {
+    spec:     { title: "Project Specifications Report", file: "docs/TRAQS_Project_Specifications_Report.pdf" },
+    analysis: { title: "Analysis Report",               file: "docs/TRAQS_Analysis_Report.pdf" },
+    todo:     { title: "TODO / Backlog",                file: "docs/TRAQS_TODO_Backlog.pdf" }
+  };
+  var frame = document.getElementById("viewer-frame");
+  function show(id, scroll) {
+    var d = DOCS[id]; if (!d) return;
+    frame.src = d.file + "#toolbar=0&navpanes=0&view=FitH"; // view-only: no download/print toolbar
+    document.getElementById("viewer-title").innerHTML = d.title + " <small>· online view</small>";
+    document.getElementById("viewer-direct").href = d.file;
+    document.querySelectorAll(".tab").forEach(function (t) { t.setAttribute("aria-selected", t.dataset.tab === id ? "true" : "false"); });
+    document.querySelectorAll(".doc").forEach(function (c) { c.classList.toggle("active", c.dataset.doc === id); });
+    if (scroll) document.getElementById("viewer-box").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  document.querySelectorAll("[data-open]").forEach(function (b) {
+    b.addEventListener("click", function (e) { e.stopPropagation(); show(b.dataset.open, true); });
+  });
+  document.querySelectorAll(".doc").forEach(function (c) { c.addEventListener("click", function () { show(c.dataset.doc, true); }); });
+  document.querySelectorAll(".tab").forEach(function (t) { t.addEventListener("click", function () { show(t.dataset.tab, false); }); });
+  show("analysis", false);
+
+  // gentle reveal on scroll
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: .12 });
+    document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+  } else { document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); }); }
+</script>
 </body>
 </html>
