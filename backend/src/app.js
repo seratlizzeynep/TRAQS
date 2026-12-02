@@ -79,7 +79,18 @@ export function createApp(db, options = {}) {
   const projectOfObject = (o) => db.prepare("SELECT project_id FROM modules WHERE id = ?").get(o.module_id).project_id;
   // An object as returned by the API: its columns plus its attribute values.
   const VALIDATION_STATUSES = ["not_reviewed", "validated", "rejected"];
-  const objOut = (o) => ({ ...o, attributes: attrs.valuesForObject(o.id) });
+  const approvalsOf = (objectId) =>
+    db.prepare("SELECT user_id, username, vote, voted_at FROM object_approvals WHERE object_id = ? ORDER BY username").all(objectId);
+  const objOut = (o) => ({ ...o, attributes: attrs.valuesForObject(o.id), approvals: approvalsOf(o.id) });
+  // With approvers: one rejection rejects, all approvals validate, anything else is still open.
+  const settle = (objectId) => {
+    const votes = approvalsOf(objectId);
+    if (votes.length === 0) return;
+    const status = votes.some((v) => v.vote === "rejected") ? "rejected" : votes.every((v) => v.vote === "validated") ? "validated" : "not_reviewed";
+    const last = votes.filter((v) => v.voted_at).sort((x, y) => y.voted_at.localeCompare(x.voted_at))[0];
+    db.prepare("UPDATE objects SET validation_status = ?, validated_by = ?, validated_at = ? WHERE id = ?")
+      .run(status, status === "not_reviewed" ? null : last?.username ?? null, status === "not_reviewed" ? null : last?.voted_at ?? null, objectId);
+  };
 
   // ------------------------------------------------ projects & modules
   // Both share the {name, description} shape.
@@ -207,7 +218,11 @@ export function createApp(db, options = {}) {
     access(req, projectOfModule(m), "read");
     const rows = db.prepare("SELECT * FROM objects WHERE module_id = ? AND deleted_at IS NULL ORDER BY position, id").all(m.id);
     const values = attrs.valuesForModule(m.id);
-    const nodes = new Map(rows.map((r) => [r.id, { ...r, attributes: values.get(r.id) ?? {}, children: [] }]));
+    const approvals = new Map();
+    for (const a of db.prepare("SELECT a.object_id, a.user_id, a.username, a.vote, a.voted_at FROM object_approvals a JOIN objects o ON o.id = a.object_id WHERE o.module_id = ? ORDER BY a.username").all(m.id)) {
+      (approvals.get(a.object_id) ?? approvals.set(a.object_id, []).get(a.object_id)).push(a);
+    }
+    const nodes = new Map(rows.map((r) => [r.id, { ...r, attributes: values.get(r.id) ?? {}, approvals: approvals.get(r.id) ?? [], children: [] }]));
     if (req.query.flat === "true") return res.json([...nodes.values()]);
     const roots = [];
     for (const r of rows) (r.parent_id === null ? roots : nodes.get(r.parent_id).children).push(nodes.get(r.id));
@@ -233,15 +248,56 @@ export function createApp(db, options = {}) {
     res.json(objOut(find("objects", "Object", o.id)));
   });
 
+  // Users who may be chosen as approvers of a project: Reviewers and Admins of the project, and global admins.
+  api.get("/projects/:id/reviewers", (req, res) => {
+    const p = find("projects", "Project", id(req));
+    access(req, p.id, "read");
+    res.json(db.prepare(
+      `SELECT DISTINCT u.id, u.username FROM users u LEFT JOIN memberships m ON m.user_id = u.id AND m.project_id = ?
+       WHERE u.is_admin = 1 OR m.role IN ('reviewer', 'admin') ORDER BY u.username`).all(p.id));
+  });
+
+  // Choose who must approve an object (an Author or Admin does this). Votes of users who stay are kept.
+  api.put("/objects/:id/approvers", (req, res) => {
+    const o = find("objects", "Object", id(req));
+    const projectId = projectOfObject(o);
+    access(req, projectId, "write");
+    const ids = req.body?.user_ids;
+    if (!Array.isArray(ids) || !ids.every(Number.isInteger)) throw new HttpError(422, "user_ids must be an array of user ids");
+    const eligible = new Map(db.prepare(
+      `SELECT DISTINCT u.id, u.username FROM users u LEFT JOIN memberships m ON m.user_id = u.id AND m.project_id = ?
+       WHERE u.is_admin = 1 OR m.role IN ('reviewer', 'admin')`).all(projectId).map((u) => [u.id, u.username]));
+    for (const uid of ids) if (!eligible.has(uid)) throw new HttpError(422, `user ${uid} cannot approve in this project (needs the Reviewer or Admin role)`);
+    db.transaction(() => {
+      db.prepare(`DELETE FROM object_approvals WHERE object_id = ? AND user_id NOT IN (${ids.map(() => "?").join(",") || "NULL"})`).run(o.id, ...ids);
+      for (const uid of new Set(ids)) {
+        db.prepare("INSERT OR IGNORE INTO object_approvals (object_id, user_id, username) VALUES (?, ?, ?)").run(o.id, uid, eligible.get(uid));
+      }
+      if (ids.length === 0) db.prepare("UPDATE objects SET validation_status = 'not_reviewed', validated_by = NULL, validated_at = NULL WHERE id = ?").run(o.id);
+      else settle(o.id);
+    })();
+    res.json(objOut(find("objects", "Object", o.id)));
+  });
+
   // Validation status (SW-47): only a Reviewer (or admin) sets it; reviewer name and date are stored.
+  // With approvers chosen, only they vote and the status follows all votes (one rejection rejects).
   api.post("/objects/:id/validation", (req, res) => {
     const o = find("objects", "Object", id(req));
     access(req, projectOfObject(o), "review");
     const status = req.body?.status;
     if (!VALIDATION_STATUSES.includes(status)) throw new HttpError(422, `status must be one of: ${VALIDATION_STATUSES.join(", ")}`);
-    const by = status === "not_reviewed" ? null : req.auth.user.username;
     const at = status === "not_reviewed" ? null : new Date().toISOString();
-    db.prepare("UPDATE objects SET validation_status = ?, validated_by = ?, validated_at = ? WHERE id = ?").run(status, by, at, o.id);
+    if (approvalsOf(o.id).length > 0) {
+      const mine = db.prepare("SELECT 1 FROM object_approvals WHERE object_id = ? AND user_id = ?").get(o.id, req.auth.user.id);
+      if (!mine) throw new HttpError(403, "only the chosen approvers of this object may vote");
+      db.transaction(() => {
+        db.prepare("UPDATE object_approvals SET vote = ?, voted_at = ? WHERE object_id = ? AND user_id = ?").run(status, at, o.id, req.auth.user.id);
+        settle(o.id);
+      })();
+    } else {
+      db.prepare("UPDATE objects SET validation_status = ?, validated_by = ?, validated_at = ? WHERE id = ?")
+        .run(status, status === "not_reviewed" ? null : req.auth.user.username, at, o.id);
+    }
     res.json(objOut(find("objects", "Object", o.id)));
   });
 

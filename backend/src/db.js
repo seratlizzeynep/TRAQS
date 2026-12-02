@@ -57,6 +57,15 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
       username TEXT NOT NULL,
       cleared_at TEXT NOT NULL
     );
+    -- Approvers chosen per object; each casts a vote (not_reviewed = no vote yet, validated, rejected).
+    CREATE TABLE IF NOT EXISTS object_approvals (
+      object_id INTEGER NOT NULL REFERENCES objects(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      username TEXT NOT NULL,
+      vote TEXT NOT NULL DEFAULT 'not_reviewed',
+      voted_at TEXT,
+      PRIMARY KEY (object_id, user_id)
+    );
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       username TEXT NOT NULL UNIQUE COLLATE NOCASE,
