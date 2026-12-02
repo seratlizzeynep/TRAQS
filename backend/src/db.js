@@ -110,6 +110,13 @@ function migrate(db) {
   const has = (table, col) => db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col);
   if (!has("projects", "next_seq")) db.exec("ALTER TABLE projects ADD COLUMN next_seq INTEGER NOT NULL DEFAULT 1");
   if (!has("objects", "display_id")) db.exec("ALTER TABLE objects ADD COLUMN display_id TEXT");
+  if (!has("objects", "validation_status")) {
+    db.exec(`
+      ALTER TABLE objects ADD COLUMN validation_status TEXT NOT NULL DEFAULT 'not_reviewed';
+      ALTER TABLE objects ADD COLUMN validated_by TEXT;
+      ALTER TABLE objects ADD COLUMN validated_at TEXT;
+    `);
+  }
   if (!has("objects", "deleted_at")) db.exec("ALTER TABLE objects ADD COLUMN deleted_at TEXT");
   // Links created before link types existed become informative "Refers" links.
   if (!has("links", "type")) {

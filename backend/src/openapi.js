@@ -78,6 +78,9 @@ export const openapi = {
           position: { type: "integer", description: "0-based index among siblings" },
           heading: { type: "string" },
           text: { type: "string" },
+          validation_status: { type: "string", enum: ["not_reviewed", "validated", "rejected"] },
+          validated_by: { type: "string", nullable: true, description: "Reviewer who set the status" },
+          validated_at: { type: "string", nullable: true, description: "When the status was set (ISO 8601)" },
           attributes: ref("AttributeValues"),
         },
       },
@@ -444,6 +447,13 @@ export const openapi = {
           properties: { target_id: { type: "integer" }, type: { type: "string", description: "One of GET /link-types" } },
         }),
         responses: { ...ok("Created", ref("Link"), "201"), 409: { description: "This link already exists" }, 422: { description: "Breaks a link rule (the message names the rule), would create a cycle, or is otherwise invalid" } },
+      }),
+    },
+    "/objects/{id}/validation": {
+      post: op("Set the validation status of an object (Reviewer or Admin); reviewer name and date are stored", "Objects", {
+        params: [idParam],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["status"], properties: { status: { type: "string", enum: ["not_reviewed", "validated", "rejected"] } } } } } },
+        responses: { ...ok("The object", ref("Object")), 403: { description: "Only a Reviewer may set the status" }, 422: { description: "Unknown status" } },
       }),
     },
     "/links/{id}/clear-suspect": {
