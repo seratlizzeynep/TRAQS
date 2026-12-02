@@ -45,6 +45,18 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
       UNIQUE (source_id, target_id, type)
     );
     CREATE INDEX IF NOT EXISTS idx_links_target ON links(target_id);
+    -- Trail of cleared suspect flags: who cleared which link, when, and why (append-only).
+    CREATE TABLE IF NOT EXISTS suspect_clearances (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      link_id INTEGER NOT NULL,
+      source_id INTEGER NOT NULL,
+      target_id INTEGER NOT NULL,
+      type TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      user_id INTEGER NOT NULL,
+      username TEXT NOT NULL,
+      cleared_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       username TEXT NOT NULL UNIQUE COLLATE NOCASE,

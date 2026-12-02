@@ -173,6 +173,8 @@ export default {
   "link.type": "Bağlantı türü",
   "link.target": "Hedef: kimlik ya da metin…",
   "link.delete": "Bağlantıyı sil",
+  "link.clearSuspect": "Şüpheyi kaldır",
+  "link.clearPrompt": "Şüpheli işaretini kaldırma gerekçesi (zorunlu):",
   "link.confirmDelete": "Bu bağlantı silinsin mi?",
   "link.rejected": "Bağlantı reddedildi:",
   "link.informative": "bilgilendirici",

@@ -37,6 +37,25 @@ export function mountLinkRoutes(api, { links, db, find, id, access, projectOfObj
     res.json(links.forObject(o.id));
   });
 
+  // The project of a link, found through its source object (which may have been deleted since).
+  const projectOfLink = (l) => {
+    const src = db.prepare("SELECT module_id FROM objects WHERE id = ?").get(l.source_id);
+    return db.prepare("SELECT project_id FROM modules WHERE id = ?").get(src.module_id).project_id;
+  };
+
+  // Clear the suspect flag; needs a written reason, which is logged with user and time (SW-11).
+  api.post("/links/:id/clear-suspect", (req, res) => {
+    const l = links.get(id(req));
+    access(req, projectOfLink(l), "write");
+    res.json(links.clearSuspect(l.id, req.body?.reason, req.auth.user));
+  });
+
+  api.get("/links/:id/clearances", (req, res) => {
+    const l = links.get(id(req));
+    access(req, projectOfLink(l), "read");
+    res.json(links.clearances(l.id));
+  });
+
   api.delete("/links/:id", (req, res) => {
     const l = links.get(id(req));
     // the source object may have been deleted since; its row still tells the project
