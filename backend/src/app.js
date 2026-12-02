@@ -385,7 +385,7 @@ export function createApp(db, options = {}) {
   });
 
   mountLinkRoutes(api, { links, db, find, id, access, projectOfObject });
-  mountTraceabilityRoutes(api, { trace, find, id, access });
+  mountTraceabilityRoutes(api, { trace, find, id, access, projectOfObject });
   mountAttributeRoutes(api, { svc: attrs, db, find, id, access, projectOfObject, objOut });
 
   app.use("/api/v1", api);

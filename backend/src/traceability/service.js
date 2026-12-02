@@ -89,7 +89,43 @@ export function createTraceabilityService(db, { config }) {
     return { ...g, childrenOf, parentsOf, kindOf, testsOf, covered };
   }
 
+  // Impact query (SW-12): everything below an object, found with one recursive query over the
+  // directed edges (parent -> child) that the link types define. A cycle cannot loop forever (depth limit).
+  function impact(objectId) {
+    const srcIds = [...PARENT_IS_SOURCE].filter((t) => !informative.has(t));
+    const tgtIds = [...PARENT_IS_TARGET].filter((t) => !informative.has(t));
+    const marks = (a) => a.map(() => "?").join(",") || "NULL";
+    const rows = db
+      .prepare(
+        `WITH RECURSIVE edge(parent, child) AS (
+           SELECT source_id, target_id FROM links WHERE type IN (${marks(srcIds)})
+           UNION SELECT target_id, source_id FROM links WHERE type IN (${marks(tgtIds)})
+         ), reach(id, depth) AS (
+           SELECT child, 1 FROM edge WHERE parent = ?
+           UNION SELECT e.child, r.depth + 1 FROM edge e JOIN reach r ON e.parent = r.id WHERE r.depth < 30
+         )
+         SELECT o.id, o.display_id, o.heading, o.module_id, m.name AS module_name, o.validation_status,
+                MIN(r.depth) AS depth, v.value_text AS kind,
+                EXISTS (SELECT 1 FROM links l WHERE (l.source_id = o.id OR l.target_id = o.id) AND l.suspect = 1) AS suspect
+         FROM reach r JOIN objects o ON o.id = r.id JOIN modules m ON m.id = o.module_id
+         LEFT JOIN attribute_definitions d ON d.project_id = m.project_id AND d.key = ?
+         LEFT JOIN attribute_values v ON v.object_id = o.id AND v.definition_id = d.id
+         WHERE o.deleted_at IS NULL AND o.id <> ?
+         GROUP BY o.id ORDER BY depth, o.display_id`
+      )
+      .all(...srcIds, ...tgtIds, objectId, kindKey ?? "", objectId);
+    const items = rows.map((r) => ({
+      id: r.id, display_id: r.display_id, heading: r.heading, level: r.kind || null, depth: r.depth,
+      module_id: r.module_id, module_name: r.module_name, status: r.validation_status, suspect: !!r.suspect,
+    }));
+    const by_level = {};
+    for (const i of items) by_level[i.level ?? "?"] = (by_level[i.level ?? "?"] ?? 0) + 1;
+    return { total: items.length, by_level, items };
+  }
+
   return {
+    impact,
+
     // Branches from every top-level object (UR) down to the tests, with gaps marked as rows.
     tree(projectId) {
       const a = analyse(projectId);

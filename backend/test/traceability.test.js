@@ -179,3 +179,31 @@ test("5,000 objects: tree and coverage answer within 2 seconds", async () => {
     assert.ok(Date.now() - t0 < 2000, `took ${Date.now() - t0} ms`);
   } finally { c.close(); }
 });
+
+test("impact lists everything downstream, once each, with level, depth and status (SW-12)", withApp(async (c, p, { obj, link }) => {
+  const ur = await obj("UR", "ur"), sr = await obj("SR", "sr"), sw1 = await obj("SW", "sw1"), sw2 = await obj("SW", "sw2");
+  const tc = await obj("TC", "tc"), other = await obj("UR", "unrelated");
+  await link(ur, sr, "Derives");
+  await link(sw1, sr, "Satisfies");
+  await link(sw2, sr, "Satisfies");
+  await link(tc, sw1, "Verifies");
+  await link(tc, sw2, "Verifies"); // reachable twice, listed once
+  await link(other, sr, "Refers"); // informative links carry no impact
+  const r = (await c.get(`/objects/${ur.id}/impact`)).body;
+  assert.deepEqual(r.items.map((i) => [i.heading, i.level, i.depth]), [["sr", "SR", 1], ["sw1", "SW", 2], ["sw2", "SW", 2], ["tc", "TC", 3]]);
+  assert.equal(r.total, 4);
+  assert.deepEqual(r.by_level, { SR: 1, SW: 2, TC: 1 });
+  assert.ok(r.items.every((i) => i.status === "not_reviewed" && i.suspect === false));
+  assert.equal((await c.get(`/objects/${tc.id}/impact`)).body.total, 0); // the last level has nothing below
+  assert.equal((await c.get(`/objects/${sr.id}/impact`)).body.total, 3); // starts below the chosen object
+}));
+
+test("impact skips deleted objects and flags suspect links", withApp(async (c, p, { obj, link }) => {
+  const ur = await obj("UR", "ur"), sr = await obj("SR", "sr"), gone = await obj("SR", "gone");
+  await link(ur, sr, "Derives");
+  await link(ur, gone, "Derives");
+  await c.del(`/objects/${gone.id}`);
+  await c.patch(`/objects/${sr.id}`, { text: "changed" }); // makes its links suspect
+  const r = (await c.get(`/objects/${ur.id}/impact`)).body;
+  assert.deepEqual(r.items.map((i) => [i.heading, i.suspect]), [["sr", true]]);
+}));
