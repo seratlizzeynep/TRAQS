@@ -216,7 +216,7 @@
         <div class="body">
           <h3>Project Proposal</h3>
           <ul>
-            <li><div class="txt"><span class="tag">D1</span> Project proposal with group names, finalized and declared</div> <span class="pill now">In progress</span></li>
+            <li><div class="txt"><span class="tag">D1</span> Project proposal with group names, finalized and declared</div> <button class="btn alt sm" data-open="proposal">View online</button> <span class="pill done">Published</span></li>
             <li><div class="txt"><span class="tag">D1</span> Initial literature review</div> <span class="pill now">In progress</span></li>
           </ul>
         </div>
@@ -278,6 +278,12 @@
     <p class="lead">Select a report to read it online, right on this page.</p>
 
     <div class="docs-grid">
+      <div class="card doc" data-doc="proposal">
+        <h3>Project Proposal</h3>
+        <p>Project name, supervisor and jury, and a description of the web-based requirements management application and its local AI agent.</p>
+        <div class="meta">PDF · 2 pages</div>
+        <div class="btns"><button class="btn sm" data-open="proposal">View online</button></div>
+      </div>
       <div class="card doc" data-doc="spec">
         <h3>Project Specifications Report</h3>
         <p>Project description, constraints, professional and ethical issues, and the initial list of user requirements.</p>
@@ -300,6 +306,7 @@
 
     <div id="viewer-box">
       <div class="tabs" role="tablist" aria-label="Reports">
+        <button class="tab" role="tab" data-tab="proposal" aria-selected="false">Project Proposal</button>
         <button class="tab" role="tab" data-tab="spec" aria-selected="false">Project Specifications</button>
         <button class="tab" role="tab" data-tab="analysis" aria-selected="true">Analysis Report</button>
         <button class="tab" role="tab" data-tab="todo" aria-selected="false">TODO / Backlog</button>
@@ -319,6 +326,7 @@
 
 <script>
   var DOCS = {
+    proposal: { title: "Project Proposal",            file: "docs/TRAQS_Project_Proposal.pdf" },
     spec:     { title: "Project Specifications Report", file: "docs/TRAQS_Project_Specifications_Report.pdf" },
     analysis: { title: "Analysis Report",               file: "docs/TRAQS_Analysis_Report.pdf" },
     todo:     { title: "TODO / Backlog",                file: "docs/TRAQS_TODO_Backlog.pdf" }
