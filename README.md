@@ -55,6 +55,16 @@ TRAQS_ADMIN_PASSWORD=choose-a-password
 TRAQS_JWT_SECRET=a-long-random-string
 ```
 
+## Run on Windows with one click
+
+Requires Node.js 22 or newer. Run `npm install` once in `backend/` and once in `frontend/`, then
+double-click [`start.bat`](start.bat) (or run `.\start.bat` in a terminal).
+
+It opens two console windows (backend on port 8000, frontend on port 5173) and then the browser at
+<http://localhost:5173>. Log in with `admin` / `12345`. Close the two console windows to stop the app.
+Do not start it twice, the ports are already in use then. The admin password and JWT secret are set
+at the top of `start.bat`; change them there.
+
 ## Run without Docker
 
 Requires Node.js 22 or newer.
