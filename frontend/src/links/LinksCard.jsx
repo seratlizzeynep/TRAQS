@@ -50,6 +50,17 @@ export default function LinksCard({ obj, projectId, writable }) {
       rejected(err);
     }
   };
+  const clearSuspect = async (l) => {
+    const reason = window.prompt(t("link.clearPrompt"));
+    if (reason === null) return;
+    setMessage(null);
+    try {
+      await post(`/links/${l.id}/clear-suspect`, { reason });
+      await load();
+    } catch (err) {
+      setMessage(err.message);
+    }
+  };
   const remove = async (l) => {
     if (!window.confirm(t("link.confirmDelete"))) return;
     setMessage(null);
@@ -86,7 +97,7 @@ export default function LinksCard({ obj, projectId, writable }) {
                     {other.module_id !== obj.module_id && <span className="muted"> ({other.module_name})</span>}
                   </>
                 )}
-                {l.suspect ? <> <span className="badge red">{t("detail.suspect")}</span></> : null}
+                {l.suspect ? <> <span className="badge red">{t("detail.suspect")}</span>{writable && <> <button type="button" onClick={() => clearSuspect(l)}>{t("link.clearSuspect")}</button></>}</> : null}
                 {l.rule?.status === "gap" && <> <span className="badge yellow" title={l.rule.message}>{t("link.gap")}</span></>}
                 {l.rule?.status === "violation" && <> <span className="badge red" title={l.rule.message}>{t("link.violation")}</span></>}
                 {cfg?.informative && <> <span className="badge gray">{t("link.informative")}</span></>}

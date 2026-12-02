@@ -173,6 +173,8 @@ export default {
   "link.type": "Link type",
   "link.target": "Target: ID or text…",
   "link.delete": "Delete link",
+  "link.clearSuspect": "Clear suspect",
+  "link.clearPrompt": "Reason for clearing the suspect flag (required):",
   "link.confirmDelete": "Delete this link?",
   "link.rejected": "The link was rejected:",
   "link.informative": "informative",

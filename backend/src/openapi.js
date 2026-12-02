@@ -446,6 +446,16 @@ export const openapi = {
         responses: { ...ok("Created", ref("Link"), "201"), 409: { description: "This link already exists" }, 422: { description: "Breaks a link rule (the message names the rule), would create a cycle, or is otherwise invalid" } },
       }),
     },
+    "/links/{id}/clear-suspect": {
+      post: op("Clear the suspect flag of a link; a written reason is required and is logged with user and time", "Links", {
+        params: [idParam],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["reason"], properties: { reason: { type: "string" } } } } } },
+        responses: { ...ok("The link, no longer suspect", ref("Link")), 409: { description: "The link is not suspect" }, 422: { description: "Reason missing or empty" } },
+      }),
+    },
+    "/links/{id}/clearances": {
+      get: op("History of cleared suspect flags of a link (reason, user, time)", "Links", { params: [idParam], responses: ok("Clearances") }),
+    },
     "/links/{id}": {
       delete: op("Delete a link", "Links", { params: [idParam], responses: ok("Deleted", null, "204") }),
     },
