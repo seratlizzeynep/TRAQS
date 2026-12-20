@@ -25,27 +25,27 @@ button:disabled, button[aria-disabled="true"] { opacity: .55; cursor: default; }
 :focus-visible { outline: 2px solid #f0a27a; outline-offset: 2px; }
 
 /* ---------- top bar ---------- */
-.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .6rem .75rem 0; padding: .5rem .75rem; background: #fff; color: var(--navy); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 1px 3px rgba(27, 42, 74, .08); position: relative; }
-.topbar::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #6b2d5c, #f0a27a); }
-.brand { font-weight: 800; font-size: 1.05rem; letter-spacing: .08em; color: var(--purple); text-decoration: none; margin-right: .5rem; padding: .2rem .6rem; border: 1px solid var(--border); border-radius: 7px; }
-.pill { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .75rem; border-radius: 7px; background: #fff; color: var(--navy); border: 1px solid #cfcbd9; font-size: .85rem; }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .6rem .75rem 0; padding: .5rem .75rem; color: var(--navy); border: 2px solid transparent; border-radius: 12px; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #6b2d5c, #3e5c9a 50%, #f0a27a) border-box; box-shadow: 0 2px 8px rgba(27, 42, 74, .08); position: relative; }
+.brand { font-weight: 800; font-size: 1.05rem; letter-spacing: .08em; color: var(--purple); text-decoration: none; margin-right: .5rem; padding: .2rem .6rem; border: 1.5px solid #6b2d5c; border-radius: 7px; }
+.pill { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .75rem; border-radius: 7px; background: #fff; color: var(--navy); border: 1.5px solid #3e5c9a; font-size: .85rem; }
 .project-switch { position: relative; }
 .project-switch select { appearance: none; -webkit-appearance: none; background: transparent; color: var(--navy); border: 0; padding: 0 .9rem 0 0; font-size: .85rem; cursor: pointer; }
 .project-switch select option { color: var(--navy); }
 .project-switch::after { content: "▾"; position: absolute; right: .7rem; top: 50%; transform: translateY(-50%); font-size: .75rem; pointer-events: none; }
 .project-switch .pill { padding-right: 1.4rem; }
 .search { flex: 1 1 14rem; }
-.search input { width: 100%; max-width: 28rem; background: #fff; border: 1px solid #cfcbd9; border-radius: 7px; color: var(--navy); padding: .3rem .7rem; font-size: .85rem; }
+.search input { width: 100%; max-width: 28rem; background: #fff; border: 1.5px solid #f0a27a; border-radius: 7px; color: var(--navy); padding: .3rem .7rem; font-size: .85rem; }
+.search input:focus { border-color: #6b2d5c; box-shadow: 0 0 0 3px rgba(107, 45, 92, .12); outline: 0; }
 .search input::placeholder { color: var(--muted); opacity: 1; }
 .lang { display: inline-flex; gap: .3rem; align-items: center; font-size: .85rem; }
 .lang > span { display: inline-flex; }
 .lang .sep { display: none; }
-.lang button { padding: .25rem .7rem; border: 1px solid #cfcbd9; border-radius: 7px; background: #fff; color: var(--navy); font-size: .85rem; }
+.lang button { padding: .25rem .7rem; border: 1.5px solid #6b2d5c; border-radius: 7px; background: #fff; color: var(--navy); font-size: .85rem; }
 .lang button[aria-pressed="true"] { background: var(--purple); border-color: var(--purple); color: #fff; font-weight: 600; }
-.lang button:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--purple-soft); }
+.lang button:hover:not(:disabled):not([aria-pressed="true"]) { background: #f1e8ef; }
 .user-menu { position: relative; }
-.user-menu > button { background: #fff; color: var(--navy); border: 1px solid #cfcbd9; border-radius: 7px; padding: .25rem .8rem; font-size: .85rem; }
-.user-menu > button:hover:not(:disabled) { background: var(--purple-soft); }
+.user-menu > button { background: #fff; color: var(--navy); border: 1.5px solid #f0a27a; border-radius: 7px; padding: .25rem .8rem; font-size: .85rem; }
+.user-menu > button:hover:not(:disabled) { background: #fdebd9; }
 .menu { position: absolute; right: 0; top: 120%; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 14px rgba(27, 42, 74, .15); padding: .25rem; z-index: 10; min-width: 8rem; }
 .menu button { width: 100%; text-align: left; border: 0; }
 
