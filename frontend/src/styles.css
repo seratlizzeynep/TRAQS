@@ -301,3 +301,32 @@ table.grid { border: 1px solid var(--border); border-radius: 3px; box-shadow: 0 
 .login input { padding: .85rem 1rem; font-size: 1.05rem; border-color: var(--burgundy); }
 .login input:focus { border-color: var(--gold); }
 .login button.primary { padding: 1rem 1.25rem; font-size: .9rem; margin-top: .5rem; }
+
+/* login: horizontal card, brand panel on the left, form on the right */
+.login .card { display: grid; grid-template-columns: 1fr 1.1fr; width: min(62rem, 100%); padding: 0; gap: 0; overflow: hidden; align-items: center; }
+.login .card > * { grid-column: 2; margin-left: 3.25rem; margin-right: 3.25rem; }
+.login .card > .login-head {
+  grid-column: 1; grid-row: 1 / 8; margin: 0; align-self: stretch; flex-direction: column; justify-content: center; gap: 1.5rem; border: 0; padding: 3rem; position: relative;
+  background:
+    radial-gradient(ellipse 80% 60% at 30% 20%, rgba(184, 151, 90, .35), transparent 70%),
+    repeating-linear-gradient(60deg, rgba(235, 215, 156, .06) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(-60deg, rgba(235, 215, 156, .06) 0 1px, transparent 1px 40px),
+    linear-gradient(160deg, #4a1828, #2a0c14 60%, #14050a);
+}
+.login .card > .login-head h1 { flex-direction: column; gap: 1.25rem; font-size: 2rem; color: var(--gold-light); }
+.login .card > .login-head h1 svg { width: 150px; height: 150px; filter: drop-shadow(0 0 18px rgba(240, 221, 162, .35)); }
+.login .card > .login-head h1 .brand-word { color: var(--gold-light); letter-spacing: .38em; }
+.login .card > .login-head .lang { position: absolute; top: 1.25rem; left: 1.5rem; }
+.login .card > .login-head .lang button { background: transparent; color: #cfaab4; border-color: rgba(235, 215, 156, .4); }
+.login .card > .login-head .lang button[aria-pressed="true"] { color: var(--gold-light); border-color: var(--gold-light); background: rgba(235, 215, 156, .1); }
+.login .card > h2 { margin-top: 3rem; margin-bottom: .5rem; }
+.login .card > label { margin-bottom: .9rem; }
+.login .card > button.primary { margin-bottom: 3rem; }
+@media (max-width: 760px) {
+  .login .card { grid-template-columns: 1fr; width: min(30rem, 100%); }
+  .login .card > * { grid-column: 1; margin-left: 1.75rem; margin-right: 1.75rem; }
+  .login .card > .login-head { grid-row: auto; margin: 0; padding: 2rem 1rem 1.5rem; }
+  .login .card > .login-head h1 svg { width: 90px; height: 90px; }
+  .login .card > h2 { margin-top: 1.5rem; }
+  .login .card > button.primary { margin-bottom: 1.75rem; }
+}
