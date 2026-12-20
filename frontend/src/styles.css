@@ -51,7 +51,7 @@ button:disabled, button[aria-disabled="true"] { opacity: .55; cursor: default; }
 /* ---------- layout ---------- */
 .main { padding: 0; }
 .project-area { display: flex; align-items: stretch; min-height: calc(100vh - 3rem); }
-.leftnav { flex: 0 0 11.5rem; background: var(--nav-bg); padding: .75rem; border-right: 0; }
+.leftnav { flex: 0 0 11.5rem; background: linear-gradient(180deg, #14213d 0%, #3a1f58 45%, #6b2d5c 75%, #c8607a 100%); padding: .75rem; border-right: 0; }
 .leftnav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
 .leftnav a { display: block; padding: .5rem .8rem; border-radius: 12px; color: #c9d3ea; text-decoration: none; }
 .leftnav a:hover { background: rgba(255, 255, 255, .1); }
