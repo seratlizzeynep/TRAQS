@@ -260,3 +260,14 @@ table.grid { border: 1px solid var(--border); border-radius: 3px; box-shadow: 0 
 .grid th { letter-spacing: .1em; font-size: .62rem; padding: .55rem .5rem; }
 .grid td { padding: .5rem .5rem; }
 .grid td:last-child { white-space: nowrap; }
+
+/* top bar controls: burgundy frames */
+.topbar .pill, .topbar .user-menu > button, .topbar .search input, .topbar .lang button { border: 1px solid var(--burgundy); }
+.topbar .search input:focus { border-color: var(--burgundy); box-shadow: 0 0 0 3px rgba(106, 41, 49, .15); }
+.topbar .lang button[aria-pressed="true"] { border-color: var(--burgundy); border-width: 1.5px; }
+.topbar .user-menu > button { color: var(--burgundy); font-weight: 600; }
+
+/* gem logo replaces the text monogram */
+.brand::before { display: none; }
+.brand { gap: .6rem; }
+.login-head h1 { display: inline-flex; align-items: center; gap: .6rem; }
