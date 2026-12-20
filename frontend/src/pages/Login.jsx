@@ -29,7 +29,7 @@ export default function Login() {
     <main className="login">
       <form onSubmit={submit} className="card">
         <div className="login-head">
-          <h1><Logo size={56} /><span className="brand-word">{t("app.name")}</span></h1>
+          <h1><Logo size={64} /><span className="brand-word">{t("app.name")}</span></h1>
           <LanguageSwitch />
         </div>
         <h2>{t("login.title")}</h2>
