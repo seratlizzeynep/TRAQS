@@ -165,3 +165,18 @@ button.linkish { padding: 0 .4rem; border: 0; background: none; color: var(--pur
 button.linkish:disabled { color: var(--muted); text-decoration: none; }
 ul.plain { list-style: none; padding: 0; margin: 0 0 .75rem; }
 .muted { color: var(--muted); }
+
+/* ---------- colourful module table ---------- */
+.grid th { background: linear-gradient(90deg, #ece8fb, #fbe6ee 55%, #ffe8d8); color: #14213d; border-color: #eadfe6; }
+.grid td { border-color: #f1e7e9; }
+.grid tbody tr:nth-child(even) td { background: #fdf8f6; }
+.grid tbody tr:hover td { background: #fbeef3; }
+.grid td a { color: #6b2d5c; font-weight: 600; text-decoration-color: rgba(107, 45, 92, .35); }
+.screen-title { color: #14213d; padding-left: .7rem; border-left: 4px solid; border-image: linear-gradient(180deg, #6b2d5c, #ff9a76) 1; }
+.screen-title .badge { background: linear-gradient(90deg, #ece8fb, #fbe6ee); color: #4a1d4f; }
+.toolbar button:not(.primary), .inline-form button:not(.primary) { border-color: #d9c8e6; color: #4a1d4f; background: #fff; }
+.toolbar button:not(.primary):hover:not(:disabled), .inline-form button:not(.primary):hover:not(:disabled) { background: linear-gradient(90deg, #ece8fb, #ffe8d8); }
+.inline-form input:focus, input:focus, select:focus { border-color: #b58ae0; outline: 0; box-shadow: 0 0 0 3px rgba(139, 92, 246, .15); }
+.twisty { color: #6b2d5c; }
+.badge.yellow { background: #ffe9c7; color: #8a5200; }
+button.danger { background: #fff; }
