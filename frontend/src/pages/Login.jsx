@@ -1,3 +1,4 @@
+import Logo from "../components/Logo.jsx";
 import { useState } from "react";
 import { useAuth } from "../auth.jsx";
 import LanguageSwitch from "../components/LanguageSwitch.jsx";
@@ -28,7 +29,7 @@ export default function Login() {
     <main className="login">
       <form onSubmit={submit} className="card">
         <div className="login-head">
-          <h1>{t("app.name")}</h1>
+          <h1><Logo size={40} />{t("app.name")}</h1>
           <LanguageSwitch />
         </div>
         <h2>{t("login.title")}</h2>
