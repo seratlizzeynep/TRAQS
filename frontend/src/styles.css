@@ -271,3 +271,15 @@ table.grid { border: 1px solid var(--border); border-radius: 3px; box-shadow: 0 
 .brand::before { display: none; }
 .brand { gap: .6rem; }
 .login-head h1 { display: inline-flex; align-items: center; gap: .6rem; }
+
+/* trace line with three nodes under the wordmark */
+.brand-word { position: relative; display: inline-block; padding-bottom: .5rem; }
+.brand-word::after {
+  content: ""; position: absolute; left: 0; right: .38em; bottom: 0; height: 7px;
+  background:
+    radial-gradient(circle at 3.5px 50%, var(--gold) 3.2px, transparent 3.7px),
+    radial-gradient(circle at 50% 50%, var(--gold) 3.2px, transparent 3.7px),
+    radial-gradient(circle at calc(100% - 3.5px) 50%, var(--gold) 3.2px, transparent 3.7px),
+    linear-gradient(var(--gold), var(--gold)) center / 100% 1.5px no-repeat;
+}
+.login-head h1 .brand-word { letter-spacing: .3em; }
