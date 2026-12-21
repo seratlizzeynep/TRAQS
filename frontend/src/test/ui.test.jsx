@@ -154,7 +154,7 @@ describe("signed in", () => {
     await userEvent.type(screen.getByRole("searchbox"), "REQ-0002");
     const list = await screen.findByRole("list", { name: "Search results" });
     await userEvent.click(within(list).getByRole("button", { name: /REQ-0002/ }));
-    expect(await screen.findByRole("heading", { name: /S4 · REQ-0002/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /REQ-0002/ })).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Search results" })).not.toBeInTheDocument();
   });
 

@@ -40,7 +40,7 @@ export default function ObjectDetail() {
   return (
     <section>
       <h1 className="screen-title">
-        <span>S4 · {obj.display_id}</span>
+        <span>{obj.display_id}</span>
         <StatusBadge obj={obj} />
         <Link to={`/projects/${projectId}/modules`} className="muted">← {t("nav.modules")}</Link>
       </h1>
@@ -65,7 +65,7 @@ export default function ObjectDetail() {
           </div>
         </div>
         <aside>
-          <h2 className="screen-title">S5 · {t("ai.title")}</h2>
+          <h2 className="screen-title">{t("ai.title")}</h2>
           <div className="card"><span className="muted">{t("ai.empty")}</span></div>
           <div className="toolbar">
             <button type="button" className="primary" {...off}>{t("common.accept")}</button>

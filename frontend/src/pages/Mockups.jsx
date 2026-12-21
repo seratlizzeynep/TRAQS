@@ -21,7 +21,7 @@ export function ChangeRequest() {
       <div className="cols">
         <div>
           <h1 className="screen-title">
-            <span>S7 · {t("cr.title")} CR-007</span> <span className="badge purple">In Review</span>
+            <span>{t("cr.title")} CR-007</span> <span className="badge purple">In Review</span>
           </h1>
           <div className="card">
             <div><strong>{t("cr.titleLabel")}</strong> Add 2 s response limit</div>
@@ -72,7 +72,7 @@ export function AnalysisDashboard() {
     <section>
       <Note />
       <h1 className="screen-title">
-        <span>S12 · {t("an.title")}</span>
+        <span>{t("an.title")}</span>
         <button type="button" disabled>{t("an.run")}</button>
         <button type="button" disabled>{t("an.export")}</button>
       </h1>

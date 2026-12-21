@@ -111,7 +111,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
   return (
     <article>
       <h2 className="screen-title">
-        <span>S3 · {t("modules.module")}: {module.name}</span>
+        <span>{t("modules.module")}: {module.name}</span>
         <span className="badge tag">{t("modules.view")}</span>
       </h2>
       <div className="toolbar">
