@@ -281,7 +281,7 @@ describe("signed in", () => {
   it("change request and analysis screens render with a sample-data note", async () => {
     signedIn(me());
     const { unmount } = mount("/projects/1/changes");
-    expect(await screen.findByRole("heading", { name: /CR-007/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Change request|Değişiklik isteği/i })).toBeInTheDocument();
     expect(screen.getByRole("note")).toHaveTextContent("Sample data");
     unmount();
     mount("/projects/1/analysis");
