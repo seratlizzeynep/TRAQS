@@ -177,7 +177,7 @@ ul.plain { list-style: none; padding: 0; margin: 0 0 .75rem; }
   --navy: #2a0c14; --accent: #b8975a; --accent-dark: #9c7c43;
   --bg: #f7f1eb; --text: #2a0c14; --muted: #7d6e66; --border: #e9dacb; --nav-bg: #2a0c14; --th-bg: #fcf7f1;
   --card-bg: #fff; --gold: #b8975a; --gold-light: #ebd79c; --burgundy: #6a2931; --tint: #fcf7f1;
-  --serif: Georgia, "Times New Roman", serif;
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;
   --gold-line: linear-gradient(90deg, #b8975a, #ebd79c 50%, #b8975a);
   --green-bg: #e8f3ea; --green: #2f6b3f; --yellow-bg: #fbf0d9; --yellow: #8a6417; --red-bg: #f9e1e1; --red: #9a2a2a;
 }
