@@ -296,3 +296,20 @@ table.grid { border: 1px solid var(--border); border-radius: 3px; box-shadow: 0 
 .topbar .brand { padding: 0; margin: 0 1rem 0 0; align-self: stretch; }
 .topbar .brand img { display: block; height: 112px; width: auto; }
 .project-area { min-height: calc(100vh - 112px); }
+
+/* burgundy top bar, merging with the left navigation and the crest block */
+.topbar { background: linear-gradient(90deg, #1b0910, var(--nav-bg) 35%, #3a1220); border-bottom: 0; color: #f3e9dc; }
+.topbar .brand img {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+}
+.topbar .pill, .topbar .user-menu > button, .topbar .search input, .topbar .lang button {
+  background: rgba(255, 255, 255, .06); color: #f3e9dc; border: 1px solid rgba(235, 215, 156, .55);
+}
+.topbar .project-switch select, .topbar .project-switch span { color: #f3e9dc; }
+.topbar .project-switch select option { color: var(--text); }
+.topbar .search input::placeholder { color: #cfb6a8; }
+.topbar .search input:focus { border-color: var(--gold-light); box-shadow: 0 0 0 3px rgba(235, 215, 156, .18); }
+.topbar .lang button[aria-pressed="true"] { background: rgba(235, 215, 156, .18); color: var(--gold-light); border-color: var(--gold-light); }
+.topbar .lang button:hover:not(:disabled):not([aria-pressed="true"]) { background: rgba(255, 255, 255, .12); }
+.topbar .user-menu > button { color: var(--gold-light); }
