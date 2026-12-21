@@ -290,3 +290,9 @@ table.grid { border: 1px solid var(--border); border-radius: 3px; box-shadow: 0 
   .login-art { flex: none; min-height: 0; height: 42vh; background-position: center 38%; }
   .login-form { padding: 2.5rem 1.75rem; }
 }
+
+/* brand block in the top-left corner: the crest and wordmark exactly as supplied, sharp */
+.topbar { padding-top: 0; padding-bottom: 0; padding-left: 0; }
+.topbar .brand { padding: 0; margin: 0 1rem 0 0; align-self: stretch; }
+.topbar .brand img { display: block; height: 112px; width: auto; }
+.project-area { min-height: calc(100vh - 112px); }
