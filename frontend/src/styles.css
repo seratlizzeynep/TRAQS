@@ -270,63 +270,23 @@ table.grid { border: 1px solid var(--border); border-radius: 3px; box-shadow: 0 
 /* gem logo replaces the text monogram */
 .brand::before { display: none; }
 .brand { gap: .6rem; }
-.login-head h1 { display: inline-flex; align-items: center; gap: .6rem; }
 
-/* trace line with three nodes under the wordmark */
-.brand-word { position: relative; display: inline-block; padding-bottom: .5rem; }
-.brand-word::after {
-  content: ""; position: absolute; left: 0; right: .38em; bottom: 0; height: 7px;
-  background:
-    radial-gradient(circle at 3.5px 50%, var(--gold) 3.2px, transparent 3.7px),
-    radial-gradient(circle at 50% 50%, var(--gold) 3.2px, transparent 3.7px),
-    radial-gradient(circle at calc(100% - 3.5px) 50%, var(--gold) 3.2px, transparent 3.7px),
-    linear-gradient(var(--gold), var(--gold)) center / 100% 1.5px no-repeat;
-}
-.login-head h1 .brand-word { letter-spacing: .3em; }
 
-/* login: burgundy stage, larger card */
-.login {
-  background:
-    radial-gradient(ellipse 60% 50% at 50% 0%, rgba(184, 151, 90, .28), transparent 70%),
-    radial-gradient(ellipse 50% 60% at 100% 100%, rgba(106, 41, 49, .65), transparent 70%),
-    repeating-linear-gradient(60deg, rgba(235, 215, 156, .045) 0 1px, transparent 1px 46px),
-    repeating-linear-gradient(-60deg, rgba(235, 215, 156, .045) 0 1px, transparent 1px 46px),
-    linear-gradient(160deg, #3a1220, #2a0c14 55%, #14050a);
-}
-.login .card { width: min(36rem, 100%); padding: 2.75rem 3.25rem 3rem; gap: 1.25rem; border: 0; border-top: 3px solid var(--gold); border-radius: 4px; box-shadow: 0 30px 80px rgba(0, 0, 0, .5), 0 0 0 1px rgba(235, 215, 156, .25); }
-.login-head { padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: .25rem; }
-.login-head h1 { font-size: 1.7rem; }
-.login h2 { font-size: 1.6rem; font-weight: 400; color: var(--burgundy); }
-.login label { font-size: .85rem; letter-spacing: .04em; color: var(--muted); }
-.login input { padding: .85rem 1rem; font-size: 1.05rem; border-color: var(--burgundy); }
-.login input:focus { border-color: var(--gold); }
-.login button.primary { padding: 1rem 1.25rem; font-size: .9rem; margin-top: .5rem; }
 
-/* login: horizontal card, brand panel on the left, form on the right */
-.login .card { display: grid; grid-template-columns: 1fr 1.1fr; width: min(62rem, 100%); padding: 0; gap: 0; overflow: hidden; align-items: center; }
-.login .card > * { grid-column: 2; margin-left: 3.25rem; margin-right: 3.25rem; }
-.login .card > .login-head {
-  grid-column: 1; grid-row: 1 / 8; margin: 0; align-self: stretch; flex-direction: column; justify-content: center; gap: 1.5rem; border: 0; padding: 3rem; position: relative;
-  background:
-    radial-gradient(ellipse 80% 60% at 30% 20%, rgba(184, 151, 90, .35), transparent 70%),
-    repeating-linear-gradient(60deg, rgba(235, 215, 156, .06) 0 1px, transparent 1px 40px),
-    repeating-linear-gradient(-60deg, rgba(235, 215, 156, .06) 0 1px, transparent 1px 40px),
-    linear-gradient(160deg, #4a1828, #2a0c14 60%, #14050a);
-}
-.login .card > .login-head h1 { flex-direction: column; gap: 1.25rem; font-size: 2rem; color: var(--gold-light); }
-.login .card > .login-head h1 img { width: 190px; height: 190px; border-radius: 50%; filter: drop-shadow(0 0 18px rgba(240, 221, 162, .35)); }
-.login .card > .login-head h1 .brand-word { color: var(--gold-light); letter-spacing: .38em; }
-.login .card > .login-head .lang { position: absolute; top: 1.25rem; left: 1.5rem; }
-.login .card > .login-head .lang button { background: transparent; color: #cfaab4; border-color: rgba(235, 215, 156, .4); }
-.login .card > .login-head .lang button[aria-pressed="true"] { color: var(--gold-light); border-color: var(--gold-light); background: rgba(235, 215, 156, .1); }
-.login .card > h2 { margin-top: 3rem; margin-bottom: .5rem; }
-.login .card > label { margin-bottom: .9rem; }
-.login .card > button.primary { margin-bottom: 3rem; }
+/* login: brand artwork on the left (shown as supplied), form on the right */
+.login { min-height: 100vh; display: flex; padding: 0; background: #fff; place-items: initial; }
+.login-art { flex: 1.15; min-height: 100vh; background: #1a0710 url("/login-art.jpg") center 42% / cover no-repeat; }
+.login-form { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: center; padding: 3rem clamp(2rem, 7vw, 6.5rem); gap: .25rem; }
+.login-form .lang { position: absolute; top: 1.5rem; right: 1.75rem; }
+.login-form h2 { margin: 0 0 .25rem; font-size: 2.1rem; font-weight: 600; color: var(--burgundy); }
+.login-form h2::after { content: ""; display: block; width: 3rem; height: 2px; margin-top: .7rem; background: var(--gold); }
+.login-form label { display: grid; gap: .4rem; margin-top: 1.1rem; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.login-form input { padding: .85rem 1rem; font-size: 1.05rem; letter-spacing: 0; text-transform: none; border: 1px solid var(--burgundy); border-radius: 3px; }
+.login-form input:focus { border-color: var(--gold); }
+.login-form button.primary { margin-top: 1.6rem; padding: 1rem 1.25rem; font-size: .9rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 760px) {
-  .login .card { grid-template-columns: 1fr; width: min(30rem, 100%); }
-  .login .card > * { grid-column: 1; margin-left: 1.75rem; margin-right: 1.75rem; }
-  .login .card > .login-head { grid-row: auto; margin: 0; padding: 2rem 1rem 1.5rem; }
-  .login .card > .login-head h1 img { width: 110px; height: 110px; }
-  .login .card > h2 { margin-top: 1.5rem; }
-  .login .card > button.primary { margin-bottom: 1.75rem; }
+  .login { flex-direction: column; }
+  .login-art { flex: none; min-height: 0; height: 42vh; background-position: center 38%; }
+  .login-form { padding: 2.5rem 1.75rem; }
 }
