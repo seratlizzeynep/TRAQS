@@ -57,7 +57,7 @@ export default function TopBar({ projects: given }) {
 
   return (
     <header className="topbar" role="banner">
-      <Link to="/projects" className="brand"><Logo size={36} /><span className="brand-word">{t("app.name")}</span></Link>
+      <Link to="/projects" className="brand"><Logo size={44} /><span className="brand-word">{t("app.name")}</span></Link>
 
       <label className="project-switch pill">
         <span aria-hidden="true">{t("topbar.projectLabel")}</span>

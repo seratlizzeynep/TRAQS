@@ -34,6 +34,7 @@ export default {
   "nav.analysis": "Analiz",
   "nav.admin": "Yönetim",
   "nav.label": "Proje gezinmesi",
+  "nav.workspace": "Çalışma alanı",
   "modules.title": "Modüller ve nesneler",
   "modules.empty": "Henüz modül yok.",
   "modules.add": "Modül ekle",
