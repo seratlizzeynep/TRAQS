@@ -74,7 +74,7 @@ export default function Administration() {
 
   return (
     <section>
-      <h1 className="screen-title">S13 · {t("admin.title")}</h1>
+      <h1 className="screen-title">{t("admin.title")}</h1>
       {message && (
         <p role={message.kind === "error" ? "alert" : "status"} className={message.kind === "error" ? "error" : "muted"}>
           {t(message.key)}
