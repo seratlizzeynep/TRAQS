@@ -34,6 +34,7 @@ export default {
   "nav.analysis": "Analysis",
   "nav.admin": "Administration",
   "nav.label": "Project navigation",
+  "nav.workspace": "Workspace",
   "modules.title": "Modules and objects",
   "modules.empty": "No modules yet.",
   "modules.add": "Add module",

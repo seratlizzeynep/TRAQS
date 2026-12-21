@@ -11,6 +11,7 @@ export default function LeftNav({ projectId }) {
   const items = navFor(roleIn(user, projectId));
   return (
     <nav className="leftnav" aria-label={t("nav.label")}>
+      <div className="leftnav-label" aria-hidden="true">{t("nav.workspace")}</div>
       <ul>
         {items.map((i) => (
           <li key={i.key}>
