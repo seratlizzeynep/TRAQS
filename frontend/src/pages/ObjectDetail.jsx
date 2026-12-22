@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { get } from "../api.js";
 import { ValueDisplay } from "../attributes/inputs.jsx";
+import { attrName } from "../attributes/labels.js";
 import { useAttributes } from "../attributes/useAttributes.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
@@ -50,7 +51,7 @@ export default function ObjectDetail() {
           <div className="card">
             <div className="label">{t("detail.attributes")}</div>
             {definitions.length === 0 ? <span className="muted">{t("detail.noAttributes")}</span> : definitions.map((d) => (
-              <div key={d.id}>{d.name}: <ValueDisplay def={d} types={types} value={obj.attributes?.[d.key]} /></div>
+              <div key={d.id}>{attrName(d, t)}: <ValueDisplay def={d} types={types} value={obj.attributes?.[d.key]} /></div>
             ))}
           </div>
           <ValidationCard key={obj.id} obj={obj} projectId={projectId} userId={user?.id} canWrite={can(roleIn(user, projectId), "write")} canReview={can(roleIn(user, projectId), "review")}

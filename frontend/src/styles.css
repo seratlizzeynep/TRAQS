@@ -318,3 +318,57 @@ table.grid { border: 1px solid var(--border); border-radius: 3px; box-shadow: 0 
 .topbar .lang button[aria-pressed="true"] { background: rgba(235, 215, 156, .18); color: var(--gold-light); border-color: var(--gold-light); }
 .topbar .lang button:hover:not(:disabled):not([aria-pressed="true"]) { background: rgba(255, 255, 255, .12); }
 .topbar .user-menu > button { color: var(--gold-light); }
+
+/* ---------- richer burgundy/gold treatment for tables, cards, controls ---------- */
+input[type="checkbox"], input[type="radio"] { accent-color: var(--burgundy); }
+select option:checked, select option:hover { background: var(--burgundy) linear-gradient(0deg, var(--burgundy), var(--burgundy)); color: #fff; }
+::selection { background: rgba(184, 151, 90, .35); }
+
+/* badges: one family of burgundy / antique-gold / sage tints */
+.badge { border: 1px solid transparent; }
+.badge.red { background: #f3dde0; color: #7d1f31; border-color: #e6bcc4; }
+.badge.yellow { background: #f6ecd0; color: #7a5712; border-color: #e6d49c; }
+.badge.green { background: #e1e9d9; color: #3d5a33; border-color: #c4d3b8; }
+.badge.gray { background: #efe8e1; color: #6e6259; border-color: var(--border); }
+.badge.purple { background: var(--burgundy); color: var(--gold-light); border-color: var(--burgundy); }
+.mock-note { background: #f6ecd0; color: #7a5712; border: 1px solid #e6d49c; }
+
+/* tables: dark burgundy header with gold text, warm row hover */
+table.grid thead th, table.grid thead td { background: var(--nav-bg); color: var(--gold-light); border-bottom: 2px solid var(--gold); }
+table.grid tbody tr:hover td { background: var(--tint); }
+table.grid tbody td:first-child { color: var(--burgundy); }
+table.grid tbody tr.empty-row td { color: #8c7e74; }
+
+/* cards: burgundy spine, gold rule under headings */
+.card { border-left: 3px solid var(--burgundy); background: linear-gradient(180deg, #fff, var(--tint)); }
+.card h2, .card > .label { color: var(--burgundy); padding-bottom: .35rem; margin-bottom: .6rem; border-bottom: 1px solid var(--border); }
+.card h2::after { content: ""; display: block; width: 2.2rem; height: 2px; margin-top: .35rem; background: var(--gold); }
+.card strong { color: var(--burgundy); }
+.stats .stat, .stats .stat:nth-child(n) { border-left: 3px solid var(--burgundy); border-top: 2px solid var(--gold); }
+.stat .value { color: var(--burgundy); }
+.bar { background: #eadfce; }
+.bar > span { background: linear-gradient(90deg, var(--burgundy), var(--gold)); }
+.screen-title { color: var(--burgundy); }
+
+/* lifecycle steps and arrows */
+.steps { gap: .5rem; }
+.steps > span > span[aria-hidden="true"] { color: var(--gold); font-weight: 700; }
+
+/* primary buttons keep the gold label; secondary buttons get a burgundy hover */
+button:hover:not(:disabled):not(.primary) { background: var(--tint); border-color: var(--gold); color: var(--burgundy); }
+button.primary:disabled { background: #6a2931; color: #c9b184; opacity: .75; }
+button.danger { color: #7d1f31; border-color: #cfa0a8; }
+button.danger:hover:not(:disabled) { background: #f3dde0; border-color: #7d1f31; }
+
+/* traceability and form details */
+.table-wrap, .tree-wrap { border-radius: 3px; }
+.form-grid h2 { margin-top: 0; }
+.muted { color: #8c7e74; }
+.col-picker { position: relative; display: inline-block; margin: 0 0 .75rem; }
+.col-picker summary { list-style: none; cursor: pointer; padding: .4rem .9rem; border: 1px solid var(--border); border-radius: 3px; background: #fff; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--burgundy); font-weight: 600; }
+.col-picker summary::-webkit-details-marker { display: none; }
+.col-picker summary:hover, .col-picker[open] summary { border-color: var(--gold); background: var(--tint); }
+.col-picker-menu { position: absolute; z-index: 5; top: calc(100% + .25rem); left: 0; min-width: 11rem; display: grid; gap: .1rem; padding: .5rem .6rem; background: #fff; border: 1px solid var(--gold); border-radius: 3px; box-shadow: 0 10px 24px -12px rgba(42, 12, 20, .5); }
+.col-picker-menu label { display: flex; align-items: center; gap: .5rem; padding: .25rem .2rem; font-size: .9rem; cursor: pointer; }
+.col-picker-menu input:disabled + * , .col-picker-menu label:has(input:disabled) { opacity: .6; cursor: default; }
+.cols table.grid td:first-child { white-space: nowrap; }
