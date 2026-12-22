@@ -26,9 +26,7 @@ export default function Login() {
 
   return (
     <main className="login">
-      <div className="login-art" role="img" aria-label={t("app.name")}>
-        <h1 className="sr-only">{t("app.name")}</h1>
-      </div>
+      <h1 className="sr-only">{t("app.name")}</h1>
       <form onSubmit={submit} className="login-form">
         <LanguageSwitch />
         <h2>{t("login.title")}</h2>
