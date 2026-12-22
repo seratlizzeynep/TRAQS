@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { del, get, patch, post, put } from "../api.js";
 import { inputFor, ValueDisplay } from "../attributes/inputs.jsx";
+import { attrName } from "../attributes/labels.js";
 import { useAttributes } from "../attributes/useAttributes.js";
 import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
@@ -136,7 +137,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
           <thead>
             <tr>
               {["col.tree", "col.id", "col.text"].map((k) => <th key={k} scope="col">{t(k)}</th>)}
-              {definitions.map((d) => <th key={`attr-${d.id}`} scope="col">{d.name}</th>)}
+              {definitions.map((d) => <th key={`attr-${d.id}`} scope="col">{attrName(d, t)}</th>)}
               {["col.status", "col.flags"].map((k) => <th key={k} scope="col">{t(k)}</th>)}
               {writable && <th scope="col"><span className="sr-only">{t("admin.actions")}</span></th>}
             </tr>
@@ -195,7 +196,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
                     const { Editor } = inputFor(d, types);
                     return (
                       <td key={d.id}>
-                        <Editor def={d} label={d.name} value={editing.attrs[d.key]} onChange={(raw) => setEditing({ ...editing, attrs: { ...editing.attrs, [d.key]: raw } })} />
+                        <Editor def={d} label={attrName(d, t)} value={editing.attrs[d.key]} onChange={(raw) => setEditing({ ...editing, attrs: { ...editing.attrs, [d.key]: raw } })} />
                       </td>
                     );
                   })}

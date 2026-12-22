@@ -11,9 +11,9 @@ export function ChangeRequest() {
   const { t } = useI18n();
   const steps = ["Draft", "Submitted", "In Review", "Approved", "Implemented", "Closed"];
   const impact = [
-    ["SW-12", "Software req.", "suspect", "red"],
-    ["SW-40", "Software req.", "suspect", "red"],
-    ["TC-012", "Test case", "re-test", "yellow"],
+    ["SW-12", t("cr.s.swReq"), t("cr.s.suspect"), "red"],
+    ["SW-40", t("cr.s.swReq"), t("cr.s.suspect"), "red"],
+    ["TC-012", t("cr.s.testCase"), t("cr.s.retest"), "yellow"],
   ];
   return (
     <section>
@@ -21,12 +21,12 @@ export function ChangeRequest() {
       <div className="cols">
         <div>
           <h1 className="screen-title">
-            <span>{t("cr.title")}</span> <span className="badge purple">In Review</span>
+            <span>{t("cr.title")}</span> <span className="badge purple">{t("cr.step.In Review")}</span>
           </h1>
           <div className="card">
-            <div><strong>{t("cr.titleLabel")}</strong> Add 2 s response limit</div>
-            <div><strong>{t("cr.rationale")}</strong> Safety analysis finding</div>
-            <div><strong>{t("cr.priority")}</strong> High · <strong>{t("cr.affected")}</strong> REQ-0003</div>
+            <div><strong>{t("cr.titleLabel")}</strong> {t("cr.s.title")}</div>
+            <div><strong>{t("cr.rationale")}</strong> {t("cr.s.rationale")}</div>
+            <div><strong>{t("cr.priority")}</strong> {t("cr.s.high")} · <strong>{t("cr.affected")}</strong> REQ-0003</div>
           </div>
           <div className="card">
             <div className="label">{t("cr.lifecycle")}</div>
@@ -34,7 +34,7 @@ export function ChangeRequest() {
               {steps.map((s, i) => (
                 <span key={s}>
                   {i > 0 && <span aria-hidden="true">→ </span>}
-                  <span className={`badge ${s === "In Review" ? "purple" : "gray"}`}>{s}</span>
+                  <span className={`badge ${s === "In Review" ? "purple" : "gray"}`}>{t(`cr.step.${s}`)}</span>
                 </span>
               ))}
             </div>
@@ -64,9 +64,9 @@ export function ChangeRequest() {
 export function AnalysisDashboard() {
   const { t } = useI18n();
   const findings = [
-    ["No test linked", "SR-22", "gap", "red"],
-    ["Forbidden term “etc.”", "REQ-0017", "domain", "yellow"],
-    ["Several requirements in one", "REQ-0021", "quality", "yellow"],
+    [t("an.s.f1"), "SR-22", t("an.s.gap"), "red"],
+    [t("an.s.f2"), "REQ-0017", t("an.s.domain"), "yellow"],
+    [t("an.s.f3"), "REQ-0021", t("an.s.quality"), "yellow"],
   ];
   return (
     <section>
@@ -94,7 +94,7 @@ export function AnalysisDashboard() {
         </table>
         <div className="card">
           <div><strong>{t("an.summary")}</strong> {t("an.draft")}</div>
-          <p>Coverage is high, but three system requirements have no test. Review five suspect links first.</p>
+          <p>{t("an.s.summary")}</p>
           <div className="toolbar">
             <button type="button" className="primary" disabled>{t("common.accept")}</button>
             <button type="button" disabled>{t("common.edit")}</button>

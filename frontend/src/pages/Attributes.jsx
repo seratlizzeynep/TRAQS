@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { del, patch, post, put } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import OptionFields, { initialOptions, summarize, toOptions } from "../attributes/OptionFields.jsx";
+import { attrDesc, attrName } from "../attributes/labels.js";
 import { useAttributes } from "../attributes/useAttributes.js";
 import { useI18n } from "../i18n.jsx";
 import { can, roleIn } from "../permissions.js";
@@ -19,6 +20,22 @@ export default function Attributes() {
   const [message, setMessage] = useState(null); // { kind, text }
   const [form, setForm] = useState({ name: "", description: "", type: "", options: {} });
   const [editing, setEditing] = useState(null); // { id, name, description, options }
+
+  // The reader picks which columns of the table to show; the choice is kept in this browser.
+  const COLS = ["name", "key", "type", "options"];
+  const [shown, setShown] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("traqs.attrCols"));
+      if (Array.isArray(saved)) return COLS.filter((c) => saved.includes(c) || c === "name");
+    } catch { /* storage unavailable */ }
+    return COLS;
+  });
+  const toggleCol = (c) => {
+    const next = COLS.filter((x) => x === "name" || (x === c ? !shown.includes(x) : shown.includes(x)));
+    setShown(next);
+    try { localStorage.setItem("traqs.attrCols", JSON.stringify(next)); } catch { /* storage unavailable */ }
+  };
+  const colCount = shown.length + (writable ? 1 : 0);
 
   const type = types.find((x) => x.type === (form.type || types[0]?.type));
   const fieldsOf = (typeName) => types.find((x) => x.type === typeName)?.option_fields ?? [];
@@ -71,24 +88,36 @@ export default function Attributes() {
       <h1 className="screen-title">{t("attr.title")}</h1>
       {message && <p role="alert" className="error">{message.text}</p>}
 
+      <details className="col-picker">
+        <summary>{t("attr.columns")} ▾</summary>
+        <div className="col-picker-menu" role="group" aria-label={t("attr.columns")}>
+          {COLS.map((c) => (
+            <label key={c}>
+              <input type="checkbox" checked={shown.includes(c)} disabled={c === "name"} onChange={() => toggleCol(c)} />
+              {t(`attr.${c}`)}
+            </label>
+          ))}
+        </div>
+      </details>
+
       <div className="table-wrap">
         <table className="grid">
           <thead>
             <tr>
-              {["attr.name", "attr.key", "attr.type", "attr.options"].map((k) => <th key={k} scope="col">{t(k)}</th>)}
+              {shown.map((c) => <th key={c} scope="col">{t(`attr.${c}`)}</th>)}
               {writable && <th scope="col"><span className="sr-only">{t("admin.actions")}</span></th>}
             </tr>
           </thead>
           <tbody>
-            {definitions.length === 0 && <tr className="empty-row"><td colSpan={writable ? 5 : 4}>{loading ? t("common.loading") : t("attr.empty")}</td></tr>}
+            {definitions.length === 0 && <tr className="empty-row"><td colSpan={colCount}>{loading ? t("common.loading") : t("attr.empty")}</td></tr>}
             {definitions.map((d, i) => {
               const tp = types.find((x) => x.type === d.type);
               return (
                 <tr key={d.id}>
-                  <td><strong>{d.name}</strong>{d.description && <div className="muted">{d.description}</div>}</td>
-                  <td><code>{d.key}</code></td>
-                  <td>{tp ? typeLabel(tp) : d.type}</td>
-                  <td>{summarize(d, tp?.option_fields ?? [], t) || <span className="muted">—</span>}</td>
+                  {shown.includes("name") && <td><strong>{attrName(d, t)}</strong>{d.description && <div className="muted">{attrDesc(d, t)}</div>}</td>}
+                  {shown.includes("key") && <td><code>{d.key}</code></td>}
+                  {shown.includes("type") && <td>{tp ? typeLabel(tp) : d.type}</td>}
+                  {shown.includes("options") && <td>{summarize(d, tp?.option_fields ?? [], t) || <span className="muted">—</span>}</td>}
                   {writable && (
                     <td style={{ whiteSpace: "nowrap" }}>
                       <button key="up" type="button" disabled={i === 0} aria-label={`${t("attr.moveUp")} ${d.name}`} title={t("attr.moveUp")} onClick={() => move(i, -1)}>↑</button>{" "}
