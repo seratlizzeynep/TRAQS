@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { del, get, post, put } from "../api.js";
+import { del, get, post } from "../api.js";
 import { ValueDisplay } from "../attributes/inputs.jsx";
 import { attrName } from "../attributes/labels.js";
 import { useAttributes } from "../attributes/useAttributes.js";
@@ -12,12 +12,12 @@ import Modal from "../components/Modal.jsx";
 import { useColumnResize } from "../components/useColumnResize.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
-import { isPart, REQUIREMENT_LEVELS } from "../nav.js";
+import { isPart, REQUIREMENT_LEVELS, TEST_TYPES } from "../nav.js";
 import { can, roleIn } from "../permissions.js";
 import { StatusBadge } from "../validation.jsx";
 
 const flatten = (rows) => rows.flatMap((m) => m.objects.map((o) => ({ ...o, module: m.name, module_id: m.id })));
-const EMPTY = { heading: "", text: "", module: "", level: "", part: "", target: "" };
+const EMPTY = { heading: "", text: "", level: "", testType: "", target: "" };
 
 // All requirements or test cases of a project, across its modules. These are views on
 // the same objects as the module screen: the "Level" attribute decides where an object appears.
@@ -26,7 +26,7 @@ export default function ItemList({ kind }) {
   const { user } = useAuth();
   const { projectId, level } = useParams();
   const writable = can(roleIn(user, projectId), "write");
-  const { types, definitions, loading } = useAttributes(projectId);
+  const { types, definitions, loading, reload } = useAttributes(projectId);
   const [data, setData] = useState(null); // { modules, items, relations }
   const [error, setError] = useState(false);
   const [adding, setAdding] = useState(null);
@@ -42,6 +42,7 @@ export default function ItemList({ kind }) {
         get(`/projects/${projectId}/relations`),
       ]);
       setData({ modules, items: flatten(objects), relations });
+      window.dispatchEvent(new Event("traqs:items-changed"));
     } catch {
       setError(true);
     }
@@ -51,19 +52,21 @@ export default function ItemList({ kind }) {
   const levelDef = definitions.find((d) => d.key === "level");
   const levelOf = (o) => o.attributes?.level;
   const wanted = kind === "tests" ? ["TC"] : level ? [level] : REQUIREMENT_LEVELS;
-  const rows = (data?.items ?? []).filter((o) => wanted.includes(levelOf(o))).sort((a, b) => a.display_id.localeCompare(b.display_id));
+  const branch = (o) => kind !== "tests" || !level || o.attributes?.test_type === level;
+  const rows = (data?.items ?? []).filter((o) => wanted.includes(levelOf(o)) && branch(o)).sort((a, b) => a.display_id.localeCompare(b.display_id));
   const requirements = (data?.items ?? []).filter((o) => REQUIREMENT_LEVELS.includes(levelOf(o)));
-  const shownDefs = definitions.filter((d) => d.key !== "level");
+  const shownDefs = definitions.filter((d) => d.key !== "level" && d.key !== "test_type");
+  const editDefs = kind === "tests" ? definitions.filter((d) => d.key !== "level") : shownDefs;
   const linkType = kind === "tests" ? "Verifies" : null;
   // the parts a requirement belongs to: the one it sits under, and every part linked as satisfying it
   const partsOf = (req) => (data?.items ?? []).filter((p) => isPart(p) && (p.id === req.parent_id || data.relations[p.id]?.parents.some((r) => r.id === req.id)));
-  const title = t(`items.${kind}`) + (kind === "requirements" && level ? ` · ${level}` : "");
+  const title = t(`items.${kind}`) + (level ? ` · ${kind === "tests" ? t(`testtype.${level}`) : level}` : "");
 
   const columns = [
     ["id", t("col.id")], ["heading", t("modules.objectHeading")],
-    ...(kind === "requirements" ? [["level", levelDef ? attrName(levelDef, t) : t("trace.level")], ["part", t("items.part")]] : []),
+    ...(kind === "requirements" ? [["level", levelDef ? attrName(levelDef, t) : t("trace.level")], ["part", t("items.part")]] : [["testType", t("items.testType")]]),
     ...shownDefs.map((d) => [`attr-${d.id}`, attrName(d, t)]),
-    ["module", t("modules.module")], ["status", t("col.status")],
+    ["status", t("col.status")],
     ["relation", t(`items.relation.${kind}`)],
     ...(writable ? [["actions", t("admin.actions")]] : []),
   ];
@@ -71,17 +74,18 @@ export default function ItemList({ kind }) {
 
   const add = async (e) => {
     e.preventDefault();
-    const moduleId = adding.module;
-    const part = data.items.find((o) => String(o.id) === adding.part);
     const newLevel = kind === "tests" ? "TC" : adding.level;
+    const attributes = { level: newLevel, ...(kind === "tests" && { test_type: adding.testType }) };
     try {
-      const created = await post(`/modules/${moduleId}/objects`, { heading: adding.heading, text: adding.text, attributes: { level: newLevel } });
-      setAdding(null);
-      if (part) {
-        // the link rules need to know that the source is a part
-        if (!part.attributes?.level) await put(`/objects/${part.id}/attributes`, { level: "DI" });
-        await post(`/objects/${part.id}/links`, { target_id: created.id, type: "Satisfies" });
+      // projects get the test type attribute with their first test case; 409: it is already there
+      if (kind === "tests" && !definitions.some((d) => d.key === "test_type")) {
+        await post(`/projects/${projectId}/attributes`, { name: "Test type", key: "test_type", type: "enumeration", options: { values: TEST_TYPES } })
+          .catch((err) => { if (err.status !== 409) throw err; });
+        await reload();
       }
+      // the screen does not ask for a module: new entries are stored in the project's first one
+      const created = await post(`/modules/${data.modules[0].id}/objects`, { heading: adding.heading, text: adding.text, attributes });
+      setAdding(null);
       if (linkType && adding.target) await post(`/objects/${created.id}/links`, { target_id: Number(adding.target), type: linkType });
       setError(false);
     } catch {
@@ -108,7 +112,7 @@ export default function ItemList({ kind }) {
         {writable && (
           <div className="toolbar">
             <button type="button" className="primary" disabled={!data?.modules.length || !levelDef}
-              onClick={() => setAdding({ ...EMPTY, level: level ?? "" })}>
+              onClick={() => setAdding({ ...EMPTY, level: kind === "requirements" ? level ?? "" : "", testType: kind === "tests" ? level ?? "" : "" })}>
               <Icon name="plus" />{t(`items.add.${kind}`)}
             </button>
             <ImportExport />
@@ -135,6 +139,7 @@ export default function ItemList({ kind }) {
               <tr key={o.id}>
                 <td className="id"><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link></td>
                 <td>{o.heading}</td>
+                {kind === "tests" && <td>{o.attributes?.test_type ? t(`testtype.${o.attributes.test_type}`) : <span className="muted">—</span>}</td>}
                 {kind === "requirements" && (
                   <>
                     <td><span className="badge purple">{levelOf(o)}</span></td>
@@ -142,7 +147,6 @@ export default function ItemList({ kind }) {
                   </>
                 )}
                 {shownDefs.map((d) => <td key={d.id}><ValueDisplay def={d} types={types} value={o.attributes?.[d.key]} /></td>)}
-                <td>{o.module}</td>
                 <td><StatusBadge obj={o} /></td>
                 <td>{relation(o)}</td>
                 {writable && (
@@ -165,38 +169,31 @@ export default function ItemList({ kind }) {
               <label><span>{t("modules.objectText")}</span><textarea rows={5} value={adding.text} onChange={(e) => setAdding({ ...adding, text: e.target.value })} /></label>
             </div>
             <div className="form-col">
-              <label>
-                <span>{t("modules.module")}</span>
-                <select value={adding.module} required onChange={(e) => setAdding({ ...adding, module: e.target.value, part: "" })}>
-                  <option value="">{t("modules.choose")}</option>
-                  {data.modules.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-                </select>
-              </label>
               {kind === "requirements" ? (
+                <label>
+                  <span>{t("modules.reqLevel")}</span>
+                  <select value={adding.level} required onChange={(e) => setAdding({ ...adding, level: e.target.value })}>
+                    <option value="">{t("modules.choose")}</option>
+                    {REQUIREMENT_LEVELS.map((v) => <option key={v} value={v}>{t(`modules.level.${v}`)}</option>)}
+                  </select>
+                </label>
+              ) : (
                 <>
                   <label>
-                    <span>{t("modules.object")}</span>
-                    <select value={adding.part} disabled={!adding.module} onChange={(e) => setAdding({ ...adding, part: e.target.value })}>
-                      <option value="">{adding.module ? t("modules.noObject") : t("modules.moduleFirst")}</option>
-                      {data.items.filter((o) => isPart(o) && String(o.module_id) === adding.module).map((o) => <option key={o.id} value={o.id}>{o.display_id} {o.heading}</option>)}
+                    <span>{t("items.testType")}</span>
+                    <select value={adding.testType} required onChange={(e) => setAdding({ ...adding, testType: e.target.value })}>
+                      <option value="">{t("modules.choose")}</option>
+                      {TEST_TYPES.map((v) => <option key={v} value={v}>{t(`testtype.${v}`)}</option>)}
                     </select>
                   </label>
                   <label>
-                    <span>{t("modules.reqLevel")}</span>
-                    <select value={adding.level} required onChange={(e) => setAdding({ ...adding, level: e.target.value })}>
+                    <span>{t(`items.target.${kind}`)}</span>
+                    <select value={adding.target} onChange={(e) => setAdding({ ...adding, target: e.target.value })}>
                       <option value="">{t("modules.choose")}</option>
-                      {REQUIREMENT_LEVELS.map((v) => <option key={v} value={v}>{t(`modules.level.${v}`)}</option>)}
+                      {requirements.map((r) => <option key={r.id} value={r.id}>{r.display_id} {r.heading}</option>)}
                     </select>
                   </label>
                 </>
-              ) : (
-                <label>
-                  <span>{t(`items.target.${kind}`)}</span>
-                  <select value={adding.target} onChange={(e) => setAdding({ ...adding, target: e.target.value })}>
-                    <option value="">{t("modules.choose")}</option>
-                    {requirements.map((r) => <option key={r.id} value={r.id}>{r.display_id} {r.heading}</option>)}
-                  </select>
-                </label>
               )}
             </div>
             <div className="modal-actions">
@@ -207,7 +204,7 @@ export default function ItemList({ kind }) {
         </Modal>
       )}
       {editing && (
-        <EditObjectModal node={editing} definitions={definitions} types={types} onError={fail}
+        <EditObjectModal node={editing} definitions={editDefs} types={types} onError={fail}
           onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />
       )}
       {confirmDialog}

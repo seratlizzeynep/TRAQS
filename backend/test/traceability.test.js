@@ -221,3 +221,10 @@ test("the ID prefix tells parts and test cases from requirements, with one numbe
   const ids = [(await obj("DI", "part")).display_id, (await obj("SR", "req")).display_id, (await obj("TC", "case")).display_id];
   assert.deepEqual(ids, ["NSN-0001", "REQ-0002", "TC-0003"]);
 }));
+
+test("kinds lists only the levels that are in use", withApp(async (c, p, { obj }) => {
+  await obj("SR", "a");
+  const gone = await obj("UR", "b");
+  await c.del(`/objects/${gone.id}`);
+  assert.deepEqual((await c.get(`/projects/${p.id}/kinds`)).body, { level: ["SR"], test_type: [] });
+}));

@@ -547,9 +547,7 @@ table.module-table { width: 100%; }
 .grid td.tree button.twisty { display: inline-block; }
 .module-table td.tree { min-width: 11rem; }
 .module-table th, .module-table td { padding-left: .5rem; padding-right: .5rem; }
-.grid td button.add-req { padding: .1rem .5rem; font-size: .72rem; }
 .req-list { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
-.linked-req { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .module-cards .card { min-height: 8rem; }
 .module-cards .card:hover { transform: none; }
 
@@ -565,3 +563,8 @@ table.grid td.actions > button { margin: .1rem .2rem .1rem 0; }
 @media (max-width: 1100px) {
   table.grid thead th, table.grid tbody td, table.module-table td { padding-left: .35rem; padding-right: .35rem; }
 }
+
+/* assigning several requirements to a part */
+.req-picker { display: grid; gap: .6rem; justify-items: start; margin-top: .75rem; }
+.req-picker fieldset { justify-self: stretch; display: grid; gap: .4rem; max-height: 16rem; overflow-y: auto; margin: 0; padding: .6rem .8rem; border: 1px solid var(--border); border-radius: 6px; }
+.req-picker legend { padding: 0 .3rem; font-weight: 600; color: var(--burgundy); }

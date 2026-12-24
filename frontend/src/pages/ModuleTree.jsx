@@ -71,10 +71,8 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
   const [collapsed, setCollapsed] = useState(new Set());
   const [form, setForm] = useState({ heading: "", text: "" });
   const hasDesignLevel = !!definitions.find((d) => d.key === "level")?.options?.values?.includes("DI");
-  const shownDefs = definitions.filter((d) => d.key !== "level"); // every object here is a part
+  const shownDefs = definitions.filter((d) => d.key !== "level" && d.key !== "test_type"); // every object here is a part
   const [adding, setAdding] = useState(false);
-  const [linking, setLinking] = useState(null); // id of the object whose requirements are being linked
-  const [target, setTarget] = useState("");
   const [editing, setEditing] = useState(null); // the object being edited
   const [dragId, setDragId] = useState(null);
   const [hover, setHover] = useState(null); // { id, zone }
@@ -83,7 +81,6 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
   const rows = visibleRows(filterTree(parts, q), collapsed);
   // a requirement belongs to an object when the object is linked as satisfying it (or it sits under it)
   const requirementsOf = (part) => requirements.filter((r) => r.parent_id === part.id || relations[part.id]?.parents.some((p) => p.id === r.id));
-  const linkedPart = flatten(tree).find((n) => n.id === linking);
   const attrCols = shownDefs.map((d) => `attr-${d.id}`);
   const cols = useColumnResize("objects", ["col.tree", "col.id", "col.text", ...attrCols, "col.reqs", "col.status", "col.flags", ...(writable ? ["actions"] : [])]);
   const head = (id, label) => <th key={id} {...cols.th(id, label)}>{label}{cols.handle(id, label)}</th>;
@@ -105,30 +102,6 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
     onChanged();
   };
   const toRoot = (id) => post(`/objects/${id}/move`, { parent_id: null, position: null });
-  const link = async (e) => {
-    e.preventDefault();
-    const part = linkedPart;
-    try {
-      // the link rules need to know that the source is a part
-      if (!part.attributes?.level && hasDesignLevel) await put(`/objects/${part.id}/attributes`, { level: "DI" });
-      await post(`/objects/${part.id}/links`, { target_id: Number(target), type: "Satisfies" });
-    } catch (err) {
-      onError(err);
-    }
-    setTarget("");
-    onChanged();
-  };
-  const unlink = async (req) => {
-    try {
-      const links = (await get(`/objects/${linkedPart.id}/links`)) ?? [];
-      const found = links.find((l) => l.type === "Satisfies" && l.source_id === linkedPart.id && l.target_id === req.id);
-      if (found) await del(`/links/${found.id}`);
-      if (req.parent_id === linkedPart.id) await toRoot(req.id);
-    } catch (err) {
-      onError(err);
-    }
-    onChanged();
-  };
   const endDrag = () => { setDragId(null); setHover(null); };
   const onDrop = async (e, targetId) => {
     e.preventDefault();
@@ -216,9 +189,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
                   <td>
                     <span className="req-list">
                       {requirementsOf(node).map((r) => <Link key={r.id} className="badge purple" to={`/projects/${module.project_id}/objects/${r.id}`} title={r.heading}>{r.display_id}</Link>)}
-                      {writable && (
-                        <button type="button" className="add-req" aria-haspopup="dialog" aria-label={`${t("modules.linkReq")}: ${node.display_id}`} onClick={() => { setTarget(""); setLinking(node.id); }}><Icon name="plus" size={12} />{t("modules.link")}</button>
-                      )}
+                      {requirementsOf(node).length === 0 && <span className="muted">—</span>}
                     </span>
                   </td>
                   <td><StatusBadge obj={node} /></td>
@@ -243,30 +214,6 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
             <div className="modal-actions">
               <button type="button" onClick={() => setAdding(false)}>{t("common.cancel")}</button>
               <button className="primary" type="submit">{t("modules.addObject")}</button>
-            </div>
-          </form>
-        </Modal>
-      )}
-      {linkedPart && (
-        <Modal title={`${t("items.requirements")} · ${linkedPart.heading}`} onClose={() => setLinking(null)}>
-          <form onSubmit={link} className="form-grid">
-            {requirementsOf(linkedPart).map((r) => (
-              <div key={r.id} className="linked-req">
-                <span><code>{r.display_id}</code> {r.heading}</span>
-                <button type="button" className="danger" aria-label={`${t("modules.unlink")} ${r.display_id}`} onClick={() => unlink(r)}>{t("modules.unlink")}</button>
-              </div>
-            ))}
-            {requirements.length === 0 && <p className="muted">{t("modules.noReqs")}</p>}
-            <label>
-              <span>{t("modules.existingReq")}</span>
-              <select value={target} required onChange={(e) => setTarget(e.target.value)}>
-                <option value="">{t("modules.choose")}</option>
-                {requirements.filter((r) => !requirementsOf(linkedPart).includes(r)).map((r) => <option key={r.id} value={r.id}>{r.display_id} {r.heading}</option>)}
-              </select>
-            </label>
-            <div className="modal-actions">
-              <button type="button" onClick={() => setLinking(null)}>{t("trace.close")}</button>
-              <button className="primary" type="submit">{t("modules.link")}</button>
             </div>
           </form>
         </Modal>

@@ -60,7 +60,7 @@ export default function ObjectDetail() {
           <Panel id="attributes" title={t("detail.attributes")}>
             {definitions.length === 0 ? <span className="muted">{t("detail.noAttributes")}</span> : (
               <div className="attr-tiles">
-                {definitions.map((d) => (
+                {definitions.filter((d) => d.key !== "test_type" || obj.attributes?.level === "TC").map((d) => (
                   <div key={d.id} className="attr-tile">{attrName(d, t)}: <b><ValueDisplay def={d} types={types} value={obj.attributes?.[d.key]} /></b></div>
                 ))}
               </div>

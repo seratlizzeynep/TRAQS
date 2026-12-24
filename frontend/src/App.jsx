@@ -44,6 +44,7 @@ export default function App() {
           <Route path="requirements" element={<ItemList key="requirements" kind="requirements" />} />
           <Route path="requirements/:level" element={<ItemList key="requirements" kind="requirements" />} />
           <Route path="tests" element={<ItemList key="tests" kind="tests" />} />
+          <Route path="tests/:level" element={<ItemList key="tests" kind="tests" />} />
           <Route path="changes" element={<ChangeRequest />} />
           <Route path="analysis" element={<AnalysisDashboard />} />
           <Route path="traceability" element={<Traceability />} />
