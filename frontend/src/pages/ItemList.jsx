@@ -65,9 +65,8 @@ export default function ItemList({ kind }) {
   const linkType = kind === "tests" ? "Verifies" : null;
   // the parts a requirement belongs to: the one it sits under, and every part linked as satisfying it
   const partsOf = (req) => (data?.items ?? []).filter((p) => isPart(p) && (p.id === req.parent_id || data.relations[p.id]?.parents.some((r) => r.id === req.id)));
-  // a requirement branch is named by its level alone, e.g. "User requirements (UR)"
-  const title = kind === "requirements" && REQUIREMENT_LEVELS.includes(level) ? t(`items.title.${level}`)
-    : t(`items.${kind}`) + (level ? ` · ${kind === "tests" ? t(`testtype.${level}`) : level}` : "");
+  // a branch is named by its level or test type alone, e.g. "User Requirements (UR)"
+  const title = level ? t(`items.title.${level}`, level) : t(`items.${kind}`);
 
   const columns = [
     ["id", t("col.id")], ["heading", t("modules.objectHeading")],
