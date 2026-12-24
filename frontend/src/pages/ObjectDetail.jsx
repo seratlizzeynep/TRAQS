@@ -44,29 +44,25 @@ export default function ObjectDetail() {
 
   return (
     <section>
+      <Link to={`/projects/${projectId}/modules`} className="back-link">← {t("nav.modules")}</Link>
       <h1 className="screen-title">
         <span>{obj.display_id}</span>
-        {part && obj.heading && <span className="title-name">{obj.heading}</span>}
+        {obj.heading && <span className="title-name">{obj.heading}</span>}
         {!part && <StatusBadge obj={obj} />}
-        <Link to={`/projects/${projectId}/modules`} className="back-link">← {t("nav.modules")}</Link>
       </h1>
       <div className="board">
         <div className="board-col">
-          {!part && (
+          {!part && obj.text && (
             <Panel id="text" title={t("detail.text")}>
-              {obj.heading && <strong className="object-heading">{obj.heading}</strong>}
-              {obj.text && <div>{obj.text}</div>}
+              <div>{obj.text}</div>
             </Panel>
           )}
           <LinksCard key={obj.id} obj={obj} projectId={projectId} writable={can(roleIn(user, projectId), "write")} />
           <ImpactCard key={`impact-${obj.id}`} objectId={obj.id} />
-          {!part && <CommentsCard key={`comments-${obj.id}`} objectId={obj.id} writable={can(roleIn(user, projectId), "write")} />}
         </div>
-        {part ? (
-          <div className="board-col">
-            <CommentsCard key={`comments-${obj.id}`} objectId={obj.id} writable={can(roleIn(user, projectId), "write")} />
-          </div>
-        ) : <div className="board-col">
+        <div className="board-col">
+          <CommentsCard key={`comments-${obj.id}`} objectId={obj.id} writable={can(roleIn(user, projectId), "write")} />
+          {!part && <>
           <Panel id="attributes" title={t("detail.attributes")}>
             {definitions.length === 0 ? <span className="muted">{t("detail.noAttributes")}</span> : (
               <div className="attr-tiles">
@@ -91,7 +87,8 @@ export default function ObjectDetail() {
               <button type="button" {...off}>{t("common.reject")}</button>
             </div>
           </Panel>
-        </div>}
+          </>}
+        </div>
       </div>
     </section>
   );

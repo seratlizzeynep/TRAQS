@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { del, get, post } from "../api.js";
 import { ValueDisplay } from "../attributes/inputs.jsx";
 import { attrName } from "../attributes/labels.js";
@@ -26,6 +26,8 @@ export default function ItemList({ kind }) {
   const { t } = useI18n();
   const { user } = useAuth();
   const { projectId, level } = useParams();
+  const [params] = useSearchParams();
+  const query = (params.get("q") ?? "").toLocaleLowerCase(); // typed in the top bar
   const writable = can(roleIn(user, projectId), "write");
   const { types, definitions, loading } = useAttributes(projectId);
   const filters = useFilters(`items-${kind}`);
@@ -91,7 +93,7 @@ export default function ItemList({ kind }) {
     const d = shownDefs.find((x) => `attr-${x.id}` === column);
     return d ? attrText(o, d) : "";
   };
-  const rows = all.filter((o) => filters.passes((column) => textOf(o, column)));
+  const rows = all.filter((o) => `${o.display_id} ${o.heading} ${o.text}`.toLocaleLowerCase().includes(query) && filters.passes((column) => textOf(o, column)));
 
   const add = async (e) => {
     e.preventDefault();
