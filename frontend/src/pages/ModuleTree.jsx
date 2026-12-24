@@ -7,7 +7,7 @@ import { useAttributes } from "../attributes/useAttributes.js";
 import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
-import FilterMenu, { useFilters } from "../components/FilterMenu.jsx";
+import ViewMenu, { ClearFilters, ColumnFilter, PersonFilter, useFilters, valuesOf } from "../components/FilterMenu.jsx";
 import { ModulePeople, ProjectPeople } from "../components/PeopleDialogs.jsx";
 import Panel from "../components/Panel.jsx";
 import EditObjectModal from "../components/EditObjectModal.jsx";
@@ -67,7 +67,7 @@ export function zoneOf(clientY, rect) {
   return r < 0.25 ? "before" : r > 0.75 ? "after" : "child";
 }
 
-function ModuleTable({ module, tree, q, writable, onPeople, definitions, types, requirements, relations, onChanged, onError }) {
+function ModuleTable({ module, tree, q, writable, definitions, types, requirements, relations, onChanged, onError }) {
   const [confirm, confirmDialog] = useConfirm();
   const { t } = useI18n();
   const [collapsed, setCollapsed] = useState(new Set());
@@ -81,10 +81,19 @@ function ModuleTable({ module, tree, q, writable, onPeople, definitions, types, 
   const parts = useMemo(() => partsOnly(tree), [tree]);
   const numbers = useMemo(() => outlineNumbers(parts), [parts]);
   const filters = useFilters("objects");
-  const valueIn = (node) => (group) => (group === "status" ? node.validation_status ?? "not_reviewed" : node.attributes?.[group]);
-  const rows = visibleRows(filterTree(parts, q, filters.active ? (n) => filters.passes(valueIn(n)) : null), collapsed);
   // a requirement belongs to an object when the object is linked as satisfying it (or it sits under it)
   const requirementsOf = (part) => requirements.filter((r) => r.parent_id === part.id || relations[part.id]?.parents.some((p) => p.id === r.id));
+  // what a row shows in a column, as text: the column filters choose among these
+  const textOf = (node, column) => {
+    if (column === "col.tree") return node.heading;
+    if (column === "col.id") return node.display_id;
+    if (column === "col.text") return node.text || "—";
+    if (column === "col.status") return t(`status.${(STATUS[node.validation_status] ?? STATUS.not_reviewed)[0]}`);
+    if (column === "col.reqs") { const ids = requirementsOf(node).map((r) => r.display_id); return ids.length ? ids : "—"; }
+    const d = shownDefs.find((x) => `attr-${x.id}` === column);
+    return d ? String(node.attributes?.[d.key] ?? "—") : "—";
+  };
+  const rows = visibleRows(filterTree(parts, q, filters.active ? (n) => filters.passes((column) => textOf(n, column)) : null), collapsed);
   const columns = [
     ["col.tree", t("col.tree")], ["col.id", t("col.id")], ["col.text", t("col.text")],
     ...shownDefs.map((d) => [`attr-${d.id}`, attrName(d, t)]),
@@ -93,11 +102,6 @@ function ModuleTable({ module, tree, q, writable, onPeople, definitions, types, 
   const visible = columns.filter(([id]) => filters.shows(id));
   const ids = [...visible.map(([id]) => id), ...(writable ? ["actions"] : [])];
   const cols = useColumnResize("objects", ids);
-  const groups = [
-    { id: "status", label: t("col.status"), options: Object.entries(STATUS).map(([v, [key]]) => [v, t(`status.${key}`)]) },
-    ...shownDefs.filter((d) => d.options?.values).map((d) => ({ id: d.key, label: attrName(d, t), options: d.options.values.map((v) => [v, v]) })),
-  ];
-
   const toggle = (id) => {
     const next = new Set(collapsed);
     next.has(id) ? next.delete(id) : next.add(id);
@@ -145,18 +149,20 @@ function ModuleTable({ module, tree, q, writable, onPeople, definitions, types, 
         {writable && (
           <button type="button" className="primary" aria-haspopup="dialog" aria-label={t("modules.addObjectBtn")} onClick={openAdd}><Icon name="plus" />{t("modules.addObjectBtn").replace("+ ", "")}</button>
         )}
-        <FilterMenu filters={filters} groups={groups} columns={columns.filter(([id]) => id !== "col.tree")} />
-        {onPeople && (
-          <button type="button" className="toolbar-end" onClick={onPeople}><Icon name="userPlus" />{t("people.add")}</button>
-        )}
+        <ViewMenu filters={filters} columns={columns.filter(([id]) => id !== "col.tree")} />
         {module.assignees?.length > 0 && <span className="muted">{t("modules.assignees")}: {module.assignees.map((a) => a.username).join(", ")}</span>}
+        <ClearFilters filters={filters} />
       </div>
       <div className="table-wrap">
         <table className="grid module-table" {...cols.table}>
           {cols.colgroup}
           <thead>
             <tr>
-              {visible.map(([id, label]) => <th key={id} {...cols.th(id, label)}>{label}{cols.handle(id, label)}</th>)}
+              {visible.map(([id, label]) => <th key={id} {...cols.th(id, label)}>
+                {label}
+                {id !== "col.flags" && <ColumnFilter filters={filters} id={id} label={label} values={valuesOf(flatten(parts), (n) => textOf(n, id))} />}
+                {cols.handle(id, label)}
+              </th>)}
               {writable && <th {...cols.th("actions", t("admin.actions"))}><span className="sr-only">{t("admin.actions")}</span></th>}
             </tr>
           </thead>
@@ -298,7 +304,7 @@ export default function ModuleTree() {
   };
   const assigneeNames = [...new Set((modules ?? []).flatMap((m) => (m.assignees ?? []).map((a) => a.username)))].sort();
   const cards = (modules ?? []).filter((m) =>
-    filters.passes(() => undefined) || (filters.values.person ?? []).some((name) => (m.assignees ?? []).some((a) => a.username === name)));
+    filters.passes(() => (m.assignees ?? []).map((a) => a.username)));
   const opened = modules?.find((m) => String(m.id) === moduleId);
   // a search from the top bar looks into every module
   const shown = moduleId ? (opened ? [opened] : []) : q ? modules ?? [] : null;
@@ -317,7 +323,7 @@ export default function ModuleTree() {
       {!moduleId && (
         <div className="toolbar">
           {writable && <button type="button" className="primary" aria-haspopup="dialog" onClick={() => setAdding(true)}><Icon name="plus" />{t("modules.add")}</button>}
-          {!q && <FilterMenu filters={filters} groups={[{ id: "person", label: t("modules.assignees"), options: assigneeNames.map((n) => [n, n]) }]} />}
+          {!q && <PersonFilter filters={filters} names={assigneeNames} />}
         </div>
       )}
       {modules === null ? (
@@ -329,8 +335,7 @@ export default function ModuleTree() {
       ) : shown ? (
         shown.map((m) => (
           <ModuleTable key={m.id} module={{ ...m, project_id: projectId }} tree={trees[m.id] ?? []} q={q} writable={writable}
-            definitions={definitions} types={types} requirements={requirements} relations={relations} onChanged={load} onError={fail}
-            onPeople={manages ? () => setPeopleFor(m) : null} />
+            definitions={definitions} types={types} requirements={requirements} relations={relations} onChanged={load} onError={fail} />
         ))
       ) : (
         <ul className="cards project-cards module-cards">

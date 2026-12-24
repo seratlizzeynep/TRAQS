@@ -664,3 +664,22 @@ table.attr-table:not([style]) th:nth-child(4) { width: 22%; }
 .assigned-list li { padding: .55rem 0; border-bottom: 1px solid var(--border); }
 .assign-tile .assign-open strong, .assign-tile .assign-open span { color: inherit; }
 .assigned-body { padding: 1rem 1.25rem 1.25rem; }
+
+/* view filter, clear-all and the filter in each column header */
+.view-filter { display: inline-flex; align-items: stretch; gap: .2rem; }
+.filter-reset { padding: 0 .55rem; font-size: 1.1rem; line-height: 1; background: #fff; border: 1px solid var(--border); border-radius: 3px; color: var(--burgundy); }
+.clear-filters { display: inline-flex; align-items: center; gap: .4rem; margin-left: auto; }
+.th-filter { display: inline-flex; align-items: center; gap: .1rem; margin-left: .25rem; vertical-align: middle; }
+.th-filter button { display: inline-grid; place-items: center; min-width: 0; padding: .1rem .2rem; background: transparent; border: 0; border-radius: 3px; color: var(--gold-light); opacity: .7; }
+.th-filter button:hover:not(:disabled):not(.primary) { opacity: 1; background: rgba(255, 255, 255, .14); }
+.th-filter button.on { opacity: 1; background: var(--gold-light); color: var(--burgundy); }
+.th-filter .filter-reset { opacity: 1; font-size: 1rem; color: var(--gold-light); }
+.col-picker-menu.column-menu { position: fixed; z-index: 60; width: 15rem; max-height: min(20rem, 55vh); align-content: start; gap: .1rem; text-transform: none; letter-spacing: 0; color: var(--text); }
+.column-menu input[type="search"] { width: 100%; box-sizing: border-box; margin-bottom: .3rem; padding: .35rem .5rem; }
+/* a part's requirements and tests: the plus sits in the corner of its card; the list window is roomy */
+.assign-tile { position: relative; grid-template-rows: 1fr; }
+.assign-tile .assign-open { grid-row: 1; padding-top: 2.4rem; }
+.assign-tile .assign-plus { position: absolute; z-index: 1; top: .5rem; right: .5rem; background: var(--gold-light); }
+.modal.wide:has(.assigned-body) { width: min(56rem, 100%); min-height: min(30rem, calc(100vh - 2rem)); }
+.modal:has(.assigned-body) { position: relative; }
+.modal:has(.assigned-body) > h2 { padding-right: 3.5rem; }
