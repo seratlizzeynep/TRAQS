@@ -1,9 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { get, post } from "../api.js";
+import { del, get, patch, post } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import { can, roleIn } from "../permissions.js";
+
+const Icon = ({ d }) => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
 
 // S2: project list with role badges.
 export default function Projects() {
@@ -12,15 +18,40 @@ export default function Projects() {
   const [projects, setProjects] = useState(null);
   const [name, setName] = useState("");
   const [error, setError] = useState(false);
+  const [editing, setEditing] = useState(null); // { id, name, description }
 
   const load = () => get("/projects").then(setProjects).catch(() => setError(true));
   useEffect(() => { load(); }, []);
+
+  // Save a change, then refresh this list and the top bar's project picker.
+  const run = async (request) => {
+    setError(false);
+    try {
+      await request();
+      setEditing(null);
+      window.dispatchEvent(new Event("traqs:projects-changed"));
+      load();
+    } catch {
+      setError(true);
+    }
+  };
+
+  const save = (e) => {
+    e.preventDefault();
+    const { id, name, description } = editing;
+    run(() => patch(`/projects/${id}`, { name, description }));
+  };
+
+  const remove = (p) => {
+    if (window.confirm(`${p.name}\n\n${t("projects.confirmDelete")}`)) run(() => del(`/projects/${p.id}`));
+  };
 
   const create = async (e) => {
     e.preventDefault();
     try {
       await post("/projects", { name });
       setName("");
+      window.dispatchEvent(new Event("traqs:projects-changed"));
       load();
     } catch {
       setError(true);
@@ -53,9 +84,38 @@ export default function Projects() {
             <li key={p.id} className="card">
               <div className="project-head">
                 <span className="project-mark" aria-hidden="true">{p.name.charAt(0).toLocaleUpperCase()}</span>
-                <Link className="project-name" to={`/projects/${p.id}/modules`}>{p.name}</Link>
+                {editing?.id === p.id ? (
+                  <span className="project-name">{p.name}</span>
+                ) : (
+                  <Link className="project-name" to={`/projects/${p.id}/modules`}>{p.name}</Link>
+                )}
+                {can(roleIn(user, p.id), "manage") && (
+                  <div className="project-actions">
+                    <button type="button" title={t("common.edit")} aria-label={`${t("common.edit")}: ${p.name}`}
+                      onClick={() => setEditing({ id: p.id, name: p.name, description: p.description ?? "" })}>
+                      <Icon d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
+                    </button>
+                    <button type="button" title={t("common.delete")} aria-label={`${t("common.delete")}: ${p.name}`}
+                      onClick={() => remove(p)}>
+                      <Icon d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
+                    </button>
+                  </div>
+                )}
               </div>
-              <p>{p.description}</p>
+              {editing?.id === p.id ? (
+                <form className="project-edit" onSubmit={save} onKeyDown={(e) => e.key === "Escape" && setEditing(null)}>
+                  <input aria-label={t("projects.name")} value={editing.name} maxLength={200} required autoFocus
+                    onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
+                  <input aria-label={t("projects.description")} placeholder={t("projects.description")} value={editing.description}
+                    onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
+                  <div>
+                    <button className="primary" type="submit">{t("common.save")}</button>
+                    <button type="button" onClick={() => setEditing(null)}>{t("common.cancel")}</button>
+                  </div>
+                </form>
+              ) : (
+                <p>{p.description}</p>
+              )}
               <span className="badge">{t(`role.${roleIn(user, p.id)}`)}</span>
             </li>
           ))}

@@ -44,7 +44,10 @@ export default function TopBar({ projects: given }) {
 
   useEffect(() => {
     if (given) return;
-    get("/projects").then(setProjects).catch(() => setProjects([]));
+    const load = () => get("/projects").then(setProjects).catch(() => setProjects([]));
+    load();
+    window.addEventListener("traqs:projects-changed", load);
+    return () => window.removeEventListener("traqs:projects-changed", load);
   }, [given, projectId]); // reload when another project is opened, so new projects show up
 
   const role = roleIn(user, projectId);
