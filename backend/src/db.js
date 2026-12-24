@@ -134,6 +134,13 @@ function migrate(db) {
   if (!has("projects", "next_seq")) db.exec("ALTER TABLE projects ADD COLUMN next_seq INTEGER NOT NULL DEFAULT 1");
   // set: the member has this custom role; `role` then is 'viewer', what remains if it is deleted
   if (!has("memberships", "custom_role_id")) db.exec("ALTER TABLE memberships ADD COLUMN custom_role_id INTEGER REFERENCES roles(id) ON DELETE SET NULL");
+  // builtin: this row changes one of the four built-in roles in its project (name '@<role>' = keeps its own name)
+  if (!has("roles", "builtin")) db.exec("ALTER TABLE roles ADD COLUMN builtin TEXT");
+  if (!has("roles", "active")) db.exec("ALTER TABLE roles ADD COLUMN active INTEGER NOT NULL DEFAULT 1");
+  if (!has("roles", "deleted")) db.exec("ALTER TABLE roles ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0");
+  for (const col of ["full_name", "email", "title"]) {
+    if (!has("users", col)) db.exec(`ALTER TABLE users ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
+  }
   if (!has("objects", "display_id")) db.exec("ALTER TABLE objects ADD COLUMN display_id TEXT");
   if (!has("objects", "validation_status")) {
     db.exec(`

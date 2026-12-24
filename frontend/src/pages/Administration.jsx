@@ -12,6 +12,10 @@ const ROLES = ["admin", "author", "reviewer", "viewer"];
 const ACTIONS = ["read", "write", "review", "manage"];
 // A role as one value in the screen: a built-in name, or "c:<id>" for a role of the project.
 const valueOf = (m) => (m.role_id ? `c:${m.role_id}` : m.role);
+const roleValue = (r) => r.key ?? `c:${r.id}`;
+const DEFAULT_ROLES = ROLES.map((key) => ({ key, name: null, permissions: ACTIONS.filter((a) => can(key, a)), active: true }));
+const PROFILE = ["full_name", "email", "title"];
+const profileFields = (u) => Object.fromEntries(PROFILE.map((f) => [f, u?.[f] ?? ""]));
 const roleBody = (value) => (value.startsWith("c:") ? { role_id: Number(value.slice(2)) } : { role: value });
 
 // S13: users, passwords and roles per project.
@@ -28,7 +32,7 @@ export default function Administration({ projectId: given, embedded = false, sec
   const [message, setMessage] = useState(null); // { kind: "ok" | "error", key }
   const [dialog, setDialog] = useState(null); // { type: "create" | "member" | "edit", ...form values }
   const [confirm, confirmDialog] = useConfirm();
-  const [customRoles, setCustomRoles] = useState([]);
+  const [roles, setRoles] = useState(DEFAULT_ROLES);
   const [modules, setModules] = useState([]);
   const [roleFilter, setRoleFilter] = useState(""); // "" = every member
   const [q, setQ] = useState("");
@@ -37,7 +41,7 @@ export default function Administration({ projectId: given, embedded = false, sec
     try {
       if (projectId) setMembers(await get(`/projects/${projectId}/members`));
       if (projectId) setModules((await get(`/projects/${projectId}/modules`).catch(() => [])) ?? []);
-      if (projectId) setCustomRoles((await get(`/projects/${projectId}/roles`).catch(() => [])) ?? []);
+      if (projectId) setRoles((await get(`/projects/${projectId}/roles`).catch(() => null)) ?? DEFAULT_ROLES);
       if (isGlobal) setUsers(await get("/users"));
     } catch {
       setMessage({ kind: "error", key: "common.error" });
@@ -60,10 +64,9 @@ export default function Administration({ projectId: given, embedded = false, sec
 
   if (!can(roleIn(user, projectId), "manage")) return <p role="alert" className="error">{t("common.notFound")}</p>;
 
-  const allRoles = [...ROLES, ...customRoles.map((r) => `c:${r.id}`)];
-  const customOf = (value) => customRoles.find((r) => `c:${r.id}` === value);
-  const labelOf = (value) => (value.startsWith("c:") ? customOf(value)?.name ?? "" : t(`role.${value}`));
-  const permissionsOf = (value) => customOf(value)?.permissions ?? ACTIONS.filter((a) => can(value, a));
+  const roleOf = (value) => roles.find((r) => roleValue(r) === value);
+  const labelOf = (value) => roleOf(value)?.name || (value.startsWith("c:") ? "" : t(`role.${value}`));
+  const assignable = roles.filter((r) => r.active).map(roleValue);
   const memberOf = (uid) => (members ?? []).find((m) => m.user_id === uid);
   const account = (id) => users.find((u) => u.id === id); // only known to a global administrator
   const set = (patch) => setDialog((d) => ({ ...d, ...patch }));
@@ -72,7 +75,8 @@ export default function Administration({ projectId: given, embedded = false, sec
 
   const edit = (uid, username, role) => {
     const assigned = memberOf(uid)?.module_ids ?? [];
-    open({ type: "edit", uid, username, role, was: role, moduleIds: assigned, hadModules: assigned, password: "", unlock: false, locked: !!account(uid)?.locked });
+    const had = { username, ...profileFields(account(uid)) };
+    open({ type: "edit", uid, ...had, had, title_: username, role, was: role, moduleIds: assigned, hadModules: assigned, password: "", unlock: false, locked: !!account(uid)?.locked });
   };
 
   const submit = async (e) => {
@@ -80,24 +84,30 @@ export default function Administration({ projectId: given, embedded = false, sec
     const d = dialog;
     const done = await run(async () => {
       if (d.type === "create") {
-        const created = await post("/users", { username: d.username, password: d.password, is_admin: d.is_admin });
+        const profile = Object.fromEntries(PROFILE.filter((f) => d[f]).map((f) => [f, d[f]]));
+        const created = await post("/users", { username: d.username, password: d.password, is_admin: d.is_admin, ...profile });
         if (d.role && !d.is_admin) await put(`/projects/${projectId}/members/${created.id}`, roleBody(d.role));
       } else if (d.type === "member") {
         for (const uid of d.ids) await put(`/projects/${projectId}/members/${uid}`, roleBody(d.role));
       } else if (d.type === "role") {
-        const body = { name: d.name, permissions: d.permissions };
-        if (d.id) await patch(`/roles/${d.id}`, body);
-        else await post(`/projects/${projectId}/roles`, body);
+        if (!d.ref) await post(`/projects/${projectId}/roles`, { name: d.name, active: d.active });
+        else {
+          // a built-in role keeps its translated name unless it was really renamed
+          const body = { active: d.active, permissions: d.permissions, ...(d.name !== d.had && { name: d.name }) };
+          await patch(`/projects/${projectId}/roles/${d.ref}`, body);
+        }
       } else { // only what was changed is sent
         if (d.role !== d.was) await put(`/projects/${projectId}/members/${d.uid}`, roleBody(d.role));
         if (d.was && String([...d.moduleIds].sort()) !== String([...d.hadModules].sort())) {
           await put(`/projects/${projectId}/members/${d.uid}/modules`, { module_ids: d.moduleIds });
           window.dispatchEvent(new Event("traqs:modules-changed"));
         }
+        const changed = Object.fromEntries(Object.entries(d.had).filter(([f, v]) => d[f] !== v).map(([f]) => [f, d[f]]));
+        if (Object.keys(changed).length) await patch(`/users/${d.uid}`, changed);
         if (d.password) await put(`/users/${d.uid}/password`, { password: d.password });
         else if (d.unlock) await post(`/users/${d.uid}/unlock`); // a new password unlocks too
       }
-    }, dialog.type === "role" ? { 409: "admin.roleExists" } : passwordErrors);
+    }, dialog.type === "role" ? { 409: "admin.roleExists" } : dialog.type === "edit" && !dialog.password ? { 409: "admin.exists", 422: "admin.invalid" } : passwordErrors);
     if (done) setDialog(null);
   };
 
@@ -105,9 +115,9 @@ export default function Administration({ projectId: given, embedded = false, sec
     if (await confirm(m.username, t("admin.confirmRemove"))) await run(() => del(`/projects/${projectId}/members/${m.user_id}`));
   };
   const removeRole = async (r) => {
-    if (await confirm(r.name, t("admin.confirmDeleteRole"))) {
+    if (await confirm(labelOf(roleValue(r)), t("admin.confirmDeleteRole"))) {
       setRoleFilter("");
-      await run(() => del(`/roles/${r.id}`));
+      await run(() => del(`/projects/${projectId}/roles/${r.key ?? r.id}`));
     }
   };
   const deleteUser = async (u) => {
@@ -128,20 +138,28 @@ export default function Administration({ projectId: given, embedded = false, sec
       <span>{label}</span>
       <select value={dialog.role} onChange={(e) => set({ role: e.target.value })}>
         {none && <option value="">{none}</option>}
-        {allRoles.map((r) => <option key={r} value={r}>{labelOf(r)}</option>)}
+        {assignable.map((r) => <option key={r} value={r}>{labelOf(r)}</option>)}
       </select>
     </label>
   );
   const dialogTitle = dialog && (dialog.type === "create" ? t("admin.createUser") : dialog.type === "member" ? t("admin.addMember")
-    : dialog.type === "role" ? t(dialog.id ? "admin.editRole" : "admin.addRole") : `${t("admin.actions")} · ${dialog.username}`);
-  // everyone who does not have the chosen role yet (administrators of the whole system need none)
+    : dialog.type === "role" ? t(dialog.ref ? "admin.editRole" : "admin.addRole") : `${t("admin.actions")} · ${dialog.title_}`);
+  // everyone who does not have the chosen role yet
   const candidates = dialog?.type === "member"
-    ? users.filter((u) => !u.is_admin && (!memberOf(u.id) || valueOf(memberOf(u.id)) !== dialog.role))
+    ? users.filter((u) => !memberOf(u.id) || valueOf(memberOf(u.id)) !== dialog.role)
     : [];
+  const canAdd = assignable.includes(roleFilter);
+  const profileInputs = [["full_name", "text"], ["email", "email"], ["title", "text"]].map(([f, type]) => (
+    <label key={f}><span>{t(f === "title" ? "admin.job" : `admin.${f}`)}</span><input type={type} value={dialog?.[f] ?? ""} maxLength={200} onChange={(e) => set({ [f]: e.target.value })} /></label>
+  ));
 
-  const matches = (name) => name.toLowerCase().includes(q.trim().toLowerCase());
+  const matches = (...names) => names.some((n) => (n ?? "").toLocaleLowerCase().includes(q.trim().toLocaleLowerCase()));
   const count = (role) => (members ?? []).filter((m) => !role || valueOf(m) === role).length;
-  const shownMembers = (members ?? []).filter((m) => (!roleFilter || valueOf(m) === roleFilter) && matches(m.username));
+  const shownMembers = (members ?? []).filter((m) => (!roleFilter || valueOf(m) === roleFilter) && matches(m.username, account(m.user_id)?.full_name));
+  const details = (u, username) => {
+    const line = [u?.full_name && username, u?.title, u?.email].filter(Boolean).join(" · ");
+    return line && <small className="person-modules">{line}</small>;
+  };
   const avatar = (name) => <span className="avatar" aria-hidden="true">{name.slice(0, 2).toLocaleUpperCase()}</span>;
   const search = <input type="search" className="people-search" aria-label={t("admin.search")} placeholder={t("admin.search")} value={q} onChange={(e) => setQ(e.target.value)} />;
   const add = (label, next) => (
@@ -158,20 +176,20 @@ export default function Administration({ projectId: given, embedded = false, sec
           <div className="access-col">
             <div className="admin-head">
               <h2>{t("admin.roles")}</h2>
-              {add(t("admin.addRole"), { type: "role", name: "", permissions: ["read"] })}
+              {add(t("admin.addRole"), { type: "role", name: "", active: true })}
             </div>
             <ul className="role-list" aria-label={t("admin.roles")}>
-              {["", ...allRoles].map((r) => {
-                const custom = r ? customOf(r) : null;
+              {["", ...roles.map(roleValue)].map((r) => {
+                const role = r ? roleOf(r) : null;
                 return (
                   <li key={r}>
                     <button type="button" className="role-pick" aria-pressed={roleFilter === r} onClick={() => setRoleFilter(r)}>
-                      <strong>{r ? labelOf(r) : t("admin.everyone")}</strong>
-                      <span>{count(r)} {t("admin.people")}{r && ` · ${permissionsOf(r).map((a) => t(`perm.${a}`)).join(", ")}`}</span>
+                      <strong>{r ? labelOf(r) : t("admin.everyone")} {role && !role.active && <span className="badge">{t("admin.inactive")}</span>}</strong>
+                      <span>{count(r)} {t("admin.people")}{role && ` · ${role.permissions.map((a) => t(`perm.${a}`)).join(", ")}`}</span>
                     </button>
-                    {custom && rowButtons(custom.name,
-                      () => open({ type: "role", id: custom.id, name: custom.name, permissions: custom.permissions }),
-                      () => removeRole(custom))}
+                    {role && rowButtons(labelOf(r),
+                      () => open({ type: "role", ref: role.key ?? role.id, name: labelOf(r), had: labelOf(r), active: role.active, permissions: role.permissions }),
+                      () => removeRole(role))}
                   </li>
                 );
               })}
@@ -180,17 +198,23 @@ export default function Administration({ projectId: given, embedded = false, sec
           <div className="access-col">
             <div className="admin-head">
               <h2>{t("admin.members")}</h2>
-              {isGlobal && add(t("admin.addMember"), { type: "member", ids: [], q: "", role: roleFilter || "viewer" })}
+              {isGlobal && (
+                <button type="button" className="primary" aria-label={t("admin.addMember")} title={t("admin.addMember")} aria-haspopup="dialog" disabled={!canAdd}
+                  onClick={() => open({ type: "member", ids: [], q: "", role: roleFilter })}><Icon name="plus" /></button>
+              )}
             </div>
+            {isGlobal && !canAdd && <p className="muted">{t("admin.pickRole")}</p>}
             {search}
             {members === null ? <p className="muted">{t("common.loading")}</p> : shownMembers.length === 0 ? <p className="muted">{t("admin.noMembers")}</p> : null}
             <ul className="person-list" aria-label={t("admin.members")}>
               {shownMembers.map((m) => (
                 <li key={m.user_id}>
                   {avatar(m.username)}
-                  <span className="person-name"><strong>{m.username}{m.module_ids?.length > 0 && (
-                    <small className="person-modules">{modules.filter((x) => m.module_ids.includes(x.id)).map((x) => x.name).join(", ")}</small>
-                  )}</strong></span>
+                  <span className="person-name">
+                    <strong>{account(m.user_id)?.full_name || m.username}</strong>
+                    {details(account(m.user_id), m.username)}
+                    {m.module_ids?.length > 0 && <small className="person-modules">{modules.filter((x) => m.module_ids.includes(x.id)).map((x) => x.name).join(", ")}</small>}
+                  </span>
                   <span className="person-role"><small>{t("admin.role")}</small>{labelOf(valueOf(m))}</span>
                   {rowButtons(m.username, () => edit(m.user_id, m.username, valueOf(m)), () => removeMember(m))}
                 </li>
@@ -204,14 +228,17 @@ export default function Administration({ projectId: given, embedded = false, sec
         <div className="access-col">
           <div className="admin-head">
             <h2>{t("admin.users")}</h2>
-            {add(t("admin.newUser"), { type: "create", username: "", password: "", is_admin: false, role: "" })}
+            {add(t("admin.newUser"), { type: "create", username: "", password: "", ...profileFields(), is_admin: false, role: "" })}
           </div>
           {search}
           <ul className="person-list" aria-label={t("admin.users")}>
-            {users.filter((u) => matches(u.username)).map((u) => (
+            {users.filter((u) => matches(u.username, u.full_name, u.email)).map((u) => (
               <li key={u.id}>
                 {avatar(u.username)}
-                <span className="person-name"><strong>{u.username}</strong> {u.locked && <span className="badge red">{t("admin.locked")}</span>}</span>
+                <span className="person-name">
+                  <strong>{u.full_name || u.username}</strong> {u.locked && <span className="badge red">{t("admin.locked")}</span>}
+                  {details(u, u.username)}
+                </span>
                 <span className="person-role"><small>{t("admin.accountType")}</small>{u.is_admin ? t("admin.globalAdmin") : t("admin.normalUser")}</span>
                 {rowButtons(u.username, () => edit(u.id, u.username, undefined), u.id === user.id ? null : () => deleteUser(u))}
               </li>
@@ -228,27 +255,21 @@ export default function Administration({ projectId: given, embedded = false, sec
               <>
                 <label><span>{t("admin.username")}</span><input value={dialog.username} required autoComplete="off" onChange={(e) => set({ username: e.target.value })} /></label>
                 <label><span>{t("admin.password")}</span><input type="password" value={dialog.password} required autoComplete="new-password" onChange={(e) => set({ password: e.target.value })} /></label>
+                {profileInputs}
                 <label className="check"><input type="checkbox" checked={dialog.is_admin} onChange={(e) => set({ is_admin: e.target.checked })} /> {t("admin.isAdmin")}</label>
                 {projectId && !dialog.is_admin && roleSelect(t("admin.projectRole"), t("admin.notMember"))}
               </>
             )}
             {dialog.type === "member" && (
               <>
-                <label>
-                  <span>{t("admin.role")}</span>
-                  <select value={dialog.role} onChange={(e) => set({ role: e.target.value, ids: [] })}>
-                    {allRoles.map((r) => <option key={r} value={r}>{labelOf(r)}</option>)}
-                  </select>
-                </label>
                 <input type="search" aria-label={t("admin.search")} placeholder={t("admin.search")} value={dialog.q} onChange={(e) => set({ q: e.target.value })} />
                 <div className="pick-list" role="group" aria-label={t("admin.users")}>
                   {candidates.length === 0 && <span className="muted">{t("admin.noCandidates")}</span>}
-                  {candidates.filter((u) => u.username.toLowerCase().includes(dialog.q.trim().toLowerCase())).map((u) => (
+                  {candidates.filter((u) => `${u.username} ${u.full_name ?? ""}`.toLocaleLowerCase().includes(dialog.q.trim().toLocaleLowerCase())).map((u) => (
                     <label key={u.id} className="check">
                       <input type="checkbox" checked={dialog.ids.includes(u.id)}
                         onChange={() => set({ ids: dialog.ids.includes(u.id) ? dialog.ids.filter((x) => x !== u.id) : [...dialog.ids, u.id] })} />
-                      <span>{u.username}</span>
-                      {memberOf(u.id) && <span className="badge">{labelOf(valueOf(memberOf(u.id)))}</span>}
+                      <span>{u.full_name ? `${u.full_name} (${u.username})` : u.username}</span>
                     </label>
                   ))}
                 </div>
@@ -257,20 +278,29 @@ export default function Administration({ projectId: given, embedded = false, sec
             {dialog.type === "role" && (
               <>
                 <label><span>{t("admin.roleName")}</span><input value={dialog.name} required maxLength={50} onChange={(e) => set({ name: e.target.value })} /></label>
-                <fieldset className="perm-list">
-                  <legend>{t("admin.access")}</legend>
-                  {ACTIONS.map((a) => (
-                    <label key={a} className="check">
-                      <input type="checkbox" checked={dialog.permissions.includes(a)} disabled={a === "read"}
-                        onChange={() => set({ permissions: dialog.permissions.includes(a) ? dialog.permissions.filter((x) => x !== a) : [...dialog.permissions, a] })} />
-                      <span>{t(`perm.${a}.long`)}</span>
-                    </label>
-                  ))}
-                </fieldset>
+                <label className="check"><input type="checkbox" role="switch" checked={dialog.active} onChange={(e) => set({ active: e.target.checked })} /><span>{t("admin.roleActive")}</span></label>
+                {dialog.ref && (
+                  <fieldset className="perm-list">
+                    <legend>{t("admin.access")}</legend>
+                    {ACTIONS.map((a) => (
+                      <label key={a} className="check">
+                        <input type="checkbox" checked={dialog.permissions.includes(a)} disabled={a === "read"}
+                          onChange={() => set({ permissions: dialog.permissions.includes(a) ? dialog.permissions.filter((x) => x !== a) : [...dialog.permissions, a] })} />
+                        <span>{t(`perm.${a}.long`)}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
               </>
             )}
             {dialog.type === "edit" && (
               <>
+                {isGlobal && (
+                  <>
+                    <label><span>{t("admin.username")}</span><input value={dialog.username} required autoComplete="off" onChange={(e) => set({ username: e.target.value })} /></label>
+                    {profileInputs}
+                  </>
+                )}
                 {dialog.was && roleSelect(t("admin.role"))}
                 {dialog.was && (
                   <fieldset className="perm-list">
