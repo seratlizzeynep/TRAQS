@@ -147,7 +147,7 @@ export function createApp(db, options = {}) {
     const p = find("projects", "Project", id(req));
     access(req, p.id, "read");
     const assignees = db.prepare(
-      "SELECT u.id, u.username FROM module_assignees a JOIN users u ON u.id = a.user_id WHERE a.module_id = ? ORDER BY u.username");
+      "SELECT u.id, u.username, u.full_name, u.title FROM module_assignees a JOIN users u ON u.id = a.user_id WHERE a.module_id = ? ORDER BY u.username");
     res.json(db.prepare("SELECT * FROM modules WHERE project_id = ? ORDER BY id").all(p.id)
       .map((m) => ({ ...m, assignees: assignees.all(m.id) })));
   });

@@ -679,6 +679,16 @@ describe("list screens and admin panel", () => {
     localStorage.clear();
   });
 
+  it("shows the people of a module in a pop-up, not on the card", async () => {
+    signedIn(me(), null, { "GET /projects/1/modules": json(200, [{ id: 7, project_id: 1, name: "System", assignees: [{ id: 3, username: "zey", title: "Engineer" }] }]) });
+    mount("/projects/1/modules");
+    const open = await screen.findByRole("button", { name: "Assigned people: System" });
+    expect(screen.queryByText(/zey/)).not.toBeInTheDocument();
+    await userEvent.click(open);
+    expect(within(screen.getByRole("dialog")).getByText("zey")).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByText(/Engineer/)).toBeInTheDocument();
+  });
+
   it("assigns people to a module from its card", async () => {
     const put = [];
     signedIn(me({ is_admin: true }), null, {

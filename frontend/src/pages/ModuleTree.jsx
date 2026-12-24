@@ -6,7 +6,7 @@ import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
 import ViewMenu, { ClearFilters, ColumnFilter, useFilters, valuesOf } from "../components/FilterMenu.jsx";
-import { ModulePeople } from "../components/PeopleDialogs.jsx";
+import { ModuleAssignees, ModulePeople } from "../components/PeopleDialogs.jsx";
 import Panel from "../components/Panel.jsx";
 import EditObjectModal from "../components/EditObjectModal.jsx";
 import Modal from "../components/Modal.jsx";
@@ -60,6 +60,7 @@ export function zoneOf(clientY, rect) {
 }
 
 function ModuleTable({ module, tree, q, writable, definitions, types, requirements, relations, onChanged, onError }) {
+  const [viewing, setViewing] = useState(false); // the pop-up with the people responsible
   const [confirm, confirmDialog] = useConfirm();
   const { t } = useI18n();
   const [collapsed, setCollapsed] = useState(new Set());
@@ -138,7 +139,8 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
           <button type="button" className="primary" aria-haspopup="dialog" aria-label={t("modules.addObjectBtn")} onClick={openAdd}><Icon name="plus" />{t("modules.addObjectBtn").replace("+ ", "")}</button>
         )}
         <ViewMenu filters={filters} columns={columns.filter(([id]) => id !== "col.tree")} />
-        {module.assignees?.length > 0 && <span className="muted">{t("modules.assignees")}: {module.assignees.map((a) => a.username).join(", ")}</span>}
+        <button type="button" aria-haspopup="dialog" title={t("people.assigned")} aria-label={`${t("people.assigned")}: ${module.name}`} onClick={() => setViewing(true)}><Icon name="users" /></button>
+        {viewing && <ModuleAssignees module={module} onClose={() => setViewing(false)} />}
         <ClearFilters filters={filters} />
       </div>
       <div className="table-wrap">
@@ -249,6 +251,7 @@ export default function ModuleTree() {
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState(false);
   const [peopleFor, setPeopleFor] = useState(null); // a module
+  const [viewing, setViewing] = useState(null); // the module whose people are looked at
   const manages = can(roleIn(user, projectId), "manage");
   const fail = useCallback(() => setError(true), []);
 
@@ -316,19 +319,18 @@ export default function ModuleTree() {
               <div className="project-head">
                 <span className="project-mark" aria-hidden="true"><Icon name="module" size={24} /></span>
                 <Link className="project-name" to={`/projects/${projectId}/modules/${m.id}`}>{m.name}</Link>
-                {manages && (
-                  <div className="project-actions">
-                    <button type="button" title={t("people.add")} aria-label={`${t("people.add")}: ${m.name}`} onClick={() => setPeopleFor(m)}><Icon name="userPlus" /></button>
-                  </div>
-                )}
+                <div className="project-actions">
+                  <button type="button" aria-haspopup="dialog" title={t("people.assigned")} aria-label={`${t("people.assigned")}: ${m.name}`} onClick={() => setViewing(m)}><Icon name="users" /></button>
+                  {manages && <button type="button" title={t("people.add")} aria-label={`${t("people.add")}: ${m.name}`} onClick={() => setPeopleFor(m)}><Icon name="userPlus" /></button>}
+                </div>
               </div>
               <p>{countAll(partsOnly(trees[m.id] ?? []))} {t("modules.objects")}</p>
-              {m.assignees?.length > 0 && <p className="muted">{t("modules.assignees")}: {m.assignees.map((a) => a.username).join(", ")}</p>}
             </li>
           ))}
         </ul>
       )}
-      {peopleFor && peopleFor !== "project" && (
+      {viewing && <ModuleAssignees module={viewing} onClose={() => setViewing(null)} />}
+      {peopleFor && (
         <ModulePeople projectId={projectId} module={peopleFor} onClose={(saved) => { setPeopleFor(null); if (saved) load(); }} />
       )}
       {adding && (
