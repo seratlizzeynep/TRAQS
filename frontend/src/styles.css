@@ -883,3 +883,14 @@ body { font-size: 14.5px; }
 .content { padding-left: 1rem; padding-right: .6rem; }
 .card.panel:has(table.grid, table.module-table) > .panel-body { padding-left: .4rem; padding-right: .4rem; }
 .topbar .back-projects { padding: .2rem .55rem; font-size: .72rem; }
+
+/* admin panel cards a little smaller than the pop-up */
+.admin-panel .admin-cards { width: 88%; max-height: 82%; margin: auto; }
+.modal-content > .admin-panel:has(.admin-cards) { justify-content: center; }
+.admin-panel .admin-hint { margin-bottom: auto; }
+/* admin panel sections: lettering at least as large as on the main screen */
+.admin-panel [role="tabpanel"], .admin-panel [role="tabpanel"] :is(button, input, td, th, p, span, small, label) { font-size: .9rem; }
+.admin-panel [role="tabpanel"] :is(h2, h3) { font-size: 1.1rem; }
+.admin-panel [role="tabpanel"] :is(strong, b) { font-size: .95rem; }
+.admin-panel [role="tabpanel"] .avatar { font-size: .8rem; }
+.admin-panel .admin-tabs button, .admin-panel button.admin-back { font-size: .9rem; }
