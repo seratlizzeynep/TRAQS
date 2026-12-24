@@ -541,3 +541,9 @@ table.module-table { width: 100%; }
 .admin-head h2 { margin: 0; }
 .row-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
 .check { display: flex; align-items: center; gap: .5rem; }
+
+/* parts and their requirements in the module tree */
+.grid td button { display: inline-flex; align-items: center; gap: .3rem; vertical-align: middle; white-space: nowrap; }
+.grid td.tree button.twisty { display: inline-block; }
+.module-table td.tree { min-width: 15rem; }
+.grid td.tree button.add-req { margin-left: .6rem; padding: .1rem .5rem; font-size: .72rem; }

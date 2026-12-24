@@ -325,26 +325,33 @@ describe("signed in", () => {
     await waitFor(() => expect(posts).toEqual([{ heading: "Alarm", text: "The system shall raise an alarm." }]));
   });
 
-  it("the type chosen for a new object is stored as its level", async () => {
-    const puts = [];
+  it("a new object is a part, and requirements are added under it", async () => {
+    const sent = [];
+    const record = (name, status) => (o) => { sent.push([name, JSON.parse(o.body)]); return json(status, { id: 9 }); };
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
       "GET /projects/1/attributes": json(200, [{ id: 3, project_id: 1, key: "level", name: "Level", description: "", type: "enumeration", options: { values: ["UR", "SR", "SW", "DI", "TC"] }, position: 0 }]),
-      "POST /modules/7/objects": json(201, { id: 9 }),
-      "PUT /objects/9/attributes": (opts) => { puts.push(JSON.parse(opts.body)); return json(200, {}); },
+      "POST /modules/7/objects": record("object", 201),
+      "PUT /objects/1/attributes": record("level", 200),
+      "POST /objects/1/links": record("link", 201),
     });
     mount("/projects/1/modules");
     await userEvent.click(await screen.findByRole("button", { name: "+ Object" }));
-    const dialog = within(screen.getByRole("dialog"));
-    await userEvent.selectOptions(dialog.getByLabelText("Requirement level"), "SR");
+    let dialog = within(screen.getByRole("dialog"));
+    await userEvent.type(dialog.getByLabelText("Heading"), "Fuse");
     await userEvent.click(dialog.getByRole("button", { name: "Add object" }));
-    await waitFor(() => expect(puts).toEqual([{ level: "SR" }]));
+    await waitFor(() => expect(sent).toEqual([["object", { heading: "Fuse", text: "", attributes: { level: "DI" } }]]));
 
-    await userEvent.click(screen.getByRole("button", { name: "+ Object" }));
-    const again = within(screen.getByRole("dialog"));
-    await userEvent.selectOptions(again.getByLabelText("Type"), "design");
-    expect(again.queryByLabelText("Requirement level")).not.toBeInTheDocument();
-    await userEvent.click(again.getByRole("button", { name: "Add object" }));
-    await waitFor(() => expect(puts[1]).toEqual({ level: "DI" }));
+    sent.length = 0;
+    await userEvent.click(screen.getByRole("button", { name: "Add requirement: REQ-0001" }));
+    dialog = within(screen.getByRole("dialog"));
+    await userEvent.selectOptions(dialog.getByLabelText("Requirement level"), "SR");
+    await userEvent.type(dialog.getByLabelText("Heading"), "No self-ignition");
+    await userEvent.click(dialog.getByRole("button", { name: "Add requirement" }));
+    await waitFor(() => expect(sent).toEqual([
+      ["object", { heading: "No self-ignition", text: "", attributes: { level: "SR" }, parent_id: 1 }],
+      ["level", { level: "DI" }], // the part had no level yet
+      ["link", { target_id: 9, type: "Satisfies" }],
+    ]));
   });
 
   it("authors delete an object after confirming; cancelling does nothing", async () => {
@@ -513,23 +520,18 @@ describe("list screens and admin panel", () => {
     mount("/projects/1/requirements");
     expect(await screen.findByText("Need")).toBeInTheDocument();
     expect(screen.getByText("Behaviour")).toBeInTheDocument();
-    expect(screen.queryByText("Board")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "REQ-0003" })).not.toBeInTheDocument(); // the part is not a requirement
     await userEvent.click(screen.getByRole("link", { name: "SR – System requirement" }));
     await waitFor(() => expect(screen.queryByText("Need")).not.toBeInTheDocument());
     expect(await screen.findByText("Behaviour")).toBeInTheDocument();
   });
 
-  it("adding a part stores it as a design item and links it to the requirement", async () => {
-    const posts = [];
-    signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), posts);
-    mount("/projects/1/design");
-    await screen.findByText("Board");
-    await userEvent.click(screen.getByRole("button", { name: "Add part" }));
-    const dialog = within(screen.getByRole("dialog"));
-    await userEvent.type(dialog.getByLabelText("Heading"), "Sensor");
-    await userEvent.selectOptions(dialog.getByLabelText("Requirement it satisfies"), "2");
-    await userEvent.click(dialog.getByRole("button", { name: "Add" }));
-    await waitFor(() => expect(posts).toEqual([{ heading: "Sensor", text: "", attributes: { level: "DI" } }, { target_id: 2, type: "Satisfies" }]));
+  it("lists the part each requirement belongs to, and has no design items screen", async () => {
+    signedIn(me());
+    mount("/projects/1/requirements");
+    const row = (await screen.findByText("Behaviour")).closest("tr");
+    expect(within(row).getByText("Board")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Design items" })).not.toBeInTheDocument();
   });
 
   it("the admin panel opens as a pop-up from the top bar", async () => {

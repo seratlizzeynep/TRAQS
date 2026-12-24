@@ -14,6 +14,7 @@ import Modal from "../components/Modal.jsx";
 import { useColumnResize } from "../components/useColumnResize.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
+import { isPart, REQUIREMENT_LEVELS } from "../nav.js";
 import { can, roleIn } from "../permissions.js";
 import { StatusBadge } from "../validation.jsx";
 
@@ -65,19 +66,11 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
   const [confirm, confirmDialog] = useConfirm();
   const { t } = useI18n();
   const [collapsed, setCollapsed] = useState(new Set());
-  const [adding, setAdding] = useState(false);
-  const [heading, setHeading] = useState("");
-  const [text, setText] = useState("");
-  const [kind, setKind] = useState("requirement");
-  const [reqLevel, setReqLevel] = useState("");
-  // what a new object is, stored in the project's Level attribute (the link rules use it)
-  const levelDef = definitions.find((d) => d.key === "level" && d.options?.values);
-  const levels = levelDef?.options.values ?? [];
-  const reqLevels = levels.filter((v) => v !== "DI" && v !== "TC");
-  const kinds = [["requirement", reqLevels.length > 0], ["design", levels.includes("DI")], ["test", levels.includes("TC")]]
-    .filter(([, offered]) => offered).map(([k]) => k);
-  const chosenKind = kinds.includes(kind) ? kind : kinds[0];
-  const newLevel = { requirement: reqLevel, design: "DI", test: "TC" }[chosenKind];
+  const [adding, setAdding] = useState(null); // { part: null } a new part; { part: node } a requirement of it
+  const [form, setForm] = useState({ heading: "", text: "", level: "" });
+  // what an object is, is stored in the project's Level attribute (the link rules use it)
+  const levels = definitions.find((d) => d.key === "level")?.options?.values ?? [];
+  const reqLevels = levels.filter((v) => REQUIREMENT_LEVELS.includes(v));
   const [editing, setEditing] = useState(null); // the object being edited
   const [dragId, setDragId] = useState(null);
   const [hover, setHover] = useState(null); // { id, zone }
@@ -92,14 +85,28 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
     next.has(id) ? next.delete(id) : next.add(id);
     setCollapsed(next);
   };
+  const openAdd = (part) => {
+    setForm({ heading: "", text: "", level: "" });
+    setAdding({ part });
+  };
+  // A requirement of a part sits under it in the tree, and the part "satisfies" it.
   const add = async (e) => {
     e.preventDefault();
-    const created = await post(`/modules/${module.id}/objects`, { heading, text }).catch(onError);
-    if (created && newLevel) await put(`/objects/${created.id}/attributes`, { [levelDef.key]: newLevel }).catch(onError);
-    setReqLevel("");
-    setHeading("");
-    setText("");
-    setAdding(false);
+    const { part } = adding;
+    const level = part ? form.level : levels.includes("DI") ? "DI" : null;
+    const body = { heading: form.heading, text: form.text, ...(level && { attributes: { level } }), ...(part && { parent_id: part.id }) };
+    setAdding(null);
+    try {
+      const created = await post(`/modules/${module.id}/objects`, body);
+      if (part) {
+        // the link rules need to know that the source is a part
+        if (!part.attributes?.level && levels.includes("DI")) await put(`/objects/${part.id}/attributes`, { level: "DI" });
+        await post(`/objects/${part.id}/links`, { target_id: created.id, type: "Satisfies" });
+        setCollapsed((c) => new Set([...c].filter((id) => id !== part.id)));
+      }
+    } catch (err) {
+      onError(err);
+    }
     onChanged();
   };
   const endDrag = () => { setDragId(null); setHover(null); };
@@ -126,7 +133,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
       badge={<span className="badge">{countAll(tree)} {t("modules.objects")}</span>}>
       <div className="toolbar">
         {writable && (
-          <button type="button" className="primary" aria-haspopup="dialog" aria-label={t("modules.addObjectBtn")} onClick={() => setAdding(true)}><Icon name="plus" />{t("modules.addObjectBtn").replace("+ ", "")}</button>
+          <button type="button" className="primary" aria-haspopup="dialog" aria-label={t("modules.addObjectBtn")} onClick={() => openAdd(null)}><Icon name="plus" />{t("modules.addObjectBtn").replace("+ ", "")}</button>
         )}
         <button type="button" {...unavailable}><Icon name="filter" />{t("modules.filter")} ▾</button>
         <button type="button" {...unavailable}><Icon name="columns" />{t("modules.columns")} ▾</button>
@@ -172,9 +179,12 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
                     ) : (
                       <span className="twisty" />
                     )}
-                    <span className="node-icon"><Icon name={has ? "folder" : "doc"} /></span>
+                    <span className="node-icon"><Icon name={isPart(node) ? "module" : "doc"} /></span>
                     <span className="num">{numbers.get(node.id)}</span>
                     <span>{node.heading}</span>
+                    {writable && isPart(node) && reqLevels.length > 0 && (
+                      <button type="button" className="add-req" aria-haspopup="dialog" aria-label={`${t("modules.addReq")}: ${node.display_id}`} title={t("modules.addReq")} onClick={() => openAdd(node)}><Icon name="plus" size={12} />{t("modules.requirement")}</button>
+                    )}
                   </td>
                   <td style={{ whiteSpace: "nowrap" }}><Link to={`../objects/${node.id}`}>{node.display_id}</Link></td>
                   <td>{node.text}</td>
@@ -194,30 +204,22 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
         </table>
       </div>
       {writable && adding && (
-        <Modal title={t("modules.newObject")} onClose={() => setAdding(false)}>
+        <Modal title={adding.part ? `${t("modules.addReq")} · ${adding.part.heading}` : t("modules.newObject")} onClose={() => setAdding(null)}>
           <form onSubmit={add} className="form-grid">
-            {kinds.length > 0 && (
-              <label>
-                <span>{t("modules.kind")}</span>
-                <select value={chosenKind} onChange={(e) => setKind(e.target.value)}>
-                  {kinds.map((k) => <option key={k} value={k}>{t(`modules.kind.${k}`)}</option>)}
-                </select>
-              </label>
-            )}
-            {chosenKind === "requirement" && (
+            {adding.part && (
               <label>
                 <span>{t("modules.reqLevel")}</span>
-                <select value={reqLevel} required onChange={(e) => setReqLevel(e.target.value)}>
+                <select value={form.level} required onChange={(e) => setForm({ ...form, level: e.target.value })}>
                   <option value="">{t("modules.choose")}</option>
                   {reqLevels.map((v) => <option key={v} value={v}>{t(`modules.level.${v}`, v)}</option>)}
                 </select>
               </label>
             )}
-            <label><span>{t("modules.objectHeading")}</span><input value={heading} onChange={(e) => setHeading(e.target.value)} /></label>
-            <label><span>{t("modules.objectText")}</span><textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} /></label>
+            <label><span>{t("modules.objectHeading")}</span><input value={form.heading} required onChange={(e) => setForm({ ...form, heading: e.target.value })} /></label>
+            <label><span>{t("modules.objectText")}</span><textarea rows={4} value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} /></label>
             <div className="modal-actions">
-              <button type="button" onClick={() => setAdding(false)}>{t("common.cancel")}</button>
-              <button className="primary" type="submit">{t("modules.addObject")}</button>
+              <button type="button" onClick={() => setAdding(null)}>{t("common.cancel")}</button>
+              <button className="primary" type="submit">{adding.part ? t("modules.addReq") : t("modules.addObject")}</button>
             </div>
           </form>
         </Modal>

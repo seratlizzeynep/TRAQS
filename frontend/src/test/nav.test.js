@@ -7,7 +7,7 @@ const keys = (role) => navFor(role).map((i) => i.key);
 
 describe("role based navigation", () => {
   it("admin sees everything", () => {
-    expect(keys("admin")).toEqual(["modules", "requirements", "design", "tests", "traceability", "changes", "baselines", "analysis", "attributes"]);
+    expect(keys("admin")).toEqual(["modules", "requirements", "tests", "traceability", "changes", "baselines", "analysis", "attributes"]);
   });
   it("authors define attributes; viewers and reviewers do not", () => {
     expect(keys("author")).toContain("attributes");
