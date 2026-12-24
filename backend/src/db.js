@@ -18,6 +18,12 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
       name TEXT NOT NULL,
       description TEXT NOT NULL DEFAULT ''
     );
+    -- who is responsible for a module (shown on the module; it does not change what they may access)
+    CREATE TABLE IF NOT EXISTS module_assignees (
+      module_id INTEGER NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      PRIMARY KEY (module_id, user_id)
+    );
     CREATE TABLE IF NOT EXISTS objects (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       module_id INTEGER NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
@@ -74,6 +80,14 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
       failed_attempts INTEGER NOT NULL DEFAULT 0,
       locked_until INTEGER
     );
+    -- roles a project defines beside the four built-in ones; permissions is a JSON list of actions
+    CREATE TABLE IF NOT EXISTS roles (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      name TEXT NOT NULL COLLATE NOCASE,
+      permissions TEXT NOT NULL,
+      UNIQUE (project_id, name)
+    );
     CREATE TABLE IF NOT EXISTS memberships (
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
@@ -118,6 +132,8 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
 function migrate(db) {
   const has = (table, col) => db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col);
   if (!has("projects", "next_seq")) db.exec("ALTER TABLE projects ADD COLUMN next_seq INTEGER NOT NULL DEFAULT 1");
+  // set: the member has this custom role; `role` then is 'viewer', what remains if it is deleted
+  if (!has("memberships", "custom_role_id")) db.exec("ALTER TABLE memberships ADD COLUMN custom_role_id INTEGER REFERENCES roles(id) ON DELETE SET NULL");
   if (!has("objects", "display_id")) db.exec("ALTER TABLE objects ADD COLUMN display_id TEXT");
   if (!has("objects", "validation_status")) {
     db.exec(`

@@ -260,6 +260,11 @@ export default function ModuleTree() {
     }
   }, [projectId]);
   useEffect(() => { load(); }, [load]);
+  // the management panel is a pop-up over this page: show new assignments as soon as they are saved
+  useEffect(() => {
+    window.addEventListener("traqs:modules-changed", load);
+    return () => window.removeEventListener("traqs:modules-changed", load);
+  }, [load]);
 
   const addModule = async (e) => {
     e.preventDefault();
@@ -304,6 +309,7 @@ export default function ModuleTree() {
                 <Link className="project-name" to={`/projects/${projectId}/modules/${m.id}`}>{m.name}</Link>
               </div>
               <p>{countAll(partsOnly(trees[m.id] ?? []))} {t("modules.objects")}</p>
+              {m.assignees?.length > 0 && <p className="muted">{t("modules.assignees")}: {m.assignees.map((a) => a.username).join(", ")}</p>}
             </li>
           ))}
         </ul>

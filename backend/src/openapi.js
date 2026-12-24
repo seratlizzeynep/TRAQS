@@ -259,6 +259,25 @@ export const openapi = {
         responses: ok("Created", ref("User"), "201"),
       }),
     },
+    "/projects/{id}/members/{userId}/modules": {
+      put: op("Set the modules a member is responsible for", "Users", {
+        params: [idParam, { name: "userId", in: "path", required: true, schema: { type: "integer" } }],
+        requestBody: body({ type: "object", required: ["module_ids"], properties: { module_ids: { type: "array", items: { type: "integer" } } } }),
+        responses: ok("Assignment", { type: "object" }),
+      }),
+    },
+    "/projects/{id}/roles": {
+      get: op("Roles the project defined itself (project administrator)", "Users", { params: [idParam], responses: ok("Roles", { type: "array", items: { type: "object" } }) }),
+      post: op("Define a role", "Users", {
+        params: [idParam],
+        requestBody: body({ type: "object", required: ["name", "permissions"], properties: { name: { type: "string" }, permissions: { type: "array", items: { type: "string", enum: ["read", "write", "review", "manage"] } } } }),
+        responses: ok("Role", { type: "object" }, "201"),
+      }),
+    },
+    "/roles/{id}": {
+      patch: op("Rename a role or change what it may do", "Users", { params: [idParam], requestBody: body({ type: "object" }), responses: ok("Role", { type: "object" }) }),
+      delete: op("Delete a role; its members stay as viewers", "Users", { params: [idParam], responses: ok("Deleted", null, "204") }),
+    },
     "/users/{id}": {
       delete: op("Delete a user account (administrator); refused for your own account and for users with approval votes", "Users", { params: [idParam], responses: ok("Deleted", null, "204") }),
     },

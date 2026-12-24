@@ -91,18 +91,48 @@ describe("Administration (S13)", () => {
     await waitFor(() => expect(called("DELETE /projects/1/members/3")).toHaveLength(1));
   });
 
-  it("adds a user to the project with a role; admins and members are not offered", async () => {
+  it("adds several users to the project at once; admins and holders of the role are not offered", async () => {
     backend(globalAdmin);
     mount();
     await ready();
     await click("Add member");
-    const pick = popup().getByLabelText("User name");
-    expect(within(pick).queryByRole("option", { name: "root" })).not.toBeInTheDocument(); // global admin
-    expect(within(pick).queryByRole("option", { name: "ali" })).not.toBeInTheDocument(); // already a member
-    await userEvent.selectOptions(pick, "4");
+    const list = () => within(popup().getByRole("group", { name: "Users" }));
+    expect(list().queryByRole("checkbox", { name: /root/ })).not.toBeInTheDocument(); // global admin
+    expect(list().queryByRole("checkbox", { name: /ali/ })).not.toBeInTheDocument(); // already a viewer
     await userEvent.selectOptions(popup().getByLabelText("Role"), "reviewer");
-    await click("Save", popup());
+    await userEvent.click(list().getByRole("checkbox", { name: /ali/ })); // gets another role
+    await userEvent.click(list().getByRole("checkbox", { name: /veli/ }));
+    await click("Save (2)", popup());
     await waitFor(() => expect(called("PUT /projects/1/members/4")).toEqual([["PUT /projects/1/members/4", { role: "reviewer" }]]));
+    expect(called("PUT /projects/1/members/3")).toHaveLength(1);
+  });
+
+  it("defines a role with its access, and offers to edit and delete it", async () => {
+    backend(projectAdmin, { "GET /projects/1/roles": json(200, [{ id: 5, project_id: 1, name: "Quality", permissions: ["read", "write"] }]) });
+    mount();
+    await screen.findByRole("button", { name: "Actions Quality" });
+    expect(screen.queryByRole("button", { name: "Actions Viewer" })).not.toBeInTheDocument(); // built in
+    await click("Add role");
+    await userEvent.type(popup().getByLabelText("Role name"), "Tester");
+    await userEvent.click(popup().getByRole("checkbox", { name: /Review/ }));
+    await click("Save", popup());
+    await waitFor(() => expect(called("POST /projects/1/roles")).toEqual([["POST /projects/1/roles", { name: "Tester", permissions: ["read", "review"] }]]));
+    await click("Delete Quality");
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(called("DELETE /roles/5")).toHaveLength(1));
+  });
+
+  it("assigns modules to a member from the actions pop-up", async () => {
+    backend(projectAdmin, {
+      "GET /projects/1/modules": json(200, [{ id: 7, name: "Ignition", assignees: [] }]),
+      "PUT /projects/1/members/3/modules": json(200, {}),
+    });
+    mount();
+    await screen.findByRole("button", { name: "Actions ali" });
+    await click("Actions ali");
+    await userEvent.click(await popup().findByRole("checkbox", { name: "Ignition" }));
+    await click("Save", popup());
+    await waitFor(() => expect(called("PUT /projects/1/members/3/modules")).toEqual([["PUT /projects/1/members/3/modules", { module_ids: [7] }]]));
   });
 
   it("unlocks a locked account, and offers no delete button for your own", async () => {

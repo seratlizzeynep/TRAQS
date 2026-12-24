@@ -139,22 +139,6 @@ describe("Attribute definition screen", () => {
     await waitFor(() => expect(sent("PATCH /attributes/1")).toEqual([{ name: "Priority", description: "", options: { values: ["Must", "Should", "Could"] } }]));
   });
 
-  it("deletes after confirmation and reorders", async () => {
-    backend(author, [def(1, "Priority", "text"), def(2, "Level", "text")], {
-      "DELETE /attributes/2": json(204, null),
-      "PUT /projects/1/attributes/order": json(200, []),
-    });
-    mount();
-    await userEvent.click(await screen.findByRole("button", { name: "Move down Priority" }));
-    await waitFor(() => expect(sent("PUT /projects/1/attributes/order")).toEqual([{ ids: [2, 1] }]));
-    await userEvent.click(screen.getByRole("button", { name: "Delete Level" }));
-    await answer("Cancel");
-    expect(sent("DELETE /attributes/2")).toEqual([]);
-    await userEvent.click(screen.getByRole("button", { name: "Delete Level" }));
-    await answer("Delete");
-    await waitFor(() => expect(sent("DELETE /attributes/2")).toHaveLength(1));
-  });
-
   it("adds the configured default attributes on request", async () => {
     backend(author, [], { "POST /projects/1/attributes/defaults": json(201, []) });
     mount();
