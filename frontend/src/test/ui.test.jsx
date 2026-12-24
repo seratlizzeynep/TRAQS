@@ -214,7 +214,7 @@ describe("signed in", () => {
     expect(screen.queryByRole("columnheader", { name: "Priority" })).not.toBeInTheDocument();
   });
 
-  it("authors edit attribute values in place; only changed values are sent, empty clears", async () => {
+  it("authors edit attribute values in a pop-up; only changed values are sent, empty clears", async () => {
     const puts = [];
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
       "PATCH /objects/2": json(200, {}),
@@ -223,8 +223,8 @@ describe("signed in", () => {
     mount("/projects/1/modules");
     await screen.findByText("Battery");
     await userEvent.click(screen.getByRole("button", { name: "Edit REQ-0002" }));
-    await userEvent.selectOptions(screen.getByLabelText("Priority"), "Should"); // select from the enumeration
-    const weight = screen.getByLabelText("Weight");
+    await userEvent.selectOptions(within(screen.getByRole("dialog")).getByLabelText("Priority"), "Should"); // select from the enumeration
+    const weight = within(screen.getByRole("dialog")).getByLabelText("Weight");
     expect(weight).toHaveValue(2.5);
     await userEvent.clear(weight); // clearing the weight
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -340,7 +340,7 @@ describe("signed in", () => {
     await waitFor(() => expect(deleted).toEqual([2]));
   });
 
-  it("authors edit heading and text of an object in place", async () => {
+  it("authors edit heading and text of an object in a pop-up", async () => {
     const patches = [];
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
       "PATCH /objects/2": (opts) => { patches.push(JSON.parse(opts.body)); return json(200, {}); },

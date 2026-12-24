@@ -4,6 +4,7 @@ import { get } from "../api.js";
 import { ValueDisplay } from "../attributes/inputs.jsx";
 import { attrName } from "../attributes/labels.js";
 import { useAttributes } from "../attributes/useAttributes.js";
+import Panel from "../components/Panel.jsx";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import LinksCard from "../links/LinksCard.jsx";
@@ -43,37 +44,44 @@ export default function ObjectDetail() {
       <h1 className="screen-title">
         <span>{obj.display_id}</span>
         <StatusBadge obj={obj} />
-        <Link to={`/projects/${projectId}/modules`} className="muted">← {t("nav.modules")}</Link>
+        <Link to={`/projects/${projectId}/modules`} className="back-link">← {t("nav.modules")}</Link>
       </h1>
-      <div className="cols">
-        <div>
-          <div className="card"><div className="label">{t("detail.text")}</div>{obj.heading && <strong>{obj.heading}</strong>}{obj.text && <div>{obj.text}</div>}</div>
-          <div className="card">
-            <div className="label">{t("detail.attributes")}</div>
-            {definitions.length === 0 ? <span className="muted">{t("detail.noAttributes")}</span> : definitions.map((d) => (
-              <div key={d.id}>{attrName(d, t)}: <ValueDisplay def={d} types={types} value={obj.attributes?.[d.key]} /></div>
-            ))}
-          </div>
+      <div className="board">
+        <div className="board-col">
+          <Panel id="text" title={t("detail.text")}>
+            {obj.heading && <strong className="object-heading">{obj.heading}</strong>}
+            {obj.text && <div>{obj.text}</div>}
+          </Panel>
+          <LinksCard key={obj.id} obj={obj} projectId={projectId} writable={can(roleIn(user, projectId), "write")} />
+          <ImpactCard key={`impact-${obj.id}`} objectId={obj.id} />
+          <Panel id="comments" title={t("detail.comments")}><span className="muted">{t("detail.noComments")}</span></Panel>
+        </div>
+        <div className="board-col">
+          <Panel id="attributes" title={t("detail.attributes")}>
+            {definitions.length === 0 ? <span className="muted">{t("detail.noAttributes")}</span> : (
+              <div className="attr-tiles">
+                {definitions.map((d) => (
+                  <div key={d.id} className="attr-tile">{attrName(d, t)}: <b><ValueDisplay def={d} types={types} value={obj.attributes?.[d.key]} /></b></div>
+                ))}
+              </div>
+            )}
+          </Panel>
           <ValidationCard key={obj.id} obj={obj} projectId={projectId} userId={user?.id} canWrite={can(roleIn(user, projectId), "write")} canReview={can(roleIn(user, projectId), "review")}
             onChange={(updated) => setState({ ...state, obj: { ...obj, ...updated } })} />
-          <LinksCard key={obj.id} obj={obj} projectId={projectId} writable={can(roleIn(user, projectId), "write")} />
-          <ImpactCard key={obj.id} objectId={obj.id} />
-          <div className="card"><div className="label">{t("detail.comments")}</div><span className="muted">{t("detail.noComments")}</span></div>
-          <div className="toolbar">
-            <button type="button" {...off}>{t("detail.classify")}</button>
-            <button type="button" {...off}>{t("detail.checkQuality")}</button>
-            <button type="button" {...off}>{t("detail.rewrite")}</button>
-          </div>
+          <Panel id="ai" title={t("ai.title")}>
+            <div className="toolbar">
+              <button type="button" {...off}>{t("detail.classify")}</button>
+              <button type="button" {...off}>{t("detail.checkQuality")}</button>
+              <button type="button" {...off}>{t("detail.rewrite")}</button>
+            </div>
+            <p className="empty-note">{t("ai.empty")}</p>
+            <div className="toolbar">
+              <button type="button" className="primary" {...off}>{t("common.accept")}</button>
+              <button type="button" {...off}>{t("common.edit")}</button>
+              <button type="button" {...off}>{t("common.reject")}</button>
+            </div>
+          </Panel>
         </div>
-        <aside>
-          <h2 className="screen-title">{t("ai.title")}</h2>
-          <div className="card"><span className="muted">{t("ai.empty")}</span></div>
-          <div className="toolbar">
-            <button type="button" className="primary" {...off}>{t("common.accept")}</button>
-            <button type="button" {...off}>{t("common.edit")}</button>
-            <button type="button" {...off}>{t("common.reject")}</button>
-          </div>
-        </aside>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { get, post, put } from "./api.js";
+import Panel from "./components/Panel.jsx";
 import { useI18n } from "./i18n.jsx";
 import { STATUS } from "./validation.jsx";
 
@@ -25,8 +26,7 @@ export default function ValidationCard({ obj, projectId, userId, canWrite, canRe
   const canVote = canReview && (approvals.length === 0 || !!mine);
 
   return (
-    <div className="card">
-      <div className="label">{t("validation.title")}</div>
+    <Panel id="validation" title={t("validation.title")}>
       {canWrite && (
         <fieldset style={{ border: 0, padding: 0, margin: "0 0 .6rem" }}>
           <legend className="muted">{t("validation.approvers")}</legend>
@@ -49,6 +49,6 @@ export default function ValidationCard({ obj, projectId, userId, canWrite, canRe
         </div>
       ) : canReview ? <span className="muted">{t("validation.notChosen")}</span> : null}
       {message && <p role="status" className="muted">{message}</p>}
-    </div>
+    </Panel>
   );
 }

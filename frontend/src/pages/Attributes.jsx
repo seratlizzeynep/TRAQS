@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { del, patch, post, put } from "../api.js";
 import { useAuth } from "../auth.jsx";
+import Modal from "../components/Modal.jsx";
+import { useColumnResize } from "../components/useColumnResize.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import OptionFields, { initialOptions, summarize, toOptions } from "../attributes/OptionFields.jsx";
 import { attrDesc, attrName } from "../attributes/labels.js";
@@ -22,6 +24,7 @@ export default function Attributes() {
   const [message, setMessage] = useState(null); // { kind, text }
   const [form, setForm] = useState({ name: "", description: "", type: "", options: {} });
   const [editing, setEditing] = useState(null); // { id, name, description, options }
+  const [adding, setAdding] = useState(false);
 
   // The reader picks which columns of the table to show; the choice is kept in this browser.
   const COLS = ["name", "key", "type", "options"];
@@ -38,6 +41,7 @@ export default function Attributes() {
     try { localStorage.setItem("traqs.attrCols", JSON.stringify(next)); } catch { /* storage unavailable */ }
   };
   const colCount = shown.length + (writable ? 1 : 0);
+  const cols = useColumnResize("attributes", writable ? [...shown, "actions"] : shown);
 
   const type = types.find((x) => x.type === (form.type || types[0]?.type));
   const fieldsOf = (typeName) => types.find((x) => x.type === typeName)?.option_fields ?? [];
@@ -65,7 +69,10 @@ export default function Attributes() {
         options: toOptions(type.option_fields, form.options),
       })
     );
-    if (ok) setForm({ name: "", description: "", type: form.type, options: {} });
+    if (ok) {
+      setForm({ name: "", description: "", type: form.type, options: {} });
+      setAdding(false);
+    }
   };
   const save = async (e) => {
     e.preventDefault();
@@ -84,12 +91,18 @@ export default function Attributes() {
     if (await confirm(d.name, t("attr.confirmDelete"))) run(() => del(`/attributes/${d.id}`));
   };
 
+  const close = () => { setAdding(false); setEditing(null); setMessage(null); };
+  const error = message && <p role="alert" className="error">{message.text}</p>;
+
   if (!can(roleIn(user, projectId), "read")) return null;
   return (
     <section>
       <h1 className="screen-title">{t("attr.title")}</h1>
-      {message && <p role="alert" className="error">{message.text}</p>}
+      {!adding && !editing && error}
 
+      <div className="toolbar">
+        {writable && type && <button type="button" className="primary" onClick={() => { setMessage(null); setAdding(true); }}>{t("attr.addNew")}</button>}
+        {writable && <button type="button" onClick={() => run(() => post(`/projects/${projectId}/attributes/defaults`))}>{t("attr.addDefaults")}</button>}
       <details className="col-picker">
         <summary>{t("attr.columns")} ▾</summary>
         <div className="col-picker-menu" role="group" aria-label={t("attr.columns")}>
@@ -101,13 +114,15 @@ export default function Attributes() {
           ))}
         </div>
       </details>
+      </div>
 
       <div className="table-wrap">
-        <table className="grid">
+        <table className="grid" {...cols.table}>
+          {cols.colgroup}
           <thead>
             <tr>
-              {shown.map((c) => <th key={c} scope="col">{t(`attr.${c}`)}</th>)}
-              {writable && <th scope="col"><span className="sr-only">{t("admin.actions")}</span></th>}
+              {shown.map((c) => <th key={c} {...cols.th(c, t(`attr.${c}`))}>{t(`attr.${c}`)}{cols.handle(c, t(`attr.${c}`))}</th>)}
+              {writable && <th {...cols.th("actions", t("admin.actions"))}><span className="sr-only">{t("admin.actions")}</span></th>}
             </tr>
           </thead>
           <tbody>
@@ -137,22 +152,25 @@ export default function Attributes() {
       </div>
 
       {writable && editing && (
-        <form onSubmit={save} className="card form-grid" aria-label={t("attr.editing")}>
-          <h2>{t("attr.editing")}</h2>
+        <Modal title={t("attr.editing")} onClose={close}>
+        <form onSubmit={save} className="form-grid" aria-label={t("attr.editing")}>
+          {error}
           <label><span>{t("attr.name")}</span><input value={editing.name} required onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></label>
           <label><span>{t("attr.description")}</span><input value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} /></label>
           <OptionFields fields={fieldsOf(definitions.find((d) => d.id === editing.id)?.type)} value={editing.options} onChange={(options) => setEditing({ ...editing, options })} />
           <p className="muted">{t("attr.typeFixed")}</p>
-          <div className="toolbar">
+          <div className="modal-actions">
+            <button type="button" onClick={close}>{t("common.cancel")}</button>
             <button className="primary" type="submit">{t("common.save")}</button>
-            <button type="button" onClick={() => setEditing(null)}>{t("common.cancel")}</button>
           </div>
         </form>
+        </Modal>
       )}
 
-      {writable && !editing && type && (
-        <form onSubmit={create} className="card form-grid" aria-label={t("attr.new")}>
-          <h2>{t("attr.new")}</h2>
+      {writable && adding && type && (
+        <Modal title={t("attr.new")} onClose={close}>
+        <form onSubmit={create} className="form-grid" aria-label={t("attr.new")}>
+          {error}
           <label><span>{t("attr.name")}</span><input value={form.name} required onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
           <label><span>{t("attr.description")}</span><input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
           <label>
@@ -162,11 +180,12 @@ export default function Attributes() {
             </select>
           </label>
           <OptionFields fields={type.option_fields} value={{ ...initialOptions(type.option_fields), ...form.options }} onChange={(options) => setForm({ ...form, options })} />
-          <div className="toolbar">
+          <div className="modal-actions">
+            <button type="button" onClick={close}>{t("common.cancel")}</button>
             <button className="primary" type="submit">{t("attr.create")}</button>
-            <button type="button" onClick={() => run(() => post(`/projects/${projectId}/attributes/defaults`))}>{t("attr.addDefaults")}</button>
           </div>
         </form>
+        </Modal>
       )}
       {confirmDialog}
     </section>
