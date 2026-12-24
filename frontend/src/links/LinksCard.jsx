@@ -4,6 +4,10 @@ import { del, get, post } from "../api.js";
 import Panel from "../components/Panel.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
+import RequirementPicker from "./RequirementPicker.jsx";
+
+// A part is level DI; parts from before levels existed are known by their ID.
+const isPartObject = (o) => o.attributes?.level === "DI" || (!o.attributes?.level && o.display_id?.startsWith("NSN-"));
 
 // Links of one object (S4): both directions, also across modules, with create and delete.
 // The available link types come from the server (GET /link-types, config/link-types.json).
@@ -112,7 +116,9 @@ export default function LinksCard({ obj, projectId, writable }) {
         </ul>
       )}
 
-      {writable && types.length > 0 && (
+      {/* a part gets requirements, several at once; everything else links one target at a time */}
+      {writable && isPartObject(obj) && <RequirementPicker obj={obj} projectId={projectId} links={links ?? []} onDone={load} />}
+      {writable && !isPartObject(obj) && types.length > 0 && (
         <form onSubmit={add} className="link-form" aria-label={t("link.add")}>
           <select aria-label={t("link.type")} value={typeName} onChange={(e) => setType(e.target.value)}>
             {types.map((x) => <option key={x.name} value={x.name} title={x.description}>{t(`linktype.${x.name}`, x.name)}</option>)}

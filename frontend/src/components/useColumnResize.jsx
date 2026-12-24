@@ -11,7 +11,7 @@ const STEP = 20;
 //   <table {...cols.table}> {cols.colgroup} ... <th {...cols.th("a")}>A{cols.handle("a", "A")}</th>
 export function useColumnResize(storageKey, ids) {
   const { t } = useI18n();
-  const key = `traqs.colw.${storageKey}`;
+  const key = `traqs.colw2.${storageKey}`; // widths saved by earlier versions are not used
   const [widths, setWidths] = useState(() => {
     try { return JSON.parse(localStorage.getItem(key)) || null; } catch { return null; }
   });
@@ -59,7 +59,7 @@ export function useColumnResize(storageKey, ids) {
 
   const total = ids.reduce((sum, id) => sum + widthOf(widths, id), 0);
   return {
-    table: widths ? { style: { tableLayout: "fixed", width: "100%" } } : {},
+    table: widths ? { style: { width: "100%" } } : {},
     colgroup: widths && <colgroup>{ids.map((id) => <col key={id} style={{ width: `${(100 * widthOf(widths, id)) / total}%` }} />)}</colgroup>,
     th: (id, label) => ({ "data-col": id, scope: "col", "aria-label": label }),
     handle: (id, label) => (

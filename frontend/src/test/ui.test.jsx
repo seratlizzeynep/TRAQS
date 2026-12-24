@@ -327,26 +327,31 @@ describe("signed in", () => {
 
   const level = { id: 3, project_id: 1, key: "level", name: "Level", description: "", type: "enumeration", options: { values: ["UR", "SR", "SW", "DI", "TC"] }, position: 0 };
 
-  it("an existing requirement is linked to an object, but none is created there", async () => {
+  it("requirements are assigned to a part, several at once, from its detail page", async () => {
     const sent = [];
-    const record = (name, status) => (o) => { sent.push([name, JSON.parse(o.body)]); return json(status, { id: 9 }); };
+    const part = { id: 1, module_id: 7, display_id: "NSN-0001", heading: "Fuse", text: "", attributes: { level: "DI" }, approvals: [] };
+    const req = (id, heading) => ({ id, display_id: `REQ-000${id}`, heading, text: "", attributes: { level: "SR" } });
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
-      "GET /projects/1/attributes": json(200, [level]),
-      "GET /modules/7/objects": json(200, [
-        { id: 1, display_id: "REQ-0001", heading: "Fuse", text: "", parent_id: null, attributes: {}, children: [] },
-        { id: 5, display_id: "REQ-0005", heading: "No self-ignition", text: "", parent_id: null, attributes: { level: "SR" }, children: [] },
-      ]),
-      "PUT /objects/1/attributes": record("level", 200),
-      "POST /objects/1/links": record("link", 201),
+      "GET /objects/1": json(200, part),
+      "GET /objects/1/links": json(200, []),
+      "GET /link-types": json(200, []),
+      "GET /modules/7/objects?flat=true": json(200, [part, req(5, "No self-ignition"), req(6, "Stays dry")]),
+      "POST /objects/1/links": (o) => { sent.push(JSON.parse(o.body)); return json(201, {}); },
     });
-    mount("/projects/1/modules/7");
-    await screen.findByText("Fuse");
-    expect(screen.queryByText("No self-ignition")).not.toBeInTheDocument(); // requirements have their own screen
-    await userEvent.click(screen.getByRole("button", { name: "Link a requirement: REQ-0001" }));
-    const dialog = within(screen.getByRole("dialog"));
-    await userEvent.selectOptions(dialog.getByLabelText("Existing requirement"), "5");
-    await userEvent.click(dialog.getByRole("button", { name: "Link" }));
-    await waitFor(() => expect(sent).toEqual([["level", { level: "DI" }], ["link", { target_id: 5, type: "Satisfies" }]]));
+    mount("/projects/1/objects/1");
+    await userEvent.click(await screen.findByRole("checkbox", { name: /No self-ignition/ }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /Stays dry/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Assign selected (2)" }));
+    await waitFor(() => expect(sent).toEqual([{ target_id: 5, type: "Satisfies" }, { target_id: 6, type: "Satisfies" }]));
+  });
+
+  it("the navigation shows a branch only for levels and test types in use", async () => {
+    signedIn(me(), { "GET /projects/1/kinds": json(200, { level: ["SR"], test_type: ["System"] }) });
+    mount("/projects/1/modules");
+    expect(await screen.findByRole("link", { name: "SR – System requirement" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "System tests" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "UR – User requirement" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Unit tests" })).not.toBeInTheDocument();
   });
 
   it("modules are shown as cards and added with a button", async () => {
@@ -364,31 +369,27 @@ describe("signed in", () => {
     await waitFor(() => expect(posts).toEqual([{ name: "Body" }]));
   });
 
-  it("a new requirement chooses a module before an object", async () => {
+  it("a new requirement asks only for its level; a new test case for its type", async () => {
     const sent = [];
     const record = (name) => (o) => { sent.push([name, JSON.parse(o.body)]); return json(201, { id: 9 }); };
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
       "GET /projects/1/attributes": json(200, [level]),
-      "GET /modules/7/objects?flat=true": json(200, [{ id: 1, display_id: "REQ-0001", heading: "Fuse", text: "", attributes: { level: "DI" } }]),
+      "GET /modules/7/objects?flat=true": json(200, []),
       "GET /projects/1/relations": json(200, {}),
+      "POST /projects/1/attributes": record("attribute"),
       "POST /modules/7/objects": record("object"),
-      "POST /objects/1/links": record("link"),
     });
-    mount("/projects/1/requirements");
-    const open = await screen.findByRole("button", { name: "Add requirement" });
+    mount("/projects/1/tests");
+    const open = await screen.findByRole("button", { name: "Add test" });
     await waitFor(() => expect(open).toBeEnabled());
     await userEvent.click(open);
     const dialog = within(screen.getByRole("dialog"));
-    expect(dialog.getByLabelText("Object")).toBeDisabled();
-    await userEvent.selectOptions(dialog.getByLabelText("Module"), "7");
-    await userEvent.selectOptions(dialog.getByLabelText("Object"), "1");
-    await userEvent.selectOptions(dialog.getByLabelText("Requirement level"), "UR");
-    await userEvent.type(dialog.getByLabelText("Heading"), "Stay safe");
+    expect(dialog.queryByLabelText("Module")).not.toBeInTheDocument();
+    await userEvent.selectOptions(dialog.getByLabelText("Test type"), "System");
+    await userEvent.type(dialog.getByLabelText("Heading"), "Boot");
     await userEvent.click(dialog.getByRole("button", { name: "Add" }));
-    await waitFor(() => expect(sent).toEqual([
-      ["object", { heading: "Stay safe", text: "", attributes: { level: "UR" } }],
-      ["link", { target_id: 9, type: "Satisfies" }],
-    ]));
+    await waitFor(() => expect(sent.map(([n]) => n)).toEqual(["attribute", "object"]));
+    expect(sent[1][1]).toEqual({ heading: "Boot", text: "", attributes: { level: "TC", test_type: "System" } });
   });
 
   it("authors delete an object after confirming; cancelling does nothing", async () => {
@@ -544,6 +545,7 @@ describe("list screens and admin panel", () => {
       "GET /projects/1/attributes": json(200, [level]),
       "GET /projects/1/modules": json(200, [{ id: 7, project_id: 1, name: "System" }]),
       "GET /modules/7/objects?flat=true": json(200, [item(1, "UR", "Need"), item(2, "SR", "Behaviour"), item(3, "DI", "Board")]),
+      "GET /projects/1/kinds": json(200, { level: ["UR", "SR", "DI"], test_type: [] }),
       "GET /projects/1/relations": json(200, { 3: { parents: [{ id: 2, display_id: "REQ-0002" }], tests: 0 } }),
       "GET /projects/1/members": json(200, []),
       "GET /users": json(200, []),

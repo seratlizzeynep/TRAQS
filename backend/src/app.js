@@ -354,6 +354,21 @@ export function createApp(db, options = {}) {
     res.status(204).end();
   });
 
+  // The levels and test types in use in a project, for the branches of the left navigation.
+  api.get("/projects/:id/kinds", (req, res) => {
+    const p = find("projects", "Project", id(req));
+    access(req, p.id, "read");
+    const rows = db
+      .prepare(
+        `SELECT DISTINCT d.key, v.value_text AS value FROM attribute_values v
+         JOIN attribute_definitions d ON d.id = v.definition_id JOIN objects o ON o.id = v.object_id
+         WHERE d.project_id = ? AND d.key IN ('level', 'test_type') AND o.deleted_at IS NULL`
+      )
+      .all(p.id);
+    const of = (key) => rows.filter((r) => r.key === key).map((r) => r.value);
+    res.json({ level: of("level"), test_type: of("test_type") });
+  });
+
   // Blacklist of deleted IDs of a project (read-only).
   api.get("/projects/:id/id-blacklist", (req, res) => {
     const p = find("projects", "Project", id(req));

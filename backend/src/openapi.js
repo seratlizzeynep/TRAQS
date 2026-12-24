@@ -434,6 +434,9 @@ export const openapi = {
         responses: ok("Tree", { type: "object" }),
       }),
     },
+    "/projects/{id}/kinds": {
+      get: op("The levels and test types in use in a project", "Projects", { params: [idParam], responses: ok("Values", { type: "object" }) }),
+    },
     "/projects/{id}/relations": {
       get: op("Per object: the objects it hangs under and the number of tests verifying it", "Traceability", {
         params: [idParam],
