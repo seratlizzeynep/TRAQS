@@ -66,6 +66,16 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
   const [adding, setAdding] = useState(false);
   const [heading, setHeading] = useState("");
   const [text, setText] = useState("");
+  const [kind, setKind] = useState("requirement");
+  const [reqLevel, setReqLevel] = useState("");
+  // what a new object is, stored in the project's Level attribute (the link rules use it)
+  const levelDef = definitions.find((d) => d.key === "level" && d.options?.values);
+  const levels = levelDef?.options.values ?? [];
+  const reqLevels = levels.filter((v) => v !== "DI" && v !== "TC");
+  const kinds = [["requirement", reqLevels.length > 0], ["design", levels.includes("DI")], ["test", levels.includes("TC")]]
+    .filter(([, offered]) => offered).map(([k]) => k);
+  const chosenKind = kinds.includes(kind) ? kind : kinds[0];
+  const newLevel = { requirement: reqLevel, design: "DI", test: "TC" }[chosenKind];
   const [editing, setEditing] = useState(null); // { id, heading, text }
   const [dragId, setDragId] = useState(null);
   const [hover, setHover] = useState(null); // { id, zone }
@@ -82,7 +92,9 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
   };
   const add = async (e) => {
     e.preventDefault();
-    await post(`/modules/${module.id}/objects`, { heading, text }).catch(onError);
+    const created = await post(`/modules/${module.id}/objects`, { heading, text }).catch(onError);
+    if (created && newLevel) await put(`/objects/${created.id}/attributes`, { [levelDef.key]: newLevel }).catch(onError);
+    setReqLevel("");
     setHeading("");
     setText("");
     setAdding(false);
@@ -201,6 +213,23 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
       {writable && adding && (
         <Modal title={t("modules.newObject")} onClose={() => setAdding(false)}>
           <form onSubmit={add} className="form-grid">
+            {kinds.length > 0 && (
+              <label>
+                <span>{t("modules.kind")}</span>
+                <select value={chosenKind} onChange={(e) => setKind(e.target.value)}>
+                  {kinds.map((k) => <option key={k} value={k}>{t(`modules.kind.${k}`)}</option>)}
+                </select>
+              </label>
+            )}
+            {chosenKind === "requirement" && (
+              <label>
+                <span>{t("modules.reqLevel")}</span>
+                <select value={reqLevel} required onChange={(e) => setReqLevel(e.target.value)}>
+                  <option value="">{t("modules.choose")}</option>
+                  {reqLevels.map((v) => <option key={v} value={v}>{t(`modules.level.${v}`, v)}</option>)}
+                </select>
+              </label>
+            )}
             <label><span>{t("modules.objectHeading")}</span><input value={heading} onChange={(e) => setHeading(e.target.value)} /></label>
             <label><span>{t("modules.objectText")}</span><textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} /></label>
             <div className="modal-actions">
