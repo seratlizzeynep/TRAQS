@@ -75,3 +75,18 @@ test("only project administrators manage members of their project", withApp(asyn
   assert.equal((await author.put(`/projects/${m.project_id}/members/${u.id}`, { role: "viewer" })).status, 403);
   assert.equal((await padmin.put(`/projects/${m.project_id}/members/${u.id}`, { role: "boss" })).status, 422);
 }));
+
+test("an account can be deleted, but not your own and not one that has voted", withApp(async (c) => {
+  const user = async (username) => (await c.post("/users", { username, password: "long-enough-pw" })).body;
+  const veli = await user("veli"), oya = await user("oya");
+  const p = (await c.post("/projects", { name: "Q" })).body;
+  const m = (await c.post(`/projects/${p.id}/modules`, { name: "M" })).body;
+  const o = (await c.post(`/modules/${m.id}/objects`, { heading: "h" })).body;
+  c.db.prepare("INSERT INTO object_approvals (object_id, user_id, username, vote) VALUES (?, ?, 'oya', 'validated')").run(o.id, oya.id);
+  assert.equal((await c.del(`/users/${oya.id}`)).status, 409);
+  assert.equal((await c.del(`/users/${veli.id}`)).status, 204);
+  const names = (await c.get("/users")).body.map((u) => u.username);
+  assert.ok(names.includes("oya") && !names.includes("veli"));
+  const me = c.db.prepare("SELECT id FROM users WHERE is_admin = 1").get();
+  assert.equal((await c.del(`/users/${me.id}`)).status, 409);
+}));

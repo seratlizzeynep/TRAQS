@@ -259,6 +259,9 @@ export const openapi = {
         responses: ok("Created", ref("User"), "201"),
       }),
     },
+    "/users/{id}": {
+      delete: op("Delete a user account (administrator); refused for your own account and for users with approval votes", "Users", { params: [idParam], responses: ok("Deleted", null, "204") }),
+    },
     "/users/{id}/unlock": {
       post: op("Unlock a locked account (administrator)", "Users", { params: [idParam], responses: ok("User", ref("User")) }),
     },

@@ -16,6 +16,7 @@ export default function Modal({ title, onClose, children, role = "dialog", close
   }, []);
 
   const onKeyDown = (e) => {
+    e.stopPropagation(); // a pop-up opened from a pop-up keeps its own keys
     if (e.key === "Escape") onClose();
     if (e.key !== "Tab") return;
     const items = [...box.current.querySelectorAll(FOCUSABLE)];

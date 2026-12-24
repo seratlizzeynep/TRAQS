@@ -46,6 +46,9 @@ function backend(me, extra = {}) {
   });
 }
 const called = (key) => calls.filter(([k]) => k === key);
+const ready = () => screen.findByRole("button", { name: "Actions veli" });
+const click = (name, scope = screen) => userEvent.click(scope.getByRole("button", { name }));
+const popup = () => within(screen.getByRole("dialog"));
 
 beforeEach(() => sessionStorage.clear());
 
@@ -54,54 +57,62 @@ describe("Administration (S13)", () => {
     backend(globalAdmin);
     mount();
     expect(await screen.findByRole("heading", { name: /Administration/ })).toBeInTheDocument();
-    expect(await screen.findByRole("cell", { name: "veli" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Reset password veli" }));
-    await userEvent.type(screen.getByLabelText("New password"), "brand-new-pass");
-    await userEvent.click(screen.getByRole("button", { name: "Set password" }));
+    await ready();
+    await click("Actions veli");
+    await userEvent.type(popup().getByLabelText("New password"), "brand-new-pass");
+    await click("Save", popup());
     await waitFor(() => expect(called("PUT /users/4/password")).toEqual([["PUT /users/4/password", { password: "brand-new-pass" }]]));
     expect(await screen.findByRole("status")).toHaveTextContent("Saved.");
   });
 
-  it("creates an account and explains a too short password / duplicate user", async () => {
+  it("creates an account in a pop-up and explains a too short password", async () => {
     backend(globalAdmin, { "POST /users": json(422, { detail: "short" }) });
     mount();
-    await screen.findByRole("cell", { name: "veli" });
-    const form = screen.getByRole("form", { name: "Create user" });
-    await userEvent.type(within(form).getByLabelText("User name"), "newbie");
-    await userEvent.type(within(form).getByLabelText("Password"), "abc");
-    await userEvent.click(within(form).getByRole("button", { name: "Create" }));
+    await ready();
+    await click("Add user");
+    await userEvent.type(popup().getByLabelText("User name"), "newbie");
+    await userEvent.type(popup().getByLabelText("Password"), "abc");
+    await click("Save", popup());
     expect(await screen.findByRole("alert")).toHaveTextContent("at least 8 characters");
     expect(called("POST /users")[0][1]).toEqual({ username: "newbie", password: "abc", is_admin: false });
   });
 
-  it("changes the role of a member per project and removes a member", async () => {
+  it("changes a member's role only on save, and removes a member after a confirmation", async () => {
     backend(globalAdmin);
     mount();
-    await screen.findByRole("cell", { name: "veli" });
-    await userEvent.selectOptions(screen.getByLabelText("Role ali"), "author");
+    await ready();
+    await click("Actions ali", within(screen.getByRole("table", { name: "Project members" })));
+    await userEvent.selectOptions(popup().getByLabelText("Role"), "author");
+    expect(called("PUT /projects/1/members/3")).toHaveLength(0);
+    await click("Save", popup());
     await waitFor(() => expect(called("PUT /projects/1/members/3")).toEqual([["PUT /projects/1/members/3", { role: "author" }]]));
-    await userEvent.click(screen.getByRole("button", { name: "Remove ali" }));
+    await click("Delete ali", within(screen.getByRole("table", { name: "Project members" })));
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(called("DELETE /projects/1/members/3")).toHaveLength(1));
   });
 
   it("adds a user to the project with a role; admins and members are not offered", async () => {
     backend(globalAdmin);
     mount();
-    await screen.findByRole("cell", { name: "veli" });
-    const pick = screen.getByLabelText("Select user…");
+    await ready();
+    await click("Add member");
+    const pick = popup().getByLabelText("User name");
     expect(within(pick).queryByRole("option", { name: "root" })).not.toBeInTheDocument(); // global admin
     expect(within(pick).queryByRole("option", { name: "ali" })).not.toBeInTheDocument(); // already a member
-    await userEvent.selectOptions(pick, "veli");
-    await userEvent.selectOptions(screen.getByLabelText("Role", { selector: "select:not([aria-label^='Role '])" }), "reviewer");
-    await userEvent.click(screen.getByRole("button", { name: "Add member" }));
+    await userEvent.selectOptions(pick, "4");
+    await userEvent.selectOptions(popup().getByLabelText("Role"), "reviewer");
+    await click("Save", popup());
     await waitFor(() => expect(called("PUT /projects/1/members/4")).toEqual([["PUT /projects/1/members/4", { role: "reviewer" }]]));
   });
 
-  it("unlocks a locked account", async () => {
+  it("unlocks a locked account, and offers no delete button for your own", async () => {
     backend(globalAdmin);
     mount();
-    await screen.findByText("locked");
-    await userEvent.click(screen.getByRole("button", { name: "Unlock ali" }));
+    await ready();
+    expect(screen.queryByRole("button", { name: "Delete root" })).not.toBeInTheDocument();
+    await click("Actions ali", within(screen.getByRole("table", { name: "Users" })));
+    await userEvent.click(popup().getByLabelText("Unlock"));
+    await click("Save", popup());
     await waitFor(() => expect(called("POST /users/3/unlock")).toHaveLength(1));
   });
 
@@ -109,7 +120,7 @@ describe("Administration (S13)", () => {
     backend(projectAdmin);
     mount();
     expect(await screen.findByText("ali")).toBeInTheDocument();
-    expect(screen.getByLabelText("Role ali")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Actions ali" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Users" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add member" })).not.toBeInTheDocument();
     expect(called("GET /users")).toHaveLength(0); // the user list is never requested

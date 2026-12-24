@@ -151,6 +151,17 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       access(req, null, "manage");
       res.json(db.prepare("SELECT * FROM users ORDER BY id").all().map(publicUser));
     });
+    // Deleting keeps the history intact: an account that has voted on objects stays.
+    api.delete("/users/:id", (req, res) => {
+      access(req, null, "manage");
+      const u = find("users", "User", id(req));
+      if (u.id === req.auth.user.id) throw new HttpError(409, "you cannot delete your own account");
+      if (db.prepare("SELECT 1 FROM object_approvals WHERE user_id = ? AND vote <> 'not_reviewed' LIMIT 1").get(u.id)) {
+        throw new HttpError(409, "this user has approval votes and cannot be deleted");
+      }
+      db.prepare("DELETE FROM users WHERE id = ?").run(u.id);
+      res.status(204).end();
+    });
     api.post("/users/:id/unlock", (req, res) => {
       access(req, null, "manage");
       const u = find("users", "User", id(req));
