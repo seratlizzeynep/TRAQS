@@ -799,9 +799,6 @@ button { font-weight: 600; }
 .leftnav.wide .nav-branches li:not(:last-child)::after { bottom: -.2rem; }
 
 /* the account: logout behind the avatar, or in the top bar where there is no left menu */
-.leftnav button.leftnav-avatar, .leftnav button.leftnav-avatar:hover:not(:disabled):not(.primary) { padding: 0; cursor: pointer; background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #2a0c14; font-size: .9rem; letter-spacing: 0; }
-.leftnav .leftnav-menu { left: 0; right: auto; top: 3.1rem; z-index: 40; }
-.leftnav .leftnav-menu button { background: #fff; color: var(--text); padding: .5rem .75rem; }
 .topbar .logout-button { padding: .35rem .8rem; border-radius: 4px; background: none; border: 1px solid var(--gold-light); color: var(--gold-light); margin-left: auto; }
 .topbar .project-switch ~ .lang { margin-left: auto; }
 .topbar .project-switch ~ .logout-button { margin-left: 0; }
@@ -811,3 +808,11 @@ button { font-weight: 600; }
 .list-bar .filter-reset { font-size: .95rem; padding: 0 .45rem; }
 .list-bar .icon, .page-head .toolbar .icon { width: 14px; height: 14px; }
 @media (max-width: 800px) { .leftnav-user { display: flex; margin: 0 0 .5rem; justify-content: flex-start; } .leftnav .leftnav-toggle { display: none; } .leftnav { overflow: visible; } .leftnav ul { flex-wrap: wrap; } }
+/* log out sits at the bottom of the left menu, which stays in view while the page scrolls */
+.leftnav-inner { position: sticky; top: .8rem; display: flex; flex-direction: column; min-height: calc(100vh - 96px - 1.6rem); }
+.leftnav .leftnav-logout { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; width: 100%; margin-top: auto; padding: .6rem .2rem; background: none; border: 1px solid rgba(235, 215, 156, .35); border-radius: 12px; color: #f1e3d3; font-size: .68rem; letter-spacing: 0; }
+.leftnav .leftnav-logout:hover:not(:disabled):not(.primary) { background: rgba(235, 215, 156, .14); border-color: var(--gold-light); color: #fff; }
+.leftnav.wide .leftnav-logout { flex-direction: row; justify-content: flex-start; gap: .75rem; padding: .6rem .75rem; font-size: .88rem; }
+.leftnav .leftnav-logout .icon { color: var(--gold-light); }
+.leftnav-inner > ul { margin-bottom: 1rem; }
+@media (max-width: 800px) { .leftnav-inner { position: static; min-height: 0; } .leftnav .leftnav-logout { width: auto; align-self: flex-start; flex-direction: row; margin-top: .5rem; } }

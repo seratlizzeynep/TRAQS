@@ -21,7 +21,6 @@ export default function LeftNav({ projectId }) {
     setWide(!wide);
     try { localStorage.setItem("traqs.nav", wide ? "narrow" : "wide"); } catch { /* storage unavailable */ }
   };
-  const [menu, setMenu] = useState(false); // the account menu behind the avatar
   const name = user?.full_name || user?.username || "";
   const [closed, setClosed] = useState({});
   const [kinds, setKinds] = useState({});
@@ -36,16 +35,9 @@ export default function LeftNav({ projectId }) {
   }, [projectId, pathname]);
   return (
     <nav className={wide ? "leftnav wide" : "leftnav"} aria-label={t("nav.label")}>
+      <div className="leftnav-inner">
       <div className="leftnav-user">
-        <button type="button" className="leftnav-avatar" aria-haspopup="menu" aria-expanded={menu} aria-label={t("topbar.userMenu")} title={name}
-          onClick={() => setMenu(!menu)} onKeyDown={(e) => e.key === "Escape" && setMenu(false)}>
-          {name.slice(0, 2).toLocaleUpperCase()}
-        </button>
-        {menu && (
-          <div role="menu" className="menu leftnav-menu">
-            <button type="button" role="menuitem" onClick={logout}>{t("topbar.logout")}</button>
-          </div>
-        )}
+        <span className="leftnav-avatar" aria-hidden="true" title={name}>{name.slice(0, 2).toLocaleUpperCase()}</span>
         <span className="leftnav-who">
           <small>{user?.title || (role && roleLabel(role, t))}</small>
           <b>{name}</b>
@@ -91,6 +83,11 @@ export default function LeftNav({ projectId }) {
           );
         })}
       </ul>
+      <button type="button" className="leftnav-logout" title={t("topbar.logout")} onClick={logout}>
+        <Icon name="logout" size={18} />
+        <span>{t("topbar.logout")}</span>
+      </button>
+      </div>
     </nav>
   );
 }

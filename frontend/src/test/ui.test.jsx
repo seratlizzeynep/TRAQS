@@ -568,7 +568,7 @@ describe("signed in", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("does not exist, or you have no access");
   });
 
-  it("log out returns to the login screen, from the project list and from the avatar in a project", async () => {
+  it("log out returns to the login screen, from the project list and from the bottom of the left menu in a project", async () => {
     signedIn(me());
     mount("/projects");
     await userEvent.click(await screen.findByRole("button", { name: "Log out" }));
@@ -577,8 +577,8 @@ describe("signed in", () => {
     cleanup();
     signedIn(me());
     mount("/projects/1/modules/7");
-    await userEvent.click(await screen.findByRole("button", { name: "User menu" }));
-    await userEvent.click(screen.getByRole("menuitem", { name: "Log out" }));
+    const nav = await screen.findByRole("navigation", { name: "Project navigation" });
+    await userEvent.click(within(nav).getByRole("button", { name: "Log out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
   });
 });
