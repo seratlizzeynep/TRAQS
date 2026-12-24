@@ -136,11 +136,11 @@ export default function Attributes() {
                   {shown.includes("type") && <td>{tp ? typeLabel(tp) : d.type}</td>}
                   {shown.includes("options") && <td>{summarize(d, tp?.option_fields ?? [], t) || <span className="muted">—</span>}</td>}
                   {writable && (
-                    <td style={{ whiteSpace: "nowrap" }}>
-                      <button key="up" type="button" disabled={i === 0} aria-label={`${t("attr.moveUp")} ${d.name}`} title={t("attr.moveUp")} onClick={() => move(i, -1)}>↑</button>{" "}
-                      <button key="down" type="button" disabled={i === definitions.length - 1} aria-label={`${t("attr.moveDown")} ${d.name}`} title={t("attr.moveDown")} onClick={() => move(i, 1)}>↓</button>{" "}
+                    <td className="actions">
+                      <button key="up" type="button" disabled={i === 0} aria-label={`${t("attr.moveUp")} ${d.name}`} title={t("attr.moveUp")} onClick={() => move(i, -1)}>↑</button>
+                      <button key="down" type="button" disabled={i === definitions.length - 1} aria-label={`${t("attr.moveDown")} ${d.name}`} title={t("attr.moveDown")} onClick={() => move(i, 1)}>↓</button>
                       <button key="edit" type="button" aria-label={`${t("common.edit")} ${d.name}`} title={t("common.edit")}
-                        onClick={() => setEditing({ id: d.id, name: d.name, description: d.description, options: initialOptions(tp?.option_fields ?? [], d.options) })}>✎</button>{" "}
+                        onClick={() => setEditing({ id: d.id, name: d.name, description: d.description, options: initialOptions(tp?.option_fields ?? [], d.options) })}>✎</button>
                       <button key="delete" type="button" className="danger" aria-label={`${t("modules.delete")} ${d.name}`} title={t("modules.delete")} onClick={() => remove(d)}>✕</button>
                     </td>
                   )}

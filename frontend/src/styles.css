@@ -552,3 +552,16 @@ table.module-table { width: 100%; }
 .linked-req { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .module-cards .card { min-height: 8rem; }
 .module-cards .card:hover { transform: none; }
+
+/* tables fit the page: text wraps instead of making the page scroll sideways */
+table.grid th, table.grid td { overflow-wrap: break-word; white-space: normal; min-width: 0; }
+table.grid[style] th, table.grid[style] td { overflow-wrap: anywhere; }
+.module-table th:nth-child(3), .module-table td:nth-child(3), .module-table td.tree { min-width: 0; }
+table.grid thead th { letter-spacing: 0; padding-left: .45rem; padding-right: .45rem; }
+table.module-table td { padding-left: .45rem; padding-right: .45rem; }
+table.grid td.id { white-space: nowrap; }
+table.grid td.actions, table.module-table td:last-child { width: auto; white-space: normal; }
+table.grid td.actions > button { margin: .1rem .2rem .1rem 0; }
+@media (max-width: 1100px) {
+  table.grid thead th, table.grid tbody td, table.module-table td { padding-left: .35rem; padding-right: .35rem; }
+}

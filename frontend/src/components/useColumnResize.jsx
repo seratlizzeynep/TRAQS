@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useI18n } from "../i18n.jsx";
 
-const MIN = 60;
+const MIN = 40;
 const STEP = 20;
 
 // Columns the reader can widen or narrow by dragging the right edge of a header (or with the arrow
-// keys on it). Widths are kept in this browser; a double click goes back to automatic widths.
+// keys on it). The table always fits the page: what one column gains, the next one gives up.
+// Widths are kept in this browser as shares; a double click goes back to automatic widths.
 //   const cols = useColumnResize("name", ["a", "b"]);
 //   <table {...cols.table}> {cols.colgroup} ... <th {...cols.th("a")}>A{cols.handle("a", "A")}</th>
 export function useColumnResize(storageKey, ids) {
@@ -24,13 +25,21 @@ export function useColumnResize(storageKey, ids) {
   const measure = (handle) =>
     Object.fromEntries([...handle.closest("tr").querySelectorAll("th[data-col]")].map((th) => [th.dataset.col, th.offsetWidth || widthOf(widths, th.dataset.col)]));
 
+  // moves the border between a column and its neighbour, keeping the table width
+  const shift = (base, id, delta) => {
+    const next = ids[ids.indexOf(id) + 1];
+    if (!next) return base;
+    const d = Math.max(Math.min(MIN - base[id], 0), Math.min(delta, Math.max(base[next] - MIN, 0)));
+    return { ...base, [id]: base[id] + d, [next]: base[next] - d };
+  };
+
   const start = (e, id) => {
     e.preventDefault();
     const base = measure(e.currentTarget);
     const x = e.clientX;
     let next = base;
     const move = (ev) => {
-      next = { ...base, [id]: Math.max(MIN, base[id] + ev.clientX - x) };
+      next = shift(base, id, ev.clientX - x);
       setWidths(next);
     };
     const up = () => {
@@ -45,13 +54,13 @@ export function useColumnResize(storageKey, ids) {
     const delta = e.key === "ArrowRight" ? STEP : e.key === "ArrowLeft" ? -STEP : 0;
     if (!delta) return;
     e.preventDefault();
-    const base = measure(e.currentTarget);
-    store({ ...base, [id]: Math.max(MIN, base[id] + delta) });
+    store(shift(measure(e.currentTarget), id, delta));
   };
 
+  const total = ids.reduce((sum, id) => sum + widthOf(widths, id), 0);
   return {
-    table: widths ? { style: { tableLayout: "fixed", width: ids.reduce((sum, id) => sum + widthOf(widths, id), 0), minWidth: "100%" } } : {},
-    colgroup: widths && <colgroup>{ids.map((id, i) => <col key={id} style={i === ids.length - 1 ? undefined : { width: widthOf(widths, id) }} />)}</colgroup>,
+    table: widths ? { style: { tableLayout: "fixed", width: "100%" } } : {},
+    colgroup: widths && <colgroup>{ids.map((id) => <col key={id} style={{ width: `${(100 * widthOf(widths, id)) / total}%` }} />)}</colgroup>,
     th: (id, label) => ({ "data-col": id, scope: "col", "aria-label": label }),
     handle: (id, label) => (
       <span className="col-resize" role="separator" aria-orientation="vertical" tabIndex={0}

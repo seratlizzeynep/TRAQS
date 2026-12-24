@@ -205,7 +205,7 @@ export function createApp(db, options = {}) {
         .prepare(
           "INSERT INTO objects (module_id, parent_id, position, heading, text, display_id) VALUES (?, ?, ?, ?, ?, ?)"
         )
-        .run(m.id, parent, position, heading, text, nextDisplayId(db, m.project_id));
+        .run(m.id, parent, position, heading, text, nextDisplayId(db, m.project_id, req.body.attributes?.level));
       attrs.writeValues(r.lastInsertRowid, entries);
       return r.lastInsertRowid;
     })();

@@ -157,15 +157,17 @@ function migrate(db) {
   }
 }
 
-export const formatDisplayId = (n) => `REQ-${String(n).padStart(4, "0")}`;
+// The prefix says what an object is when it is created: a part (DI), a test case (TC) or else a requirement.
+const ID_PREFIX = { DI: "NSN", TC: "TC" };
+export const formatDisplayId = (n, level) => `${ID_PREFIX[level] ?? "REQ"}-${String(n).padStart(4, "0")}`;
 
-// Issues the next sequential ID of a project (REQ-0001, REQ-0002, ...).
+// Issues the next sequential ID of a project (REQ-0001, NSN-0002, ...).
 // The counter only moves forward and blacklisted IDs are skipped, so an ID is never reused.
-export function nextDisplayId(db, projectId) {
+export function nextDisplayId(db, projectId, level) {
   for (;;) {
     const { next_seq } = db.prepare("SELECT next_seq FROM projects WHERE id = ?").get(projectId);
     db.prepare("UPDATE projects SET next_seq = next_seq + 1 WHERE id = ?").run(projectId);
-    const candidate = formatDisplayId(next_seq);
+    const candidate = formatDisplayId(next_seq, level);
     const blocked = db
       .prepare("SELECT 1 FROM id_blacklist WHERE project_id = ? AND display_id = ?")
       .get(projectId, candidate);

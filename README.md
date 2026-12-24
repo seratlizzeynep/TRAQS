@@ -7,7 +7,7 @@ The reports are in [`docs/`](docs/) and the project web page is [`index.html`](i
 ## Features
 
 - Projects, modules and hierarchical, ordered objects (parent/child with an explicit position)
-- Sequential object IDs (`REQ-0001`), soft delete with an ID blacklist (an ID is never reused)
+- Sequential object IDs (`REQ-0001`; parts get `NSN-`, test cases `TC-`), soft delete with an ID blacklist (an ID is never reused)
 - Traceability screen: branching tree UR → SR → SW → test with gap rows, suspect and skipped-level marks, per-branch coverage, level-by-level coverage table and test usage (unused / shared tests)
 - Typed links between objects (Derives, Satisfies, Verifies, Refers), within and across modules; links to deleted objects become *suspect*
 - User-defined, typed attributes per project (text, enumeration, number, date) shown as columns in the module table
