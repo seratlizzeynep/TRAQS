@@ -5,6 +5,7 @@ import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import Icon from "../components/Icon.jsx";
 import Modal from "../components/Modal.jsx";
+import { PickUsers } from "../components/PeopleDialogs.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import { can, roleIn } from "../permissions.js";
 
@@ -82,8 +83,7 @@ export default function Administration({ projectId: given, embedded = false, sec
     const done = await run(async () => {
       if (d.type === "create") {
         const profile = Object.fromEntries(PROFILE.filter((f) => d[f]).map((f) => [f, d[f]]));
-        const created = await post("/users", { username: d.username, password: d.password, is_admin: d.is_admin, ...profile });
-        if (d.role && !d.is_admin) await put(`/projects/${projectId}/members/${created.id}`, roleBody(d.role));
+        await post("/users", { username: d.username, password: d.password, is_admin: d.is_admin, ...profile });
       } else if (d.type === "member") {
         for (const uid of d.ids) await put(`/projects/${projectId}/members/${uid}`, roleBody(d.role));
       } else if (d.type === "role") {
@@ -127,11 +127,10 @@ export default function Administration({ projectId: given, embedded = false, sec
   const notice = message && (
     <p role={message.kind === "error" ? "alert" : "status"} className={message.kind === "error" ? "error" : "muted"}>{t(message.key)}</p>
   );
-  const roleSelect = (label, none) => (
+  const roleSelect = (label) => (
     <label>
       <span>{label}</span>
       <select value={dialog.role} onChange={(e) => set({ role: e.target.value })}>
-        {none && <option value="">{none}</option>}
         {assignable.map((r) => <option key={r} value={r}>{labelOf(r)}</option>)}
       </select>
     </label>
@@ -194,7 +193,7 @@ export default function Administration({ projectId: given, embedded = false, sec
               <h2>{t("admin.members")}</h2>
               {isGlobal && (
                 <button type="button" className="primary" aria-label={t("admin.addMember")} title={t("admin.addMember")} aria-haspopup="dialog" disabled={!canAdd}
-                  onClick={() => open({ type: "member", ids: [], q: "", role: roleFilter })}><Icon name="plus" /></button>
+                  onClick={() => open({ type: "member", ids: [], role: roleFilter })}><Icon name="plus" /></button>
               )}
             </div>
             {isGlobal && !canAdd && <p className="muted">{t("admin.pickRole")}</p>}
@@ -221,7 +220,7 @@ export default function Administration({ projectId: given, embedded = false, sec
         <div className="access-col">
           <div className="admin-head">
             <h2>{t("admin.users")}</h2>
-            {add(t("admin.newUser"), { type: "create", username: "", password: "", ...profileFields(), is_admin: false, role: "" })}
+            {add(t("admin.newUser"), { type: "create", username: "", password: "", ...profileFields(), is_admin: false })}
           </div>
           {search}
           <ul className="person-list" aria-label={t("admin.users")}>
@@ -250,22 +249,12 @@ export default function Administration({ projectId: given, embedded = false, sec
                 <label><span>{t("admin.password")}</span><input type="password" value={dialog.password} required autoComplete="new-password" onChange={(e) => set({ password: e.target.value })} /></label>
                 {profileInputs}
                 <label className="check"><input type="checkbox" checked={dialog.is_admin} onChange={(e) => set({ is_admin: e.target.checked })} /> {t("admin.isAdmin")}</label>
-                {projectId && !dialog.is_admin && roleSelect(t("admin.projectRole"), t("admin.notMember"))}
               </>
             )}
             {dialog.type === "member" && (
               <>
-                <input type="search" aria-label={t("admin.search")} placeholder={t("admin.search")} value={dialog.q} onChange={(e) => set({ q: e.target.value })} />
-                <div className="pick-list" role="group" aria-label={t("admin.users")}>
-                  {candidates.length === 0 && <span className="muted">{t("admin.noCandidates")}</span>}
-                  {candidates.filter((u) => `${u.username} ${u.full_name ?? ""}`.toLocaleLowerCase().includes(dialog.q.trim().toLocaleLowerCase())).map((u) => (
-                    <label key={u.id} className="check">
-                      <input type="checkbox" checked={dialog.ids.includes(u.id)}
-                        onChange={() => set({ ids: dialog.ids.includes(u.id) ? dialog.ids.filter((x) => x !== u.id) : [...dialog.ids, u.id] })} />
-                      <span>{u.full_name ? `${u.full_name} (${u.username})` : u.username}</span>
-                    </label>
-                  ))}
-                </div>
+                <PickUsers users={candidates} chosen={dialog.ids}
+                  onToggle={(x) => set({ ids: dialog.ids.includes(x) ? dialog.ids.filter((y) => y !== x) : [...dialog.ids, x] })} />
               </>
             )}
             {dialog.type === "role" && (
@@ -295,7 +284,9 @@ export default function Administration({ projectId: given, embedded = false, sec
                   </>
                 )}
                 {dialog.was && roleSelect(t("admin.role"))}
-                {isGlobal && <label><span>{t("admin.newPassword")}</span><input type="password" value={dialog.password} autoComplete="new-password" onChange={(e) => set({ password: e.target.value })} /></label>}
+                {isGlobal && (dialog.changing
+                  ? <label><span>{t("admin.newPassword")}</span><input type="password" value={dialog.password} autoFocus required minLength={8} autoComplete="new-password" onChange={(e) => set({ password: e.target.value })} /></label>
+                  : <button type="button" className="change-password" onClick={() => set({ changing: true })}><Icon name="key" />{t("admin.changePassword")}</button>)}
                 {isGlobal && dialog.locked && <label className="check"><input type="checkbox" checked={dialog.unlock} onChange={(e) => set({ unlock: e.target.checked })} /> {t("admin.unlock")}</label>}
               </>
             )}

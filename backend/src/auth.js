@@ -369,13 +369,15 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       res.json(
         db
           .prepare(
-            `SELECT m.user_id, u.username, m.role, r.id AS role_id, r.name AS role_name FROM memberships m
+            `SELECT m.user_id, u.username, u.full_name, u.title, m.role, r.id AS role_id, r.name AS role_name FROM memberships m
              JOIN users u ON u.id = m.user_id LEFT JOIN roles r ON r.id = m.custom_role_id
              WHERE m.project_id = ? ORDER BY u.username`
           )
           .all(p.id)
-          .map(({ role_id, role_name, ...m }) => ({
+          .map(({ role_id, role_name, full_name, title, ...m }) => ({
             ...m,
+            ...(full_name && { full_name }),
+            ...(title && { title }),
             ...(role_id && { role_id, role_name }),
           }))
       );

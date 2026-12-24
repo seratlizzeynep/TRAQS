@@ -59,6 +59,8 @@ describe("Administration (S13)", () => {
     expect(await screen.findByRole("heading", { name: /Administration/ })).toBeInTheDocument();
     await ready();
     await click("Actions veli");
+    expect(popup().queryByLabelText("New password")).not.toBeInTheDocument();
+    await click("Change password", popup());
     await userEvent.type(popup().getByLabelText("New password"), "brand-new-pass");
     await click("Save", popup());
     await waitFor(() => expect(called("PUT /users/4/password")).toEqual([["PUT /users/4/password", { password: "brand-new-pass" }]]));
