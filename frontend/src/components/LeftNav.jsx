@@ -9,18 +9,19 @@ import Icon from "./Icon.jsx";
 
 export default function LeftNav({ projectId }) {
   const { t } = useI18n();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { pathname } = useLocation();
   const role = roleIn(user, projectId);
   const items = navFor(role);
-  // narrow strip by default; the choice is remembered in this browser
+  // wide by default; the choice is remembered in this browser
   const [wide, setWide] = useState(() => {
-    try { return localStorage.getItem("traqs.nav") === "wide"; } catch { return false; }
+    try { return localStorage.getItem("traqs.nav") !== "narrow"; } catch { return true; }
   });
   const widen = () => {
     setWide(!wide);
     try { localStorage.setItem("traqs.nav", wide ? "narrow" : "wide"); } catch { /* storage unavailable */ }
   };
+  const [menu, setMenu] = useState(false); // the account menu behind the avatar
   const name = user?.full_name || user?.username || "";
   const [closed, setClosed] = useState({});
   const [kinds, setKinds] = useState({});
@@ -36,7 +37,15 @@ export default function LeftNav({ projectId }) {
   return (
     <nav className={wide ? "leftnav wide" : "leftnav"} aria-label={t("nav.label")}>
       <div className="leftnav-user">
-        <span className="leftnav-avatar" aria-hidden="true">{name.slice(0, 2).toLocaleUpperCase()}</span>
+        <button type="button" className="leftnav-avatar" aria-haspopup="menu" aria-expanded={menu} aria-label={t("topbar.userMenu")} title={name}
+          onClick={() => setMenu(!menu)} onKeyDown={(e) => e.key === "Escape" && setMenu(false)}>
+          {name.slice(0, 2).toLocaleUpperCase()}
+        </button>
+        {menu && (
+          <div role="menu" className="menu leftnav-menu">
+            <button type="button" role="menuitem" onClick={logout}>{t("topbar.logout")}</button>
+          </div>
+        )}
         <span className="leftnav-who">
           <small>{user?.title || (role && roleLabel(role, t))}</small>
           <b>{name}</b>

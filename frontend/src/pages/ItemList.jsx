@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { del, get, post } from "../api.js";
 import { ValueDisplay } from "../attributes/inputs.jsx";
 import { attrName } from "../attributes/labels.js";
@@ -27,8 +27,8 @@ export default function ItemList({ kind }) {
   const { t } = useI18n();
   const { user } = useAuth();
   const { projectId, level } = useParams();
-  const [params] = useSearchParams();
-  const query = (params.get("q") ?? "").toLocaleLowerCase(); // typed in the top bar
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLocaleLowerCase();
   const writable = can(roleIn(user, projectId), "write");
   const { types, definitions, loading } = useAttributes(projectId);
   const filters = useFilters(`items-${kind}`);
@@ -136,6 +136,9 @@ export default function ItemList({ kind }) {
             onClick={() => setAdding({ ...EMPTY, level: kind === "requirements" ? level ?? "" : "", testType: kind === "tests" ? level ?? "" : "" })}>
             <Icon name="plus" />{t(`items.add.${kind}`)}
           </button>
+        )}
+        {kind === "requirements" && (
+          <input type="search" className="list-search" aria-label={t("topbar.search")} placeholder={t("topbar.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} />
         )}
         <div className="toolbar list-filters">
           <ViewMenu filters={filters} columns={columns.filter(([id]) => !["id", "actions"].includes(id))} />
