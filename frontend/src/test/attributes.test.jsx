@@ -197,7 +197,7 @@ describe("Modularity: nothing about attributes is hard-coded", () => {
       "GET /projects/1/modules": json(200, [{ id: 7, project_id: 1, name: "S" }]),
       "GET /modules/7/objects": json(200, [{ id: 1, display_id: "REQ-0001", heading: "Power", text: "", attributes: { quality: 3 }, children: [] }]),
     });
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     expect(await screen.findByText("★★★")).toBeInTheDocument();
   });
 });

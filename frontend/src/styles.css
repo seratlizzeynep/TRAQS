@@ -136,7 +136,7 @@ button.danger { padding: .1rem .5rem; border-color: var(--red); color: var(--red
 button.danger:hover:not(:disabled) { background: var(--red-bg); }
 
 /* S3 table: keep the Text column readable (also while editing) */
-.module-table th:nth-child(3), .module-table td:nth-child(3) { min-width: 10rem; }
+.module-table th:nth-child(3), .module-table td:nth-child(3) { min-width: 6rem; }
 
 /* attribute definition form */
 .form-grid { display: grid; gap: .6rem; max-width: 34rem; }
@@ -545,5 +545,10 @@ table.module-table { width: 100%; }
 /* parts and their requirements in the module tree */
 .grid td button { display: inline-flex; align-items: center; gap: .3rem; vertical-align: middle; white-space: nowrap; }
 .grid td.tree button.twisty { display: inline-block; }
-.module-table td.tree { min-width: 15rem; }
-.grid td.tree button.add-req { margin-left: .6rem; padding: .1rem .5rem; font-size: .72rem; }
+.module-table td.tree { min-width: 11rem; }
+.module-table th, .module-table td { padding-left: .5rem; padding-right: .5rem; }
+.grid td button.add-req { padding: .1rem .5rem; font-size: .72rem; }
+.req-list { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.linked-req { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.module-cards .card { min-height: 8rem; }
+.module-cards .card:hover { transform: none; }
