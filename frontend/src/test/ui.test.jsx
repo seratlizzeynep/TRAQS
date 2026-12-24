@@ -418,3 +418,45 @@ describe("signed in", () => {
     expect(sessionStorage.getItem("traqs.token")).toBeNull();
   });
 });
+
+describe("project tile actions", () => {
+  const signedIn = (user) => {
+    sessionStorage.setItem("traqs.token", "t");
+    fakeApi({
+      "GET /auth/me": json(200, user),
+      "GET /projects": json(200, projects),
+      "PATCH /projects/1": json(200, projects[0]),
+      "DELETE /projects/1": json(204, null),
+    });
+  };
+  const sent = (method) => global.fetch.mock.calls.find(([, o]) => o?.method === method);
+
+  it("renames a project with the pencil button", async () => {
+    signedIn(me({ is_admin: true }));
+    mount("/projects");
+    await userEvent.click(await screen.findByRole("button", { name: "Edit: Alpha" }));
+    await userEvent.clear(screen.getByDisplayValue("Alpha"));
+    await userEvent.type(document.activeElement, "Beta");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(JSON.parse(sent("PATCH")[1].body)).toEqual({ name: "Beta", description: "first" });
+  });
+
+  it("deletes a project only after confirmation", async () => {
+    signedIn(me({ is_admin: true }));
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    mount("/projects");
+    const bin = await screen.findByRole("button", { name: "Delete: Alpha" });
+    await userEvent.click(bin);
+    expect(sent("DELETE")).toBeUndefined();
+    await userEvent.click(bin);
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(sent("DELETE")).toBeDefined();
+  });
+
+  it("shows no pencil or bin to a viewer", async () => {
+    signedIn(me());
+    mount("/projects");
+    await screen.findByRole("link", { name: "Alpha" });
+    expect(screen.queryByRole("button", { name: /^(Edit|Delete): / })).not.toBeInTheDocument();
+  });
+});
