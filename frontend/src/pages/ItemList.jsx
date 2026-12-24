@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { del, get, post } from "../api.js";
+import { del, get, post, put } from "../api.js";
 import { ValueDisplay } from "../attributes/inputs.jsx";
 import { attrName } from "../attributes/labels.js";
 import { useAttributes } from "../attributes/useAttributes.js";
@@ -16,8 +16,8 @@ import { isPart, REQUIREMENT_LEVELS } from "../nav.js";
 import { can, roleIn } from "../permissions.js";
 import { StatusBadge } from "../validation.jsx";
 
-const flatten = (rows) => rows.flatMap((m) => m.objects.map((o) => ({ ...o, module: m.name })));
-const EMPTY = { heading: "", text: "", module: "", level: "", target: "" };
+const flatten = (rows) => rows.flatMap((m) => m.objects.map((o) => ({ ...o, module: m.name, module_id: m.id })));
+const EMPTY = { heading: "", text: "", module: "", level: "", part: "", target: "" };
 
 // All requirements or test cases of a project, across its modules. These are views on
 // the same objects as the module screen: the "Level" attribute decides where an object appears.
@@ -38,7 +38,7 @@ export default function ItemList({ kind }) {
     try {
       const modules = await get(`/projects/${projectId}/modules`);
       const [objects, relations] = await Promise.all([
-        Promise.all(modules.map(async (m) => ({ name: m.name, objects: await get(`/modules/${m.id}/objects?flat=true`) }))),
+        Promise.all(modules.map(async (m) => ({ id: m.id, name: m.name, objects: await get(`/modules/${m.id}/objects?flat=true`) }))),
         get(`/projects/${projectId}/relations`),
       ]);
       setData({ modules, items: flatten(objects), relations });
@@ -71,11 +71,17 @@ export default function ItemList({ kind }) {
 
   const add = async (e) => {
     e.preventDefault();
-    const moduleId = adding.module || data.modules[0].id;
+    const moduleId = adding.module;
+    const part = data.items.find((o) => String(o.id) === adding.part);
     const newLevel = kind === "tests" ? "TC" : adding.level;
     try {
       const created = await post(`/modules/${moduleId}/objects`, { heading: adding.heading, text: adding.text, attributes: { level: newLevel } });
       setAdding(null);
+      if (part) {
+        // the link rules need to know that the source is a part
+        if (!part.attributes?.level) await put(`/objects/${part.id}/attributes`, { level: "DI" });
+        await post(`/objects/${part.id}/links`, { target_id: created.id, type: "Satisfies" });
+      }
       if (linkType && adding.target) await post(`/objects/${created.id}/links`, { target_id: Number(adding.target), type: linkType });
       setError(false);
     } catch {
@@ -161,18 +167,28 @@ export default function ItemList({ kind }) {
             <div className="form-col">
               <label>
                 <span>{t("modules.module")}</span>
-                <select value={adding.module} onChange={(e) => setAdding({ ...adding, module: e.target.value })}>
+                <select value={adding.module} required onChange={(e) => setAdding({ ...adding, module: e.target.value, part: "" })}>
+                  <option value="">{t("modules.choose")}</option>
                   {data.modules.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                 </select>
               </label>
               {kind === "requirements" ? (
-                <label>
-                  <span>{t("modules.reqLevel")}</span>
-                  <select value={adding.level} required onChange={(e) => setAdding({ ...adding, level: e.target.value })}>
-                    <option value="">{t("modules.choose")}</option>
-                    {REQUIREMENT_LEVELS.map((v) => <option key={v} value={v}>{t(`modules.level.${v}`)}</option>)}
-                  </select>
-                </label>
+                <>
+                  <label>
+                    <span>{t("modules.object")}</span>
+                    <select value={adding.part} disabled={!adding.module} onChange={(e) => setAdding({ ...adding, part: e.target.value })}>
+                      <option value="">{adding.module ? t("modules.noObject") : t("modules.moduleFirst")}</option>
+                      {data.items.filter((o) => isPart(o) && String(o.module_id) === adding.module).map((o) => <option key={o.id} value={o.id}>{o.display_id} {o.heading}</option>)}
+                    </select>
+                  </label>
+                  <label>
+                    <span>{t("modules.reqLevel")}</span>
+                    <select value={adding.level} required onChange={(e) => setAdding({ ...adding, level: e.target.value })}>
+                      <option value="">{t("modules.choose")}</option>
+                      {REQUIREMENT_LEVELS.map((v) => <option key={v} value={v}>{t(`modules.level.${v}`)}</option>)}
+                    </select>
+                  </label>
+                </>
               ) : (
                 <label>
                   <span>{t(`items.target.${kind}`)}</span>

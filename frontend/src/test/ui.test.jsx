@@ -113,7 +113,7 @@ describe("signed in", () => {
 
   it("viewer sees read-only navigation and no edit forms", async () => {
     signedIn(me());
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     expect(await screen.findByRole("heading", { name: /System/ })).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Project navigation" });
     expect(nav).toHaveTextContent("Traceability");
@@ -123,23 +123,23 @@ describe("signed in", () => {
     expect(screen.queryByRole("button", { name: "Add object" })).not.toBeInTheDocument();
   });
 
-  it("author can edit and import/export, but has no admin panel", async () => {
+  it("author can add objects in an opened module, but has no admin panel", async () => {
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }));
-    mount("/projects/1/modules");
-    expect(await screen.findByRole("button", { name: "Add module" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Import" })).toHaveAttribute("aria-disabled", "true");
+    mount("/projects/1/modules/7");
+    expect(await screen.findByRole("button", { name: "+ Object" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Add module|Import|Export/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Admin panel" })).not.toBeInTheDocument();
   });
 
   it("admin has the admin panel button and can create projects", async () => {
     signedIn(me({ is_admin: true, memberships: [] }));
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     expect(await screen.findByRole("button", { name: "Admin panel" })).toBeInTheDocument();
   });
 
   it("shows the object tree and collapses a branch", async () => {
     signedIn(me());
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     expect(await screen.findByText("Battery")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /Collapse REQ-0001/ }));
     expect(screen.queryByText("Battery")).not.toBeInTheDocument();
@@ -153,7 +153,7 @@ describe("signed in", () => {
       "GET /objects/2": json(200, { id: 2, display_id: "REQ-0002", heading: "Battery", text: "Lasts 8 h", module_id: 7 }),
       "GET /objects/2/links": json(200, []),
     });
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     await screen.findByText("Battery");
     await userEvent.type(screen.getByRole("searchbox"), "REQ-0002");
     const list = await screen.findByRole("list", { name: "Search results" });
@@ -164,7 +164,7 @@ describe("signed in", () => {
 
   it("top-bar search says so when nothing matches, and does not search without a project", async () => {
     signedIn(me(), { "GET /projects/1/search?q=zzz&limit=10": json(200, []) });
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     await screen.findByText("Battery");
     await userEvent.type(screen.getByRole("searchbox"), "zzz");
     expect(await screen.findByText("No matching requirements.")).toBeInTheDocument();
@@ -181,7 +181,7 @@ describe("signed in", () => {
 
   it("search in the top bar filters the tree", async () => {
     signedIn(me());
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     await screen.findByText("Battery");
     await userEvent.type(screen.getByRole("searchbox"), "zzz{enter}");
     await waitFor(() => expect(screen.queryByText("Battery")).not.toBeInTheDocument());
@@ -189,7 +189,7 @@ describe("signed in", () => {
 
   it("module table has the mock-up columns, outline numbers and role label in the top bar", async () => {
     signedIn(me());
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     await screen.findByText("Battery");
     for (const h of ["Object tree", "ID", "Text", "Priority", "Weight", "Status", "Flags"]) { // Priority/Weight come from the definitions
       expect(screen.getByRole("columnheader", { name: h })).toBeInTheDocument();
@@ -200,7 +200,7 @@ describe("signed in", () => {
 
   it("attribute columns follow the definitions and show typed values", async () => {
     signedIn(me());
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     await screen.findByText("Battery");
     const power = screen.getByText("Power").closest("tr");
     expect(within(power).getByText("Must")).toBeInTheDocument();
@@ -210,7 +210,7 @@ describe("signed in", () => {
 
   it("without definitions there are no attribute columns", async () => {
     signedIn(me(), { "GET /projects/1/attributes": json(200, []) });
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     await screen.findByText("Battery");
     expect(screen.queryByRole("columnheader", { name: "Priority" })).not.toBeInTheDocument();
   });
@@ -221,7 +221,7 @@ describe("signed in", () => {
       "PATCH /objects/2": json(200, {}),
       "PUT /objects/2/attributes": (opts) => { puts.push(JSON.parse(opts.body)); return json(200, {}); },
     });
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     await screen.findByText("Battery");
     await userEvent.click(screen.getByRole("button", { name: "Edit REQ-0002" }));
     await userEvent.selectOptions(within(screen.getByRole("dialog")).getByLabelText("Priority"), "Should"); // select from the enumeration
@@ -232,16 +232,16 @@ describe("signed in", () => {
     await waitFor(() => expect(puts).toEqual([{ priority: "Should", weight: null }]));
   });
 
-  it("Save works in every module, not only the first one", async () => {
+  it("Save works in a module other than the first one", async () => {
     const patches = [];
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
       "GET /projects/1/modules": json(200, [{ id: 7, project_id: 1, name: "System" }, { id: 8, project_id: 1, name: "Software" }]),
       "GET /modules/8/objects": json(200, [{ id: 20, display_id: "REQ-0020", heading: "Driver", text: "", attributes: {}, children: [] }]),
       "PATCH /objects/20": (opts) => { patches.push(JSON.parse(opts.body)); return json(200, {}); },
     });
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/8");
     await screen.findByText("Driver");
-    await userEvent.click(screen.getByRole("button", { name: "Edit REQ-0020" })); // the second module
+    await userEvent.click(screen.getByRole("button", { name: "Edit REQ-0020" }));
     const heading = screen.getByLabelText("Heading");
     await userEvent.clear(heading);
     await userEvent.type(heading, "Driver 2");
@@ -255,7 +255,7 @@ describe("signed in", () => {
       "PATCH /objects/2": json(200, {}),
       "PUT /objects/2/attributes": (opts) => { puts.push(opts.body); return json(200, {}); },
     });
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     await screen.findByText("Battery");
     await userEvent.click(screen.getByRole("button", { name: "Edit REQ-0002" }));
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -302,7 +302,7 @@ describe("signed in", () => {
       ]),
       "POST /objects/2/move": (opts) => { moves.push(JSON.parse(opts.body)); return json(200, {}); },
     });
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     const rowOf = (name) => screen.getByText(name).closest("tr");
     await screen.findByText("Display");
     const dt = { setData() {}, effectAllowed: "" };
@@ -317,7 +317,7 @@ describe("signed in", () => {
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
       "POST /modules/7/objects": (opts) => { posts.push(JSON.parse(opts.body)); return json(201, { id: 9 }); },
     });
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     await userEvent.click(await screen.findByRole("button", { name: "+ Object" }));
     await userEvent.type(screen.getByLabelText("Heading"), "Alarm");
     await userEvent.type(screen.getByLabelText("Text (optional)"), "The system shall raise an alarm.");
@@ -325,31 +325,68 @@ describe("signed in", () => {
     await waitFor(() => expect(posts).toEqual([{ heading: "Alarm", text: "The system shall raise an alarm." }]));
   });
 
-  it("a new object is a part, and requirements are added under it", async () => {
+  const level = { id: 3, project_id: 1, key: "level", name: "Level", description: "", type: "enumeration", options: { values: ["UR", "SR", "SW", "DI", "TC"] }, position: 0 };
+
+  it("an existing requirement is linked to an object, but none is created there", async () => {
     const sent = [];
     const record = (name, status) => (o) => { sent.push([name, JSON.parse(o.body)]); return json(status, { id: 9 }); };
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
-      "GET /projects/1/attributes": json(200, [{ id: 3, project_id: 1, key: "level", name: "Level", description: "", type: "enumeration", options: { values: ["UR", "SR", "SW", "DI", "TC"] }, position: 0 }]),
-      "POST /modules/7/objects": record("object", 201),
+      "GET /projects/1/attributes": json(200, [level]),
+      "GET /modules/7/objects": json(200, [
+        { id: 1, display_id: "REQ-0001", heading: "Fuse", text: "", parent_id: null, attributes: {}, children: [] },
+        { id: 5, display_id: "REQ-0005", heading: "No self-ignition", text: "", parent_id: null, attributes: { level: "SR" }, children: [] },
+      ]),
       "PUT /objects/1/attributes": record("level", 200),
       "POST /objects/1/links": record("link", 201),
     });
-    mount("/projects/1/modules");
-    await userEvent.click(await screen.findByRole("button", { name: "+ Object" }));
-    let dialog = within(screen.getByRole("dialog"));
-    await userEvent.type(dialog.getByLabelText("Heading"), "Fuse");
-    await userEvent.click(dialog.getByRole("button", { name: "Add object" }));
-    await waitFor(() => expect(sent).toEqual([["object", { heading: "Fuse", text: "", attributes: { level: "DI" } }]]));
+    mount("/projects/1/modules/7");
+    await screen.findByText("Fuse");
+    expect(screen.queryByText("No self-ignition")).not.toBeInTheDocument(); // requirements have their own screen
+    await userEvent.click(screen.getByRole("button", { name: "Link a requirement: REQ-0001" }));
+    const dialog = within(screen.getByRole("dialog"));
+    await userEvent.selectOptions(dialog.getByLabelText("Existing requirement"), "5");
+    await userEvent.click(dialog.getByRole("button", { name: "Link" }));
+    await waitFor(() => expect(sent).toEqual([["level", { level: "DI" }], ["link", { target_id: 5, type: "Satisfies" }]]));
+  });
 
-    sent.length = 0;
-    await userEvent.click(screen.getByRole("button", { name: "Add requirement: REQ-0001" }));
-    dialog = within(screen.getByRole("dialog"));
-    await userEvent.selectOptions(dialog.getByLabelText("Requirement level"), "SR");
-    await userEvent.type(dialog.getByLabelText("Heading"), "No self-ignition");
-    await userEvent.click(dialog.getByRole("button", { name: "Add requirement" }));
+  it("modules are shown as cards and added with a button", async () => {
+    const posts = [];
+    signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
+      "POST /projects/1/modules": (o) => { posts.push(JSON.parse(o.body)); return json(201, { id: 8 }); },
+    });
+    mount("/projects/1/modules");
+    expect(await screen.findByRole("link", { name: "System" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "+ Object" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Add module" }));
+    const dialog = within(screen.getByRole("dialog"));
+    await userEvent.type(dialog.getByLabelText("Module name"), "Body");
+    await userEvent.click(dialog.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(posts).toEqual([{ name: "Body" }]));
+  });
+
+  it("a new requirement chooses a module before an object", async () => {
+    const sent = [];
+    const record = (name) => (o) => { sent.push([name, JSON.parse(o.body)]); return json(201, { id: 9 }); };
+    signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
+      "GET /projects/1/attributes": json(200, [level]),
+      "GET /modules/7/objects?flat=true": json(200, [{ id: 1, display_id: "REQ-0001", heading: "Fuse", text: "", attributes: { level: "DI" } }]),
+      "GET /projects/1/relations": json(200, {}),
+      "POST /modules/7/objects": record("object"),
+      "POST /objects/1/links": record("link"),
+    });
+    mount("/projects/1/requirements");
+    const open = await screen.findByRole("button", { name: "Add requirement" });
+    await waitFor(() => expect(open).toBeEnabled());
+    await userEvent.click(open);
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByLabelText("Object")).toBeDisabled();
+    await userEvent.selectOptions(dialog.getByLabelText("Module"), "7");
+    await userEvent.selectOptions(dialog.getByLabelText("Object"), "1");
+    await userEvent.selectOptions(dialog.getByLabelText("Requirement level"), "UR");
+    await userEvent.type(dialog.getByLabelText("Heading"), "Stay safe");
+    await userEvent.click(dialog.getByRole("button", { name: "Add" }));
     await waitFor(() => expect(sent).toEqual([
-      ["object", { heading: "No self-ignition", text: "", attributes: { level: "SR" }, parent_id: 1 }],
-      ["level", { level: "DI" }], // the part had no level yet
+      ["object", { heading: "Stay safe", text: "", attributes: { level: "UR" } }],
       ["link", { target_id: 9, type: "Satisfies" }],
     ]));
   });
@@ -359,7 +396,7 @@ describe("signed in", () => {
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
       "DELETE /objects/2": () => { deleted.push(2); return json(204, null); },
     });
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     await screen.findByText("Battery");
     await userEvent.click(screen.getByRole("button", { name: "Delete REQ-0002" }));
     await answer("Cancel");
@@ -375,7 +412,7 @@ describe("signed in", () => {
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
       "PATCH /objects/2": (opts) => { patches.push(JSON.parse(opts.body)); return json(200, {}); },
     });
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     await screen.findByText("Battery");
     await userEvent.click(screen.getByRole("button", { name: "Edit REQ-0002" }));
     const heading = screen.getByLabelText("Heading");
@@ -393,7 +430,7 @@ describe("signed in", () => {
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
       "PATCH /objects/2": (opts) => { patches.push(opts.body); return json(200, {}); },
     });
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     await screen.findByText("Battery");
     await userEvent.click(screen.getByRole("button", { name: "Edit REQ-0002" }));
     await userEvent.type(screen.getByLabelText("Heading"), "x");
@@ -406,21 +443,21 @@ describe("signed in", () => {
 
   it("viewers see no edit buttons", async () => {
     signedIn(me());
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     await screen.findByText("Battery");
     expect(screen.queryByRole("button", { name: /^Edit REQ/ })).not.toBeInTheDocument();
   });
 
   it("viewers see no delete buttons", async () => {
     signedIn(me());
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     await screen.findByText("Battery");
     expect(screen.queryByRole("button", { name: /^Delete/ })).not.toBeInTheDocument();
   });
 
   it("viewers cannot drag rows", async () => {
     signedIn(me());
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     await screen.findByText("Battery");
     expect(screen.getByText("Battery").closest("tr")).not.toHaveAttribute("draggable", "true");
   });
@@ -437,7 +474,7 @@ describe("signed in", () => {
 
   it("a user without access to the project gets a not-found message", async () => {
     signedIn(me({ memberships: [] }));
-    mount("/projects/1/modules");
+    mount("/projects/1/modules/7");
     expect(await screen.findByRole("alert")).toHaveTextContent("does not exist, or you have no access");
   });
 

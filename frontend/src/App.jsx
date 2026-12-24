@@ -39,6 +39,7 @@ export default function App() {
         <Route path="/projects/:projectId" element={<ProjectLayout />}>
           <Route index element={<Navigate to="modules" replace />} />
           <Route path="modules" element={<ModuleTree />} />
+          <Route path="modules/:moduleId" element={<ModuleTree />} />
           <Route path="objects/:objectId" element={<ObjectDetail />} />
           <Route path="requirements" element={<ItemList key="requirements" kind="requirements" />} />
           <Route path="requirements/:level" element={<ItemList key="requirements" kind="requirements" />} />
