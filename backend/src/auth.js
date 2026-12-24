@@ -87,14 +87,6 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       .filter((u) => u.is_admin || members.has(u.id))
       .map(({ id, username }) => ({ id, username }));
   };
-  const assignedModules = (projectId, userId) =>
-    db
-      .prepare(
-        `SELECT a.module_id FROM module_assignees a JOIN modules mo ON mo.id = a.module_id
-         WHERE mo.project_id = ? AND a.user_id = ? ORDER BY a.module_id`
-      )
-      .all(projectId, userId)
-      .map((r) => r.module_id);
   const unassign = (projectId, userId) =>
     db
       .prepare("DELETE FROM module_assignees WHERE user_id = ? AND module_id IN (SELECT id FROM modules WHERE project_id = ?)")
@@ -385,7 +377,6 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
           .map(({ role_id, role_name, ...m }) => ({
             ...m,
             ...(role_id && { role_id, role_name }),
-            module_ids: assignedModules(p.id, m.user_id),
           }))
       );
     });
@@ -406,25 +397,6 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
          ON CONFLICT(user_id, project_id) DO UPDATE SET role = excluded.role, custom_role_id = excluded.custom_role_id`
       ).run(u.id, p.id, role, roleId ?? null);
       res.json({ user_id: u.id, project_id: p.id, role, ...(roleId !== undefined && { role_id: roleId }) });
-    });
-    api.put("/projects/:id/members/:userId/modules", (req, res) => {
-      const p = find("projects", "Project", id(req));
-      access(req, p.id, "manage");
-      const userId = Number(req.params.userId);
-      if (!db.prepare("SELECT 1 FROM memberships WHERE project_id = ? AND user_id = ?").get(p.id, userId)) {
-        throw new HttpError(404, "this user is not a member of the project");
-      }
-      const ids = req.body?.module_ids;
-      const own = new Set(db.prepare("SELECT id FROM modules WHERE project_id = ?").all(p.id).map((m) => m.id));
-      if (!Array.isArray(ids) || !ids.every((x) => own.has(x))) {
-        throw new HttpError(422, "module_ids must be a list of modules of this project");
-      }
-      db.transaction(() => {
-        unassign(p.id, userId);
-        const add = db.prepare("INSERT INTO module_assignees (module_id, user_id) VALUES (?, ?)");
-        for (const moduleId of new Set(ids)) add.run(moduleId, userId);
-      })();
-      res.json({ user_id: userId, module_ids: assignedModules(p.id, userId) });
     });
     api.delete("/projects/:id/members/:userId", (req, res) => {
       const p = find("projects", "Project", id(req));

@@ -14,7 +14,7 @@ export const adminSections = (user, projectId) => {
   return [
     projectId && can(role, "manage") && { key: "access", icon: "key" },
     user?.is_admin && { key: "users", icon: "users" },
-    projectId && can(role, "write") && { key: "attributes", icon: "columns" },
+    projectId && can(role, "manage") && { key: "attributes", icon: "columns" },
   ].filter(Boolean);
 };
 

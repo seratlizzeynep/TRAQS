@@ -20,29 +20,15 @@ export default function Attributes({ projectId: given, embedded = false }) {
   const { user } = useAuth();
   const projectId = useParams().projectId ?? given;
   const { types, definitions, loading, reload } = useAttributes(projectId);
-  const writable = can(roleIn(user, projectId), "write");
+  const writable = can(roleIn(user, projectId), "manage");
 
   const [message, setMessage] = useState(null); // { kind, text }
   const [form, setForm] = useState({ name: "", description: "", type: "", options: {} });
   const [editing, setEditing] = useState(null); // { id, name, description, options }
   const [adding, setAdding] = useState(false);
 
-  // The reader picks which columns of the table to show; the choice is kept in this browser.
   const COLS = ["name", "key", "type", "options"];
-  const [shown, setShown] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem("traqs.attrCols"));
-      if (Array.isArray(saved)) return COLS.filter((c) => saved.includes(c) || c === "name");
-    } catch { /* storage unavailable */ }
-    return COLS;
-  });
-  const toggleCol = (c) => {
-    const next = COLS.filter((x) => x === "name" || (x === c ? !shown.includes(x) : shown.includes(x)));
-    setShown(next);
-    try { localStorage.setItem("traqs.attrCols", JSON.stringify(next)); } catch { /* storage unavailable */ }
-  };
-  const colCount = shown.length + (writable ? 1 : 0);
-  const cols = useColumnResize("attributes", writable ? [...shown, "actions"] : shown);
+  const cols = useColumnResize("attributes", writable ? [...COLS, "actions"] : COLS);
 
   const type = types.find((x) => x.type === (form.type || types[0]?.type));
   const fieldsOf = (typeName) => types.find((x) => x.type === typeName)?.option_fields ?? [];
@@ -98,40 +84,27 @@ export default function Attributes({ projectId: given, embedded = false }) {
 
       <div className="toolbar">
         {writable && type && <button type="button" className="primary" onClick={() => { setMessage(null); setAdding(true); }}>{t("attr.addNew")}</button>}
-        {writable && <button type="button" title={t("attr.addDefaultsHint")} onClick={() => run(() => post(`/projects/${projectId}/attributes/defaults`))}>{t("attr.addDefaults")}</button>}
-      <details className="col-picker">
-        <summary>{t("attr.columns")} ▾</summary>
-        <div className="col-picker-menu" role="group" aria-label={t("attr.columns")}>
-          {COLS.map((c) => (
-            <label key={c}>
-              <input type="checkbox" checked={shown.includes(c)} disabled={c === "name"} onChange={() => toggleCol(c)} />
-              {t(`attr.${c}`)}
-            </label>
-          ))}
-        </div>
-      </details>
       </div>
 
-      {writable && <p className="muted">{t("attr.addDefaultsHint")}</p>}
       <div className="table-wrap">
         <table className="grid attr-table" {...cols.table}>
           {cols.colgroup}
           <thead>
             <tr>
-              {shown.map((c) => <th key={c} {...cols.th(c, t(`attr.${c}`))}>{t(`attr.${c}`)}{cols.handle(c, t(`attr.${c}`))}</th>)}
+              {COLS.map((c) => <th key={c} {...cols.th(c, t(`attr.${c}`))}>{t(`attr.${c}`)}{cols.handle(c, t(`attr.${c}`))}</th>)}
               {writable && <th {...cols.th("actions", t("admin.actions"))}><span className="sr-only">{t("admin.actions")}</span></th>}
             </tr>
           </thead>
           <tbody>
-            {definitions.length === 0 && <tr className="empty-row"><td colSpan={colCount}>{loading ? t("common.loading") : t("attr.empty")}</td></tr>}
+            {definitions.length === 0 && <tr className="empty-row"><td colSpan={COLS.length + (writable ? 1 : 0)}>{loading ? t("common.loading") : t("attr.empty")}</td></tr>}
             {definitions.map((d) => {
               const tp = types.find((x) => x.type === d.type);
               return (
                 <tr key={d.id}>
-                  {shown.includes("name") && <td><strong>{attrName(d, t)}</strong>{d.description && <div className="muted">{attrDesc(d, t)}</div>}</td>}
-                  {shown.includes("key") && <td><code>{d.key}</code></td>}
-                  {shown.includes("type") && <td>{tp ? typeLabel(tp) : d.type}</td>}
-                  {shown.includes("options") && <td>{summarize(d, tp?.option_fields ?? [], t) || <span className="muted">—</span>}</td>}
+                  <td><strong>{attrName(d, t)}</strong>{d.description && <div className="muted">{attrDesc(d, t)}</div>}</td>
+                  <td><code>{d.key}</code></td>
+                  <td>{tp ? typeLabel(tp) : d.type}</td>
+                  <td>{summarize(d, tp?.option_fields ?? [], t) || <span className="muted">—</span>}</td>
                   {writable && (
                     <td className="actions">
                       <button key="edit" type="button" aria-label={`${t("common.edit")} ${d.name}`} title={t("common.edit")}

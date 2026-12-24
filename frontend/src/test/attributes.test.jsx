@@ -27,7 +27,7 @@ const TYPES = [
   { type: "date", label: "Date", input: "date", option_fields: [] },
 ];
 const def = (id, name, type, options = {}) => ({ id, project_id: 1, key: name.toLowerCase(), name, description: "", type, options, position: id });
-const author = { id: 2, username: "au", is_admin: false, memberships: [{ project_id: 1, role: "author" }] };
+const author = { id: 2, username: "au", is_admin: false, memberships: [{ project_id: 1, role: "admin" }] };
 const viewer = { id: 3, username: "vi", is_admin: false, memberships: [{ project_id: 1, role: "viewer" }] };
 
 let calls;
@@ -137,13 +137,6 @@ describe("Attribute definition screen", () => {
     await userEvent.type(values, "{enter}Could");
     await userEvent.click(within(form).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(sent("PATCH /attributes/1")).toEqual([{ name: "Priority", description: "", options: { values: ["Must", "Should", "Could"] } }]));
-  });
-
-  it("adds the configured default attributes on request", async () => {
-    backend(author, [], { "POST /projects/1/attributes/defaults": json(201, []) });
-    mount();
-    await userEvent.click(await screen.findByRole("button", { name: "Add default attributes" }));
-    await waitFor(() => expect(sent("POST /projects/1/attributes/defaults")).toHaveLength(1));
   });
 
   it("viewers see the definitions but no forms or buttons", async () => {

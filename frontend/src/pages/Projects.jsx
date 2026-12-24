@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { del, get, patch, post } from "../api.js";
 import { useAuth } from "../auth.jsx";
+import { ProjectPeople } from "../components/PeopleDialogs.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
 import { can, roleIn, roleLabel } from "../permissions.js";
@@ -21,6 +22,7 @@ export default function Projects() {
   const [error, setError] = useState(false);
   const [editing, setEditing] = useState(null); // { id, name, description }
   const [confirm, confirmDialog] = useConfirm();
+  const [people, setPeople] = useState(null); // the project people are being added to
 
   const load = () => get("/projects").then(setProjects).catch(() => setError(true));
   useEffect(() => { load(); }, []);
@@ -93,6 +95,11 @@ export default function Projects() {
                 )}
                 {can(roleIn(user, p.id), "manage") && (
                   <div className="project-actions">
+                    {user?.is_admin && (
+                      <button type="button" title={t("people.add")} aria-label={`${t("people.add")}: ${p.name}`} onClick={() => setPeople(p)}>
+                        <Icon d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 7v6M16 10h6" />
+                      </button>
+                    )}
                     <button type="button" title={t("common.edit")} aria-label={`${t("common.edit")}: ${p.name}`}
                       onClick={() => setEditing({ id: p.id, name: p.name, description: p.description ?? "" })}>
                       <Icon d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
@@ -123,6 +130,7 @@ export default function Projects() {
           ))}
         </ul>
       )}
+      {people && <ProjectPeople project={people} onClose={() => setPeople(null)} />}
       {confirmDialog}
     </section>
   );

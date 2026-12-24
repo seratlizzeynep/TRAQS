@@ -16,5 +16,12 @@
     "description": "How the requirement is verified.",
     "type": "enumeration",
     "options": { "values": ["T", "I", "D", "A"] }
+  },
+  {
+    "name": "Test type",
+    "key": "test_type",
+    "description": "Kind of test case.",
+    "type": "enumeration",
+    "options": { "values": ["Unit", "Integration", "System", "Acceptance"] }
   }
 ]

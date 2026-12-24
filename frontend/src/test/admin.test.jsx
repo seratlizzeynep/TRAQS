@@ -137,19 +137,6 @@ describe("Administration (S13)", () => {
     await waitFor(() => expect(called("PATCH /users/4")).toEqual([["PATCH /users/4", { full_name: "Veli Ak", title: "Tester" }]]));
   });
 
-  it("assigns modules to a member from the actions pop-up", async () => {
-    backend(projectAdmin, {
-      "GET /projects/1/modules": json(200, [{ id: 7, name: "Ignition", assignees: [] }]),
-      "PUT /projects/1/members/3/modules": json(200, {}),
-    });
-    mount();
-    await screen.findByRole("button", { name: "Actions ali" });
-    await click("Actions ali");
-    await userEvent.click(await popup().findByRole("checkbox", { name: "Ignition" }));
-    await click("Save", popup());
-    await waitFor(() => expect(called("PUT /projects/1/members/3/modules")).toEqual([["PUT /projects/1/members/3/modules", { module_ids: [7] }]]));
-  });
-
   it("unlocks a locked account, and offers no delete button for your own", async () => {
     backend(globalAdmin);
     mount();

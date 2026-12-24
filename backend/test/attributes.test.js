@@ -152,7 +152,7 @@ test("attributes belong to a project: other projects do not see or use them", wi
   assert.equal((await c.put(`/objects/${o2.id}/attributes`, { priority: "Must" })).status, 422); // unknown there
 }));
 
-test("permissions: reading needs read, defining and setting need write; no cross-project access", withApp(async (c, m) => {
+test("permissions: reading needs read, setting needs write, defining needs manage; no cross-project access", withApp(async (c, m) => {
   const a = (await def(c, m, prio)).body;
   const o = (await c.post(`/modules/${m.id}/objects`, { heading: "A" })).body;
   const other = await c.module();
@@ -168,7 +168,7 @@ test("permissions: reading needs read, defining and setting need write; no cross
   assert.equal((await reviewer.put(`/objects/${o.id}/attributes`, { priority: "Must" })).status, 403);
   const author = await as("author");
   assert.equal((await author.put(`/objects/${o.id}/attributes`, { priority: "Must" })).status, 200);
-  assert.equal((await author.post(`/projects/${m.project_id}/attributes`, { name: "x", type: "text" })).status, 201);
+  assert.equal((await author.post(`/projects/${m.project_id}/attributes`, { name: "x", type: "text" })).status, 403);
   // another project's attributes stay out of reach
   assert.equal((await author.get(`/projects/${other.project_id}/attributes`)).status, 403);
   assert.equal((await c.withToken(null).get("/attribute-types")).status, 401);
@@ -209,7 +209,7 @@ test("the shipped default configuration file is valid", async () => {
   const c = await setup({ defaultAttributes: defaults });
   try {
     const p = (await c.post("/projects", { name: "P" })).body;
-    assert.deepEqual((await c.get(`/projects/${p.id}/attributes`)).body.map((d) => d.key), ["priority", "level", "verification"]);
+    assert.deepEqual((await c.get(`/projects/${p.id}/attributes`)).body.map((d) => d.key), ["priority", "level", "verification", "test_type"]);
   } finally { c.close(); }
 });
 
