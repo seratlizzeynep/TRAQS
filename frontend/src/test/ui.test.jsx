@@ -117,23 +117,24 @@ describe("signed in", () => {
     expect(await screen.findByRole("heading", { name: /System/ })).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Project navigation" });
     expect(nav).toHaveTextContent("Traceability");
-    expect(nav).not.toHaveTextContent("Administration");
-    expect(nav).not.toHaveTextContent("Import / Export");
+    expect(nav).toHaveTextContent("Requirements");
+    expect(screen.queryByRole("button", { name: /Admin panel|Import|Export/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add module" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add object" })).not.toBeInTheDocument();
   });
 
-  it("author can edit; admin also sees administration", async () => {
+  it("author can edit and import/export, but has no admin panel", async () => {
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }));
     mount("/projects/1/modules");
     expect(await screen.findByRole("button", { name: "Add module" })).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Project navigation" })).toHaveTextContent("Import / Export");
+    expect(screen.getByRole("button", { name: "Import" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.queryByRole("button", { name: "Admin panel" })).not.toBeInTheDocument();
   });
 
-  it("admin sees all entries and can create projects", async () => {
+  it("admin has the admin panel button and can create projects", async () => {
     signedIn(me({ is_admin: true, memberships: [] }));
     mount("/projects/1/modules");
-    expect(await screen.findByRole("navigation", { name: "Project navigation" })).toHaveTextContent("Administration");
+    expect(await screen.findByRole("button", { name: "Admin panel" })).toBeInTheDocument();
   });
 
   it("shows the object tree and collapses a branch", async () => {
@@ -483,5 +484,58 @@ describe("project tile actions", () => {
     mount("/projects");
     await screen.findByRole("link", { name: "Alpha" });
     expect(screen.queryByRole("button", { name: /^(Edit|Delete): / })).not.toBeInTheDocument();
+  });
+});
+
+describe("list screens and admin panel", () => {
+  const signedIn = (user, posts) => {
+    sessionStorage.setItem("traqs.token", "t");
+    const level = { id: 3, project_id: 1, key: "level", name: "Level", description: "", type: "enumeration", options: { values: ["UR", "SR", "SW", "DI", "TC"] }, position: 0 };
+    const item = (id, lv, heading) => ({ id, display_id: `REQ-000${id}`, heading, text: "", attributes: { level: lv }, children: [] });
+    fakeApi({
+      "GET /auth/me": json(200, user),
+      "GET /projects": json(200, projects),
+      "GET /projects/1": json(200, projects[0]),
+      "GET /attribute-types": json(200, TYPES),
+      "GET /projects/1/attributes": json(200, [level]),
+      "GET /projects/1/modules": json(200, [{ id: 7, project_id: 1, name: "System" }]),
+      "GET /modules/7/objects?flat=true": json(200, [item(1, "UR", "Need"), item(2, "SR", "Behaviour"), item(3, "DI", "Board")]),
+      "GET /projects/1/relations": json(200, { 3: { parents: [{ id: 2, display_id: "REQ-0002" }], tests: 0 } }),
+      "GET /projects/1/members": json(200, []),
+      "GET /users": json(200, []),
+      "POST /modules/7/objects": (o) => { posts?.push(JSON.parse(o.body)); return json(201, { id: 9 }); },
+      "POST /objects/9/links": (o) => { posts?.push(JSON.parse(o.body)); return json(201, {}); },
+    });
+  };
+
+  it("requirements are listed by level from the branches in the left navigation", async () => {
+    signedIn(me());
+    mount("/projects/1/requirements");
+    expect(await screen.findByText("Need")).toBeInTheDocument();
+    expect(screen.getByText("Behaviour")).toBeInTheDocument();
+    expect(screen.queryByText("Board")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("link", { name: "SR – System requirement" }));
+    await waitFor(() => expect(screen.queryByText("Need")).not.toBeInTheDocument());
+    expect(await screen.findByText("Behaviour")).toBeInTheDocument();
+  });
+
+  it("adding a part stores it as a design item and links it to the requirement", async () => {
+    const posts = [];
+    signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), posts);
+    mount("/projects/1/design");
+    await screen.findByText("Board");
+    await userEvent.click(screen.getByRole("button", { name: "Add part" }));
+    const dialog = within(screen.getByRole("dialog"));
+    await userEvent.type(dialog.getByLabelText("Heading"), "Sensor");
+    await userEvent.selectOptions(dialog.getByLabelText("Requirement it satisfies"), "2");
+    await userEvent.click(dialog.getByRole("button", { name: "Add" }));
+    await waitFor(() => expect(posts).toEqual([{ heading: "Sensor", text: "", attributes: { level: "DI" } }, { target_id: 2, type: "Satisfies" }]));
+  });
+
+  it("the admin panel opens as a pop-up from the top bar", async () => {
+    signedIn(me({ is_admin: true }));
+    mount("/projects");
+    await userEvent.click(await screen.findByRole("button", { name: "Admin panel" }));
+    expect(within(screen.getByRole("dialog")).getByRole("heading", { name: "Users" })).toBeInTheDocument();
   });
 });

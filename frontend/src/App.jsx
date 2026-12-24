@@ -5,6 +5,7 @@ import { useI18n } from "./i18n.jsx";
 import { NAV_ITEMS } from "./nav.js";
 import Administration from "./pages/Administration.jsx";
 import Attributes from "./pages/Attributes.jsx";
+import ItemList from "./pages/ItemList.jsx";
 import Login from "./pages/Login.jsx";
 import { AnalysisDashboard, ChangeRequest } from "./pages/Mockups.jsx";
 import ObjectDetail from "./pages/ObjectDetail.jsx";
@@ -39,12 +40,16 @@ export default function App() {
           <Route index element={<Navigate to="modules" replace />} />
           <Route path="modules" element={<ModuleTree />} />
           <Route path="objects/:objectId" element={<ObjectDetail />} />
+          <Route path="requirements" element={<ItemList key="requirements" kind="requirements" />} />
+          <Route path="requirements/:level" element={<ItemList key="requirements" kind="requirements" />} />
+          <Route path="design" element={<ItemList key="design" kind="design" />} />
+          <Route path="tests" element={<ItemList key="tests" kind="tests" />} />
           <Route path="changes" element={<ChangeRequest />} />
           <Route path="analysis" element={<AnalysisDashboard />} />
           <Route path="traceability" element={<Traceability />} />
           <Route path="admin" element={<Administration />} />
           <Route path="attributes" element={<Attributes />} />
-          {NAV_ITEMS.filter((i) => !["modules", "traceability", "changes", "analysis", "admin", "attributes"].includes(i.key)).map((i) => (
+          {NAV_ITEMS.filter((i) => i.key === "baselines").map((i) => (
             <Route key={i.key} path={i.path} element={<Placeholder titleKey={i.labelKey} />} />
           ))}
         </Route>

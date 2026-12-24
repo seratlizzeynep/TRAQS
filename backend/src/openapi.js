@@ -431,6 +431,12 @@ export const openapi = {
         responses: ok("Tree", { type: "object" }),
       }),
     },
+    "/projects/{id}/relations": {
+      get: op("Per object: the objects it hangs under and the number of tests verifying it", "Traceability", {
+        params: [idParam],
+        responses: ok("Relations by object id", { type: "object" }),
+      }),
+    },
     "/projects/{id}/trace-coverage": {
       get: op("Level-by-level coverage (UR to SR, SR to SW, SW to test, end to end), orphans, skipped levels, suspect links and test usage", "Traceability", {
         params: [idParam],

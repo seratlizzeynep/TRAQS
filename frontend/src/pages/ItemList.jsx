@@ -1,0 +1,193 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { del, get, post } from "../api.js";
+import { ValueDisplay } from "../attributes/inputs.jsx";
+import { attrName } from "../attributes/labels.js";
+import { useAttributes } from "../attributes/useAttributes.js";
+import { useAuth } from "../auth.jsx";
+import EditObjectModal from "../components/EditObjectModal.jsx";
+import Icon from "../components/Icon.jsx";
+import ImportExport from "../components/ImportExport.jsx";
+import Modal from "../components/Modal.jsx";
+import { useColumnResize } from "../components/useColumnResize.jsx";
+import { useConfirm } from "../components/useConfirm.jsx";
+import { useI18n } from "../i18n.jsx";
+import { REQUIREMENT_LEVELS } from "../nav.js";
+import { can, roleIn } from "../permissions.js";
+import { StatusBadge } from "../validation.jsx";
+
+const flatten = (rows) => rows.flatMap((m) => m.objects.map((o) => ({ ...o, module: m.name })));
+const EMPTY = { heading: "", text: "", module: "", level: "", target: "" };
+
+// All requirements, design items or test cases of a project, across its modules. These are views on
+// the same objects as the module screen: the "Level" attribute decides where an object appears.
+export default function ItemList({ kind }) {
+  const { t } = useI18n();
+  const { user } = useAuth();
+  const { projectId, level } = useParams();
+  const writable = can(roleIn(user, projectId), "write");
+  const { types, definitions, loading } = useAttributes(projectId);
+  const [data, setData] = useState(null); // { modules, items, relations }
+  const [error, setError] = useState(false);
+  const [adding, setAdding] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [confirm, confirmDialog] = useConfirm();
+  const fail = useCallback(() => setError(true), []);
+
+  const load = useCallback(async () => {
+    try {
+      const modules = await get(`/projects/${projectId}/modules`);
+      const [objects, relations] = await Promise.all([
+        Promise.all(modules.map(async (m) => ({ name: m.name, objects: await get(`/modules/${m.id}/objects?flat=true`) }))),
+        get(`/projects/${projectId}/relations`),
+      ]);
+      setData({ modules, items: flatten(objects), relations });
+    } catch {
+      setError(true);
+    }
+  }, [projectId]);
+  useEffect(() => { load(); }, [load]);
+
+  const levelDef = definitions.find((d) => d.key === "level");
+  const levelOf = (o) => o.attributes?.level;
+  const wanted = kind === "design" ? ["DI"] : kind === "tests" ? ["TC"] : level ? [level] : REQUIREMENT_LEVELS;
+  const rows = (data?.items ?? []).filter((o) => wanted.includes(levelOf(o))).sort((a, b) => a.display_id.localeCompare(b.display_id));
+  const requirements = (data?.items ?? []).filter((o) => REQUIREMENT_LEVELS.includes(levelOf(o)));
+  const shownDefs = definitions.filter((d) => d.key !== "level");
+  const linkType = kind === "design" ? "Satisfies" : kind === "tests" ? "Verifies" : null;
+  const title = t(`items.${kind}`) + (kind === "requirements" && level ? ` · ${level}` : "");
+
+  const columns = [
+    ["id", t("col.id")], ["heading", t("modules.objectHeading")],
+    ...(kind === "requirements" ? [["level", levelDef ? attrName(levelDef, t) : t("trace.level")]] : []),
+    ...shownDefs.map((d) => [`attr-${d.id}`, attrName(d, t)]),
+    ["module", t("modules.module")], ["status", t("col.status")],
+    ["relation", t(`items.relation.${kind}`)],
+    ...(writable ? [["actions", t("admin.actions")]] : []),
+  ];
+  const cols = useColumnResize(`items-${kind}`, columns.map(([id]) => id));
+
+  const add = async (e) => {
+    e.preventDefault();
+    const moduleId = adding.module || data.modules[0].id;
+    const newLevel = kind === "design" ? "DI" : kind === "tests" ? "TC" : adding.level;
+    try {
+      const created = await post(`/modules/${moduleId}/objects`, { heading: adding.heading, text: adding.text, attributes: { level: newLevel } });
+      setAdding(null);
+      if (linkType && adding.target) await post(`/objects/${created.id}/links`, { target_id: Number(adding.target), type: linkType });
+      setError(false);
+    } catch {
+      setError(true);
+    }
+    load();
+  };
+  const remove = async (o) => {
+    if (!(await confirm(`${o.display_id} ${o.heading}`, t("modules.confirmDelete")))) return;
+    await del(`/objects/${o.id}`).catch(fail);
+    load();
+  };
+
+  const relation = (o) => {
+    const rel = data.relations[o.id];
+    if (kind === "requirements") return rel?.tests ? rel.tests : <span className="badge red">{t("items.noTest")}</span>;
+    return rel?.parents.length ? rel.parents.map((p) => <Link key={p.id} to={`/projects/${projectId}/objects/${p.id}`}>{p.display_id} </Link>) : <span className="badge yellow">{t("items.noLink")}</span>;
+  };
+
+  return (
+    <section>
+      <div className="page-head">
+        <h1 className="screen-title">{title}</h1>
+        {writable && (
+          <div className="toolbar">
+            <button type="button" className="primary" disabled={!data?.modules.length || !levelDef}
+              onClick={() => setAdding({ ...EMPTY, level: level ?? "" })}>
+              <Icon name="plus" />{t(`items.add.${kind}`)}
+            </button>
+            <ImportExport />
+          </div>
+        )}
+      </div>
+      {error && <p role="alert" className="error">{t("common.error")}</p>}
+      {data && !data.modules.length && <p className="muted">{t("items.needModule")}</p>}
+      {!loading && !levelDef && <p className="muted">{t("items.needLevel")}</p>}
+
+      <div className="table-wrap">
+        <table className="grid module-table" aria-label={title} {...cols.table}>
+          {cols.colgroup}
+          <thead>
+            <tr>
+              {columns.map(([id, label]) => (
+                <th key={id} {...cols.th(id, label)}>{id === "actions" ? <span className="sr-only">{label}</span> : <>{label}{cols.handle(id, label)}</>}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 && <tr className="empty-row"><td colSpan={columns.length}>{data ? t("items.empty") : t("common.loading")}</td></tr>}
+            {rows.map((o) => (
+              <tr key={o.id}>
+                <td style={{ whiteSpace: "nowrap" }}><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link></td>
+                <td>{o.heading}</td>
+                {kind === "requirements" && <td><span className="badge purple">{levelOf(o)}</span></td>}
+                {shownDefs.map((d) => <td key={d.id}><ValueDisplay def={d} types={types} value={o.attributes?.[d.key]} /></td>)}
+                <td>{o.module}</td>
+                <td><StatusBadge obj={o} /></td>
+                <td>{relation(o)}</td>
+                {writable && (
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    <button type="button" aria-label={`${t("common.edit")} ${o.display_id}`} title={t("common.edit")} onClick={() => setEditing(o)}><Icon name="edit" /></button>{" "}
+                    <button type="button" className="danger" aria-label={`${t("modules.delete")} ${o.display_id}`} title={t("modules.delete")} onClick={() => remove(o)}><Icon name="trash" /></button>
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {adding && (
+        <Modal title={t(`items.add.${kind}`)} wide onClose={() => setAdding(null)}>
+          <form onSubmit={add} className="form-grid two-col">
+            <div className="form-col">
+              <label><span>{t("modules.objectHeading")}</span><input value={adding.heading} required onChange={(e) => setAdding({ ...adding, heading: e.target.value })} /></label>
+              <label><span>{t("modules.objectText")}</span><textarea rows={5} value={adding.text} onChange={(e) => setAdding({ ...adding, text: e.target.value })} /></label>
+            </div>
+            <div className="form-col">
+              <label>
+                <span>{t("modules.module")}</span>
+                <select value={adding.module} onChange={(e) => setAdding({ ...adding, module: e.target.value })}>
+                  {data.modules.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                </select>
+              </label>
+              {kind === "requirements" ? (
+                <label>
+                  <span>{t("modules.reqLevel")}</span>
+                  <select value={adding.level} required onChange={(e) => setAdding({ ...adding, level: e.target.value })}>
+                    <option value="">{t("modules.choose")}</option>
+                    {REQUIREMENT_LEVELS.map((v) => <option key={v} value={v}>{t(`modules.level.${v}`)}</option>)}
+                  </select>
+                </label>
+              ) : (
+                <label>
+                  <span>{t(`items.target.${kind}`)}</span>
+                  <select value={adding.target} onChange={(e) => setAdding({ ...adding, target: e.target.value })}>
+                    <option value="">{t("modules.choose")}</option>
+                    {requirements.map((r) => <option key={r.id} value={r.id}>{r.display_id} {r.heading}</option>)}
+                  </select>
+                </label>
+              )}
+            </div>
+            <div className="modal-actions">
+              <button type="button" onClick={() => setAdding(null)}>{t("common.cancel")}</button>
+              <button className="primary" type="submit">{t("items.save")}</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+      {editing && (
+        <EditObjectModal node={editing} definitions={definitions} types={types} onError={fail}
+          onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />
+      )}
+      {confirmDialog}
+    </section>
+  );
+}

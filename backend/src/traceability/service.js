@@ -126,6 +126,17 @@ export function createTraceabilityService(db, { config }) {
   return {
     impact,
 
+    // For the list screens: per object, what it hangs under and how many tests verify it.
+    relations(projectId) {
+      const a = analyse(projectId);
+      return Object.fromEntries(
+        [...a.objects.keys()].map((id) => [
+          id,
+          { parents: a.parentsOf(id).map((e) => brief(a.objects.get(e.parent))), tests: a.testsOf(id).length },
+        ])
+      );
+    },
+
     // Branches from every top-level object (UR) down to the tests, with gaps marked as rows.
     tree(projectId) {
       const a = analyse(projectId);
