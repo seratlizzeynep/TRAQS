@@ -190,28 +190,18 @@ describe("signed in", () => {
     signedIn(me());
     mount("/projects/1/modules/7");
     await screen.findByText("Battery");
-    for (const h of ["Object tree", "ID", "Text", "Priority", "Weight", "Status", "Flags"]) { // Priority/Weight come from the definitions
+    for (const h of ["Object tree", "ID", "Text", "Requirements", "Flags"]) {
       expect(screen.getByRole("columnheader", { name: h })).toBeInTheDocument();
     }
     expect(screen.getByText("1.1")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "User menu" })).toHaveTextContent("elif (Viewer)");
   });
 
-  it("attribute columns follow the definitions and show typed values", async () => {
+  it("objects have no requirement attributes or approval status", async () => {
     signedIn(me());
     mount("/projects/1/modules/7");
     await screen.findByText("Battery");
-    const power = screen.getByText("Power").closest("tr");
-    expect(within(power).getByText("Must")).toBeInTheDocument();
-    const battery = screen.getByText("Battery").closest("tr");
-    expect(within(battery).getByText("2.5 kg")).toBeInTheDocument(); // number with its unit
-  });
-
-  it("without definitions there are no attribute columns", async () => {
-    signedIn(me(), { "GET /projects/1/attributes": json(200, []) });
-    mount("/projects/1/modules/7");
-    await screen.findByText("Battery");
-    expect(screen.queryByRole("columnheader", { name: "Priority" })).not.toBeInTheDocument();
+    for (const h of ["Priority", "Weight", "Status"]) expect(screen.queryByRole("columnheader", { name: h })).not.toBeInTheDocument();
   });
 
   it("authors edit attribute values in a pop-up; only changed values are sent, empty clears", async () => {
@@ -219,8 +209,10 @@ describe("signed in", () => {
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
       "PATCH /objects/2": json(200, {}),
       "PUT /objects/2/attributes": (opts) => { puts.push(JSON.parse(opts.body)); return json(200, {}); },
+      "GET /modules/7/objects?flat=true": json(200, [{ id: 2, display_id: "REQ-0002", heading: "Battery", text: "", attributes: { level: "SR", weight: 2.5 } }]),
+      "GET /projects/1/relations": json(200, {}),
     });
-    mount("/projects/1/modules/7");
+    mount("/projects/1/requirements");
     await screen.findByText("Battery");
     await userEvent.click(screen.getByRole("button", { name: "Edit REQ-0002" }));
     await userEvent.selectOptions(within(screen.getByRole("dialog")).getByLabelText("Priority"), "Should"); // select from the enumeration

@@ -683,3 +683,5 @@ table.attr-table:not([style]) th:nth-child(4) { width: 22%; }
 .modal.wide:has(.assigned-body) { width: min(56rem, 100%); min-height: min(30rem, calc(100vh - 2rem)); }
 .modal:has(.assigned-body) { position: relative; }
 .modal:has(.assigned-body) > h2 { padding-right: 3.5rem; }
+/* a part's page has only one column of cards */
+.board.single { grid-template-columns: minmax(0, 1fr); }
