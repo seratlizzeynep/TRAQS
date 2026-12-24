@@ -894,3 +894,6 @@ body { font-size: 14.5px; }
 .admin-panel [role="tabpanel"] :is(strong, b) { font-size: .95rem; }
 .admin-panel [role="tabpanel"] .avatar { font-size: .8rem; }
 .admin-panel .admin-tabs button, .admin-panel button.admin-back { font-size: .9rem; }
+
+/* the count on a link tile sits in a white round label */
+.assign-tile .assign-open span { display: inline-grid; place-items: center; min-width: 2.6rem; height: 2.6rem; padding: 0 .5rem; box-sizing: border-box; border-radius: 999px; background: #fff; color: var(--burgundy); font-size: 1.3rem; line-height: 1; }
