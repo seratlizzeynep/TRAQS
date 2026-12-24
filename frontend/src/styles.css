@@ -372,3 +372,15 @@ button.danger:hover:not(:disabled) { background: #f3dde0; border-color: #7d1f31;
 .col-picker-menu label { display: flex; align-items: center; gap: .5rem; padding: .25rem .2rem; font-size: .9rem; cursor: pointer; }
 .col-picker-menu input:disabled + * , .col-picker-menu label:has(input:disabled) { opacity: .6; cursor: default; }
 .cols table.grid td:first-child { white-space: nowrap; }
+
+/* project list (S2): large tiles, whole tile is clickable */
+.project-cards { grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1.25rem; }
+.project-cards .card { position: relative; display: flex; flex-direction: column; min-height: 12rem; padding: 0; overflow: hidden; border: 1px solid var(--gold); border-radius: 8px; background: #fff; box-shadow: 0 12px 24px -14px rgba(42, 12, 20, .55); transition: transform .15s, box-shadow .15s; }
+.project-cards .card:hover { transform: translateY(-3px); box-shadow: 0 20px 32px -16px rgba(42, 12, 20, .65); }
+.project-cards .card:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+.project-head { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.25rem; background: linear-gradient(120deg, #2a0c14, var(--burgundy)); border-bottom: 3px solid var(--gold); }
+.project-mark { flex: none; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border: 2px solid var(--gold); border-radius: 50%; color: var(--gold-light); font: 1.6rem var(--serif); }
+.project-name { min-width: 0; overflow-wrap: anywhere; color: var(--gold-light); font: 500 1.6rem/1.25 var(--serif); text-decoration: none; }
+.project-name::after { content: ""; position: absolute; inset: 0; }
+.project-cards .card p { flex: 1; margin: 0; padding: .9rem 1.25rem; font-size: .95rem; }
+.project-cards .card .badge { align-self: flex-start; margin: 0 1.25rem 1.1rem; padding: .15rem .8rem; font-size: .85rem; background: var(--burgundy); color: var(--gold-light); border-color: var(--burgundy); }

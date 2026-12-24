@@ -48,10 +48,13 @@ export default function Projects() {
       ) : projects.length === 0 ? (
         <p>{t("projects.empty")}</p>
       ) : (
-        <ul className="cards">
+        <ul className="cards project-cards">
           {projects.map((p) => (
             <li key={p.id} className="card">
-              <Link to={`/projects/${p.id}/modules`}>{p.name}</Link>
+              <div className="project-head">
+                <span className="project-mark" aria-hidden="true">{p.name.charAt(0).toLocaleUpperCase()}</span>
+                <Link className="project-name" to={`/projects/${p.id}/modules`}>{p.name}</Link>
+              </div>
               <p>{p.description}</p>
               <span className="badge">{t(`role.${roleIn(user, p.id)}`)}</span>
             </li>
