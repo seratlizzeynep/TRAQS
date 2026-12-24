@@ -1,0 +1,68 @@
+import { useState } from "react";
+import { useAuth } from "../auth.jsx";
+import { useI18n } from "../i18n.jsx";
+import Administration from "../pages/Administration.jsx";
+import Attributes from "../pages/Attributes.jsx";
+import { can, roleIn } from "../permissions.js";
+import Icon from "./Icon.jsx";
+import Modal from "./Modal.jsx";
+
+// The sections a person may open: members need a project administrator, accounts a global
+// administrator, attribute definitions the right to write.
+export const adminSections = (user, projectId) => {
+  const role = roleIn(user, projectId);
+  return [
+    projectId && can(role, "manage") && { key: "access", icon: "key" },
+    user?.is_admin && { key: "users", icon: "users" },
+    projectId && can(role, "write") && { key: "attributes", icon: "columns" },
+  ].filter(Boolean);
+};
+
+// Admin panel pop-up: first the sections as cards, then the chosen one with tabs.
+export default function AdminPanel({ projectId, onClose }) {
+  const { t } = useI18n();
+  const { user } = useAuth();
+  const sections = adminSections(user, projectId);
+  const [open, setOpen] = useState(null);
+  const title = open ? `${t("topbar.admin")} · ${t(`admin.section.${open}`)}` : t("topbar.admin");
+
+  return (
+    <Modal title={title} wide closeOnBackdrop closeLabel={t("trace.close")} onClose={onClose}>
+      <div className="admin-panel">
+        {!open ? (
+          <>
+            <div className={sections.length > 1 ? "admin-cards" : "admin-cards single"}>
+              {sections.map((s, i) => (
+                <button key={s.key} type="button" className={i === 0 ? "admin-card hero" : "admin-card"} autoFocus={i === 0} onClick={() => setOpen(s.key)}>
+                  <span className="admin-card-icon"><Icon name={s.icon} size={24} /></span>
+                  <span className="admin-card-text">
+                    <strong>{t(`admin.section.${s.key}`)}</strong>
+                    <span>{t(`admin.section.${s.key}.desc`)}</span>
+                  </span>
+                  <span className="admin-card-go" aria-hidden="true">{i === 0 ? `${t("admin.open")} →` : "→"}</span>
+                </button>
+              ))}
+            </div>
+            <p className="admin-hint">{t("admin.chooseOne")}</p>
+          </>
+        ) : (
+          <>
+            <button type="button" className="admin-back" autoFocus onClick={() => setOpen(null)}>‹ {t("admin.back")}</button>
+            <div className="admin-tabs" role="tablist">
+              {sections.map((s) => (
+                <button key={s.key} type="button" role="tab" aria-selected={open === s.key} onClick={() => setOpen(s.key)}>
+                  <Icon name={s.icon} size={20} />{t(`admin.section.${s.key}`)}
+                </button>
+              ))}
+            </div>
+            <div role="tabpanel">
+              {open === "access" && <Administration projectId={projectId} embedded section="members" />}
+              {open === "users" && <Administration projectId={projectId} embedded section="users" />}
+              {open === "attributes" && <Attributes projectId={projectId} embedded />}
+            </div>
+          </>
+        )}
+      </div>
+    </Modal>
+  );
+}

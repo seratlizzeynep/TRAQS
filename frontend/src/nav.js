@@ -17,7 +17,6 @@ export const NAV_ITEMS = [
   { key: "changes", path: "changes", labelKey: "nav.changes", action: "read" },
   { key: "baselines", path: "baselines", labelKey: "nav.baselines", action: "read" },
   { key: "analysis", path: "analysis", labelKey: "nav.analysis", action: "read" },
-  { key: "attributes", path: "attributes", labelKey: "nav.attributes", action: "write" },
 ];
 
 export const navFor = (role) => NAV_ITEMS.filter((i) => can(role, i.action));

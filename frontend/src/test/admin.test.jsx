@@ -81,12 +81,12 @@ describe("Administration (S13)", () => {
     backend(globalAdmin);
     mount();
     await ready();
-    await click("Actions ali", within(screen.getByRole("table", { name: "Project members" })));
+    await click("Actions ali", within(screen.getByRole("list", { name: "Project members" })));
     await userEvent.selectOptions(popup().getByLabelText("Role"), "author");
     expect(called("PUT /projects/1/members/3")).toHaveLength(0);
     await click("Save", popup());
     await waitFor(() => expect(called("PUT /projects/1/members/3")).toEqual([["PUT /projects/1/members/3", { role: "author" }]]));
-    await click("Delete ali", within(screen.getByRole("table", { name: "Project members" })));
+    await click("Delete ali", within(screen.getByRole("list", { name: "Project members" })));
     await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(called("DELETE /projects/1/members/3")).toHaveLength(1));
   });
@@ -110,7 +110,7 @@ describe("Administration (S13)", () => {
     mount();
     await ready();
     expect(screen.queryByRole("button", { name: "Delete root" })).not.toBeInTheDocument();
-    await click("Actions ali", within(screen.getByRole("table", { name: "Users" })));
+    await click("Actions ali", within(screen.getByRole("list", { name: "Users" })));
     await userEvent.click(popup().getByLabelText("Unlock"));
     await click("Save", popup());
     await waitFor(() => expect(called("POST /users/3/unlock")).toHaveLength(1));

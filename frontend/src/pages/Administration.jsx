@@ -13,7 +13,7 @@ const ROLES = ["admin", "author", "reviewer", "viewer"];
 // S13: users, passwords and roles per project.
 // Project administrators manage the members of their project; creating users, resetting passwords
 // and adding people to a project needs a global administrator (users of other projects stay hidden).
-export default function Administration({ projectId: given, embedded = false }) {
+export default function Administration({ projectId: given, embedded = false, section }) {
   const { t } = useI18n();
   const { user } = useAuth();
   const projectId = useParams().projectId ?? given; // no project: users only
@@ -24,6 +24,8 @@ export default function Administration({ projectId: given, embedded = false }) {
   const [message, setMessage] = useState(null); // { kind: "ok" | "error", key }
   const [dialog, setDialog] = useState(null); // { type: "create" | "member" | "edit", ...form values }
   const [confirm, confirmDialog] = useConfirm();
+  const [roleFilter, setRoleFilter] = useState(""); // "" = every member
+  const [q, setQ] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -104,59 +106,74 @@ export default function Administration({ projectId: given, embedded = false }) {
   );
   const dialogTitle = dialog && (dialog.type === "create" ? t("admin.createUser") : dialog.type === "member" ? t("admin.addMember") : `${t("admin.actions")} · ${dialog.username}`);
 
+  const matches = (name) => name.toLowerCase().includes(q.trim().toLowerCase());
+  const count = (role) => (members ?? []).filter((m) => !role || m.role === role).length;
+  const shownMembers = (members ?? []).filter((m) => (!roleFilter || m.role === roleFilter) && matches(m.username));
+  const avatar = (name) => <span className="avatar" aria-hidden="true">{name.slice(0, 2).toLocaleUpperCase()}</span>;
+  const search = <input type="search" className="people-search" aria-label={t("admin.search")} placeholder={t("admin.search")} value={q} onChange={(e) => setQ(e.target.value)} />;
+  const add = (label, next) => (
+    <button type="button" className="primary" aria-label={label} title={label} aria-haspopup="dialog" onClick={() => open(next)}><Icon name="plus" /></button>
+  );
+
   return (
     <section>
       {!embedded && <h1 className="screen-title">{t("admin.title")}</h1>}
       {!dialog && notice}
 
-      {projectId && (
-        <>
-          <div className="admin-head">
-            <h2>{t("admin.members")}</h2>
-            {isGlobal && <button type="button" className="primary" onClick={() => open({ type: "member", uid: "", role: "viewer" })}><Icon name="plus" />{t("admin.addMember")}</button>}
+      {projectId && section !== "users" && (
+        <div className="access">
+          <div className="access-col">
+            <div className="admin-head"><h2>{t("admin.roles")}</h2></div>
+            <ul className="role-list">
+              {["", ...ROLES].map((r) => (
+                <li key={r}>
+                  <button type="button" aria-pressed={roleFilter === r} onClick={() => setRoleFilter(r)}>
+                    <strong>{r ? t(`role.${r}`) : t("admin.everyone")}</strong>
+                    <span>{count(r)} {t("admin.people")}{r && ` · ${["read", "write", "review", "manage"].filter((a) => can(r, a)).map((a) => t(`perm.${a}`)).join(", ")}`}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="table-wrap">
-            <table className="grid" aria-label={t("admin.members")}>
-              <thead><tr><th scope="col">{t("admin.username")}</th><th scope="col">{t("admin.role")}</th><th scope="col">{t("admin.actions")}</th></tr></thead>
-              <tbody>
-                {members === null ? (
-                  <tr className="empty-row"><td colSpan={3}>{t("common.loading")}</td></tr>
-                ) : members.length === 0 ? (
-                  <tr className="empty-row"><td colSpan={3}>{t("admin.noMembers")}</td></tr>
-                ) : members.map((m) => (
-                  <tr key={m.user_id}>
-                    <td>{m.username}</td>
-                    <td>{t(`role.${m.role}`)}</td>
-                    <td>{rowButtons(m.username, () => edit(m.user_id, m.username, m.role), () => removeMember(m))}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="access-col">
+            <div className="admin-head">
+              <h2>{t("admin.members")}</h2>
+              {isGlobal && add(t("admin.addMember"), { type: "member", uid: "", role: roleFilter || "viewer" })}
+            </div>
+            {search}
+            {members === null ? <p className="muted">{t("common.loading")}</p> : shownMembers.length === 0 ? <p className="muted">{t("admin.noMembers")}</p> : null}
+            <ul className="person-list" aria-label={t("admin.members")}>
+              {shownMembers.map((m) => (
+                <li key={m.user_id}>
+                  {avatar(m.username)}
+                  <span className="person-name"><strong>{m.username}</strong></span>
+                  <span className="person-role"><small>{t("admin.role")}</small>{t(`role.${m.role}`)}</span>
+                  {rowButtons(m.username, () => edit(m.user_id, m.username, m.role), () => removeMember(m))}
+                </li>
+              ))}
+            </ul>
           </div>
-        </>
+        </div>
       )}
 
-      {isGlobal && (
-        <>
+      {isGlobal && section !== "members" && (
+        <div className="access-col">
           <div className="admin-head">
             <h2>{t("admin.users")}</h2>
-            <button type="button" className="primary" onClick={() => open({ type: "create", username: "", password: "", is_admin: false, role: "" })}><Icon name="plus" />{t("admin.newUser")}</button>
+            {add(t("admin.newUser"), { type: "create", username: "", password: "", is_admin: false, role: "" })}
           </div>
-          <div className="table-wrap">
-            <table className="grid" aria-label={t("admin.users")}>
-              <thead><tr><th scope="col">{t("admin.username")}</th><th scope="col">{t("admin.isAdmin")}</th><th scope="col">{t("admin.actions")}</th></tr></thead>
-              <tbody>
-                {users.map((u) => (
-                  <tr key={u.id}>
-                    <td>{u.username} {u.locked && <span className="badge red">{t("admin.locked")}</span>}</td>
-                    <td>{u.is_admin ? <span className="badge purple">{t("admin.globalAdmin")}</span> : <span className="muted">—</span>}</td>
-                    <td>{rowButtons(u.username, () => edit(u.id, u.username, undefined), u.id === user.id ? null : () => deleteUser(u))}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
+          {search}
+          <ul className="person-list" aria-label={t("admin.users")}>
+            {users.filter((u) => matches(u.username)).map((u) => (
+              <li key={u.id}>
+                {avatar(u.username)}
+                <span className="person-name"><strong>{u.username}</strong> {u.locked && <span className="badge red">{t("admin.locked")}</span>}</span>
+                <span className="person-role"><small>{t("admin.accountType")}</small>{u.is_admin ? t("admin.globalAdmin") : t("admin.normalUser")}</span>
+                {rowButtons(u.username, () => edit(u.id, u.username, undefined), u.id === user.id ? null : () => deleteUser(u))}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {dialog && (
