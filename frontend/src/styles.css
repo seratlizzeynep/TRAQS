@@ -904,3 +904,8 @@ body { font-size: 14.5px; }
 .admin-panel .role-list li:has(.row-actions) .role-pick[aria-pressed="true"] { border: 0; background: transparent; box-shadow: none; outline: 0; }
 .admin-panel .role-list li:has(.role-pick[aria-pressed="true"]):has(.row-actions) { box-shadow: inset 4px 0 0 var(--burgundy); }
 .admin-panel .role-list li:has(.role-pick:focus-visible):has(.row-actions) { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+/* roles: smaller lettering, and the list scrolls when there are many */
+.admin-panel [role="tabpanel"] .role-list :is(button, span) { font-size: .8rem; }
+.admin-panel [role="tabpanel"] .role-list strong { font-size: .85rem; }
+.admin-panel .role-list { max-height: max(12rem, calc(100vh - 22rem)); overflow-y: auto; align-content: start; grid-auto-rows: max-content; padding: 2px; scrollbar-gutter: stable; }
