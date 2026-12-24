@@ -9,7 +9,7 @@ import { useI18n } from "../i18n.jsx";
 import AssignDialog from "./AssignDialog.jsx";
 
 // A part is level DI; parts from before levels existed are known by their ID.
-const isPartObject = (o) => o.attributes?.level === "DI" || (!o.attributes?.level && o.display_id?.startsWith("NSN-"));
+export const isPartObject = (o) => o.attributes?.level === "DI" || (!o.attributes?.level && o.display_id?.startsWith("NSN-"));
 
 // Links of one object (S4): both directions, also across modules, with create and delete.
 // The available link types come from the server (GET /link-types, config/link-types.json).

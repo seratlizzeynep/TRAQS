@@ -7,7 +7,7 @@ import { useAttributes } from "../attributes/useAttributes.js";
 import Panel from "../components/Panel.jsx";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
-import LinksCard from "../links/LinksCard.jsx";
+import LinksCard, { isPartObject } from "../links/LinksCard.jsx";
 import { can, roleIn } from "../permissions.js";
 import { StatusBadge } from "../validation.jsx";
 import ValidationCard from "../ValidationCard.jsx";
@@ -38,15 +38,17 @@ export default function ObjectDetail() {
   if (state.error) return <p role="alert" className="error">{t(state.error.status === 404 ? "detail.notFound" : "common.error")}</p>;
   const { obj } = state;
   const off = { disabled: true, title: t("common.unavailable") };
+  // a part has no requirement attributes, approval or text assistant: those belong to requirements and tests
+  const part = isPartObject(obj);
 
   return (
     <section>
       <h1 className="screen-title">
         <span>{obj.display_id}</span>
-        <StatusBadge obj={obj} />
+        {!part && <StatusBadge obj={obj} />}
         <Link to={`/projects/${projectId}/modules`} className="back-link">← {t("nav.modules")}</Link>
       </h1>
-      <div className="board">
+      <div className={part ? "board single" : "board"}>
         <div className="board-col">
           <Panel id="text" title={t("detail.text")}>
             {obj.heading && <strong className="object-heading">{obj.heading}</strong>}
@@ -56,7 +58,7 @@ export default function ObjectDetail() {
           <ImpactCard key={`impact-${obj.id}`} objectId={obj.id} />
           <Panel id="comments" title={t("detail.comments")}><span className="muted">{t("detail.noComments")}</span></Panel>
         </div>
-        <div className="board-col">
+        {!part && <div className="board-col">
           <Panel id="attributes" title={t("detail.attributes")}>
             {definitions.length === 0 ? <span className="muted">{t("detail.noAttributes")}</span> : (
               <div className="attr-tiles">
@@ -81,7 +83,7 @@ export default function ObjectDetail() {
               <button type="button" {...off}>{t("common.reject")}</button>
             </div>
           </Panel>
-        </div>
+        </div>}
       </div>
     </section>
   );

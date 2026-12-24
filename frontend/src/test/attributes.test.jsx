@@ -172,9 +172,10 @@ describe("Modularity: nothing about attributes is hard-coded", () => {
     backend(author, [def(1, "Quality", "rating")], {
       "GET /attribute-types": json(200, types),
       "GET /projects/1/modules": json(200, [{ id: 7, project_id: 1, name: "S" }]),
-      "GET /modules/7/objects": json(200, [{ id: 1, display_id: "REQ-0001", heading: "Power", text: "", attributes: { quality: 3 }, children: [] }]),
+      "GET /modules/7/objects?flat=true": json(200, [{ id: 1, display_id: "REQ-0001", heading: "Power", text: "", attributes: { level: "SR", quality: 3 } }]),
+      "GET /projects/1/relations": json(200, {}),
     });
-    mount("/projects/1/modules/7");
+    mount("/projects/1/requirements");
     expect(await screen.findByText("★★★")).toBeInTheDocument();
   });
 });

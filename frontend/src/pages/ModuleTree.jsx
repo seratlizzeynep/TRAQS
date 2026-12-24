@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { del, get, post, put } from "../api.js";
-import { inputFor, ValueDisplay } from "../attributes/inputs.jsx";
-import { attrName } from "../attributes/labels.js";
 import { useAttributes } from "../attributes/useAttributes.js";
 import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
@@ -17,7 +15,6 @@ import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
 import { isPart, REQUIREMENT_LEVELS } from "../nav.js";
 import { can, roleIn } from "../permissions.js";
-import { STATUS, StatusBadge } from "../validation.jsx";
 
 // Keeps a node if it or any descendant matches the search text and the chosen filters.
 export function filterTree(nodes, q, passes) {
@@ -40,11 +37,6 @@ export function outlineNumbers(nodes, prefix = "", map = new Map()) {
   return map;
 }
 
-// Colour slot of a choice value: its position in the attribute's list of allowed values.
-const chipOf = (def, value) => {
-  const i = def.options?.values?.indexOf(value) ?? -1;
-  return i < 0 ? "" : `chip c${i % 5}`;
-};
 const countAll = (nodes) => nodes.reduce((n, x) => n + 1 + countAll(x.children), 0);
 const flatten = (nodes) => nodes.flatMap((n) => [n, ...flatten(n.children)]);
 const isRequirement = (o) => REQUIREMENT_LEVELS.includes(o.attributes?.level);
@@ -73,7 +65,6 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
   const [collapsed, setCollapsed] = useState(new Set());
   const [form, setForm] = useState({ heading: "", text: "" });
   const hasDesignLevel = !!definitions.find((d) => d.key === "level")?.options?.values?.includes("DI");
-  const shownDefs = definitions.filter((d) => d.key !== "level" && d.key !== "test_type"); // every object here is a part
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(null); // the object being edited
   const [dragId, setDragId] = useState(null);
@@ -88,16 +79,13 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
     if (column === "col.tree") return node.heading;
     if (column === "col.id") return node.display_id;
     if (column === "col.text") return node.text || "—";
-    if (column === "col.status") return t(`status.${(STATUS[node.validation_status] ?? STATUS.not_reviewed)[0]}`);
     if (column === "col.reqs") { const ids = requirementsOf(node).map((r) => r.display_id); return ids.length ? ids : "—"; }
-    const d = shownDefs.find((x) => `attr-${x.id}` === column);
-    return d ? String(node.attributes?.[d.key] ?? "—") : "—";
+    return "—";
   };
   const rows = visibleRows(filterTree(parts, q, filters.active ? (n) => filters.passes((column) => textOf(n, column)) : null), collapsed);
   const columns = [
     ["col.tree", t("col.tree")], ["col.id", t("col.id")], ["col.text", t("col.text")],
-    ...shownDefs.map((d) => [`attr-${d.id}`, attrName(d, t)]),
-    ["col.reqs", t("col.reqs")], ["col.status", t("col.status")], ["col.flags", t("col.flags")],
+    ["col.reqs", t("col.reqs")], ["col.flags", t("col.flags")],
   ];
   const visible = columns.filter(([id]) => filters.shows(id));
   const ids = [...visible.map(([id]) => id), ...(writable ? ["actions"] : [])];
@@ -202,7 +190,6 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
                   </td>
                   {filters.shows("col.id") && <td className="id"><Link to={`/projects/${module.project_id}/objects/${node.id}`}>{node.display_id}</Link></td>}
                   {filters.shows("col.text") && <td>{node.text}</td>}
-                  {shownDefs.map((d) => filters.shows(`attr-${d.id}`) && <td key={d.id}><span className={chipOf(d, node.attributes?.[d.key])}><ValueDisplay def={d} types={types} value={node.attributes?.[d.key]} /></span></td>)}
                   {filters.shows("col.reqs") && (
                     <td>
                       <span className="req-list">
@@ -211,7 +198,6 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
                       </span>
                     </td>
                   )}
-                  {filters.shows("col.status") && <td><StatusBadge obj={node} /></td>}
                   {filters.shows("col.flags") && <td className="muted">—</td>}
                   {writable && (
                     <td className="actions">
@@ -238,7 +224,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
         </Modal>
       )}
       {editing && (
-        <EditObjectModal node={editing} definitions={shownDefs} types={types} onError={onError}
+        <EditObjectModal node={editing} definitions={[]} types={types} onError={onError}
           onClose={() => setEditing(null)} onSaved={() => { setEditing(null); onChanged(); }} />
       )}
       {confirmDialog}
