@@ -11,6 +11,7 @@ const PATHS = {
   filter: "M4 5h16l-6 8v6l-4-2v-4z",
   columns: "M4 5h16v14H4zM10 5v14M15 5v14",
   userPlus: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 7v6M16 10h6",
+  bell: "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
   import: "M12 4v11M7 10l5 5 5-5M5 20h14",
   export: "M12 15V4M7 9l5-5 5 5M5 20h14",
 };

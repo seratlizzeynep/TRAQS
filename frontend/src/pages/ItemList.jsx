@@ -124,15 +124,17 @@ export default function ItemList({ kind }) {
     <section>
       <div className="page-head">
         <h1 className="screen-title">{title}</h1>
-        <div className="toolbar">
-          {writable && (
-            <button type="button" className="primary" disabled={!data?.modules.length || !levelDef}
-              onClick={() => setAdding({ ...EMPTY, level: kind === "requirements" ? level ?? "" : "", testType: kind === "tests" ? level ?? "" : "" })}>
-              <Icon name="plus" />{t(`items.add.${kind}`)}
-            </button>
-          )}
+        {writable && <div className="toolbar"><ImportExport /></div>}
+      </div>
+      <div className="list-bar">
+        {writable && (
+          <button type="button" className="primary" disabled={!data?.modules.length || !levelDef}
+            onClick={() => setAdding({ ...EMPTY, level: kind === "requirements" ? level ?? "" : "", testType: kind === "tests" ? level ?? "" : "" })}>
+            <Icon name="plus" />{t(`items.add.${kind}`)}
+          </button>
+        )}
+        <div className="toolbar list-filters">
           <ViewMenu filters={filters} columns={columns.filter(([id]) => !["id", "actions"].includes(id))} />
-          {writable && <ImportExport />}
           <ClearFilters filters={filters} />
         </div>
       </div>

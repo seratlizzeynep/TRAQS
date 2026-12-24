@@ -112,20 +112,3 @@ export function ColumnFilter({ filters, id, label, values }) {
     </span>
   );
 }
-
-// Module cards have no columns: one list of the people responsible, with a × to clear it.
-export function PersonFilter({ filters, names }) {
-  const { t } = useI18n();
-  return (
-    <span className="view-filter">
-      <details className="col-picker">
-        <summary><Icon name="filter" />{t("filter.title")} ▾</summary>
-        <div className="col-picker-menu filter-menu" role="group" aria-label={t("modules.assignees")}>
-          {names.length === 0 && <span className="muted">—</span>}
-          {names.map((n) => <Box key={n} checked={!!filters.values.person?.includes(n)} onChange={() => filters.toggleValue("person", n)} label={n} />)}
-        </div>
-      </details>
-      <Reset label={t("filter.clear")} onClick={filters.clear} disabled={!filters.active} />
-    </span>
-  );
-}
