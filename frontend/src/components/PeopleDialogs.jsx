@@ -115,3 +115,24 @@ export function ModulePeople({ projectId, module, onClose }) {
     </PeopleDialog>
   );
 }
+
+// Who is responsible for a module; only to look at.
+export function ModuleAssignees({ module, onClose }) {
+  const { t } = useI18n();
+  return (
+    <Modal title={`${t("people.assigned")} · ${module.name}`} closeLabel={t("common.close")} onClose={onClose}>
+      <div className="assignee-list">
+        {!module.assignees?.length ? <p className="muted">{t("people.noneAssigned")}</p> : (
+          <ul>
+            {module.assignees.map((u) => (
+              <li key={u.id} className="person">
+                <span className="avatar" aria-hidden="true">{(u.full_name || u.username).slice(0, 2).toLocaleUpperCase()}</span>
+                <span><strong>{u.full_name || u.username}</strong>{u.title && <span className="muted"> — {u.title}</span>}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Modal>
+  );
+}

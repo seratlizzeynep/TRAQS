@@ -74,7 +74,7 @@ test("people assigned to a module are listed with it and go when they leave the 
     await c.put(`/projects/${p.id}/members/${u.id}`, { role: "author" });
     assert.equal((await (await login(c, "qa")).put(path, { user_ids: [] })).status, 403);
     assert.equal((await c.put(path, { user_ids: [u.id] })).status, 200);
-    assert.deepEqual((await c.get(`/projects/${p.id}/modules`)).body[0].assignees, [{ id: u.id, username: "qa" }]);
+    assert.deepEqual((await c.get(`/projects/${p.id}/modules`)).body[0].assignees, [{ id: u.id, username: "qa", full_name: "", title: "" }]);
     await c.del(`/projects/${p.id}/members/${u.id}`);
     assert.deepEqual((await c.get(`/projects/${p.id}/modules`)).body[0].assignees, []);
   } finally {

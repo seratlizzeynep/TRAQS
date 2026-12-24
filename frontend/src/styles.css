@@ -729,3 +729,11 @@ table.attr-table:not([style]) th:nth-child(4) { width: 22%; }
 /* the management panel's cards sit in the middle */
 .modal-content > .admin-panel:has(.admin-cards) { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; }
 .admin-panel .admin-cards { width: min(64rem, 100%); margin-top: 0; }
+/* who is responsible for a module */
+.assignee-list { padding: 1rem 1.25rem; }
+.assignee-list p { margin: 0; }
+.assignee-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.assignee-list li { display: flex; align-items: center; gap: .6rem; }
+/* any window with a close button keeps it in its own header */
+.modal:has(> .modal-close) { position: relative; }
+.modal:has(> .modal-close) > h2 { padding-right: 3.5rem; }
