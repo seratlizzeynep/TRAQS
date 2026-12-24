@@ -132,7 +132,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
   };
   return (
     <Panel id={`module-${module.id}`} className="module"
-      title={<span className="module-title"><Icon name="module" size={20} />{module.name}</span>}
+      title={<span className="module-title"><Icon name="layers" size={20} />{module.name}</span>}
       badge={<span className="badge">{countAll(parts)} {t("modules.objects")}</span>}>
       <div className="toolbar">
         {writable && (
@@ -186,7 +186,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
                     ) : (
                       <span className="twisty" />
                     )}
-                    <span className="node-icon"><Icon name="module" /></span>
+                    <span className="node-icon"><Icon name="cube" /></span>
                     <span className="num">{numbers.get(node.id)}</span>
                     <span>{node.heading}</span>
                   </td>
@@ -317,7 +317,7 @@ export default function ModuleTree() {
           {modules.map((m) => (
             <li key={m.id} className="card">
               <div className="project-head">
-                <span className="project-mark" aria-hidden="true"><Icon name="module" size={24} /></span>
+                <span className="project-mark" aria-hidden="true"><Icon name="layers" size={24} /></span>
                 <Link className="project-name" to={`/projects/${projectId}/modules/${m.id}`}>{m.name}</Link>
                 <div className="project-actions">
                   <button type="button" aria-haspopup="dialog" title={t("people.assigned")} aria-label={`${t("people.assigned")}: ${m.name}`} onClick={() => setViewing(m)}><Icon name="users" /></button>

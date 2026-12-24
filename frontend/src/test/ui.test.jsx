@@ -456,6 +456,50 @@ describe("signed in", () => {
     expect(sent[0][1]).toEqual({ heading: "Boot", text: "", attributes: { level: "TC", test_type: "System" } });
   });
 
+  it("a new test case can verify several requirements, picked from a searchable list", async () => {
+    const sent = [];
+    const reqs = [1, 2].map((id) => ({ id, display_id: `REQ-000${id}`, heading: id === 1 ? "Need" : "Speed", text: "", attributes: { level: "UR" } }));
+    signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
+      "GET /projects/1/attributes": json(200, [{ id: 5, project_id: 1, key: "level", name: "Level", type: "enumeration", options: { values: ["UR", "TC"] }, position: 0 }]),
+      "GET /modules/7/objects?flat=true": json(200, reqs),
+      "GET /projects/1/relations": json(200, {}),
+      "POST /modules/7/objects": json(201, { id: 9 }),
+      "POST /objects/9/links": (o) => { sent.push(JSON.parse(o.body).target_id); return json(201, {}); },
+    });
+    mount("/projects/1/tests");
+    const open = await screen.findByRole("button", { name: "Add test" });
+    await waitFor(() => expect(open).toBeEnabled());
+    await userEvent.click(open);
+    const dialog = within(screen.getByRole("dialog"));
+    await userEvent.type(dialog.getByRole("searchbox"), "spe");
+    expect(dialog.queryByRole("checkbox", { name: /Need/ })).not.toBeInTheDocument();
+    await userEvent.click(dialog.getByRole("checkbox", { name: /Speed/ }));
+    await userEvent.clear(dialog.getByRole("searchbox"));
+    await userEvent.click(dialog.getByRole("checkbox", { name: /Need/ }));
+    await userEvent.selectOptions(dialog.getByLabelText("Test type"), "Unit");
+    await userEvent.type(dialog.getByLabelText("Heading"), "Both");
+    await userEvent.click(dialog.getByRole("button", { name: "Add" }));
+    await waitFor(() => expect(sent).toEqual([2, 1]));
+  });
+
+  it("lists the modules and approvals of the signed-in user, and back returns there", async () => {
+    const part = { id: 3, module_id: 7, display_id: "NSN-0003", heading: "Board", text: "", attributes: { level: "DI" }, approvals: [] };
+    const reqObj = { id: 4, module_id: 7, display_id: "REQ-0004", heading: "Stays dry", text: "", attributes: { level: "UR" }, approvals: [{ user_id: 1, username: "elif", vote: "not_reviewed" }] };
+    signedIn(me(), {
+      "GET /projects/1/modules": json(200, [{ id: 7, project_id: 1, name: "System", assignees: [{ id: 1, username: "elif" }] }]),
+      "GET /modules/7/objects?flat=true": json(200, [part, reqObj]),
+      "GET /objects/3": json(200, part),
+      "GET /objects/3/links": json(200, []),
+    });
+    mount("/projects/1/assigned");
+    expect(await screen.findByRole("link", { name: "System" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "REQ-0004" })).toBeInTheDocument();
+    expect(screen.getByText("Pending")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("link", { name: "NSN-0003" }));
+    await userEvent.click(await screen.findByRole("button", { name: /Back/ }));
+    expect(await screen.findByRole("heading", { name: "Assigned to me" })).toBeInTheDocument();
+  });
+
   it("authors delete an object after confirming; cancelling does nothing", async () => {
     const deleted = [];
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
