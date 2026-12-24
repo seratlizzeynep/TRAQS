@@ -60,7 +60,6 @@ export function zoneOf(clientY, rect) {
 }
 
 function ModuleTable({ module, tree, q, writable, definitions, types, requirements, relations, onChanged, onError }) {
-  const [viewing, setViewing] = useState(false); // the pop-up with the people responsible
   const [confirm, confirmDialog] = useConfirm();
   const { t } = useI18n();
   const [collapsed, setCollapsed] = useState(new Set());
@@ -139,8 +138,6 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
           <button type="button" className="primary" aria-haspopup="dialog" aria-label={t("modules.addObjectBtn")} onClick={openAdd}><Icon name="plus" />{t("modules.addObjectBtn").replace("+ ", "")}</button>
         )}
         <ViewMenu filters={filters} columns={columns.filter(([id]) => id !== "col.tree")} />
-        <button type="button" aria-haspopup="dialog" title={t("people.assigned")} aria-label={`${t("people.assigned")}: ${module.name}`} onClick={() => setViewing(true)}><Icon name="users" /></button>
-        {viewing && <ModuleAssignees module={module} onClose={() => setViewing(false)} />}
         <ClearFilters filters={filters} />
       </div>
       <div className="table-wrap">
