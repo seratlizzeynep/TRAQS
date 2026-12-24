@@ -18,5 +18,25 @@ services:
     ports:
       - "8080:80" # the application: http://localhost:8080
 
+  # AI service and local model server; started only with: docker compose --profile ai up
+  ai:
+    build: ./ai-service
+    profiles: [ai]
+    environment:
+      TRAQS_LLM_URL: ${TRAQS_LLM_URL:-http://llm:11434/v1}
+      TRAQS_LLM_MODEL: ${TRAQS_LLM_MODEL:-qwen2.5:1.5b}
+      TRAQS_LLM_TIMEOUT_MS: ${TRAQS_LLM_TIMEOUT_MS:-30000}
+    ports:
+      - "127.0.0.1:8001:8001" # reachable from this computer only
+
+  llm:
+    image: ollama/ollama
+    profiles: [ai]
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - traqs-models:/root/.ollama
+
 volumes:
   traqs-data:
+  traqs-models:
