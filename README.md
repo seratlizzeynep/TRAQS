@@ -25,6 +25,7 @@ show test results or history (needs test cases, audit log and baselines).
 | Path | Content |
 |---|---|
 | `backend/` | Node.js (Express) API with SQLite, tests in `backend/test` |
+| `ai-service/` | Standalone AI service calling a local language model |
 | `frontend/` | React app (Vite), tests in `frontend/src/test` |
 | `docker-compose.yml` | Runs API and web app together |
 | `docs/` | Analysis and Specifications reports |
@@ -54,6 +55,31 @@ Set your own values in a `.env` file next to `docker-compose.yml`:
 TRAQS_ADMIN_PASSWORD=choose-a-password
 TRAQS_JWT_SECRET=a-long-random-string
 ```
+
+## AI service (optional)
+
+`ai-service/` is a separate component (SW-39) with its own tests and container image. It sends prompts to
+a language model on your own machine or network, only when it is asked to, and stores and logs nothing.
+No TRAQS screen uses it yet.
+
+```bash
+docker compose --profile ai up --build -d
+docker compose --profile ai exec llm ollama pull qwen2.5:1.5b
+curl http://localhost:8001/health
+curl http://localhost:8001/v1/generate -H "content-type: application/json" -d '{"prompt":"Say hello"}'
+```
+
+The model is downloaded once; after that no internet connection is needed. The default is a 4-bit
+quantized open-weight model of about 1 GB.
+
+It also runs on its own (Node.js 22 or newer, with a model server such as Ollama): `cd ai-service && npm start`.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `TRAQS_LLM_URL` | `http://localhost:11434/v1` (Docker: `http://llm:11434/v1`) | OpenAI-compatible model endpoint; public addresses are refused |
+| `TRAQS_LLM_MODEL` | `qwen2.5:1.5b` | Model name on that server |
+| `TRAQS_LLM_TIMEOUT_MS` | `30000` | Longest wait for one answer |
+| `HOST`, `PORT` | `127.0.0.1`, `8001` | Where the service listens |
 
 ## Run on Windows with one click
 
@@ -90,6 +116,7 @@ Open <http://localhost:5173>. The dev server proxies `/api` to the backend on po
 ```bash
 cd backend && npm test
 cd frontend && npm test
+cd ai-service && npm test
 ```
 
 ## Configuration (backend)
