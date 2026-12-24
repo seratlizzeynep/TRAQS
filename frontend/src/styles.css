@@ -841,3 +841,8 @@ body { font-size: 15.5px; }
 .leftnav .leftnav-logout:hover:not(:disabled):not(.primary) { background: #f4ece3; border-color: rgba(106, 41, 49, .45); color: #2a0c14; }
 .grid th { font-size: .74rem; }
 .page-head .toolbar button, .list-bar button, .list-bar .col-picker > summary { font-size: .82rem; }
+
+/* left menu lettering: burgundy and bold */
+.leftnav a, .leftnav a:hover, .leftnav .leftnav-logout, .leftnav .leftnav-logout:hover:not(:disabled):not(.primary), .leftnav-who b, .leftnav-who small, .leftnav-label { color: #6a2931; font-weight: 700; }
+.leftnav a.active, .leftnav a.active:hover { color: #fff; }
+.leftnav.wide { flex-basis: 15rem; }
