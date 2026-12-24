@@ -5,12 +5,15 @@ const MATRIX = {
   reviewer: ["read", "review"],
   viewer: ["read"],
 };
-export const can = (role, action) => (MATRIX[role] ?? []).includes(action);
+// A role is the name of a built-in role, or { name, permissions } for one the project defined.
+export const can = (role, action) => (typeof role === "string" ? MATRIX[role] : role?.permissions)?.includes(action) ?? false;
+export const roleLabel = (role, t) => (typeof role === "string" ? t(`role.${role}`) : role.name);
 
 // Role of the user in a project; administrators hold the Admin role everywhere.
 export function roleIn(user, projectId) {
   if (!user) return null;
   if (user.is_admin) return "admin";
   const m = (user.memberships ?? []).find((x) => String(x.project_id) === String(projectId));
-  return m ? m.role : null;
+  if (!m) return null;
+  return m.permissions ? { name: m.role_name, permissions: m.permissions } : m.role;
 }

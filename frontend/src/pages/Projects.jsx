@@ -4,7 +4,7 @@ import { del, get, patch, post } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
-import { can, roleIn } from "../permissions.js";
+import { can, roleIn, roleLabel } from "../permissions.js";
 
 const Icon = ({ d }) => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -118,7 +118,7 @@ export default function Projects() {
               ) : (
                 <p>{p.description}</p>
               )}
-              <span className="badge">{t(`role.${roleIn(user, p.id)}`)}</span>
+              <span className="badge">{roleLabel(roleIn(user, p.id), t)}</span>
             </li>
           ))}
         </ul>

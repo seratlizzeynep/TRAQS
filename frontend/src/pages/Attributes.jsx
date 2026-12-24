@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { del, patch, post, put } from "../api.js";
+import { del, patch, post } from "../api.js";
 import { useAuth } from "../auth.jsx";
+import Icon from "../components/Icon.jsx";
 import Modal from "../components/Modal.jsx";
 import { useColumnResize } from "../components/useColumnResize.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
@@ -82,11 +83,6 @@ export default function Attributes({ projectId: given, embedded = false }) {
     );
     if (ok) setEditing(null);
   };
-  const move = (index, delta) => {
-    const ids = definitions.map((d) => d.id);
-    [ids[index], ids[index + delta]] = [ids[index + delta], ids[index]];
-    run(() => put(`/projects/${projectId}/attributes/order`, { ids }));
-  };
   const remove = async (d) => {
     if (await confirm(d.name, t("attr.confirmDelete"))) run(() => del(`/attributes/${d.id}`));
   };
@@ -102,7 +98,7 @@ export default function Attributes({ projectId: given, embedded = false }) {
 
       <div className="toolbar">
         {writable && type && <button type="button" className="primary" onClick={() => { setMessage(null); setAdding(true); }}>{t("attr.addNew")}</button>}
-        {writable && <button type="button" onClick={() => run(() => post(`/projects/${projectId}/attributes/defaults`))}>{t("attr.addDefaults")}</button>}
+        {writable && <button type="button" title={t("attr.addDefaultsHint")} onClick={() => run(() => post(`/projects/${projectId}/attributes/defaults`))}>{t("attr.addDefaults")}</button>}
       <details className="col-picker">
         <summary>{t("attr.columns")} ▾</summary>
         <div className="col-picker-menu" role="group" aria-label={t("attr.columns")}>
@@ -116,8 +112,9 @@ export default function Attributes({ projectId: given, embedded = false }) {
       </details>
       </div>
 
+      {writable && <p className="muted">{t("attr.addDefaultsHint")}</p>}
       <div className="table-wrap">
-        <table className="grid" {...cols.table}>
+        <table className="grid attr-table" {...cols.table}>
           {cols.colgroup}
           <thead>
             <tr>
@@ -127,7 +124,7 @@ export default function Attributes({ projectId: given, embedded = false }) {
           </thead>
           <tbody>
             {definitions.length === 0 && <tr className="empty-row"><td colSpan={colCount}>{loading ? t("common.loading") : t("attr.empty")}</td></tr>}
-            {definitions.map((d, i) => {
+            {definitions.map((d) => {
               const tp = types.find((x) => x.type === d.type);
               return (
                 <tr key={d.id}>
@@ -137,11 +134,9 @@ export default function Attributes({ projectId: given, embedded = false }) {
                   {shown.includes("options") && <td>{summarize(d, tp?.option_fields ?? [], t) || <span className="muted">—</span>}</td>}
                   {writable && (
                     <td className="actions">
-                      <button key="up" type="button" disabled={i === 0} aria-label={`${t("attr.moveUp")} ${d.name}`} title={t("attr.moveUp")} onClick={() => move(i, -1)}>↑</button>
-                      <button key="down" type="button" disabled={i === definitions.length - 1} aria-label={`${t("attr.moveDown")} ${d.name}`} title={t("attr.moveDown")} onClick={() => move(i, 1)}>↓</button>
                       <button key="edit" type="button" aria-label={`${t("common.edit")} ${d.name}`} title={t("common.edit")}
-                        onClick={() => setEditing({ id: d.id, name: d.name, description: d.description, options: initialOptions(tp?.option_fields ?? [], d.options) })}>✎</button>
-                      <button key="delete" type="button" className="danger" aria-label={`${t("modules.delete")} ${d.name}`} title={t("modules.delete")} onClick={() => remove(d)}>✕</button>
+                        onClick={() => setEditing({ id: d.id, name: d.name, description: d.description, options: initialOptions(tp?.option_fields ?? [], d.options) })}><Icon name="edit" /></button>
+                      <button key="delete" type="button" className="danger" aria-label={`${t("modules.delete")} ${d.name}`} title={t("modules.delete")} onClick={() => remove(d)}><Icon name="trash" /></button>
                     </td>
                   )}
                 </tr>

@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
-import { roleIn } from "../permissions.js";
+import { roleIn, roleLabel } from "../permissions.js";
 import AdminPanel, { adminSections } from "./AdminPanel.jsx";
 import Icon from "./Icon.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
@@ -115,7 +115,7 @@ export default function TopBar({ projects: given }) {
           onClick={() => setMenuOpen((o) => !o)}
         >
           {user?.username}
-          {role && ` (${t(`role.${role}`)})`}
+          {role && ` (${roleLabel(role, t)})`}
         </button>
         {menuOpen && (
           <div role="menu" className="menu">
