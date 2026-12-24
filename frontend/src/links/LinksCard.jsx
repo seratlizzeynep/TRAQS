@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { del, get, post } from "../api.js";
+import Panel from "../components/Panel.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
 
@@ -75,8 +76,7 @@ export default function LinksCard({ obj, projectId, writable }) {
   };
 
   return (
-    <div className="card">
-      <div className="label">{t("detail.links")}</div>
+    <Panel id="links" title={t("detail.links")} badge={links?.length ? <span className="badge">{links.length}</span> : null}>
       {message && <p role="alert" className="error">{message}</p>}
       {links === null ? <span className="muted">{t("common.loading")}</span> : links.length === 0 ? (
         <span className="muted">{t("detail.noLinks")}</span>
@@ -145,6 +145,6 @@ export default function LinksCard({ obj, projectId, writable }) {
         </form>
       )}
       {confirmDialog}
-    </div>
+    </Panel>
   );
 }

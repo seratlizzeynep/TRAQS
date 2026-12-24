@@ -1,6 +1,9 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { get } from "../api.js";
+import Modal from "../components/Modal.jsx";
+import Panel from "../components/Panel.jsx";
+import { useColumnResize } from "../components/useColumnResize.jsx";
 import { useI18n } from "../i18n.jsx";
 
 // Prunes the tree for display. `depth` limits how many levels are shown (null = all, tests included);
@@ -44,6 +47,10 @@ export default function Traceability() {
   const [onlyGaps, setOnlyGaps] = useState(false);
   const [onlySuspect, setOnlySuspect] = useState(false);
   const [detail, setDetail] = useState(null); // { title, items }
+  const PAIR_COLS = ["pair", "downward", "upward", "uncovered", "orphans", "skipped", "suspect"];
+  const pairCols = useColumnResize("trace-coverage", PAIR_COLS);
+  const treeCols = useColumnResize("trace-tree", ["object", "level", "branchCoverage", "flags"]);
+  const head = (cols, id) => <th key={id} {...cols.th(id, t(`trace.${id}`))}>{t(`trace.${id}`)}{cols.handle(id, t(`trace.${id}`))}</th>;
 
   useEffect(() => {
     let live = true;
@@ -74,19 +81,26 @@ export default function Traceability() {
     <section>
       <h1 className="screen-title">{t("nav.traceability")}</h1>
 
-      <div className="card">
-        <h2>{t("trace.coverage")}</h2>
+      <div className="kpis">
+        {[...cov.pairs.map((p) => ({ name: `${p.upper} → ${p.lower}`, percent: p.downward_percent, done: p.upper_covered, total: p.upper_total })),
+          { name: `${cov.end_to_end.from} → ${cov.end_to_end.to}`, percent: cov.end_to_end.percent, done: cov.end_to_end.covered, total: cov.end_to_end.total }].map((k) => (
+          <div key={k.name} className="kpi">
+            <span className="kpi-name">{k.name}</span>
+            <span className="kpi-value">{pctText(k.percent)}</span>
+            <span className={`meter ${tone(k.percent ?? null)}`}><span style={{ width: `${k.percent ?? 0}%` }} /></span>
+            <span className="muted">{k.done}/{k.total}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="board trace-board">
+      <Panel id="trace-coverage" title={t("trace.coverage")}>
         <div className="table-wrap">
-          <table className="grid" aria-label={t("trace.coverage")}>
+          <table className="grid" aria-label={t("trace.coverage")} {...pairCols.table}>
+            {pairCols.colgroup}
             <thead>
               <tr>
-                <th>{t("trace.pair")}</th>
-                <th>{t("trace.downward")}</th>
-                <th>{t("trace.upward")}</th>
-                <th>{t("trace.uncovered")}</th>
-                <th>{t("trace.orphans")}</th>
-                <th>{t("trace.skipped")}</th>
-                <th>{t("trace.suspect")}</th>
+                {PAIR_COLS.map((c) => head(pairCols, c))}
               </tr>
             </thead>
             <tbody>
@@ -115,35 +129,41 @@ export default function Traceability() {
           </table>
         </div>
 
-        <h2>{t("trace.tests")}</h2>
-        <p>
-          {t("trace.testsUsed")}: <strong>{cov.tests.used}/{cov.tests.total}</strong>
-          {" · "}{t("trace.testsUnused")}: {count(t("trace.testsUnused"), cov.tests.unused)}
-          {" · "}{t("trace.testsShared")}: {count(t("trace.testsShared"), cov.tests.shared)}
-          {" · "}{t("trace.reqWithTest")}: <strong>{pctText(cov.tests.requirements_with_test_percent)}</strong>
-        </p>
-        <ul className="plain">
+      </Panel>
+
+      <Panel id="trace-tests" title={t("trace.tests")}>
+        <div className="attr-tiles">
+          <div className="attr-tile">{t("trace.testsUsed")}: <b>{cov.tests.used}/{cov.tests.total}</b></div>
+          <div className="attr-tile">{t("trace.reqWithTest")}: <b>{pctText(cov.tests.requirements_with_test_percent)}</b></div>
+          <div className="attr-tile">{t("trace.testsUnused")}: {count(t("trace.testsUnused"), cov.tests.unused)}</div>
+          <div className="attr-tile">{t("trace.testsShared")}: {count(t("trace.testsShared"), cov.tests.shared)}</div>
+        </div>
+        <ul className="plain level-bars">
           {cov.tests.by_level.map((l) => (
-            <li key={l.level}>{l.level}: {l.with_test}/{l.total} <span className={`badge ${tone(l.percent)}`}>{pctText(l.percent)}</span></li>
+            <li key={l.level}>
+              <span>{l.level}: {l.with_test}/{l.total}</span>
+              <span className={`meter ${tone(l.percent)}`}><span style={{ width: `${l.percent ?? 0}%` }} /></span>
+              <span className={`badge ${tone(l.percent)}`}>{pctText(l.percent)}</span>
+            </li>
           ))}
         </ul>
         {(cov.unclassified > 0) && <p className="muted">{t("trace.unclassified").replace("{n}", cov.unclassified)}</p>}
-
-        {detail && (
-          <div className="card" role="region" aria-label={detail.title}>
-            <h2>{detail.title}</h2>
-            <ul className="plain">
-              {detail.items.map((o) => (
-                <li key={o.id}><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link> {o.heading} {o.level && <span className="badge gray">{o.level}</span>}</li>
-              ))}
-            </ul>
-            <button type="button" onClick={() => setDetail(null)}>{t("trace.close")}</button>
-          </div>
-        )}
+      </Panel>
       </div>
 
-      <h2>{t("trace.tree")}</h2>
-      <div className="toolbar">
+      {detail && (
+        <Modal title={detail.title} wide closeOnBackdrop onClose={() => setDetail(null)}>
+          <ul className="plain detail-list">
+            {detail.items.map((o) => (
+              <li key={o.id}><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link> {o.heading} {o.level && <span className="badge gray">{o.level}</span>}</li>
+            ))}
+          </ul>
+          <div className="modal-actions"><button type="button" onClick={() => setDetail(null)}>{t("trace.close")}</button></div>
+        </Modal>
+      )}
+
+      <Panel id="trace-tree" title={t("trace.tree")}>
+      <div className="toolbar filters">
         <label>{t("trace.depth")}{" "}
           <select value={depth} onChange={(e) => setDepth(e.target.value)}>
             <option value="all">{t("trace.allLevels")}</option>
@@ -160,9 +180,10 @@ export default function Traceability() {
         <p>{t("trace.empty")}</p>
       ) : (
         <div className="table-wrap">
-          <table className="grid" aria-label={t("trace.tree")}>
+          <table className="grid" aria-label={t("trace.tree")} {...treeCols.table}>
+            {treeCols.colgroup}
             <thead>
-              <tr><th>{t("trace.object")}</th><th>{t("trace.level")}</th><th>{t("trace.branchCoverage")}</th><th>{t("trace.flags")}</th></tr>
+              <tr>{["object", "level", "branchCoverage", "flags"].map((c) => head(treeCols, c))}</tr>
             </thead>
             <tbody>
               {rows.map(({ node: n, depth: d, key }) => (
@@ -194,6 +215,7 @@ export default function Traceability() {
           </table>
         </div>
       )}
+      </Panel>
     </section>
   );
 }

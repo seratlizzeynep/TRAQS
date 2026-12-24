@@ -56,6 +56,11 @@ beforeEach(() => sessionStorage.clear());
 const answer = async (name) =>
   userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name }));
 
+const openNew = async () => {
+  await userEvent.click(await screen.findByRole("button", { name: "+ Add attribute" }));
+  return screen.getByRole("form", { name: "New attribute" });
+};
+
 describe("Attribute definition screen", () => {
   it("lists definitions with type and a summary of the options", async () => {
     backend(author, [def(1, "Priority", "enumeration", { values: ["Must", "Should"] }), def(2, "Weight", "number", { integer: true, unit: "kg" })]);
@@ -70,7 +75,7 @@ describe("Attribute definition screen", () => {
   it("builds the option form from the type the server describes", async () => {
     backend(author, []);
     mount();
-    const form = await screen.findByRole("form", { name: "New attribute" });
+    const form = await openNew();
     // default type is the first one: text with its single option field
     expect(within(form).getByLabelText("Maximum length")).toBeInTheDocument();
     await userEvent.selectOptions(within(form).getByLabelText("Type"), "enumeration");
@@ -87,7 +92,7 @@ describe("Attribute definition screen", () => {
   it("creates an enumeration with its values", async () => {
     backend(author, [], { "POST /projects/1/attributes": json(201, def(5, "Risk", "enumeration")) });
     mount();
-    const form = await screen.findByRole("form", { name: "New attribute" });
+    const form = await openNew();
     await userEvent.type(within(form).getByLabelText("Name"), "Risk");
     await userEvent.selectOptions(within(form).getByLabelText("Type"), "enumeration");
     await userEvent.type(within(form).getByLabelText("Allowed values (one per line)"), "Low{enter}Medium{enter}High");
@@ -100,7 +105,7 @@ describe("Attribute definition screen", () => {
   it("sends numbers as numbers and leaves empty options out", async () => {
     backend(author, [], { "POST /projects/1/attributes": json(201, def(5, "W", "number")) });
     mount();
-    const form = await screen.findByRole("form", { name: "New attribute" });
+    const form = await openNew();
     await userEvent.type(within(form).getByLabelText("Name"), "Weight");
     await userEvent.selectOptions(within(form).getByLabelText("Type"), "number");
     await userEvent.click(within(form).getByLabelText("Whole numbers only"));
@@ -114,7 +119,7 @@ describe("Attribute definition screen", () => {
   it("shows why the server rejected an attribute", async () => {
     backend(author, [], { "POST /projects/1/attributes": json(422, { detail: "values must be a non-empty list" }) });
     mount();
-    const form = await screen.findByRole("form", { name: "New attribute" });
+    const form = await openNew();
     await userEvent.type(within(form).getByLabelText("Name"), "Risk");
     await userEvent.selectOptions(within(form).getByLabelText("Type"), "enumeration");
     await userEvent.click(within(form).getByRole("button", { name: "Create attribute" }));
@@ -162,8 +167,7 @@ describe("Attribute definition screen", () => {
     mount();
     // viewers do not even get the navigation entry; the screen itself is read-only if opened
     await screen.findByText("Priority");
-    expect(screen.queryByRole("form", { name: "New attribute" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Edit|Delete|Move/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Add|Edit|Delete|Move/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Attributes" })).not.toBeInTheDocument();
   });
 });
@@ -174,7 +178,7 @@ describe("Modularity: nothing about attributes is hard-coded", () => {
     backend(author, [def(1, "Labels", "tags")], { "GET /attribute-types": json(200, [...TYPES, custom]) });
     mount();
     expect((await screen.findByText("Labels")).closest("tr")).toHaveTextContent("Tags"); // label sent by the server
-    const form = screen.getByRole("form", { name: "New attribute" });
+    const form = await openNew();
     await userEvent.selectOptions(within(form).getByLabelText("Type"), "tags");
     expect(within(form).getByLabelText("Colour")).toBeInTheDocument(); // field text comes from the server
     expect(within(form).getByRole("option", { name: "Tags" })).toBeInTheDocument();

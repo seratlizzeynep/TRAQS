@@ -6,6 +6,8 @@ import { attrName } from "../attributes/labels.js";
 import { useAttributes } from "../attributes/useAttributes.js";
 import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
+import Modal from "../components/Modal.jsx";
+import { useColumnResize } from "../components/useColumnResize.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
 import { can, roleIn } from "../permissions.js";
@@ -56,11 +58,13 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
   const [heading, setHeading] = useState("");
   const [text, setText] = useState("");
   const [editing, setEditing] = useState(null); // { id, heading, text }
-  const formId = `edit-object-${module.id}`; // one edit form per module: a shared id sends Save to the first module
   const [dragId, setDragId] = useState(null);
   const [hover, setHover] = useState(null); // { id, zone }
   const numbers = useMemo(() => outlineNumbers(tree), [tree]);
   const rows = visibleRows(filterTree(tree, q), collapsed);
+  const attrCols = definitions.map((d) => `attr-${d.id}`);
+  const cols = useColumnResize("objects", ["col.tree", "col.id", "col.text", ...attrCols, "col.status", "col.flags", ...(writable ? ["actions"] : [])]);
+  const head = (id, label) => <th key={id} {...cols.th(id, label)}>{label}{cols.handle(id, label)}</th>;
 
   const toggle = (id) => {
     const next = new Set(collapsed);
@@ -103,7 +107,6 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
     const raw = Object.fromEntries(definitions.map((d) => [d.key, inputFor(d, types).initial(node.attributes?.[d.key])]));
     setEditing({ id: node.id, heading: node.heading, text: node.text, attrs: raw, original: raw });
   };
-  const onEditKey = (e) => e.key === "Escape" && setEditing(null);
   const remove = async (node) => {
     if (!(await confirm(`${node.display_id} ${node.heading}`, t("modules.confirmDelete")))) return;
     await del(`/objects/${node.id}`).catch(onError);
@@ -119,29 +122,22 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
       </h2>
       <div className="toolbar">
         {writable && (
-          <button type="button" aria-expanded={adding} onClick={() => setAdding(!adding)}>{t("modules.addObjectBtn")}</button>
+          <button type="button" aria-haspopup="dialog" onClick={() => setAdding(true)}>{t("modules.addObjectBtn")}</button>
         )}
         <button type="button" {...unavailable}>{t("modules.filter")} ▾</button>
         <button type="button" {...unavailable}>{t("modules.columns")} ▾</button>
         <button type="button" {...unavailable}>{t("modules.import")}</button>
         <button type="button" {...unavailable}>{t("modules.export")}</button>
       </div>
-      {writable && adding && (
-        <form onSubmit={add} className="inline-form">
-          <input aria-label={t("modules.objectHeading")} placeholder={t("modules.objectHeading")} value={heading} onChange={(e) => setHeading(e.target.value)} autoFocus />
-          <input aria-label={t("modules.objectText")} placeholder={t("modules.objectText")} value={text} onChange={(e) => setText(e.target.value)} style={{ flexBasis: "24rem" }} />
-          <button className="primary" type="submit">{t("modules.addObject")}</button>
-        </form>
-      )}
-      {writable && <form id={formId} onSubmit={save} />}
       <div className="table-wrap">
-        <table className="grid">
+        <table className="grid module-table" {...cols.table}>
+          {cols.colgroup}
           <thead>
             <tr>
-              {["col.tree", "col.id", "col.text"].map((k) => <th key={k} scope="col">{t(k)}</th>)}
-              {definitions.map((d) => <th key={`attr-${d.id}`} scope="col">{attrName(d, t)}</th>)}
-              {["col.status", "col.flags"].map((k) => <th key={k} scope="col">{t(k)}</th>)}
-              {writable && <th scope="col"><span className="sr-only">{t("admin.actions")}</span></th>}
+              {["col.tree", "col.id", "col.text"].map((k) => head(k, t(k)))}
+              {definitions.map((d) => head(`attr-${d.id}`, attrName(d, t)))}
+              {["col.status", "col.flags"].map((k) => head(k, t(k)))}
+              {writable && <th {...cols.th("actions", t("admin.actions"))}><span className="sr-only">{t("admin.actions")}</span></th>}
             </tr>
           </thead>
           <tbody>
@@ -154,7 +150,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
               return (
                 <tr
                   key={node.id}
-                  draggable={writable && editing?.id !== node.id}
+                  draggable={writable}
                   className={hover?.id === node.id ? `drop-${hover.zone}` : undefined}
                   onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(node.id)); setDragId(node.id); }}
                   onDragOver={(e) => {
@@ -175,51 +171,17 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
                       <span className="twisty" />
                     )}
                     <span className="num">{numbers.get(node.id)}</span>
-                    {editing?.id === node.id ? (
-                      <input form={formId} aria-label={t("modules.objectHeading")} value={editing.heading} autoFocus onKeyDown={onEditKey}
-                        onChange={(e) => setEditing({ ...editing, heading: e.target.value })} />
-                    ) : (
-                      <span>{node.heading}</span>
-                    )}
+                    <span>{node.heading}</span>
                   </td>
                   <td style={{ whiteSpace: "nowrap" }}><Link to={`../objects/${node.id}`}>{node.display_id}</Link></td>
-                  <td>
-                    {editing?.id === node.id ? (
-                      <input form={formId} aria-label={t("modules.objectText")} value={editing.text} onKeyDown={onEditKey} style={{ width: "100%" }}
-                        onChange={(e) => setEditing({ ...editing, text: e.target.value })} />
-                    ) : (
-                      node.text
-                    )}
-                  </td>
-                  {definitions.map((d) => {
-                    if (editing?.id !== node.id) {
-                      return <td key={d.id}><ValueDisplay def={d} types={types} value={node.attributes?.[d.key]} /></td>;
-                    }
-                    const { Editor } = inputFor(d, types);
-                    return (
-                      <td key={d.id}>
-                        <Editor def={d} label={attrName(d, t)} value={editing.attrs[d.key]} onChange={(raw) => setEditing({ ...editing, attrs: { ...editing.attrs, [d.key]: raw } })} />
-                      </td>
-                    );
-                  })}
+                  <td>{node.text}</td>
+                  {definitions.map((d) => <td key={d.id}><ValueDisplay def={d} types={types} value={node.attributes?.[d.key]} /></td>)}
                   <td><StatusBadge obj={node} /></td>
                   <td className="muted">—</td>
                   {writable && (
                     <td style={{ whiteSpace: "nowrap" }}>
-                      {/* distinct keys: otherwise React turns the clicked Edit button into the submit button
-                          and the browser submits the form right after the click */}
-                      {editing?.id === node.id ? (
-                        <>
-                          <button key="save" className="primary" type="submit" form={formId}>{t("common.save")}</button>{" "}
-                          <button key="cancel" type="button" onClick={() => setEditing(null)}>{t("common.cancel")}</button>
-                        </>
-                      ) : (
-                        <>
-                          <button key="edit" type="button" aria-label={`${t("common.edit")} ${node.display_id}`} title={t("common.edit")}
-                            onClick={() => startEdit(node)}>✎</button>{" "}
-                          <button key="delete" type="button" className="danger" aria-label={`${t("modules.delete")} ${node.display_id}`} title={t("modules.delete")} onClick={() => remove(node)}>✕</button>
-                        </>
-                      )}
+                      <button type="button" aria-label={`${t("common.edit")} ${node.display_id}`} title={t("common.edit")} onClick={() => startEdit(node)}>✎</button>{" "}
+                      <button type="button" className="danger" aria-label={`${t("modules.delete")} ${node.display_id}`} title={t("modules.delete")} onClick={() => remove(node)}>✕</button>
                     </td>
                   )}
                 </tr>
@@ -228,6 +190,39 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
           </tbody>
         </table>
       </div>
+      {writable && adding && (
+        <Modal title={t("modules.newObject")} onClose={() => setAdding(false)}>
+          <form onSubmit={add} className="form-grid">
+            <label><span>{t("modules.objectHeading")}</span><input value={heading} onChange={(e) => setHeading(e.target.value)} /></label>
+            <label><span>{t("modules.objectText")}</span><textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} /></label>
+            <div className="modal-actions">
+              <button type="button" onClick={() => setAdding(false)}>{t("common.cancel")}</button>
+              <button className="primary" type="submit">{t("modules.addObject")}</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+      {editing && (
+        <Modal title={t("modules.editObject")} onClose={() => setEditing(null)}>
+          <form onSubmit={save} className="form-grid">
+            <label><span>{t("modules.objectHeading")}</span><input value={editing.heading} onChange={(e) => setEditing({ ...editing, heading: e.target.value })} /></label>
+            <label><span>{t("modules.objectText")}</span><textarea rows={4} value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} /></label>
+            {definitions.map((d) => {
+              const { Editor } = inputFor(d, types);
+              return (
+                <label key={d.id}>
+                  <span>{attrName(d, t)}</span>
+                  <Editor def={d} label={attrName(d, t)} value={editing.attrs[d.key]} onChange={(raw) => setEditing({ ...editing, attrs: { ...editing.attrs, [d.key]: raw } })} />
+                </label>
+              );
+            })}
+            <div className="modal-actions">
+              <button type="button" onClick={() => setEditing(null)}>{t("common.cancel")}</button>
+              <button className="primary" type="submit">{t("common.save")}</button>
+            </div>
+          </form>
+        </Modal>
+      )}
       {confirmDialog}
     </article>
   );

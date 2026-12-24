@@ -79,7 +79,7 @@ describe("traceability screen", () => {
     await screen.findByRole("table", { name: "Coverage between levels" });
     const row = within(screen.getByRole("table", { name: "Coverage between levels" })).getByText("UR → SR").closest("tr");
     await userEvent.click(within(row).getByRole("button", { name: "1" })); // the "Not covered" count
-    const region = await screen.findByRole("region", { name: /UR → SR: Not covered/ });
+    const region = await screen.findByRole("dialog", { name: /UR → SR: Not covered/ });
     expect(within(region).getByText("REQ-0005")).toBeInTheDocument();
   });
 

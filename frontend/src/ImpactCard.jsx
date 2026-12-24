@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { get } from "./api.js";
+import Panel from "./components/Panel.jsx";
 import { useI18n } from "./i18n.jsx";
 import { STATUS } from "./validation.jsx";
 
@@ -19,8 +20,7 @@ export default function ImpactCard({ objectId }) {
   }, [objectId]);
 
   return (
-    <div className="card">
-      <div className="label">{t("impact.title")}</div>
+    <Panel id="impact" title={t("impact.title")} badge={data?.total ? <span className="badge">{data.total}</span> : null}>
       {failed ? <p role="alert" className="error">{t("common.error")}</p> : data === null ? <span className="muted">{t("common.loading")}</span> : data.total === 0 ? (
         <span className="muted">{t("impact.none")}</span>
       ) : (
@@ -29,7 +29,7 @@ export default function ImpactCard({ objectId }) {
             <strong>{data.total}</strong> {t("impact.summary")}:{" "}
             {Object.entries(data.by_level).map(([level, n]) => <span key={level} className="badge purple" style={{ marginRight: ".3rem" }}>{level} · {n}</span>)}
           </p>
-          <table className="grid">
+          <div className="table-wrap"><table className="grid">
             <thead><tr><th>{t("impact.level")}</th><th>{t("impact.item")}</th><th>{t("impact.status")}</th><th>{t("impact.depth")}</th></tr></thead>
             <tbody>
               {data.items.map((i) => {
@@ -44,9 +44,9 @@ export default function ImpactCard({ objectId }) {
                 );
               })}
             </tbody>
-          </table>
+          </table></div>
         </>
       )}
-    </div>
+    </Panel>
   );
 }
