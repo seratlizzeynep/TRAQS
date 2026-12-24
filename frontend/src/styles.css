@@ -878,3 +878,7 @@ body { font-size: 14.5px; }
 .admin-panel .admin-card-text span { font-size: .95rem; }
 .admin-panel .admin-hint { margin: 1rem 0 0; }
 @media (max-width: 800px) { .modal-content > .admin-panel:has(.admin-cards) { height: auto; } .admin-panel button.admin-card.hero { grid-row: auto; } }
+
+/* wider tables: less empty space at the sides of the page and inside the cards */
+.content { padding-left: 1rem; padding-right: .6rem; }
+.card.panel:has(table.grid, table.module-table) > .panel-body { padding-left: .4rem; padding-right: .4rem; }
