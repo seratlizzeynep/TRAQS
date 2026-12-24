@@ -23,4 +23,5 @@ const MATRIX = {
 };
 
 // A grant is the name of a built-in role, or the list of actions of a role the project defined.
+export const builtinPermissions = (role) => [...(MATRIX[role] ?? [])];
 export const can = (grant, action) => (Array.isArray(grant) ? grant : MATRIX[grant] ?? []).includes(action);

@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { HttpError } from "./errors.js";
 import { signJwt, verifyJwt } from "./jwt.js";
 import { hashPassword, verifyPassword } from "./password.js";
-import { ACTIONS, can, ROLES } from "./permissions.js";
+import { ACTIONS, builtinPermissions, can, ROLES } from "./permissions.js";
 
 const DUMMY_HASH =
   "scrypt$00000000000000000000000000000000$" + "00".repeat(64); // used to equalise timing for unknown users
@@ -25,22 +25,68 @@ export async function createUser(db, { username, password, isAdmin = false }) {
 // Express 4 does not catch rejected promises, so async handlers forward errors explicitly.
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-const publicUser = (u) => ({ id: u.id, username: u.username, is_admin: !!u.is_admin, locked: !!u.locked_until });
+const PROFILE = ["full_name", "email", "title"];
+const publicUser = (u) => ({
+  id: u.id,
+  username: u.username,
+  is_admin: !!u.is_admin,
+  locked: !!u.locked_until,
+  ...Object.fromEntries(PROFILE.filter((f) => u[f]).map((f) => [f, u[f]])),
+});
+
+const profileOf = (body) => {
+  const out = {};
+  for (const f of PROFILE) {
+    const v = body?.[f];
+    if (v === undefined) continue;
+    if (typeof v !== "string" || v.length > 200) throw new HttpError(422, `${f} must be a text of at most 200 characters`);
+    out[f] = v.trim();
+  }
+  if (out.email && !/^[^\s@]+@[^\s@]+$/.test(out.email)) throw new HttpError(422, "email is invalid");
+  return out;
+};
+const checkUsername = (username) => {
+  if (typeof username !== "string" || username.trim() === "" || username.length > 100) {
+    throw new HttpError(422, "username is invalid");
+  }
+};
+
+const ownName = (name) => (name.startsWith("@") ? null : name); // null: the built-in role keeps its own name
 
 export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
   const cfg = { ...DEFAULTS, ...Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined)) };
 
-  const membershipsOf = (userId) =>
+  // Memberships with the role that applies: the project's own role, or its changes to a built-in one.
+  // An inactive role grants nothing.
+  const effective = (where, value) =>
     db
       .prepare(
-        `SELECT m.project_id, m.role, r.name AS role_name, r.permissions FROM memberships m
-         LEFT JOIN roles r ON r.id = m.custom_role_id WHERE m.user_id = ? ORDER BY m.project_id`
+        `SELECT m.user_id, m.project_id, m.role, r.name, r.permissions, r.active FROM memberships m
+         LEFT JOIN roles r ON r.id = m.custom_role_id
+              OR (m.custom_role_id IS NULL AND r.project_id = m.project_id AND r.builtin = m.role)
+         WHERE ${where} ORDER BY m.project_id`
       )
-      .all(userId)
-      .map(({ project_id, role, role_name, permissions }) =>
-        permissions ? { project_id, role, role_name, permissions: JSON.parse(permissions) } : { project_id, role }
-      );
-
+      .all(value)
+      .map(({ user_id, project_id, role, name, permissions, active }) => ({
+        user_id,
+        project_id,
+        role,
+        grant: permissions ? (active ? JSON.parse(permissions) : []) : role,
+        name: permissions ? ownName(name) : undefined,
+      }));
+  const membershipsOf = (userId) =>
+    effective("m.user_id = ?", userId).map(({ project_id, role, grant, name }) =>
+      Array.isArray(grant) ? { project_id, role, role_name: name, permissions: grant } : { project_id, role }
+    );
+  // Administrators of the system and the members whose role allows the action.
+  const usersWhoCan = (projectId, action) => {
+    const members = new Set(effective("m.project_id = ?", projectId).filter((m) => can(m.grant, action)).map((m) => m.user_id));
+    return db
+      .prepare("SELECT id, username, is_admin FROM users ORDER BY username")
+      .all()
+      .filter((u) => u.is_admin || members.has(u.id))
+      .map(({ id, username }) => ({ id, username }));
+  };
   const assignedModules = (projectId, userId) =>
     db
       .prepare(
@@ -96,7 +142,7 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
     if (!role) throw new HttpError(403, "no access to this project");
     if (!can(role, action)) throw new HttpError(403, Array.isArray(role) ? `your role may not ${action}` : `role '${role}' may not ${action}`);
   };
-  const canSeeProject = (req, projectId) => !!(req.auth.grants[projectId] ?? req.auth.grants["*"]);
+  const canSeeProject = (req, projectId) => can(req.auth.grants[projectId] ?? req.auth.grants["*"], "read");
 
   // ----------------------------------------------- public routes
   const mountPublic = (api) => {
@@ -148,18 +194,39 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       res.json({ ...publicUser(req.auth.user), memberships: membershipsOf(req.auth.user.id) });
     });
 
+    const saveProfile = (uid, fields) => {
+      for (const [f, v] of Object.entries(fields)) db.prepare(`UPDATE users SET ${f} = ? WHERE id = ?`).run(v, uid);
+    };
+    api.patch("/users/:id", (req, res) => {
+      access(req, null, "manage");
+      const u = find("users", "User", id(req));
+      const profile = profileOf(req.body);
+      const username = req.body?.username;
+      if (username !== undefined) checkUsername(username);
+      try {
+        db.transaction(() => {
+          if (username !== undefined) db.prepare("UPDATE users SET username = ? WHERE id = ?").run(username, u.id);
+          saveProfile(u.id, profile);
+        })();
+      } catch (e) {
+        if (String(e.code).startsWith("SQLITE_CONSTRAINT")) throw new HttpError(409, "username already exists");
+        throw e;
+      }
+      res.json(publicUser(find("users", "User", u.id)));
+    });
+
     api.post("/users", wrap(async (req, res) => {
       access(req, null, "manage");
       const { username, password, is_admin = false } = req.body ?? {};
-      if (typeof username !== "string" || username.trim() === "" || username.length > 100) {
-        throw new HttpError(422, "username is invalid");
-      }
+      checkUsername(username);
+      const profile = profileOf(req.body);
       if (typeof password !== "string" || password.length < 8) {
         throw new HttpError(422, "password must have at least 8 characters");
       }
       if (typeof is_admin !== "boolean") throw new HttpError(422, "is_admin must be a boolean");
       try {
         const uid = await createUser(db, { username, password, isAdmin: is_admin });
+        saveProfile(uid, profile);
         res.status(201).json(publicUser(db.prepare("SELECT * FROM users WHERE id = ?").get(uid)));
       } catch (e) {
         if (String(e.code).startsWith("SQLITE_CONSTRAINT")) throw new HttpError(409, "username already exists");
@@ -204,17 +271,51 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       res.status(204).end();
     }));
 
-    // Roles a project defines itself. The four built-in roles cannot be changed.
-    const publicRole = (r) => ({ id: r.id, project_id: r.project_id, name: r.name, permissions: JSON.parse(r.permissions) });
+    // The roles of a project: the four built-in ones (which it may change or remove) and its own.
+    // A role is addressed by its built-in key or, for its own roles, by its id.
+    const rowOf = (projectId, ref) =>
+      ROLES.includes(ref)
+        ? db.prepare("SELECT * FROM roles WHERE project_id = ? AND builtin = ?").get(projectId, ref)
+        : db.prepare("SELECT * FROM roles WHERE project_id = ? AND builtin IS NULL AND id = ?").get(projectId, Number(ref));
+    const publicRole = (key, row) => ({
+      ...(key ? { key } : { id: row.id }),
+      name: row ? ownName(row.name) : null,
+      permissions: row ? JSON.parse(row.permissions) : builtinPermissions(key),
+      active: row ? !!row.active : true,
+    });
+    const findRole = (projectId, ref) => {
+      const row = rowOf(projectId, ref);
+      const key = ROLES.includes(ref) ? ref : null;
+      if (key ? row?.deleted : !row) throw new HttpError(404, "Role not found");
+      return { key, row, ...publicRole(key, row) };
+    };
+    const rolesOf = (projectId) => [
+      ...ROLES.filter((key) => !rowOf(projectId, key)?.deleted).map((key) => publicRole(key, rowOf(projectId, key))),
+      ...db
+        .prepare("SELECT * FROM roles WHERE project_id = ? AND builtin IS NULL ORDER BY name")
+        .all(projectId)
+        .map((row) => publicRole(null, row)),
+    ];
     const roleInput = (body, current) => {
       const name = body?.name ?? current?.name;
-      const permissions = body?.permissions ?? current?.permissions;
-      if (typeof name !== "string" || name.trim() === "" || name.length > 50) throw new HttpError(422, "name is required (max. 50 characters)");
+      const permissions = body?.permissions ?? current?.permissions ?? [];
+      const active = body?.active ?? current?.active ?? true;
+      const named = name !== null && name !== undefined;
+      if (named || !current?.key) {
+        if (typeof name !== "string" || name.trim() === "" || name.length > 50 || name.startsWith("@")) {
+          throw new HttpError(422, "name is required (max. 50 characters)");
+        }
+      }
       if (!Array.isArray(permissions) || !permissions.every((a) => ACTIONS.includes(a))) {
         throw new HttpError(422, `permissions must be a list of ${ACTIONS.join(", ")}`);
       }
-      // every role can at least read the project
-      return { name: name.trim(), permissions: JSON.stringify(ACTIONS.filter((a) => a === "read" || permissions.includes(a))) };
+      if (typeof active !== "boolean") throw new HttpError(422, "active must be a boolean");
+      return {
+        name: named ? name.trim() : `@${current.key}`,
+        // every role can at least read the project
+        permissions: JSON.stringify(ACTIONS.filter((a) => a === "read" || permissions.includes(a))),
+        active: active ? 1 : 0,
+      };
     };
     const unique = (fn) => {
       try {
@@ -224,30 +325,48 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
         throw e;
       }
     };
-    api.get("/projects/:id/roles", (req, res) => {
+    const insertRole = (projectId, key, v, deleted = 0) =>
+      db
+        .prepare("INSERT INTO roles (project_id, builtin, name, permissions, active, deleted) VALUES (?, ?, ?, ?, ?, ?)")
+        .run(projectId, key, v.name, v.permissions, v.active, deleted).lastInsertRowid;
+    const project = (req) => {
       const p = find("projects", "Project", id(req));
       access(req, p.id, "manage");
-      res.json(db.prepare("SELECT * FROM roles WHERE project_id = ? ORDER BY name").all(p.id).map(publicRole));
-    });
+      return p;
+    };
+    api.get("/projects/:id/roles", (req, res) => res.json(rolesOf(project(req).id)));
     api.post("/projects/:id/roles", (req, res) => {
-      const p = find("projects", "Project", id(req));
-      access(req, p.id, "manage");
-      const { name, permissions } = roleInput(req.body);
-      const r = unique(() => db.prepare("INSERT INTO roles (project_id, name, permissions) VALUES (?, ?, ?)").run(p.id, name, permissions));
-      res.status(201).json(publicRole(find("roles", "Role", r.lastInsertRowid)));
+      const p = project(req);
+      const v = roleInput(req.body);
+      const rid = unique(() => insertRole(p.id, null, v));
+      res.status(201).json(publicRole(null, rowOf(p.id, rid)));
     });
-    api.patch("/roles/:id", (req, res) => {
-      const role = publicRole(find("roles", "Role", id(req)));
-      access(req, role.project_id, "manage");
-      const { name, permissions } = roleInput(req.body, role);
-      unique(() => db.prepare("UPDATE roles SET name = ?, permissions = ? WHERE id = ?").run(name, permissions, role.id));
-      res.json(publicRole(find("roles", "Role", role.id)));
+    api.patch("/projects/:id/roles/:ref", (req, res) => {
+      const p = project(req);
+      const role = findRole(p.id, req.params.ref);
+      const v = roleInput(req.body, role);
+      unique(() => {
+        if (!role.row) insertRole(p.id, role.key, v);
+        else db.prepare("UPDATE roles SET name = ?, permissions = ?, active = ? WHERE id = ?").run(v.name, v.permissions, v.active, role.row.id);
+      });
+      res.json(publicRole(role.key, rowOf(p.id, req.params.ref)));
     });
-    // Members of a deleted role stay in the project as viewers.
-    api.delete("/roles/:id", (req, res) => {
-      const role = find("roles", "Role", id(req));
-      access(req, role.project_id, "manage");
-      db.prepare("DELETE FROM roles WHERE id = ?").run(role.id);
+    // The members of a deleted role leave the project.
+    api.delete("/projects/:id/roles/:ref", (req, res) => {
+      const p = project(req);
+      const role = findRole(p.id, req.params.ref);
+      db.transaction(() => {
+        const holders = role.key
+          ? db.prepare("SELECT user_id FROM memberships WHERE project_id = ? AND role = ? AND custom_role_id IS NULL").all(p.id, role.key)
+          : db.prepare("SELECT user_id FROM memberships WHERE project_id = ? AND custom_role_id = ?").all(p.id, role.row.id);
+        for (const { user_id } of holders) {
+          unassign(p.id, user_id);
+          db.prepare("DELETE FROM memberships WHERE project_id = ? AND user_id = ?").run(p.id, user_id);
+        }
+        if (!role.key) db.prepare("DELETE FROM roles WHERE id = ?").run(role.row.id);
+        else if (role.row) db.prepare("UPDATE roles SET deleted = 1 WHERE id = ?").run(role.row.id);
+        else insertRole(p.id, role.key, { name: `@${role.key}`, permissions: "[]", active: 0 }, 1);
+      })();
       res.status(204).end();
     });
 
@@ -275,12 +394,12 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       access(req, p.id, "manage");
       const u = find("users", "User", Number(req.params.userId));
       const roleId = req.body?.role_id;
-      if (roleId !== undefined) {
-        const r = db.prepare("SELECT id FROM roles WHERE id = ? AND project_id = ?").get(roleId, p.id);
-        if (!r) throw new HttpError(422, "role_id is not a role of this project");
-      } else if (!ROLES.includes(req.body?.role)) {
+      if (roleId === undefined && !ROLES.includes(req.body?.role)) {
         throw new HttpError(422, `role must be one of ${ROLES.join(", ")}`);
       }
+      const row = rowOf(p.id, roleId === undefined ? req.body.role : roleId);
+      if (roleId !== undefined && !row) throw new HttpError(422, "role_id is not a role of this project");
+      if (row && (row.deleted || !row.active)) throw new HttpError(422, "this role is not active in this project");
       const role = roleId !== undefined ? "viewer" : req.body.role;
       db.prepare(
         `INSERT INTO memberships (user_id, project_id, role, custom_role_id) VALUES (?, ?, ?, ?)
@@ -318,7 +437,7 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
     });
   };
 
-  return { authenticate, access, canSeeProject, mountPublic, mountProtected, config: cfg };
+  return { authenticate, access, canSeeProject, usersWhoCan, mountPublic, mountProtected, config: cfg };
 }
 
 // Creates the first administrator from the environment if the database has no users yet.

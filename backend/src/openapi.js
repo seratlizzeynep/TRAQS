@@ -267,18 +267,19 @@ export const openapi = {
       }),
     },
     "/projects/{id}/roles": {
-      get: op("Roles the project defined itself (project administrator)", "Users", { params: [idParam], responses: ok("Roles", { type: "array", items: { type: "object" } }) }),
+      get: op("Roles of the project: built-in ones and its own (project administrator)", "Users", { params: [idParam], responses: ok("Roles", { type: "array", items: { type: "object" } }) }),
       post: op("Define a role", "Users", {
         params: [idParam],
-        requestBody: body({ type: "object", required: ["name", "permissions"], properties: { name: { type: "string" }, permissions: { type: "array", items: { type: "string", enum: ["read", "write", "review", "manage"] } } } }),
+        requestBody: body({ type: "object", required: ["name"], properties: { name: { type: "string" }, active: { type: "boolean" }, permissions: { type: "array", items: { type: "string", enum: ["read", "write", "review", "manage"] } } } }),
         responses: ok("Role", { type: "object" }, "201"),
       }),
     },
-    "/roles/{id}": {
-      patch: op("Rename a role or change what it may do", "Users", { params: [idParam], requestBody: body({ type: "object" }), responses: ok("Role", { type: "object" }) }),
-      delete: op("Delete a role; its members stay as viewers", "Users", { params: [idParam], responses: ok("Deleted", null, "204") }),
+    "/projects/{id}/roles/{ref}": {
+      patch: op("Rename, activate or change the access of a role", "Users", { params: [idParam, { name: "ref", in: "path", required: true, schema: { type: "string" } }], requestBody: body({ type: "object" }), responses: ok("Role", { type: "object" }) }),
+      delete: op("Delete a role; its members leave the project", "Users", { params: [idParam, { name: "ref", in: "path", required: true, schema: { type: "string" } }], responses: ok("Deleted", null, "204") }),
     },
     "/users/{id}": {
+      patch: op("Change the user name, full name, e-mail or job title", "Users", { params: [idParam], requestBody: body({ type: "object" }), responses: ok("User", ref("User")) }),
       delete: op("Delete a user account (administrator); refused for your own account and for users with approval votes", "Users", { params: [idParam], responses: ok("Deleted", null, "204") }),
     },
     "/users/{id}/unlock": {

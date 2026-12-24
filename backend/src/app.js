@@ -255,10 +255,7 @@ export function createApp(db, options = {}) {
   api.get("/projects/:id/reviewers", (req, res) => {
     const p = find("projects", "Project", id(req));
     access(req, p.id, "read");
-    res.json(db.prepare(
-      `SELECT DISTINCT u.id, u.username FROM users u LEFT JOIN memberships m ON m.user_id = u.id AND m.project_id = ?
-       LEFT JOIN roles r ON r.id = m.custom_role_id
-       WHERE u.is_admin = 1 OR m.role IN ('reviewer', 'admin') OR r.permissions LIKE '%"review"%' ORDER BY u.username`).all(p.id));
+    res.json(auth.usersWhoCan(p.id, "review"));
   });
 
   // Choose who must approve an object (an Author or Admin does this). Votes of users who stay are kept.
@@ -268,10 +265,7 @@ export function createApp(db, options = {}) {
     access(req, projectId, "write");
     const ids = req.body?.user_ids;
     if (!Array.isArray(ids) || !ids.every(Number.isInteger)) throw new HttpError(422, "user_ids must be an array of user ids");
-    const eligible = new Map(db.prepare(
-      `SELECT DISTINCT u.id, u.username FROM users u LEFT JOIN memberships m ON m.user_id = u.id AND m.project_id = ?
-       LEFT JOIN roles r ON r.id = m.custom_role_id
-       WHERE u.is_admin = 1 OR m.role IN ('reviewer', 'admin') OR r.permissions LIKE '%"review"%'`).all(projectId).map((u) => [u.id, u.username]));
+    const eligible = new Map(auth.usersWhoCan(projectId, "review").map((u) => [u.id, u.username]));
     for (const uid of ids) if (!eligible.has(uid)) throw new HttpError(422, `user ${uid} cannot approve in this project (needs the Reviewer or Admin role)`);
     db.transaction(() => {
       db.prepare(`DELETE FROM object_approvals WHERE object_id = ? AND user_id NOT IN (${ids.map(() => "?").join(",") || "NULL"})`).run(o.id, ...ids);

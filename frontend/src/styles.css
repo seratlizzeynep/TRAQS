@@ -626,7 +626,8 @@ table.grid td.actions > button { margin: .1rem .2rem .1rem 0; }
 .role-list .role-pick { flex: 1 1 100%; }
 .role-list li:has(.row-actions) { border: 1px solid var(--border); border-radius: 8px; background: #fff; }
 .role-list li:has(.row-actions) .role-pick { border-color: transparent; }
-.role-list li:has(.row-actions) .role-pick[aria-pressed="true"] { border-color: var(--burgundy); }
+.role-list li:has(.role-pick[aria-pressed="true"]):has(.row-actions) { border-color: var(--burgundy); background: var(--tint, #fbf6f1); }
+.role-list li:has(.row-actions) .role-pick[aria-pressed="true"] { border-color: transparent; box-shadow: inset 4px 0 0 var(--burgundy); }
 .role-list .row-actions { padding: 0 .6rem .5rem; gap: .35rem; }
 .person-list .person-modules { display: block; font-weight: 400; font-size: .75rem; color: var(--muted, #8a7a74); }
 .role-list .row-actions button { display: inline-flex; align-items: center; gap: .3rem; width: auto; font-size: .75rem; padding: .2rem .5rem; text-transform: none; letter-spacing: 0; }
