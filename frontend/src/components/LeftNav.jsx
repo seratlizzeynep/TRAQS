@@ -4,13 +4,24 @@ import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import { navFor } from "../nav.js";
-import { roleIn } from "../permissions.js";
+import { roleIn, roleLabel } from "../permissions.js";
+import Icon from "./Icon.jsx";
 
 export default function LeftNav({ projectId }) {
   const { t } = useI18n();
   const { user } = useAuth();
   const { pathname } = useLocation();
-  const items = navFor(roleIn(user, projectId));
+  const role = roleIn(user, projectId);
+  const items = navFor(role);
+  // narrow strip by default; the choice is remembered in this browser
+  const [wide, setWide] = useState(() => {
+    try { return localStorage.getItem("traqs.nav") === "wide"; } catch { return false; }
+  });
+  const widen = () => {
+    setWide(!wide);
+    try { localStorage.setItem("traqs.nav", wide ? "narrow" : "wide"); } catch { /* storage unavailable */ }
+  };
+  const name = user?.full_name || user?.username || "";
   const [closed, setClosed] = useState({});
   const [kinds, setKinds] = useState({});
 
@@ -23,14 +34,24 @@ export default function LeftNav({ projectId }) {
     return () => { current = false; window.removeEventListener("traqs:items-changed", load); };
   }, [projectId, pathname]);
   return (
-    <nav className="leftnav" aria-label={t("nav.label")}>
+    <nav className={wide ? "leftnav wide" : "leftnav"} aria-label={t("nav.label")}>
+      <div className="leftnav-user">
+        <span className="leftnav-avatar" aria-hidden="true">{name.slice(0, 2).toLocaleUpperCase()}</span>
+        <span className="leftnav-who">
+          <small>{user?.title || (role && roleLabel(role, t))}</small>
+          <b>{name}</b>
+        </span>
+        <button type="button" className="leftnav-toggle" aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>
+          <Icon name={wide ? "chevronLeft" : "chevronRight"} size={14} />
+        </button>
+      </div>
       <div className="leftnav-label" aria-hidden="true">{t("nav.workspace")}</div>
       <ul>
         {items.map((i) => {
           const branches = i.branches?.filter((b) => kinds[i.kindKey]?.includes(b)) ?? [];
           const open = !closed[i.key];
           return (
-            <li key={i.key}>
+            <li key={i.key} className={branches.length ? "has-branches" : undefined}>
               <div className="nav-row">
                 <NavLink
                   to={`/projects/${projectId}/${i.path}`}
@@ -39,7 +60,8 @@ export default function LeftNav({ projectId }) {
                     isActive || (i.key === "modules" && pathname.includes("/objects/")) ? "active" : undefined
                   }
                 >
-                  {t(i.labelKey)}
+                  <Icon name={i.icon} size={18} />
+                  <span>{t(i.labelKey)}</span>
                 </NavLink>
                 {branches.length > 0 && (
                   <button type="button" className="nav-toggle" aria-expanded={open} aria-label={`${t(open ? "modules.collapse" : "modules.expand")}: ${t(i.labelKey)}`} onClick={() => setClosed({ ...closed, [i.key]: open })}>
@@ -47,11 +69,11 @@ export default function LeftNav({ projectId }) {
                   </button>
                 )}
               </div>
-              {branches.length > 0 && open && (
+              {branches.length > 0 && (open || !wide) && (
                 <ul className="nav-branches">
                   {branches.map((b) => (
                     <li key={b}>
-                      <NavLink to={`/projects/${projectId}/${i.path}/${b}`} className={({ isActive }) => (isActive ? "active" : undefined)}>{t(`${i.branchLabel}.${b}`)}</NavLink>
+                      <NavLink to={`/projects/${projectId}/${i.path}/${b}`} className={({ isActive }) => (isActive ? "active" : undefined)} onClick={(e) => e.currentTarget.blur()}>{t(`${i.branchLabel}.${b}`)}</NavLink>
                     </li>
                   ))}
                 </ul>

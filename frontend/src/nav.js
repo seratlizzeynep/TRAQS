@@ -10,14 +10,14 @@ export const isPart = (o) => !o.attributes?.level || o.attributes.level === "DI"
 
 // Left navigation of an opened project. `action` is the permission a role needs to see the entry.
 export const NAV_ITEMS = [
-  { key: "modules", path: "modules", labelKey: "nav.modules", action: "read" },
-  { key: "assigned", path: "assigned", labelKey: "nav.assigned", action: "read" },
-  { key: "requirements", path: "requirements", labelKey: "nav.requirements", action: "read", branches: REQUIREMENT_LEVELS, kindKey: "level", branchLabel: "modules.level" },
-  { key: "tests", path: "tests", labelKey: "nav.tests", action: "read", branches: TEST_TYPES, kindKey: "test_type", branchLabel: "testtype" },
-  { key: "traceability", path: "traceability", labelKey: "nav.traceability", action: "read" },
-  { key: "changes", path: "changes", labelKey: "nav.changes", action: "read" },
-  { key: "baselines", path: "baselines", labelKey: "nav.baselines", action: "read" },
-  { key: "analysis", path: "analysis", labelKey: "nav.analysis", action: "read" },
+  { key: "modules", icon: "layers", path: "modules", labelKey: "nav.modules", action: "read" },
+  { key: "assigned", icon: "user", path: "assigned", labelKey: "nav.assigned", action: "read" },
+  { key: "requirements", icon: "doc", path: "requirements", labelKey: "nav.requirements", action: "read", branches: REQUIREMENT_LEVELS, kindKey: "level", branchLabel: "modules.level" },
+  { key: "tests", icon: "check", path: "tests", labelKey: "nav.tests", action: "read", branches: TEST_TYPES, kindKey: "test_type", branchLabel: "testtype" },
+  { key: "traceability", icon: "trace", path: "traceability", labelKey: "nav.traceability", action: "read" },
+  { key: "changes", icon: "swap", path: "changes", labelKey: "nav.changes", action: "read" },
+  { key: "baselines", icon: "flag", path: "baselines", labelKey: "nav.baselines", action: "read" },
+  { key: "analysis", icon: "chart", path: "analysis", labelKey: "nav.analysis", action: "read" },
 ];
 
 export const navFor = (role) => NAV_ITEMS.filter((i) => can(role, i.action));
