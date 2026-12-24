@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within, cleanup } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -85,7 +85,7 @@ describe("login", () => {
     expect(screen.getByRole("combobox", { name: "Project" })).toBeInTheDocument(); // project switch
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument(); // search is on the requirement pages only
     expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "User menu" })).toHaveTextContent("elif");
+    expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument(); // no left menu on the project list
     expect(sessionStorage.getItem("traqs.token")).toBe("t");
   });
 });
@@ -144,37 +144,16 @@ describe("signed in", () => {
     expect(screen.queryByText("Battery")).not.toBeInTheDocument();
   });
 
-  it("top-bar search lists matches of the current project and opens the object detail", async () => {
+  it("searches the requirements from the box beside the add button", async () => {
     signedIn(me(), {
-      "GET /projects/1/search?q=REQ-0002&limit=10": json(200, [
-        { id: 2, display_id: "REQ-0002", heading: "Battery", text: "Lasts 8 h", module_id: 7, module_name: "System" },
-      ]),
-      "GET /objects/2": json(200, { id: 2, display_id: "REQ-0002", heading: "Battery", text: "Lasts 8 h", module_id: 7 }),
-      "GET /objects/2/links": json(200, []),
+      "GET /modules/7/objects?flat=true": json(200, ["Battery", "Screen"].map((heading, n) => ({ id: n + 1, display_id: `REQ-000${n + 1}`, heading, text: "", attributes: { level: "SR" } }))),
+      "GET /projects/1/relations": json(200, {}),
     });
     mount("/projects/1/requirements");
-    await screen.findByRole("heading", { name: "Requirements" });
-    await userEvent.type(screen.getByRole("searchbox"), "REQ-0002");
-    const list = await screen.findByRole("list", { name: "Search results" });
-    await userEvent.click(within(list).getByRole("button", { name: /REQ-0002/ }));
-    expect(await screen.findByRole("heading", { name: /REQ-0002/ })).toBeInTheDocument();
-    expect(screen.queryByRole("list", { name: "Search results" })).not.toBeInTheDocument();
-  });
-
-  it("top-bar search says so when nothing matches, and does not search without a project", async () => {
-    signedIn(me(), { "GET /projects/1/search?q=zzz&limit=10": json(200, []) });
-    mount("/projects/1/requirements");
-    await screen.findByRole("heading", { name: "Requirements" });
-    await userEvent.type(screen.getByRole("searchbox"), "zzz");
-    expect(await screen.findByText("No matching requirements.")).toBeInTheDocument();
-  });
-
-  it("there is no search box on the project list", async () => {
-    signedIn(me());
-    mount("/projects");
-    await screen.findByRole("heading", { name: "Projects" });
-    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
-    expect(global.fetch.mock.calls.some(([u]) => String(u).includes("/search"))).toBe(false);
+    await screen.findByText("Battery");
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search requirements" }), "scr");
+    expect(screen.queryByText("Battery")).not.toBeInTheDocument();
+    expect(screen.getByText("Screen")).toBeInTheDocument();
   });
 
   it("there is no search box outside the requirement pages", async () => {
@@ -192,7 +171,9 @@ describe("signed in", () => {
       expect(screen.getByRole("columnheader", { name: h })).toBeInTheDocument();
     }
     expect(screen.getByText("1.1")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "User menu" })).toHaveTextContent("elif (Viewer)");
+    const nav = screen.getByRole("navigation", { name: "Project navigation" });
+    expect(nav).toHaveTextContent("Viewer"); // the role sits with the avatar in the left menu
+    expect(nav).toHaveTextContent("elif");
   });
 
   it("objects have no requirement attributes or approval status", async () => {
@@ -587,13 +568,18 @@ describe("signed in", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("does not exist, or you have no access");
   });
 
-  it("log out returns to the login screen", async () => {
+  it("log out returns to the login screen, from the project list and from the avatar in a project", async () => {
     signedIn(me());
     mount("/projects");
+    await userEvent.click(await screen.findByRole("button", { name: "Log out" }));
+    expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
+    expect(sessionStorage.getItem("traqs.token")).toBeNull();
+    cleanup();
+    signedIn(me());
+    mount("/projects/1/modules/7");
     await userEvent.click(await screen.findByRole("button", { name: "User menu" }));
     await userEvent.click(screen.getByRole("menuitem", { name: "Log out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
-    expect(sessionStorage.getItem("traqs.token")).toBeNull();
   });
 });
 
