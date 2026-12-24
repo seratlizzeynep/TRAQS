@@ -413,7 +413,7 @@ describe("signed in", () => {
     signedIn(me(), { "GET /projects/1/kinds": json(200, { level: ["SR"], test_type: ["System"] }) });
     mount("/projects/1/modules");
     expect(await screen.findByRole("link", { name: "SR – System requirement" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "System tests" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "ST – System tests" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "UR – User requirement" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Unit tests" })).not.toBeInTheDocument();
   });
