@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { del, get, post } from "../api.js";
+import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
 
 // Links of one object (S4): both directions, also across modules, with create and delete.
 // The available link types come from the server (GET /link-types, config/link-types.json).
 export default function LinksCard({ obj, projectId, writable }) {
+  const [confirm, confirmDialog] = useConfirm();
   const { t, lang } = useI18n();
   const [links, setLinks] = useState(null);
   const [types, setTypes] = useState([]);
@@ -62,7 +64,7 @@ export default function LinksCard({ obj, projectId, writable }) {
     }
   };
   const remove = async (l) => {
-    if (!window.confirm(t("link.confirmDelete"))) return;
+    if (!(await confirm(`${l.type}: ${l.source.display_id} → ${l.target.display_id}`, t("link.confirmDelete")))) return;
     setMessage(null);
     try {
       await del(`/links/${l.id}`);
@@ -142,6 +144,7 @@ export default function LinksCard({ obj, projectId, writable }) {
           {ruleText && <p className="muted rule-hint">{t("link.rule")}: {ruleText}</p>}
         </form>
       )}
+      {confirmDialog}
     </div>
   );
 }

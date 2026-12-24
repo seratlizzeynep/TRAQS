@@ -47,6 +47,9 @@ const me = (over) => ({ id: 1, username: "elif", is_admin: false, memberships: [
 afterEach(() => vi.restoreAllMocks());
 beforeEach(() => sessionStorage.clear());
 
+const answer = async (name) =>
+  userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name }));
+
 describe("login", () => {
   it("shows the login screen when signed out and reports wrong credentials", async () => {
     fakeApi({ "POST /auth/login": json(401, { detail: "invalid credentials" }) });
@@ -326,16 +329,15 @@ describe("signed in", () => {
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
       "DELETE /objects/2": () => { deleted.push(2); return json(204, null); },
     });
-    const confirm = vi.spyOn(window, "confirm");
     mount("/projects/1/modules");
     await screen.findByText("Battery");
-    confirm.mockReturnValueOnce(false);
     await userEvent.click(screen.getByRole("button", { name: "Delete REQ-0002" }));
+    await answer("Cancel");
     expect(deleted).toEqual([]);
-    confirm.mockReturnValueOnce(true);
     await userEvent.click(screen.getByRole("button", { name: "Delete REQ-0002" }));
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("REQ-0002");
+    await answer("Delete");
     await waitFor(() => expect(deleted).toEqual([2]));
-    expect(confirm.mock.calls[1][0]).toMatch(/REQ-0002/);
   });
 
   it("authors edit heading and text of an object in place", async () => {
@@ -443,13 +445,14 @@ describe("project tile actions", () => {
 
   it("deletes a project only after confirmation", async () => {
     signedIn(me({ is_admin: true }));
-    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
     mount("/projects");
     const bin = await screen.findByRole("button", { name: "Delete: Alpha" });
     await userEvent.click(bin);
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(sent("DELETE")).toBeUndefined();
     await userEvent.click(bin);
-    expect(confirm).toHaveBeenCalledTimes(2);
+    await answer("Delete");
     expect(sent("DELETE")).toBeDefined();
   });
 

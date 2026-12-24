@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { del, patch, post, put } from "../api.js";
 import { useAuth } from "../auth.jsx";
+import { useConfirm } from "../components/useConfirm.jsx";
 import OptionFields, { initialOptions, summarize, toOptions } from "../attributes/OptionFields.jsx";
 import { attrDesc, attrName } from "../attributes/labels.js";
 import { useAttributes } from "../attributes/useAttributes.js";
@@ -11,6 +12,7 @@ import { can, roleIn } from "../permissions.js";
 // Attribute definition screen (SW-05 / UC2). The type list and the option form come from the server,
 // so attribute types added on the server show up here without changes.
 export default function Attributes() {
+  const [confirm, confirmDialog] = useConfirm();
   const { t } = useI18n();
   const { user } = useAuth();
   const { projectId } = useParams();
@@ -78,8 +80,8 @@ export default function Attributes() {
     [ids[index], ids[index + delta]] = [ids[index + delta], ids[index]];
     run(() => put(`/projects/${projectId}/attributes/order`, { ids }));
   };
-  const remove = (d) => {
-    if (window.confirm(`${d.name}\n\n${t("attr.confirmDelete")}`)) run(() => del(`/attributes/${d.id}`));
+  const remove = async (d) => {
+    if (await confirm(d.name, t("attr.confirmDelete"))) run(() => del(`/attributes/${d.id}`));
   };
 
   if (!can(roleIn(user, projectId), "read")) return null;
@@ -166,6 +168,7 @@ export default function Attributes() {
           </div>
         </form>
       )}
+      {confirmDialog}
     </section>
   );
 }

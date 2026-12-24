@@ -61,6 +61,9 @@ const list = (c) => within(c.querySelector(".link-list"));
 
 beforeEach(() => sessionStorage.clear());
 
+const answer = async (name) =>
+  userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name }));
+
 describe("Links card (S4)", () => {
   it("shows links in both directions with their type and the other end", async () => {
     backend(author, [
@@ -195,14 +198,13 @@ describe("Links card (S4)", () => {
     backend(author, [{ id: 7, source_id: 2, target_id: 3, type: "Derives", suspect: 0, source: end(2, "Battery"), target: end(3, "Cell") }], {
       "DELETE /links/7": json(204, null),
     });
-    const confirm = vi.spyOn(window, "confirm");
     mount();
     await card();
-    confirm.mockReturnValueOnce(false);
     await userEvent.click(screen.getByRole("button", { name: /Delete link Derives REQ-0003/ }));
+    await answer("Cancel");
     expect(sent("DELETE /links/7")).toEqual([]);
-    confirm.mockReturnValueOnce(true);
     await userEvent.click(screen.getByRole("button", { name: /Delete link Derives REQ-0003/ }));
+    await answer("Delete");
     await waitFor(() => expect(sent("DELETE /links/7")).toHaveLength(1));
   });
 

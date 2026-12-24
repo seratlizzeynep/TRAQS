@@ -53,6 +53,9 @@ const sent = (key) => calls.filter(([k]) => k === key).map(([, b]) => b);
 
 beforeEach(() => sessionStorage.clear());
 
+const answer = async (name) =>
+  userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name }));
+
 describe("Attribute definition screen", () => {
   it("lists definitions with type and a summary of the options", async () => {
     backend(author, [def(1, "Priority", "enumeration", { values: ["Must", "Should"] }), def(2, "Weight", "number", { integer: true, unit: "kg" })]);
@@ -136,15 +139,14 @@ describe("Attribute definition screen", () => {
       "DELETE /attributes/2": json(204, null),
       "PUT /projects/1/attributes/order": json(200, []),
     });
-    const confirm = vi.spyOn(window, "confirm");
     mount();
     await userEvent.click(await screen.findByRole("button", { name: "Move down Priority" }));
     await waitFor(() => expect(sent("PUT /projects/1/attributes/order")).toEqual([{ ids: [2, 1] }]));
-    confirm.mockReturnValueOnce(false);
     await userEvent.click(screen.getByRole("button", { name: "Delete Level" }));
+    await answer("Cancel");
     expect(sent("DELETE /attributes/2")).toEqual([]);
-    confirm.mockReturnValueOnce(true);
     await userEvent.click(screen.getByRole("button", { name: "Delete Level" }));
+    await answer("Delete");
     await waitFor(() => expect(sent("DELETE /attributes/2")).toHaveLength(1));
   });
 
