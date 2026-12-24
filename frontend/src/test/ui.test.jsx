@@ -324,6 +324,28 @@ describe("signed in", () => {
     await waitFor(() => expect(posts).toEqual([{ heading: "Alarm", text: "The system shall raise an alarm." }]));
   });
 
+  it("the type chosen for a new object is stored as its level", async () => {
+    const puts = [];
+    signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
+      "GET /projects/1/attributes": json(200, [{ id: 3, project_id: 1, key: "level", name: "Level", description: "", type: "enumeration", options: { values: ["UR", "SR", "SW", "DI", "TC"] }, position: 0 }]),
+      "POST /modules/7/objects": json(201, { id: 9 }),
+      "PUT /objects/9/attributes": (opts) => { puts.push(JSON.parse(opts.body)); return json(200, {}); },
+    });
+    mount("/projects/1/modules");
+    await userEvent.click(await screen.findByRole("button", { name: "+ Object" }));
+    const dialog = within(screen.getByRole("dialog"));
+    await userEvent.selectOptions(dialog.getByLabelText("Requirement level"), "SR");
+    await userEvent.click(dialog.getByRole("button", { name: "Add object" }));
+    await waitFor(() => expect(puts).toEqual([{ level: "SR" }]));
+
+    await userEvent.click(screen.getByRole("button", { name: "+ Object" }));
+    const again = within(screen.getByRole("dialog"));
+    await userEvent.selectOptions(again.getByLabelText("Type"), "design");
+    expect(again.queryByLabelText("Requirement level")).not.toBeInTheDocument();
+    await userEvent.click(again.getByRole("button", { name: "Add object" }));
+    await waitFor(() => expect(puts[1]).toEqual({ level: "DI" }));
+  });
+
   it("authors delete an object after confirming; cancelling does nothing", async () => {
     const deleted = [];
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
