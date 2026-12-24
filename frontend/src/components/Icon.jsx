@@ -20,6 +20,7 @@ const PATHS = {
   chart: "M5 20V10M12 20V4M19 20v-7",
   chevronRight: "M9 6l6 6-6 6",
   chevronLeft: "M15 6l-6 6 6 6",
+  logout: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9",
   bell: "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
   import: "M12 4v11M7 10l5 5 5-5M5 20h14",
   export: "M12 15V4M7 9l5-5 5 5M5 20h14",
