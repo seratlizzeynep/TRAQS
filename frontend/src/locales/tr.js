@@ -197,7 +197,7 @@ export default {
   "status.rejected": "Reddedildi",
   "status.by": "tarafından:",
   "status.pending": "bekliyor",
-  "validation.title": "Doğrulama",
+  "validation.title": "Onay",
   "validation.approvers": "Onaylayıcılar (hepsi onaylamalı; tek red yeterli)",
   "validation.noReviewers": "Bu projede inceleyici yok.",
   "validation.saveApprovers": "Onaylayıcıları kaydet",

@@ -197,7 +197,7 @@ export default {
   "status.rejected": "Rejected",
   "status.by": "by",
   "status.pending": "waiting",
-  "validation.title": "Validation",
+  "validation.title": "Approval",
   "validation.approvers": "Approvers (all must approve; one rejection rejects)",
   "validation.noReviewers": "No reviewers in this project.",
   "validation.saveApprovers": "Save approvers",
