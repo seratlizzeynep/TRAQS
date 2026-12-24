@@ -123,12 +123,11 @@ describe("signed in", () => {
     expect(screen.queryByRole("button", { name: "Add object" })).not.toBeInTheDocument();
   });
 
-  it("author can add objects in an opened module, but has no admin panel", async () => {
+  it("author can add objects in an opened module", async () => {
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }));
     mount("/projects/1/modules/7");
     expect(await screen.findByRole("button", { name: "+ Object" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Add module|Import|Export/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Admin panel" })).not.toBeInTheDocument();
   });
 
   it("admin has the admin panel button and can create projects", async () => {
@@ -339,10 +338,27 @@ describe("signed in", () => {
       "POST /objects/1/links": (o) => { sent.push(JSON.parse(o.body)); return json(201, {}); },
     });
     mount("/projects/1/objects/1");
+    await userEvent.click(await screen.findByRole("button", { name: "Assign requirements" }));
     await userEvent.click(await screen.findByRole("checkbox", { name: /No self-ignition/ }));
     await userEvent.click(screen.getByRole("checkbox", { name: /Stays dry/ }));
     await userEvent.click(screen.getByRole("button", { name: "Assign selected (2)" }));
     await waitFor(() => expect(sent).toEqual([{ target_id: 5, type: "Satisfies" }, { target_id: 6, type: "Satisfies" }]));
+  });
+
+  it("tests are assigned to a part: the test verifies it", async () => {
+    const sent = [];
+    const part = { id: 1, module_id: 7, display_id: "NSN-0001", heading: "Fuse", text: "", attributes: { level: "DI" }, approvals: [] };
+    signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
+      "GET /objects/1": json(200, part),
+      "GET /objects/1/links": json(200, []),
+      "GET /modules/7/objects?flat=true": json(200, [part, { id: 8, display_id: "TC-0008", heading: "Heat", text: "", attributes: { level: "TC" } }]),
+      "POST /objects/8/links": (o) => { sent.push(JSON.parse(o.body)); return json(201, {}); },
+    });
+    mount("/projects/1/objects/1");
+    await userEvent.click(await screen.findByRole("button", { name: "Assign tests" }));
+    await userEvent.click(await screen.findByRole("checkbox", { name: /Heat/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Assign selected (1)" }));
+    await waitFor(() => expect(sent).toEqual([{ target_id: 1, type: "Verifies" }]));
   });
 
   it("the navigation shows a branch only for levels and test types in use", async () => {
@@ -573,10 +589,23 @@ describe("list screens and admin panel", () => {
     expect(screen.queryByRole("link", { name: "Design items" })).not.toBeInTheDocument();
   });
 
-  it("the admin panel opens as a pop-up from the top bar", async () => {
+  it("the admin panel opens as a pop-up with a card per section", async () => {
     signedIn(me({ is_admin: true }));
-    mount("/projects");
+    mount("/projects/1/modules");
     await userEvent.click(await screen.findByRole("button", { name: "Admin panel" }));
-    expect(within(screen.getByRole("dialog")).getByRole("heading", { name: "Users" })).toBeInTheDocument();
+    const dialog = within(screen.getByRole("dialog"));
+    await userEvent.click(dialog.getByRole("button", { name: /Attributes/ }));
+    expect(await dialog.findByRole("button", { name: /Add default/i })).toBeInTheDocument();
+    await userEvent.click(dialog.getByRole("tab", { name: "Users" }));
+    expect(dialog.getByRole("heading", { name: "Users" })).toBeInTheDocument();
+  });
+
+  it("an author finds the attributes in the admin panel, and nothing else", async () => {
+    signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }));
+    mount("/projects/1/modules");
+    await userEvent.click(await screen.findByRole("button", { name: "Admin panel" }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByRole("button", { name: /Attributes/ })).toBeInTheDocument();
+    expect(dialog.queryByRole("button", { name: /Access|Users/ })).not.toBeInTheDocument();
   });
 });

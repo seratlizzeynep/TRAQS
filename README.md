@@ -151,7 +151,7 @@ Which links exist and which are allowed is described in **one file**,
   skips one of the `levels` and reports it as a **gap**.
 
 Shipped rules: Derives UR→SR and SR→SW (UR→SW is a gap, no cycles); Satisfies SW→SR, SR→UR and DI→requirement;
-Verifies TC→requirement only; Refers any→any (informative, not counted in coverage).
+Verifies TC→requirement or DI only; Refers any→any (informative, not counted in coverage).
 
 A link that breaks a rule is refused with `422` and the message names the rule and what is allowed.
 Links stay inside one project, never point to the object itself, and the same pair may have several types

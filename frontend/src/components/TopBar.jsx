@@ -4,9 +4,8 @@ import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import { roleIn } from "../permissions.js";
-import Administration from "../pages/Administration.jsx";
+import AdminPanel, { adminSections } from "./AdminPanel.jsx";
 import Icon from "./Icon.jsx";
-import Modal from "./Modal.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
 
 export default function TopBar({ projects: given }) {
@@ -55,7 +54,7 @@ export default function TopBar({ projects: given }) {
 
   const role = roleIn(user, projectId);
   const [adminOpen, setAdminOpen] = useState(false);
-  const canAdminister = !!user?.is_admin || role === "admin";
+  const canAdminister = adminSections(user, projectId).length > 0;
   const search = (e) => {
     e.preventDefault();
     setResults(null);
@@ -129,14 +128,7 @@ export default function TopBar({ projects: given }) {
           <Icon name="settings" />{t("topbar.admin")}
         </button>
       )}
-      {adminOpen && (
-        <Modal title={t("topbar.admin")} wide closeOnBackdrop onClose={() => setAdminOpen(false)}>
-          <div className="admin-panel">
-            <Administration projectId={projectId} embedded />
-          </div>
-          <div className="modal-actions"><button type="button" onClick={() => setAdminOpen(false)}>{t("trace.close")}</button></div>
-        </Modal>
-      )}
+      {adminOpen && <AdminPanel projectId={projectId} onClose={() => setAdminOpen(false)} />}
     </header>
   );
 }

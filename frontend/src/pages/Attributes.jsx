@@ -13,11 +13,11 @@ import { can, roleIn } from "../permissions.js";
 
 // Attribute definition screen (SW-05 / UC2). The type list and the option form come from the server,
 // so attribute types added on the server show up here without changes.
-export default function Attributes() {
+export default function Attributes({ projectId: given, embedded = false }) {
   const [confirm, confirmDialog] = useConfirm();
   const { t } = useI18n();
   const { user } = useAuth();
-  const { projectId } = useParams();
+  const projectId = useParams().projectId ?? given;
   const { types, definitions, loading, reload } = useAttributes(projectId);
   const writable = can(roleIn(user, projectId), "write");
 
@@ -97,7 +97,7 @@ export default function Attributes() {
   if (!can(roleIn(user, projectId), "read")) return null;
   return (
     <section>
-      <h1 className="screen-title">{t("attr.title")}</h1>
+      {!embedded && <h1 className="screen-title">{t("attr.title")}</h1>}
       {!adding && !editing && error}
 
       <div className="toolbar">

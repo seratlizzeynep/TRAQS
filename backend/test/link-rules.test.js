@@ -26,7 +26,7 @@ const CASES = [
   ["Satisfies", "SW", "SR", 201], ["Satisfies", "SR", "UR", 201], ["Satisfies", "DI", "UR", 201], ["Satisfies", "DI", "SR", 201], ["Satisfies", "DI", "SW", 201],
   ["Satisfies", "SR", "SW", 422], ["Satisfies", "UR", "SR", 422], ["Satisfies", "SW", "UR", 422], ["Satisfies", "TC", "SR", 422], ["Satisfies", "DI", "DI", 422], ["Satisfies", "DI", "TC", 422],
   ["Verifies", "TC", "UR", 201], ["Verifies", "TC", "SR", 201], ["Verifies", "TC", "SW", 201],
-  ["Verifies", "SR", "SW", 422], ["Verifies", "SW", "TC", 422], ["Verifies", "TC", "TC", 422], ["Verifies", "DI", "SR", 422], ["Verifies", "UR", "SR", 422], ["Verifies", "TC", "DI", 422],
+  ["Verifies", "SR", "SW", 422], ["Verifies", "SW", "TC", 422], ["Verifies", "TC", "TC", 422], ["Verifies", "DI", "SR", 422], ["Verifies", "UR", "SR", 422], ["Verifies", "TC", "DI", 201],
   ["Refers", "UR", "SW", 201], ["Refers", "TC", "TC", 201], ["Refers", "DI", "UR", 201], ["Refers", "SW", "UR", 201], ["Refers", "TC", "DI", 201],
 ];
 
@@ -145,7 +145,7 @@ test("GET /link-types tells which rule applies to each type", withApp(async (c) 
   const types = (await c.get("/link-types")).body;
   const v = types.find((t) => t.name === "Verifies");
   assert.match(v.rule.description, /test case/);
-  assert.deepEqual(v.rule.allow, [["TC", "requirement"]]);
+  assert.deepEqual(v.rule.allow, [["TC", "requirement"], ["TC", "DI"]]);
   assert.equal(types.find((t) => t.name === "Refers").rule.allow, "any");
 }));
 

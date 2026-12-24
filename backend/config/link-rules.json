@@ -18,7 +18,7 @@
     {
       "name": "Verifies",
       "inverse": "Verified by",
-      "description": "The source (a test case) verifies the target (a requirement)."
+      "description": "The source (a test case) verifies the target (a requirement or a design item)."
     },
     {
       "name": "Refers",
@@ -42,9 +42,9 @@
       "allow": [["SW", "SR"], ["SR", "UR"], ["DI", "requirement"]]
     },
     "Verifies": {
-      "description": "Only a test case (TC) can verify a requirement.",
-      "descriptions": { "tr": "Bir gereksinimi yalnızca test senaryosu (TC) doğrulayabilir." },
-      "allow": [["TC", "requirement"]]
+      "description": "Only a test case (TC) can verify a requirement or a design item (DI).",
+      "descriptions": { "tr": "Bir gereksinimi ya da tasarım öğesini (DI) yalnızca test senaryosu (TC) doğrulayabilir." },
+      "allow": [["TC", "requirement"], ["TC", "DI"]]
     },
     "Refers": {
       "description": "Informative: any object may refer to any object.",

@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 const FOCUSABLE = "input:not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled), a[href]";
 
 // Pop-up window. Focus starts on the first field (or button), stays inside, and returns to the opener.
-export default function Modal({ title, onClose, children, role = "dialog", closeOnBackdrop = false, wide = false, describedBy }) {
+export default function Modal({ title, onClose, children, role = "dialog", closeOnBackdrop = false, wide = false, describedBy, closeLabel }) {
   const box = useRef(null);
   const titleId = useId();
 
@@ -33,6 +33,7 @@ export default function Modal({ title, onClose, children, role = "dialog", close
     <div className="modal-backdrop" onMouseDown={(e) => closeOnBackdrop && e.target === e.currentTarget && onClose()} onKeyDown={onKeyDown}>
       <div className={wide ? "modal wide" : "modal"} ref={box} role={role} aria-modal="true" aria-labelledby={titleId} aria-describedby={describedBy}>
         <h2 id={titleId}>{title}</h2>
+        {closeLabel && <button type="button" className="modal-close" aria-label={closeLabel} title={closeLabel} onClick={onClose}>×</button>}
         <div className="modal-content">{children}</div>
       </div>
     </div>,

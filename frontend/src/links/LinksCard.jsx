@@ -4,7 +4,7 @@ import { del, get, post } from "../api.js";
 import Panel from "../components/Panel.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
-import RequirementPicker from "./RequirementPicker.jsx";
+import AssignDialog from "./AssignDialog.jsx";
 
 // A part is level DI; parts from before levels existed are known by their ID.
 const isPartObject = (o) => o.attributes?.level === "DI" || (!o.attributes?.level && o.display_id?.startsWith("NSN-"));
@@ -21,6 +21,7 @@ export default function LinksCard({ obj, projectId, writable }) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState(null);
   const [target, setTarget] = useState(null);
+  const [assigning, setAssigning] = useState(null); // "requirements" | "tests"
 
   const load = useCallback(() => get(`/objects/${obj.id}/links`).then(setLinks).catch(() => { setLinks([]); setMessage(t("common.error")); }), [obj.id, t]);
   useEffect(() => { load(); }, [load]);
@@ -116,8 +117,17 @@ export default function LinksCard({ obj, projectId, writable }) {
         </ul>
       )}
 
-      {/* a part gets requirements, several at once; everything else links one target at a time */}
-      {writable && isPartObject(obj) && <RequirementPicker obj={obj} projectId={projectId} links={links ?? []} onDone={load} />}
+      {/* a part gets requirements and test cases, several at once; everything else links one target at a time */}
+      {writable && isPartObject(obj) && (
+        <div className="toolbar assign-bar">
+          {["requirements", "tests"].map((kind) => (
+            <button key={kind} type="button" className="primary" aria-haspopup="dialog" onClick={() => setAssigning(kind)}>{t(`assign.${kind}`)}</button>
+          ))}
+        </div>
+      )}
+      {assigning && (
+        <AssignDialog kind={assigning} obj={obj} projectId={projectId} links={links ?? []} onClose={() => setAssigning(null)} onDone={load} />
+      )}
       {writable && !isPartObject(obj) && types.length > 0 && (
         <form onSubmit={add} className="link-form" aria-label={t("link.add")}>
           <select aria-label={t("link.type")} value={typeName} onChange={(e) => setType(e.target.value)}>
