@@ -61,6 +61,8 @@ const mount = () => {
   );
 };
 
+const openTree = async () => userEvent.click(await screen.findByRole("tab", { name: "Traceability tree" }));
+
 describe("traceability screen", () => {
   beforeEach(() => localStorage.clear());
 
@@ -69,6 +71,7 @@ describe("traceability screen", () => {
     const cov = within(await screen.findByRole("table", { name: "Coverage between levels" }));
     expect(cov.getByText("UR → SR")).toBeInTheDocument();
     expect(within(cov.getByText("UR → SR").closest("tr")).getByText("50 %")).toBeInTheDocument();
+    await openTree();
     const treeTable = within(screen.getByRole("table", { name: "Traceability tree" }));
     expect(treeTable.getByText("Gap: no SR below")).toBeInTheDocument();
     expect(treeTable.getAllByText("suspect").length).toBe(1);
@@ -85,6 +88,7 @@ describe("traceability screen", () => {
 
   it("collapses a branch and filters to the gaps", async () => {
     mount();
+    await openTree();
     const table = await screen.findByRole("table", { name: "Traceability tree" });
     expect(within(table).getByText("h4")).toBeInTheDocument();
     await userEvent.click(within(table).getAllByRole("button", { name: "Collapse" })[1]); // under REQ-0001

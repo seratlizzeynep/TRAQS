@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { get } from "../api.js";
 import Modal from "../components/Modal.jsx";
+import Pie from "../components/Pie.jsx";
 import Panel from "../components/Panel.jsx";
 import { useColumnResize } from "../components/useColumnResize.jsx";
 import { useI18n } from "../i18n.jsx";
@@ -47,6 +48,7 @@ export default function Traceability() {
   const [onlyGaps, setOnlyGaps] = useState(false);
   const [onlySuspect, setOnlySuspect] = useState(false);
   const [detail, setDetail] = useState(null); // { title, items }
+  const [tab, setTab] = useState("overview");
   const PAIR_COLS = ["pair", "downward", "upward", "uncovered", "orphans", "skipped", "suspect"];
   const pairCols = useColumnResize("trace-coverage", PAIR_COLS);
   const treeCols = useColumnResize("trace-tree", ["object", "level", "branchCoverage", "flags"]);
@@ -75,12 +77,27 @@ export default function Traceability() {
   const count = (title, items) => (
     <button type="button" className="linkish" disabled={items.length === 0} onClick={() => show(title, items)}>{items.length}</button>
   );
+  const testParts = [
+    { key: "single", label: t("trace.testsSingle"), value: cov.tests.used - cov.tests.shared.length },
+    { key: "shared", label: t("trace.testsShared"), value: cov.tests.shared.length, items: cov.tests.shared },
+    { key: "unused", label: t("trace.testsUnused"), value: cov.tests.unused.length, items: cov.tests.unused },
+  ];
   const gapText = (g) => (g.type === "missing_test" ? t("trace.gap.test").replace("{kind}", g.expected) : t("trace.gap.child").replace("{kind}", g.expected));
 
   return (
     <section>
       <h1 className="screen-title">{t("nav.traceability")}</h1>
 
+      <div className="tabs" role="tablist" aria-label={t("nav.traceability")}>
+        {["overview", "tree"].map((k) => (
+          <button key={k} type="button" role="tab" id={`tab-${k}`} aria-selected={tab === k} aria-controls={`tabpanel-${k}`} onClick={() => setTab(k)}>
+            {t(k === "tree" ? "trace.tree" : "trace.overview")}
+          </button>
+        ))}
+      </div>
+
+      {tab === "overview" && (
+      <div role="tabpanel" id="tabpanel-overview" aria-labelledby="tab-overview">
       <div className="kpis">
         {[...cov.pairs.map((p) => ({ name: `${p.upper} → ${p.lower}`, percent: p.downward_percent, done: p.upper_covered, total: p.upper_total })),
           { name: `${cov.end_to_end.from} → ${cov.end_to_end.to}`, percent: cov.end_to_end.percent, done: cov.end_to_end.covered, total: cov.end_to_end.total }].map((k) => (
@@ -93,7 +110,37 @@ export default function Traceability() {
         ))}
       </div>
 
-      <div className="board trace-board">
+      <Panel id="trace-tests" title={t("trace.tests")}>
+        <div className="pie-row">
+          <Pie label={t("trace.tests")} parts={testParts} />
+          <ul className="plain legend">
+            {testParts.map((p) => (
+              <li key={p.key}>
+                <span className={`swatch pie-${p.key}`} aria-hidden="true" />
+                <span>{p.label}</span>
+                {p.items ? count(p.label, p.items) : <b>{p.value}</b>}
+                <span className="muted">{cov.tests.total ? `${Math.round((p.value / cov.tests.total) * 100)} %` : "–"}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="test-detail">
+            <div className="attr-tiles">
+              <div className="attr-tile">{t("trace.testsUsed")}: <b>{cov.tests.used}/{cov.tests.total}</b></div>
+              <div className="attr-tile">{t("trace.reqWithTest")}: <b>{pctText(cov.tests.requirements_with_test_percent)}</b></div>
+            </div>
+            <ul className="plain level-bars">
+              {cov.tests.by_level.map((l) => (
+                <li key={l.level}>
+                  <span>{l.level}: {l.with_test}/{l.total}</span>
+                  <span className={`meter ${tone(l.percent)}`}><span style={{ width: `${l.percent ?? 0}%` }} /></span>
+                  <span className={`badge ${tone(l.percent)}`}>{pctText(l.percent)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        {(cov.unclassified > 0) && <p className="muted">{t("trace.unclassified").replace("{n}", cov.unclassified)}</p>}
+      </Panel>
       <Panel id="trace-coverage" title={t("trace.coverage")}>
         <div className="table-wrap">
           <table className="grid" aria-label={t("trace.coverage")} {...pairCols.table}>
@@ -130,39 +177,12 @@ export default function Traceability() {
         </div>
 
       </Panel>
-
-      <Panel id="trace-tests" title={t("trace.tests")}>
-        <div className="attr-tiles">
-          <div className="attr-tile">{t("trace.testsUsed")}: <b>{cov.tests.used}/{cov.tests.total}</b></div>
-          <div className="attr-tile">{t("trace.reqWithTest")}: <b>{pctText(cov.tests.requirements_with_test_percent)}</b></div>
-          <div className="attr-tile">{t("trace.testsUnused")}: {count(t("trace.testsUnused"), cov.tests.unused)}</div>
-          <div className="attr-tile">{t("trace.testsShared")}: {count(t("trace.testsShared"), cov.tests.shared)}</div>
-        </div>
-        <ul className="plain level-bars">
-          {cov.tests.by_level.map((l) => (
-            <li key={l.level}>
-              <span>{l.level}: {l.with_test}/{l.total}</span>
-              <span className={`meter ${tone(l.percent)}`}><span style={{ width: `${l.percent ?? 0}%` }} /></span>
-              <span className={`badge ${tone(l.percent)}`}>{pctText(l.percent)}</span>
-            </li>
-          ))}
-        </ul>
-        {(cov.unclassified > 0) && <p className="muted">{t("trace.unclassified").replace("{n}", cov.unclassified)}</p>}
-      </Panel>
       </div>
-
-      {detail && (
-        <Modal title={detail.title} wide closeOnBackdrop onClose={() => setDetail(null)}>
-          <ul className="plain detail-list">
-            {detail.items.map((o) => (
-              <li key={o.id}><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link> {o.heading} {o.level && <span className="badge gray">{o.level}</span>}</li>
-            ))}
-          </ul>
-          <div className="modal-actions"><button type="button" onClick={() => setDetail(null)}>{t("trace.close")}</button></div>
-        </Modal>
       )}
 
-      <Panel id="trace-tree" title={t("trace.tree")}>
+      {tab === "tree" && (
+      <div className="card panel" role="tabpanel" id="tabpanel-tree" aria-labelledby="tab-tree">
+      <div className="panel-body">
       <div className="toolbar filters">
         <label>{t("trace.depth")}{" "}
           <select value={depth} onChange={(e) => setDepth(e.target.value)}>
@@ -215,7 +235,21 @@ export default function Traceability() {
           </table>
         </div>
       )}
-      </Panel>
+      </div>
+      </div>
+      )}
+
+      {detail && (
+        <Modal title={detail.title} wide closeOnBackdrop onClose={() => setDetail(null)}>
+          <ul className="plain detail-list">
+            {detail.items.map((o) => (
+              <li key={o.id}><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link> {o.heading} {o.level && <span className="badge gray">{o.level}</span>}</li>
+            ))}
+          </ul>
+          <div className="modal-actions"><button type="button" onClick={() => setDetail(null)}>{t("trace.close")}</button></div>
+        </Modal>
+      )}
+
     </section>
   );
 }

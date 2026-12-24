@@ -50,8 +50,8 @@ export function useColumnResize(storageKey, ids) {
   };
 
   return {
-    table: widths ? { style: { tableLayout: "fixed", width: ids.reduce((sum, id) => sum + widthOf(widths, id), 0), minWidth: 0 } } : {},
-    colgroup: widths && <colgroup>{ids.map((id) => <col key={id} style={{ width: widthOf(widths, id) }} />)}</colgroup>,
+    table: widths ? { style: { tableLayout: "fixed", width: ids.reduce((sum, id) => sum + widthOf(widths, id), 0), minWidth: "100%" } } : {},
+    colgroup: widths && <colgroup>{ids.map((id, i) => <col key={id} style={i === ids.length - 1 ? undefined : { width: widthOf(widths, id) }} />)}</colgroup>,
     th: (id, label) => ({ "data-col": id, scope: "col", "aria-label": label }),
     handle: (id, label) => (
       <span className="col-resize" role="separator" aria-orientation="vertical" tabIndex={0}

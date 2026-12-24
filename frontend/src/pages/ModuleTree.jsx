@@ -6,6 +6,8 @@ import { attrName } from "../attributes/labels.js";
 import { useAttributes } from "../attributes/useAttributes.js";
 import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
+import Icon from "../components/Icon.jsx";
+import Panel from "../components/Panel.jsx";
 import Modal from "../components/Modal.jsx";
 import { useColumnResize } from "../components/useColumnResize.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
@@ -33,6 +35,13 @@ export function outlineNumbers(nodes, prefix = "", map = new Map()) {
   });
   return map;
 }
+
+// Colour slot of a choice value: its position in the attribute's list of allowed values.
+const chipOf = (def, value) => {
+  const i = def.options?.values?.indexOf(value) ?? -1;
+  return i < 0 ? "" : `chip c${i % 5}`;
+};
+const countAll = (nodes) => nodes.reduce((n, x) => n + 1 + countAll(x.children), 0);
 
 // Visible rows in display order; children of collapsed nodes are skipped.
 export function visibleRows(nodes, collapsed, depth = 0, out = []) {
@@ -115,19 +124,17 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
   const unavailable = { "aria-disabled": true, title: t("common.unavailable"), onClick: (e) => e.preventDefault() };
 
   return (
-    <article>
-      <h2 className="screen-title">
-        <span>{t("modules.module")}: {module.name}</span>
-        <span className="badge tag">{t("modules.view")}</span>
-      </h2>
+    <Panel id={`module-${module.id}`} className="module"
+      title={<span className="module-title"><Icon name="module" size={20} />{module.name}</span>}
+      badge={<span className="badge">{countAll(tree)} {t("modules.objects")}</span>}>
       <div className="toolbar">
         {writable && (
-          <button type="button" aria-haspopup="dialog" onClick={() => setAdding(true)}>{t("modules.addObjectBtn")}</button>
+          <button type="button" className="primary" aria-haspopup="dialog" aria-label={t("modules.addObjectBtn")} onClick={() => setAdding(true)}><Icon name="plus" />{t("modules.addObjectBtn").replace("+ ", "")}</button>
         )}
-        <button type="button" {...unavailable}>{t("modules.filter")} ▾</button>
-        <button type="button" {...unavailable}>{t("modules.columns")} ▾</button>
-        <button type="button" {...unavailable}>{t("modules.import")}</button>
-        <button type="button" {...unavailable}>{t("modules.export")}</button>
+        <button type="button" {...unavailable}><Icon name="filter" />{t("modules.filter")} ▾</button>
+        <button type="button" {...unavailable}><Icon name="columns" />{t("modules.columns")} ▾</button>
+        <button type="button" {...unavailable}><Icon name="import" />{t("modules.import")}</button>
+        <button type="button" {...unavailable}><Icon name="export" />{t("modules.export")}</button>
       </div>
       <div className="table-wrap">
         <table className="grid module-table" {...cols.table}>
@@ -170,18 +177,19 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
                     ) : (
                       <span className="twisty" />
                     )}
+                    <span className="node-icon"><Icon name={has ? "folder" : "doc"} /></span>
                     <span className="num">{numbers.get(node.id)}</span>
                     <span>{node.heading}</span>
                   </td>
                   <td style={{ whiteSpace: "nowrap" }}><Link to={`../objects/${node.id}`}>{node.display_id}</Link></td>
                   <td>{node.text}</td>
-                  {definitions.map((d) => <td key={d.id}><ValueDisplay def={d} types={types} value={node.attributes?.[d.key]} /></td>)}
+                  {definitions.map((d) => <td key={d.id}><span className={chipOf(d, node.attributes?.[d.key])}><ValueDisplay def={d} types={types} value={node.attributes?.[d.key]} /></span></td>)}
                   <td><StatusBadge obj={node} /></td>
                   <td className="muted">—</td>
                   {writable && (
                     <td style={{ whiteSpace: "nowrap" }}>
-                      <button type="button" aria-label={`${t("common.edit")} ${node.display_id}`} title={t("common.edit")} onClick={() => startEdit(node)}>✎</button>{" "}
-                      <button type="button" className="danger" aria-label={`${t("modules.delete")} ${node.display_id}`} title={t("modules.delete")} onClick={() => remove(node)}>✕</button>
+                      <button type="button" aria-label={`${t("common.edit")} ${node.display_id}`} title={t("common.edit")} onClick={() => startEdit(node)}><Icon name="edit" /></button>{" "}
+                      <button type="button" className="danger" aria-label={`${t("modules.delete")} ${node.display_id}`} title={t("modules.delete")} onClick={() => remove(node)}><Icon name="trash" /></button>
                     </td>
                   )}
                 </tr>
@@ -203,10 +211,13 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
         </Modal>
       )}
       {editing && (
-        <Modal title={t("modules.editObject")} onClose={() => setEditing(null)}>
-          <form onSubmit={save} className="form-grid">
+        <Modal title={t("modules.editObject")} wide onClose={() => setEditing(null)}>
+          <form onSubmit={save} className="form-grid two-col">
+            <div className="form-col">
             <label><span>{t("modules.objectHeading")}</span><input value={editing.heading} onChange={(e) => setEditing({ ...editing, heading: e.target.value })} /></label>
-            <label><span>{t("modules.objectText")}</span><textarea rows={4} value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} /></label>
+            <label><span>{t("modules.objectText")}</span><textarea rows={7} value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} /></label>
+            </div>
+            <div className="form-col">
             {definitions.map((d) => {
               const { Editor } = inputFor(d, types);
               return (
@@ -216,6 +227,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
                 </label>
               );
             })}
+            </div>
             <div className="modal-actions">
               <button type="button" onClick={() => setEditing(null)}>{t("common.cancel")}</button>
               <button className="primary" type="submit">{t("common.save")}</button>
@@ -224,7 +236,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
         </Modal>
       )}
       {confirmDialog}
-    </article>
+    </Panel>
   );
 }
 
@@ -266,12 +278,15 @@ export default function ModuleTree() {
   return (
     <section>
       {error && <p role="alert" className="error">{t("common.error")}</p>}
-      {writable && (
-        <form onSubmit={addModule} className="inline-form">
-          <input aria-label={t("modules.name")} placeholder={t("modules.name")} value={moduleName} onChange={(e) => setModuleName(e.target.value)} required />
-          <button className="primary" type="submit">{t("modules.add")}</button>
-        </form>
-      )}
+      <div className="page-head">
+        <h1 className="screen-title">{t("modules.title")}</h1>
+        {writable && (
+          <form onSubmit={addModule} className="inline-form">
+            <input aria-label={t("modules.name")} placeholder={t("modules.name")} value={moduleName} onChange={(e) => setModuleName(e.target.value)} required />
+            <button className="primary" type="submit"><Icon name="plus" />{t("modules.add")}</button>
+          </form>
+        )}
+      </div>
       {modules === null ? (
         error ? null : <p>{t("common.loading")}</p>
       ) : modules.length === 0 ? (
