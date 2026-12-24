@@ -337,6 +337,30 @@ describe("signed in", () => {
     await waitFor(() => expect(sent).toEqual([{ target_id: 5, type: "Satisfies" }, { target_id: 6, type: "Satisfies" }]));
   });
 
+  it("comments on a part with an @mention, and the bell opens what mentions you", async () => {
+    const sent = [];
+    const read = [];
+    const part = { id: 1, module_id: 7, display_id: "NSN-0001", heading: "Fuse", text: "", attributes: { level: "DI" }, approvals: [] };
+    signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
+      "GET /objects/1": json(200, part),
+      "GET /objects/1/links": json(200, []),
+      "GET /objects/1/comments": json(200, { comments: [], people: [{ id: 2, username: "zey", title: "Engineer" }, { id: 3, username: "ali" }] }),
+      "POST /objects/1/comments": (o) => { sent.push(JSON.parse(o.body)); return json(201, {}); },
+      "GET /notifications": json(200, [{ id: 9, object_id: 1, project_id: 1, display_id: "NSN-0001", actor: "zey", text: "look @elif", created_at: "2026-01-01T10:00:00Z", read_at: null }]),
+      "POST /notifications/read": (o) => { read.push(JSON.parse(o.body)); return json(204, null); },
+    });
+    mount("/projects/1/objects/1");
+    const box = await screen.findByRole("textbox", { name: "Write a comment" });
+    await userEvent.type(box, "check this @ze");
+    await userEvent.click(within(screen.getByRole("list", { name: "People to mention" })).getByRole("button", { name: /@zey/ }));
+    expect(box).toHaveValue("check this @zey ");
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(sent).toEqual([{ text: "check this @zey" }]));
+    await userEvent.click(await screen.findByRole("button", { name: "Notifications (1)" }));
+    await userEvent.click(screen.getByRole("button", { name: /mentioned you/ }));
+    await waitFor(() => expect(read).toEqual([{ id: 9 }]));
+  });
+
   it("lists a part's requirements in a pop-up and removes one there", async () => {
     const removed = [];
     const part = { id: 1, module_id: 7, display_id: "NSN-0001", heading: "Fuse", text: "", attributes: { level: "DI" }, approvals: [] };

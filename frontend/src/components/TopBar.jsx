@@ -7,6 +7,7 @@ import { roleIn, roleLabel } from "../permissions.js";
 import AdminPanel, { adminSections } from "./AdminPanel.jsx";
 import Icon from "./Icon.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
+import Notifications from "./Notifications.jsx";
 
 export default function TopBar({ projects: given }) {
   const { t } = useI18n();
@@ -105,6 +106,7 @@ export default function TopBar({ projects: given }) {
       </form>
 
       <LanguageSwitch />
+      <Notifications />
 
       <div className="user-menu">
         <button

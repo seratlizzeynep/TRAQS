@@ -4,6 +4,7 @@ import { get } from "../api.js";
 import { ValueDisplay } from "../attributes/inputs.jsx";
 import { attrName } from "../attributes/labels.js";
 import { useAttributes } from "../attributes/useAttributes.js";
+import CommentsCard from "../components/CommentsCard.jsx";
 import Panel from "../components/Panel.jsx";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
@@ -45,20 +46,27 @@ export default function ObjectDetail() {
     <section>
       <h1 className="screen-title">
         <span>{obj.display_id}</span>
+        {part && obj.heading && <span className="title-name">{obj.heading}</span>}
         {!part && <StatusBadge obj={obj} />}
         <Link to={`/projects/${projectId}/modules`} className="back-link">← {t("nav.modules")}</Link>
       </h1>
-      <div className={part ? "board single" : "board"}>
+      <div className="board">
         <div className="board-col">
-          <Panel id="text" title={t("detail.text")}>
-            {obj.heading && <strong className="object-heading">{obj.heading}</strong>}
-            {obj.text && <div>{obj.text}</div>}
-          </Panel>
+          {!part && (
+            <Panel id="text" title={t("detail.text")}>
+              {obj.heading && <strong className="object-heading">{obj.heading}</strong>}
+              {obj.text && <div>{obj.text}</div>}
+            </Panel>
+          )}
           <LinksCard key={obj.id} obj={obj} projectId={projectId} writable={can(roleIn(user, projectId), "write")} />
           <ImpactCard key={`impact-${obj.id}`} objectId={obj.id} />
-          <Panel id="comments" title={t("detail.comments")}><span className="muted">{t("detail.noComments")}</span></Panel>
+          {!part && <CommentsCard key={`comments-${obj.id}`} objectId={obj.id} writable={can(roleIn(user, projectId), "write")} />}
         </div>
-        {!part && <div className="board-col">
+        {part ? (
+          <div className="board-col">
+            <CommentsCard key={`comments-${obj.id}`} objectId={obj.id} writable={can(roleIn(user, projectId), "write")} />
+          </div>
+        ) : <div className="board-col">
           <Panel id="attributes" title={t("detail.attributes")}>
             {definitions.length === 0 ? <span className="muted">{t("detail.noAttributes")}</span> : (
               <div className="attr-tiles">

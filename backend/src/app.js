@@ -8,6 +8,7 @@ import { createLinkService } from "./links/service.js";
 import { mountLinkRoutes } from "./links/routes.js";
 import { createTraceabilityService } from "./traceability/service.js";
 import { mountTraceabilityRoutes } from "./traceability/routes.js";
+import { mountCommentRoutes } from "./comments/routes.js";
 import { openapi, docsHtml } from "./openapi.js";
 
 const isInt = (v) => Number.isInteger(v);
@@ -424,6 +425,7 @@ export function createApp(db, options = {}) {
     res.json(rows);
   });
 
+  mountCommentRoutes(api, { db, find, id, access, canSeeProject: visibleProject, usersWhoCan: auth.usersWhoCan, projectOfObject });
   mountLinkRoutes(api, { links, db, find, id, access, projectOfObject });
   mountTraceabilityRoutes(api, { trace, find, id, access, projectOfObject });
   mountAttributeRoutes(api, { svc: attrs, db, find, id, access, projectOfObject, objOut });

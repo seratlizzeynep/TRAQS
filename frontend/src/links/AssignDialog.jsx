@@ -55,8 +55,8 @@ export default function AssignDialog({ kind, obj, projectId, links, onClose, onD
   };
 
   return (
-    <Modal title={t(`assign.${kind}`)} onClose={onClose}>
-      <form onSubmit={assign} className="form-grid">
+    <Modal title={t(`assign.${kind}`)} wide onClose={onClose}>
+      <form onSubmit={assign} className="form-grid assign-form">
         {error && <p role="alert" className="error">{error}</p>}
         <input type="search" aria-label={t("assign.search")} placeholder={t("assign.search")} value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="pick-list" role="group" aria-label={t(`items.${kind}`)}>

@@ -488,6 +488,21 @@ export const openapi = {
         responses: { ...ok("The object", ref("Object")), 403: { description: "Only a Reviewer may set the status" }, 422: { description: "Unknown status" } },
       }),
     },
+    "/objects/{id}/comments": {
+      get: op("The comments of an object and the people who can be mentioned", "Comments", { params: [idParam], responses: ok("{comments, people}") }),
+      post: op("Comment on an object (needs write permission); each @username mentioned gets a notification", "Comments", {
+        params: [idParam],
+        requestBody: body({ type: "object", required: ["text"], properties: { text: { type: "string", maxLength: 4000 } } }),
+        responses: ok("The comment", undefined, "201"),
+      }),
+    },
+    "/notifications": { get: op("The signed-in user's notifications, newest first", "Comments", { responses: ok("Notifications") }) },
+    "/notifications/read": {
+      post: op("Mark one notification (id) or all of them as read", "Comments", {
+        requestBody: body({ type: "object", properties: { id: { type: "integer" } } }),
+        responses: ok("Done", undefined, "204"),
+      }),
+    },
     "/objects/{id}/impact": {
       get: op("Impact query: every requirement, design item and test case below the object (recursive), with level, depth and validation status", "Traceability", { params: [idParam], responses: ok("Impact") }),
     },

@@ -5,8 +5,8 @@ import { useAttributes } from "../attributes/useAttributes.js";
 import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
-import ViewMenu, { ClearFilters, ColumnFilter, PersonFilter, useFilters, valuesOf } from "../components/FilterMenu.jsx";
-import { ModulePeople, ProjectPeople } from "../components/PeopleDialogs.jsx";
+import ViewMenu, { ClearFilters, ColumnFilter, useFilters, valuesOf } from "../components/FilterMenu.jsx";
+import { ModulePeople } from "../components/PeopleDialogs.jsx";
 import Panel from "../components/Panel.jsx";
 import EditObjectModal from "../components/EditObjectModal.jsx";
 import Modal from "../components/Modal.jsx";
@@ -248,10 +248,8 @@ export default function ModuleTree() {
   const [moduleName, setModuleName] = useState("");
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState(false);
-  const [peopleFor, setPeopleFor] = useState(null); // a module, or "project"
-  const [project, setProject] = useState(null);
+  const [peopleFor, setPeopleFor] = useState(null); // a module
   const manages = can(roleIn(user, projectId), "manage");
-  const filters = useFilters("modules");
   const fail = useCallback(() => setError(true), []);
 
   const load = useCallback(async () => {
@@ -283,14 +281,6 @@ export default function ModuleTree() {
     load();
   };
 
-  const addToProject = async () => {
-    const p = await get(`/projects/${projectId}`).catch(() => null);
-    setProject(p ?? { id: Number(projectId), name: "" });
-    setPeopleFor("project");
-  };
-  const assigneeNames = [...new Set((modules ?? []).flatMap((m) => (m.assignees ?? []).map((a) => a.username)))].sort();
-  const cards = (modules ?? []).filter((m) =>
-    filters.passes(() => (m.assignees ?? []).map((a) => a.username)));
   const opened = modules?.find((m) => String(m.id) === moduleId);
   // a search from the top bar looks into every module
   const shown = moduleId ? (opened ? [opened] : []) : q ? modules ?? [] : null;
@@ -302,14 +292,10 @@ export default function ModuleTree() {
       {moduleId && <Link to={`/projects/${projectId}/modules`} className="back-link">← {t("nav.modules")}</Link>}
       <div className="page-head">
         <h1 className="screen-title">{t("modules.title")}</h1>
-        {user?.is_admin && !moduleId && (
-          <button type="button" onClick={addToProject}><Icon name="userPlus" />{t("people.addProject")}</button>
-        )}
       </div>
       {!moduleId && (
         <div className="toolbar">
           {writable && <button type="button" className="primary" aria-haspopup="dialog" onClick={() => setAdding(true)}><Icon name="plus" />{t("modules.add")}</button>}
-          {!q && <PersonFilter filters={filters} names={assigneeNames} />}
         </div>
       )}
       {modules === null ? (
@@ -325,7 +311,7 @@ export default function ModuleTree() {
         ))
       ) : (
         <ul className="cards project-cards module-cards">
-          {cards.map((m) => (
+          {modules.map((m) => (
             <li key={m.id} className="card">
               <div className="project-head">
                 <span className="project-mark" aria-hidden="true"><Icon name="module" size={24} /></span>
@@ -342,7 +328,6 @@ export default function ModuleTree() {
           ))}
         </ul>
       )}
-      {peopleFor === "project" && <ProjectPeople project={project} onClose={() => setPeopleFor(null)} />}
       {peopleFor && peopleFor !== "project" && (
         <ModulePeople projectId={projectId} module={peopleFor} onClose={(saved) => { setPeopleFor(null); if (saved) load(); }} />
       )}
