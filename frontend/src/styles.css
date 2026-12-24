@@ -818,19 +818,19 @@ button { font-weight: 600; }
 @media (max-width: 800px) { .leftnav-inner { position: static; min-height: 0; } .leftnav .leftnav-logout { width: auto; align-self: flex-start; flex-direction: row; margin-top: .5rem; } }
 
 /* burgundy left menu with rules between the entries; larger, bold lettering */
-html { font-size: 17px; }
-body { font-size: 15.5px; }
+html { font-size: 16px; }
+body { font-size: 14.5px; }
 .leftnav-inner > ul { gap: 0; }
 .leftnav-inner > ul > li { padding: .25rem 0; }
 .leftnav-inner > ul > li + li { border-top: 1px solid rgba(235, 215, 156, .3); }
 .leftnav.wide { flex-basis: 15rem; }
 .leftnav a { color: #f1e3d3; font-size: .76rem; font-weight: 700; }
-.leftnav.wide a { font-size: .95rem; }
+.leftnav.wide a { font-size: .9rem; }
 .leftnav a.active { color: #fff; }
 .leftnav-who small, .leftnav-label { font-size: .75rem; font-weight: 700; }
 .leftnav .nav-branches a, .leftnav:not(.wide) .nav-branches a { font-size: .85rem; }
 .leftnav .leftnav-logout { border: 0; border-top: 1px solid rgba(235, 215, 156, .3); border-radius: 0; font-size: .76rem; font-weight: 700; }
-.leftnav.wide .leftnav-logout { font-size: .95rem; }
+.leftnav.wide .leftnav-logout { font-size: .9rem; }
 .leftnav .leftnav-logout:hover:not(:disabled):not(.primary) { border-color: rgba(235, 215, 156, .3); }
 .grid th { font-size: .74rem; }
 .page-head .toolbar button, .list-bar button, .list-bar .col-picker > summary { font-size: .82rem; }
@@ -842,7 +842,7 @@ body { font-size: 15.5px; }
 .topbar .lang button[aria-pressed="true"] { background: var(--gold-light); border-color: var(--gold-light); color: #4a1620; }
 
 /* back to the project list */
-.topbar .back-projects { flex: none; padding: .35rem .8rem; border-radius: 4px; background: #fff; border: 1px solid var(--gold-light); color: #6a2931; font-size: .9rem; font-weight: 700; text-decoration: none; }
+.topbar .back-projects { flex: none; padding: .35rem .8rem; border-radius: 4px; background: #fff; border: 1px solid var(--gold-light); color: #6a2931; font-size: .82rem; font-weight: 700; text-decoration: none; }
 .topbar .back-projects:hover { background: #f6ecd9; }
 /* white rule under the top bar */
 .topbar { border-bottom: 2px solid #fff; }
@@ -854,10 +854,26 @@ body { font-size: 15.5px; }
 .card.panel > .panel-head button * { color: var(--gold-light); }
 .card.panel > .panel-head button .chevron { border-color: var(--gold-light); }
 /* larger small lettering: table headers and everything set at that size */
-.grid th, table.grid thead th { font-size: .92rem; }
-.badge, .screen-title .badge, .filter-menu strong, .kpi-name, .stat .label, .forum-meta time, .notify-head button, .notify-menu time, .person-list .person-modules, .person-role small, .role-list button span { font-size: .86rem; }
-.page-head .toolbar button, .list-bar button, .list-bar .col-picker > summary, .col-picker summary, .role-list .row-actions button { font-size: .9rem; }
-.topbar .project-switch, .topbar .project-switch select, .topbar .lang button, .topbar .admin-button, .topbar .logout-button { font-size: .9rem; }
+.grid th, table.grid thead th { font-size: .8rem; }
+.badge, .screen-title .badge, .filter-menu strong, .kpi-name, .stat .label, .forum-meta time, .notify-head button, .notify-menu time, .person-list .person-modules, .person-role small, .role-list button span { font-size: .78rem; }
+.page-head .toolbar button, .list-bar button, .list-bar .col-picker > summary, .col-picker summary, .role-list .row-actions button { font-size: .8rem; }
+.topbar .project-switch, .topbar .project-switch select, .topbar .lang button, .topbar .admin-button, .topbar .logout-button { font-size: .82rem; }
 .card.panel > .panel-head { border-radius: 11px 11px 0 0; }
 .card.panel > .panel-head button .badge { background: transparent; border: 1px solid rgba(235, 215, 156, .6); }
-.card.panel .toolbar button, .card.panel .toolbar summary { font-size: .9rem; }
+.card.panel .toolbar button, .card.panel .toolbar summary { font-size: .8rem; }
+
+/* a lower top bar with a smaller emblem */
+.topbar .brand img { height: 68px; }
+.project-area { min-height: calc(100vh - 70px); }
+.leftnav-inner { min-height: calc(100vh - 70px - 1.6rem); }
+/* admin panel: burgundy cards that fill the pop-up */
+.modal-content > .admin-panel:has(.admin-cards) { height: 100%; justify-content: flex-start; align-items: stretch; }
+.admin-panel .admin-cards { flex: 1; width: 100%; grid-auto-rows: 1fr; }
+.admin-panel button.admin-card, .admin-panel button.admin-card.hero { border: 1px solid var(--gold); background: var(--nav-bg); color: #fff; }
+.admin-panel button.admin-card:hover:not(:disabled):not(.primary), .admin-panel button.admin-card.hero:hover:not(:disabled):not(.primary) { background: #3f121d; border-color: var(--gold-light); }
+.admin-panel .admin-card-icon { width: 4rem; height: 4rem; background: rgba(235, 215, 156, .16); color: var(--gold-light); }
+.admin-panel .admin-card-text strong { color: var(--gold-light); font-size: 1.4rem; }
+.admin-panel .admin-card.hero strong { font-size: 1.8rem; }
+.admin-panel .admin-card-text span { color: #eadfce; font-size: .95rem; }
+.admin-panel .admin-hint { margin: 1rem 0 0; }
+@media (max-width: 800px) { .modal-content > .admin-panel:has(.admin-cards) { height: auto; } .admin-panel button.admin-card.hero { grid-row: auto; } }
