@@ -6,7 +6,8 @@ import Modal from "../components/Modal.jsx";
 import Panel from "../components/Panel.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
-import AssignDialog from "./AssignDialog.jsx";
+import AssignDialog, { ASSIGNABLE, assignedLinks } from "./AssignDialog.jsx";
+import { REQUIREMENT_LEVELS } from "../nav.js";
 
 // A part is level DI; parts from before levels existed are known by their ID.
 export const isPartObject = (o) => o.attributes?.level === "DI" || (!o.attributes?.level && o.display_id?.startsWith("NSN-"));
@@ -83,13 +84,11 @@ export default function LinksCard({ obj, projectId, writable }) {
     }
   };
 
-  // a part's requirements and test cases are behind their own buttons; other links stay listed here
-  const part = isPartObject(obj);
-  const assigned = {
-    requirements: (links ?? []).filter((l) => part && l.type === "Satisfies" && l.source_id === obj.id),
-    tests: (links ?? []).filter((l) => part && l.type === "Verifies" && l.target_id === obj.id),
-  };
-  const listed = (links ?? []).filter((l) => !assigned.requirements.includes(l) && !assigned.tests.includes(l));
+  // what can be assigned here is behind large buttons; other links (e.g. derivations) stay listed
+  const page = isPartObject(obj) ? "part" : obj.attributes?.level === "TC" ? "test" : REQUIREMENT_LEVELS.includes(obj.attributes?.level) ? "requirement" : null;
+  const kinds = page ? Object.keys(ASSIGNABLE[page]) : [];
+  const assigned = Object.fromEntries(kinds.map((kind) => [kind, assignedLinks(page, kind, obj, links ?? [])]));
+  const listed = (links ?? []).filter((l) => !kinds.some((kind) => assigned[kind].includes(l)));
 
   const row = (l) => {
     const outgoing = l.source_id === obj.id;
@@ -122,13 +121,13 @@ export default function LinksCard({ obj, projectId, writable }) {
   return (
     <Panel id="links" title={t("detail.links")} badge={links?.length ? <span className="badge">{links.length}</span> : null}>
       {message && !listing && <p role="alert" className="error">{message}</p>}
-      {links === null ? <span className="muted">{t("common.loading")}</span> : links.length === 0 && !part ? (
+      {links === null ? <span className="muted">{t("common.loading")}</span> : links.length === 0 && !page ? (
         <span className="muted">{t("detail.noLinks")}</span>
       ) : listed.length > 0 && <ul className="link-list">{listed.map(row)}</ul>}
 
-      {part && links !== null && (
+      {page && links !== null && (
         <div className="assign-tiles">
-          {["requirements", "tests"].map((kind) => (
+          {kinds.map((kind) => (
             <div key={kind} className="assign-tile">
               {writable && (
                 <button type="button" className="assign-plus" aria-haspopup="dialog" aria-label={t(`assign.${kind}`)} title={t(`assign.${kind}`)} onClick={() => setAssigning(kind)}>
@@ -154,9 +153,10 @@ export default function LinksCard({ obj, projectId, writable }) {
         </Modal>
       )}
       {assigning && (
-        <AssignDialog kind={assigning} obj={obj} projectId={projectId} links={links ?? []} onClose={() => setAssigning(null)} onDone={load} />
+        <AssignDialog page={page} kind={assigning} obj={obj} projectId={projectId} links={links ?? []} onClose={() => setAssigning(null)} onDone={load} />
       )}
-      {writable && !isPartObject(obj) && types.length > 0 && (
+      {/* the form stays where other link types are needed: requirements derive from each other */}
+      {writable && page !== "part" && page !== "test" && types.length > 0 && (
         <form onSubmit={add} className="link-form" aria-label={t("link.add")}>
           <select aria-label={t("link.type")} value={typeName} onChange={(e) => setType(e.target.value)}>
             {types.map((x) => <option key={x.name} value={x.name} title={x.description}>{t(`linktype.${x.name}`, x.name)}</option>)}

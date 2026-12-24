@@ -722,3 +722,10 @@ table.attr-table:not([style]) th:nth-child(4) { width: 22%; }
 .notify-menu time { font-size: .72rem; }
 .topbar .bell:hover:not(:disabled):not(.primary), .topbar .bell[aria-expanded="true"] { background: rgba(235, 215, 156, .22); color: var(--gold-light); border-color: var(--gold-light); }
 .forum-form textarea { font: inherit; }
+/* a page's way back sits at the top left */
+.back-link { display: inline-block; margin: 0 0 .25rem; }
+/* search only shows on the requirement pages; keep the right-hand controls where they are */
+.topbar .project-switch + .lang { margin-left: auto; }
+/* the management panel's cards sit in the middle */
+.modal-content > .admin-panel:has(.admin-cards) { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.admin-panel .admin-cards { width: min(64rem, 100%); margin-top: 0; }

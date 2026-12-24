@@ -83,7 +83,7 @@ describe("login", () => {
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Alpha" })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Project" })).toBeInTheDocument(); // project switch
-    expect(screen.getByRole("searchbox", { name: "Search requirements" })).toBeInTheDocument();
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument(); // search is on the requirement pages only
     expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "User menu" })).toHaveTextContent("elif");
     expect(sessionStorage.getItem("traqs.token")).toBe("t");
@@ -152,8 +152,8 @@ describe("signed in", () => {
       "GET /objects/2": json(200, { id: 2, display_id: "REQ-0002", heading: "Battery", text: "Lasts 8 h", module_id: 7 }),
       "GET /objects/2/links": json(200, []),
     });
-    mount("/projects/1/modules/7");
-    await screen.findByText("Battery");
+    mount("/projects/1/requirements");
+    await screen.findByRole("heading", { name: "Requirements" });
     await userEvent.type(screen.getByRole("searchbox"), "REQ-0002");
     const list = await screen.findByRole("list", { name: "Search results" });
     await userEvent.click(within(list).getByRole("button", { name: /REQ-0002/ }));
@@ -163,27 +163,25 @@ describe("signed in", () => {
 
   it("top-bar search says so when nothing matches, and does not search without a project", async () => {
     signedIn(me(), { "GET /projects/1/search?q=zzz&limit=10": json(200, []) });
-    mount("/projects/1/modules/7");
-    await screen.findByText("Battery");
+    mount("/projects/1/requirements");
+    await screen.findByRole("heading", { name: "Requirements" });
     await userEvent.type(screen.getByRole("searchbox"), "zzz");
     expect(await screen.findByText("No matching requirements.")).toBeInTheDocument();
   });
 
-  it("no search request is sent on the project list (no current project)", async () => {
+  it("there is no search box on the project list", async () => {
     signedIn(me());
     mount("/projects");
     await screen.findByRole("heading", { name: "Projects" });
-    await userEvent.type(screen.getByRole("searchbox"), "abc");
-    await new Promise((r) => setTimeout(r, 350));
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
     expect(global.fetch.mock.calls.some(([u]) => String(u).includes("/search"))).toBe(false);
   });
 
-  it("search in the top bar filters the tree", async () => {
+  it("there is no search box outside the requirement pages", async () => {
     signedIn(me());
     mount("/projects/1/modules/7");
     await screen.findByText("Battery");
-    await userEvent.type(screen.getByRole("searchbox"), "zzz{enter}");
-    await waitFor(() => expect(screen.queryByText("Battery")).not.toBeInTheDocument());
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
   });
 
   it("module table has the mock-up columns, outline numbers and role label in the top bar", async () => {
@@ -335,6 +333,21 @@ describe("signed in", () => {
     await userEvent.click(screen.getByRole("checkbox", { name: /Stays dry/ }));
     await userEvent.click(screen.getByRole("button", { name: "Assign selected (2)" }));
     await waitFor(() => expect(sent).toEqual([{ target_id: 5, type: "Satisfies" }, { target_id: 6, type: "Satisfies" }]));
+  });
+
+  it("a requirement page has the tiles for objects and test cases, keeps its own cards and can still derive", async () => {
+    const reqObj = { id: 5, module_id: 7, display_id: "REQ-0005", heading: "Stays dry", text: "Under rain", attributes: { level: "UR" }, approvals: [] };
+    signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
+      "GET /objects/5": json(200, reqObj),
+      "GET /objects/5/links": json(200, [{ id: 1, type: "Satisfies", source_id: 1, target_id: 5, source: { id: 1, display_id: "NSN-0001", heading: "Fuse", module_id: 7 }, target: reqObj }]),
+      "GET /link-types": json(200, [{ name: "Derives" }]),
+    });
+    mount("/projects/1/objects/5");
+    expect(await screen.findByRole("button", { name: /^Objects\s*1$/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Test cases\s*0$/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Assign objects" })).toBeInTheDocument();
+    expect(screen.getByRole("form", { name: "Add link" })).toBeInTheDocument();
+    for (const card of ["Text", "Attributes", "Comments"]) expect(screen.getByRole("button", { name: card })).toBeInTheDocument();
   });
 
   it("comments on a part with an @mention, and the bell opens what mentions you", async () => {

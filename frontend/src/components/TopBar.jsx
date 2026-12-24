@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
@@ -14,9 +14,12 @@ export default function TopBar({ projects: given }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { projectId } = useParams();
+  const { pathname } = useLocation();
+  const searchable = /\/requirements(\/|$)/.test(pathname);
   const [params] = useSearchParams();
   const [projects, setProjects] = useState(given ?? []);
   const [q, setQ] = useState(params.get("q") ?? "");
+  useEffect(() => { setQ(params.get("q") ?? ""); setResults(null); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   const [menuOpen, setMenuOpen] = useState(false);
   const [results, setResults] = useState(null); // null = closed, [] = no match
   const searchBox = useRef(null);
@@ -28,7 +31,7 @@ export default function TopBar({ projects: given }) {
     let current = true;
     const timer = setTimeout(() => {
       get(`/projects/${projectId}/search?q=${encodeURIComponent(text)}&limit=10`)
-        .then((r) => current && setResults(r))
+        .then((r) => current && setResults(r.filter((x) => x.display_id.startsWith("REQ-"))))
         .catch(() => current && setResults([]));
     }, 200);
     return () => { current = false; clearTimeout(timer); };
@@ -59,7 +62,7 @@ export default function TopBar({ projects: given }) {
   const search = (e) => {
     e.preventDefault();
     setResults(null);
-    if (projectId) navigate(`/projects/${projectId}/modules${q ? `?q=${encodeURIComponent(q)}` : ""}`);
+    navigate(`${pathname}${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ""}`);
   };
 
   return (
@@ -80,7 +83,7 @@ export default function TopBar({ projects: given }) {
         </select>
       </label>
 
-      <form className="search" role="search" onSubmit={search} ref={searchBox}>
+      {searchable && <form className="search" role="search" onSubmit={search} ref={searchBox}>
         <input
           type="search"
           aria-label={t("topbar.search")}
@@ -103,7 +106,7 @@ export default function TopBar({ projects: given }) {
             ))}
           </ul>
         )}
-      </form>
+      </form>}
 
       <LanguageSwitch />
       <Notifications />
