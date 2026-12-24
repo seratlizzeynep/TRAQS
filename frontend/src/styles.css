@@ -840,3 +840,24 @@ body { font-size: 15.5px; }
 .topbar .project-switch, .topbar .project-switch span, .topbar .project-switch select { color: #6a2931; }
 .topbar .lang button:hover:not(:disabled):not([aria-pressed="true"]), .topbar .admin-button:hover:not(:disabled), .topbar .bell:hover:not(:disabled), .topbar .bell[aria-expanded="true"], .topbar .logout-button:hover:not(:disabled) { background: #f6ecd9; color: #6a2931; }
 .topbar .lang button[aria-pressed="true"] { background: var(--gold-light); border-color: var(--gold-light); color: #4a1620; }
+
+/* back to the project list */
+.topbar .back-projects { flex: none; padding: .35rem .8rem; border-radius: 4px; background: #fff; border: 1px solid var(--gold-light); color: #6a2931; font-size: .9rem; font-weight: 700; text-decoration: none; }
+.topbar .back-projects:hover { background: #f6ecd9; }
+/* white rule under the top bar */
+.topbar { border-bottom: 2px solid #fff; }
+.topbar::after { background: #fff; }
+/* card headers burgundy, like the table headers */
+.card.panel > .panel-head, .card.panel > .panel-head button, .card.panel > .panel-head button:hover:not(:disabled):not(.primary) { background: var(--nav-bg); color: var(--gold-light); }
+.card.panel > .panel-head button { border-radius: 9px; }
+.card.panel > .panel-head button[aria-expanded="true"], .card.panel > .panel-head button[aria-expanded="true"]:hover:not(:disabled):not(.primary) { border-radius: 9px 9px 0 0; }
+.card.panel > .panel-head button * { color: var(--gold-light); }
+.card.panel > .panel-head button .chevron { border-color: var(--gold-light); }
+/* larger small lettering: table headers and everything set at that size */
+.grid th, table.grid thead th { font-size: .92rem; }
+.badge, .screen-title .badge, .filter-menu strong, .kpi-name, .stat .label, .forum-meta time, .notify-head button, .notify-menu time, .person-list .person-modules, .person-role small, .role-list button span { font-size: .86rem; }
+.page-head .toolbar button, .list-bar button, .list-bar .col-picker > summary, .col-picker summary, .role-list .row-actions button { font-size: .9rem; }
+.topbar .project-switch, .topbar .project-switch select, .topbar .lang button, .topbar .admin-button, .topbar .logout-button { font-size: .9rem; }
+.card.panel > .panel-head { border-radius: 11px 11px 0 0; }
+.card.panel > .panel-head button .badge { background: transparent; border: 1px solid rgba(235, 215, 156, .6); }
+.card.panel .toolbar button, .card.panel .toolbar summary { font-size: .9rem; }
