@@ -897,3 +897,10 @@ body { font-size: 14.5px; }
 
 /* the count on a link tile sits in a white round label */
 .assign-tile .assign-open span { display: inline-grid; place-items: center; min-width: 2.6rem; height: 2.6rem; padding: 0 .5rem; box-sizing: border-box; border-radius: 999px; background: #fff; color: var(--burgundy); font-size: 1.3rem; line-height: 1; }
+
+/* a chosen role is marked on its whole row, not as a small box inside it */
+.admin-panel .role-list li:has(.row-actions) .role-pick,
+.admin-panel .role-list li:has(.row-actions) .role-pick:hover:not(:disabled):not(.primary),
+.admin-panel .role-list li:has(.row-actions) .role-pick[aria-pressed="true"] { border: 0; background: transparent; box-shadow: none; outline: 0; }
+.admin-panel .role-list li:has(.role-pick[aria-pressed="true"]):has(.row-actions) { box-shadow: inset 4px 0 0 var(--burgundy); }
+.admin-panel .role-list li:has(.role-pick:focus-visible):has(.row-actions) { outline: 2px solid var(--gold); outline-offset: 1px; }
