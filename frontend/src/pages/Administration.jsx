@@ -3,6 +3,9 @@ import { useParams } from "react-router-dom";
 import { del, get, post, put } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
+import Icon from "../components/Icon.jsx";
+import Modal from "../components/Modal.jsx";
+import { useConfirm } from "../components/useConfirm.jsx";
 import { can, roleIn } from "../permissions.js";
 
 const ROLES = ["admin", "author", "reviewer", "viewer"];
@@ -19,11 +22,8 @@ export default function Administration({ projectId: given, embedded = false }) {
   const [members, setMembers] = useState(null);
   const [users, setUsers] = useState([]);
   const [message, setMessage] = useState(null); // { kind: "ok" | "error", key }
-  const [addUser, setAddUser] = useState("");
-  const [addRole, setAddRole] = useState("viewer");
-  const [newUser, setNewUser] = useState({ username: "", password: "", is_admin: false });
-  const [resetFor, setResetFor] = useState(null); // user id whose password is being reset
-  const [newPassword, setNewPassword] = useState("");
+  const [dialog, setDialog] = useState(null); // { type: "create" | "member" | "edit", ...form values }
+  const [confirm, confirmDialog] = useConfirm();
 
   const load = useCallback(async () => {
     try {
@@ -52,107 +52,82 @@ export default function Administration({ projectId: given, embedded = false }) {
 
   const memberIds = new Set((members ?? []).map((m) => m.user_id));
   const candidates = users.filter((u) => !memberIds.has(u.id) && !u.is_admin);
+  const account = (id) => users.find((u) => u.id === id); // only known to a global administrator
+  const set = (patch) => setDialog((d) => ({ ...d, ...patch }));
+  const open = (next) => { setMessage(null); setDialog(next); };
+  const passwordErrors = { 422: "admin.passwordShort", 409: "admin.exists" };
 
-  const setRole = (uid, role) => run(() => put(`/projects/${projectId}/members/${uid}`, { role }));
-  const addMember = async (e) => {
+  const edit = (uid, username, role) => open({ type: "edit", uid, username, role, was: role, password: "", unlock: false, locked: !!account(uid)?.locked });
+
+  const submit = async (e) => {
     e.preventDefault();
-    if (addUser && (await run(() => put(`/projects/${projectId}/members/${addUser}`, { role: addRole })))) setAddUser("");
+    const d = dialog;
+    const done = await run(async () => {
+      if (d.type === "create") {
+        const created = await post("/users", { username: d.username, password: d.password, is_admin: d.is_admin });
+        if (d.role && !d.is_admin) await put(`/projects/${projectId}/members/${created.id}`, { role: d.role });
+      } else if (d.type === "member") {
+        await put(`/projects/${projectId}/members/${d.uid}`, { role: d.role });
+      } else { // only what was changed is sent
+        if (d.role !== d.was) await put(`/projects/${projectId}/members/${d.uid}`, { role: d.role });
+        if (d.password) await put(`/users/${d.uid}/password`, { password: d.password });
+        else if (d.unlock) await post(`/users/${d.uid}/unlock`); // a new password unlocks too
+      }
+    }, passwordErrors);
+    if (done) setDialog(null);
   };
-  const createUser = async (e) => {
-    e.preventDefault();
-    if (await run(() => post("/users", newUser), { 422: "admin.passwordShort", 409: "admin.exists" })) {
-      setNewUser({ username: "", password: "", is_admin: false });
-    }
+
+  const removeMember = async (m) => {
+    if (await confirm(m.username, t("admin.confirmRemove"))) await run(() => del(`/projects/${projectId}/members/${m.user_id}`));
   };
-  const resetPassword = async (e, uid) => {
-    e.preventDefault();
-    if (await run(() => put(`/users/${uid}/password`, { password: newPassword }), { 422: "admin.passwordShort" })) {
-      setResetFor(null);
-      setNewPassword("");
-    }
+  const deleteUser = async (u) => {
+    if (await confirm(u.username, t("admin.confirmDelete"))) await run(() => del(`/users/${u.id}`), { 409: "admin.hasVotes" });
   };
+
+  const rowButtons = (name, onEdit, onDelete) => (
+    <div className="row-actions">
+      <button type="button" aria-label={`${t("admin.actions")} ${name}`} onClick={onEdit}><Icon name="edit" />{t("admin.actions")}</button>
+      {onDelete && <button type="button" className="danger" aria-label={`${t("modules.delete")} ${name}`} onClick={onDelete}><Icon name="trash" />{t("modules.delete")}</button>}
+    </div>
+  );
+  const notice = message && (
+    <p role={message.kind === "error" ? "alert" : "status"} className={message.kind === "error" ? "error" : "muted"}>{t(message.key)}</p>
+  );
+  const roleSelect = (label, none) => (
+    <label>
+      <span>{label}</span>
+      <select value={dialog.role} onChange={(e) => set({ role: e.target.value })}>
+        {none && <option value="">{none}</option>}
+        {ROLES.map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
+      </select>
+    </label>
+  );
+  const dialogTitle = dialog && (dialog.type === "create" ? t("admin.createUser") : dialog.type === "member" ? t("admin.addMember") : `${t("admin.actions")} · ${dialog.username}`);
 
   return (
     <section>
       {!embedded && <h1 className="screen-title">{t("admin.title")}</h1>}
-      {message && (
-        <p role={message.kind === "error" ? "alert" : "status"} className={message.kind === "error" ? "error" : "muted"}>
-          {t(message.key)}
-        </p>
-      )}
+      {!dialog && notice}
 
       {projectId && (
-      <>
-      <h2>{t("admin.members")}</h2>
-      {isGlobal && (
-        <form onSubmit={addMember} className="inline-form">
-          <select aria-label={t("admin.selectUser")} value={addUser} onChange={(e) => setAddUser(e.target.value)}>
-            <option value="">{t("admin.selectUser")}</option>
-            {candidates.map((u) => <option key={u.id} value={u.id}>{u.username}</option>)}
-          </select>
-          <select aria-label={t("admin.role")} value={addRole} onChange={(e) => setAddRole(e.target.value)}>
-            {ROLES.map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
-          </select>
-          <button className="primary" type="submit" disabled={!addUser}>{t("admin.addMember")}</button>
-        </form>
-      )}
-      <div className="table-wrap">
-        <table className="grid">
-          <thead><tr><th scope="col">{t("admin.username")}</th><th scope="col">{t("admin.role")}</th><th scope="col">{t("admin.actions")}</th></tr></thead>
-          <tbody>
-            {members === null ? (
-              <tr className="empty-row"><td colSpan={3}>{t("common.loading")}</td></tr>
-            ) : members.length === 0 ? (
-              <tr className="empty-row"><td colSpan={3}>{t("admin.noMembers")}</td></tr>
-            ) : members.map((m) => (
-              <tr key={m.user_id}>
-                <td>{m.username}</td>
-                <td>
-                  <select aria-label={`${t("admin.role")} ${m.username}`} value={m.role} onChange={(e) => setRole(m.user_id, e.target.value)}>
-                    {ROLES.map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
-                  </select>
-                </td>
-                <td><button type="button" onClick={() => run(() => del(`/projects/${projectId}/members/${m.user_id}`))}>{t("admin.remove")} {m.username}</button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      </>
-      )}
-
-      {isGlobal && (
         <>
-          <h2>{t("admin.users")}</h2>
-          <form onSubmit={createUser} className="inline-form" aria-label={t("admin.createUser")}>
-            <input aria-label={t("admin.username")} placeholder={t("admin.username")} value={newUser.username} required
-              onChange={(e) => setNewUser({ ...newUser, username: e.target.value })} autoComplete="off" />
-            <input aria-label={t("admin.password")} placeholder={t("admin.password")} type="password" value={newUser.password} required
-              onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} autoComplete="new-password" />
-            <label><input type="checkbox" checked={newUser.is_admin} onChange={(e) => setNewUser({ ...newUser, is_admin: e.target.checked })} /> {t("admin.isAdmin")}</label>
-            <button className="primary" type="submit">{t("admin.create")}</button>
-          </form>
+          <div className="admin-head">
+            <h2>{t("admin.members")}</h2>
+            {isGlobal && <button type="button" className="primary" onClick={() => open({ type: "member", uid: "", role: "viewer" })}><Icon name="plus" />{t("admin.addMember")}</button>}
+          </div>
           <div className="table-wrap">
-            <table className="grid">
-              <thead><tr><th scope="col">{t("admin.username")}</th><th scope="col">{t("admin.isAdmin")}</th><th scope="col">{t("admin.actions")}</th></tr></thead>
+            <table className="grid" aria-label={t("admin.members")}>
+              <thead><tr><th scope="col">{t("admin.username")}</th><th scope="col">{t("admin.role")}</th><th scope="col">{t("admin.actions")}</th></tr></thead>
               <tbody>
-                {users.map((u) => (
-                  <tr key={u.id}>
-                    <td>{u.username} {u.locked && <span className="badge red">{t("admin.locked")}</span>}</td>
-                    <td>{u.is_admin ? <span className="badge purple">{t("admin.globalAdmin")}</span> : <span className="muted">—</span>}</td>
-                    <td>
-                      {resetFor === u.id ? (
-                        <form onSubmit={(e) => resetPassword(e, u.id)} className="inline-form" style={{ margin: 0 }}>
-                          <input type="password" aria-label={t("admin.newPassword")} placeholder={t("admin.newPassword")} value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" required autoFocus />
-                          <button className="primary" type="submit">{t("admin.setPassword")}</button>
-                        </form>
-                      ) : (
-                        <button type="button" onClick={() => { setResetFor(u.id); setNewPassword(""); }}>{t("admin.resetPassword")} {u.username}</button>
-                      )}{" "}
-                      {u.locked && <button type="button" onClick={() => run(() => post(`/users/${u.id}/unlock`))}>{t("admin.unlock")} {u.username}</button>}
-                    </td>
+                {members === null ? (
+                  <tr className="empty-row"><td colSpan={3}>{t("common.loading")}</td></tr>
+                ) : members.length === 0 ? (
+                  <tr className="empty-row"><td colSpan={3}>{t("admin.noMembers")}</td></tr>
+                ) : members.map((m) => (
+                  <tr key={m.user_id}>
+                    <td>{m.username}</td>
+                    <td>{t(`role.${m.role}`)}</td>
+                    <td>{rowButtons(m.username, () => edit(m.user_id, m.username, m.role), () => removeMember(m))}</td>
                   </tr>
                 ))}
               </tbody>
@@ -160,6 +135,69 @@ export default function Administration({ projectId: given, embedded = false }) {
           </div>
         </>
       )}
+
+      {isGlobal && (
+        <>
+          <div className="admin-head">
+            <h2>{t("admin.users")}</h2>
+            <button type="button" className="primary" onClick={() => open({ type: "create", username: "", password: "", is_admin: false, role: "" })}><Icon name="plus" />{t("admin.newUser")}</button>
+          </div>
+          <div className="table-wrap">
+            <table className="grid" aria-label={t("admin.users")}>
+              <thead><tr><th scope="col">{t("admin.username")}</th><th scope="col">{t("admin.isAdmin")}</th><th scope="col">{t("admin.actions")}</th></tr></thead>
+              <tbody>
+                {users.map((u) => (
+                  <tr key={u.id}>
+                    <td>{u.username} {u.locked && <span className="badge red">{t("admin.locked")}</span>}</td>
+                    <td>{u.is_admin ? <span className="badge purple">{t("admin.globalAdmin")}</span> : <span className="muted">—</span>}</td>
+                    <td>{rowButtons(u.username, () => edit(u.id, u.username, undefined), u.id === user.id ? null : () => deleteUser(u))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {dialog && (
+        <Modal title={dialogTitle} onClose={() => setDialog(null)}>
+          <form onSubmit={submit} className="form-grid" aria-label={dialogTitle}>
+            {notice}
+            {dialog.type === "create" && (
+              <>
+                <label><span>{t("admin.username")}</span><input value={dialog.username} required autoComplete="off" onChange={(e) => set({ username: e.target.value })} /></label>
+                <label><span>{t("admin.password")}</span><input type="password" value={dialog.password} required autoComplete="new-password" onChange={(e) => set({ password: e.target.value })} /></label>
+                <label className="check"><input type="checkbox" checked={dialog.is_admin} onChange={(e) => set({ is_admin: e.target.checked })} /> {t("admin.isAdmin")}</label>
+                {projectId && !dialog.is_admin && roleSelect(t("admin.projectRole"), t("admin.notMember"))}
+              </>
+            )}
+            {dialog.type === "member" && (
+              <>
+                <label>
+                  <span>{t("admin.username")}</span>
+                  <select value={dialog.uid} required onChange={(e) => set({ uid: e.target.value })}>
+                    <option value="">{t("admin.selectUser")}</option>
+                    {candidates.map((u) => <option key={u.id} value={u.id}>{u.username}</option>)}
+                  </select>
+                </label>
+                {roleSelect(t("admin.role"))}
+              </>
+            )}
+            {dialog.type === "edit" && (
+              <>
+                {dialog.was && roleSelect(t("admin.role"))}
+                {isGlobal && <label><span>{t("admin.newPassword")}</span><input type="password" value={dialog.password} autoComplete="new-password" onChange={(e) => set({ password: e.target.value })} /></label>}
+                {isGlobal && dialog.locked && <label className="check"><input type="checkbox" checked={dialog.unlock} onChange={(e) => set({ unlock: e.target.checked })} /> {t("admin.unlock")}</label>}
+              </>
+            )}
+            <div className="modal-actions">
+              <button type="button" onClick={() => setDialog(null)}>{t("common.cancel")}</button>
+              <button className="primary" type="submit">{t("common.save")}</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+      {confirmDialog}
     </section>
   );
 }

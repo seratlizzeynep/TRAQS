@@ -427,7 +427,8 @@ table.grid[style] td { overflow: hidden; overflow-wrap: anywhere; white-space: n
 .card.panel > .panel-head { margin: 0; padding: 0; border: 0; font-size: 1.05rem; }
 .card.panel > .panel-head::after { display: none; }
 .panel-head button, .panel-head button:hover:not(:disabled):not(.primary) { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .8rem 1.1rem; text-align: left; text-transform: none; letter-spacing: 0; font: 500 1.05rem var(--serif); color: var(--burgundy); background: var(--tint); border: 0; border-radius: 9px; }
-.panel-head button[aria-expanded="true"] { border-bottom: 2px solid var(--gold); border-radius: 9px 9px 0 0; }
+/* repeated for :hover so the line under an open header stays and nothing moves */
+.panel-head button[aria-expanded="true"], .panel-head button[aria-expanded="true"]:hover:not(:disabled):not(.primary) { border-bottom: 2px solid var(--gold); border-radius: 9px 9px 0 0; }
 .chevron { margin-left: auto; width: .5rem; height: .5rem; border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold); transform: rotate(-45deg); transition: transform .15s; }
 [aria-expanded="true"] > .chevron { transform: rotate(45deg); }
 .panel-body { padding: 1rem 1.1rem; }
@@ -534,3 +535,9 @@ table.module-table { width: 100%; }
 @media (max-width: 800px) {
   .leftnav ul.nav-branches { display: none; }
 }
+
+/* admin panel: section headings with their add button, and row buttons */
+.admin-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin: .5rem 0 .6rem; }
+.admin-head h2 { margin: 0; }
+.row-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+.check { display: flex; align-items: center; gap: .5rem; }
