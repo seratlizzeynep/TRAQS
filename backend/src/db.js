@@ -155,6 +155,32 @@ function migrate(db) {
     const display = nextDisplayId(db, o.project_id);
     db.prepare("UPDATE objects SET display_id = ? WHERE id = ?").run(display, o.id);
   }
+  // Once: parts and test cases created before they had their own prefix are renamed; the number stays.
+  if (db.pragma("user_version", { simple: true }) < 1) {
+    db.transaction(() => {
+      renamePrefixes(db);
+      db.pragma("user_version = 1");
+    })();
+  }
+}
+
+// In projects with a Level attribute an object without a level counts as a part, as on screen.
+// Deleted objects keep their ID: it is on the blacklist.
+function renamePrefixes(db) {
+  const rows = db
+    .prepare(
+      `SELECT o.id, o.display_id, v.value_text AS level
+       FROM objects o JOIN modules m ON m.id = o.module_id
+       JOIN attribute_definitions d ON d.project_id = m.project_id AND d.key = 'level'
+       LEFT JOIN attribute_values v ON v.object_id = o.id AND v.definition_id = d.id
+       WHERE o.deleted_at IS NULL AND o.display_id LIKE 'REQ-%'`
+    )
+    .all();
+  const rename = db.prepare("UPDATE objects SET display_id = ? WHERE id = ?");
+  for (const o of rows) {
+    const prefix = ID_PREFIX[o.level || "DI"];
+    if (prefix) rename.run(o.display_id.replace("REQ", prefix), o.id);
+  }
 }
 
 // The prefix says what an object is when it is created: a part (DI), a test case (TC) or else a requirement.
