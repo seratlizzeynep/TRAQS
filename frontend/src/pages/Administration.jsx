@@ -33,14 +33,12 @@ export default function Administration({ projectId: given, embedded = false, sec
   const [dialog, setDialog] = useState(null); // { type: "create" | "member" | "edit", ...form values }
   const [confirm, confirmDialog] = useConfirm();
   const [roles, setRoles] = useState(DEFAULT_ROLES);
-  const [modules, setModules] = useState([]);
   const [roleFilter, setRoleFilter] = useState(""); // "" = every member
   const [q, setQ] = useState("");
 
   const load = useCallback(async () => {
     try {
       if (projectId) setMembers(await get(`/projects/${projectId}/members`));
-      if (projectId) setModules((await get(`/projects/${projectId}/modules`).catch(() => [])) ?? []);
       if (projectId) setRoles((await get(`/projects/${projectId}/roles`).catch(() => null)) ?? DEFAULT_ROLES);
       if (isGlobal) setUsers(await get("/users"));
     } catch {
@@ -74,9 +72,8 @@ export default function Administration({ projectId: given, embedded = false, sec
   const passwordErrors = { 422: "admin.passwordShort", 409: "admin.exists" };
 
   const edit = (uid, username, role) => {
-    const assigned = memberOf(uid)?.module_ids ?? [];
     const had = { username, ...profileFields(account(uid)) };
-    open({ type: "edit", uid, ...had, had, title_: username, role, was: role, moduleIds: assigned, hadModules: assigned, password: "", unlock: false, locked: !!account(uid)?.locked });
+    open({ type: "edit", uid, ...had, had, title_: username, role, was: role, password: "", unlock: false, locked: !!account(uid)?.locked });
   };
 
   const submit = async (e) => {
@@ -98,10 +95,6 @@ export default function Administration({ projectId: given, embedded = false, sec
         }
       } else { // only what was changed is sent
         if (d.role !== d.was) await put(`/projects/${projectId}/members/${d.uid}`, roleBody(d.role));
-        if (d.was && String([...d.moduleIds].sort()) !== String([...d.hadModules].sort())) {
-          await put(`/projects/${projectId}/members/${d.uid}/modules`, { module_ids: d.moduleIds });
-          window.dispatchEvent(new Event("traqs:modules-changed"));
-        }
         const changed = Object.fromEntries(Object.entries(d.had).filter(([f, v]) => d[f] !== v).map(([f]) => [f, d[f]]));
         if (Object.keys(changed).length) await patch(`/users/${d.uid}`, changed);
         if (d.password) await put(`/users/${d.uid}/password`, { password: d.password });
@@ -113,6 +106,7 @@ export default function Administration({ projectId: given, embedded = false, sec
 
   const removeMember = async (m) => {
     if (await confirm(m.username, t("admin.confirmRemove"))) await run(() => del(`/projects/${projectId}/members/${m.user_id}`));
+    window.dispatchEvent(new Event("traqs:modules-changed"));
   };
   const removeRole = async (r) => {
     if (await confirm(labelOf(roleValue(r)), t("admin.confirmDeleteRole"))) {
@@ -213,7 +207,6 @@ export default function Administration({ projectId: given, embedded = false, sec
                   <span className="person-name">
                     <strong>{account(m.user_id)?.full_name || m.username}</strong>
                     {details(account(m.user_id), m.username)}
-                    {m.module_ids?.length > 0 && <small className="person-modules">{modules.filter((x) => m.module_ids.includes(x.id)).map((x) => x.name).join(", ")}</small>}
                   </span>
                   <span className="person-role"><small>{t("admin.role")}</small>{labelOf(valueOf(m))}</span>
                   {rowButtons(m.username, () => edit(m.user_id, m.username, valueOf(m)), () => removeMember(m))}
@@ -302,19 +295,6 @@ export default function Administration({ projectId: given, embedded = false, sec
                   </>
                 )}
                 {dialog.was && roleSelect(t("admin.role"))}
-                {dialog.was && (
-                  <fieldset className="perm-list">
-                    <legend>{t("admin.modules")}</legend>
-                    {modules.length === 0 && <span className="muted">{t("modules.empty")}</span>}
-                    {modules.map((mo) => (
-                      <label key={mo.id} className="check">
-                        <input type="checkbox" checked={dialog.moduleIds.includes(mo.id)}
-                          onChange={() => set({ moduleIds: dialog.moduleIds.includes(mo.id) ? dialog.moduleIds.filter((x) => x !== mo.id) : [...dialog.moduleIds, mo.id] })} />
-                        <span>{mo.name}</span>
-                      </label>
-                    ))}
-                  </fieldset>
-                )}
                 {isGlobal && <label><span>{t("admin.newPassword")}</span><input type="password" value={dialog.password} autoComplete="new-password" onChange={(e) => set({ password: e.target.value })} /></label>}
                 {isGlobal && dialog.locked && <label className="check"><input type="checkbox" checked={dialog.unlock} onChange={(e) => set({ unlock: e.target.checked })} /> {t("admin.unlock")}</label>}
               </>

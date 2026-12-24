@@ -14,18 +14,18 @@ export function mountAttributeRoutes(api, { svc, db, find, id, access, projectOf
   });
   api.post("/projects/:id/attributes", (req, res) => {
     const p = find("projects", "Project", id(req));
-    access(req, p.id, "write");
+    access(req, p.id, "manage");
     res.status(201).json(svc.createDefinition(p.id, req.body));
   });
   // Adds the configured default attributes that are missing in this project.
   api.post("/projects/:id/attributes/defaults", (req, res) => {
     const p = find("projects", "Project", id(req));
-    access(req, p.id, "write");
+    access(req, p.id, "manage");
     res.status(201).json(svc.applyDefaults(p.id));
   });
   api.put("/projects/:id/attributes/order", (req, res) => {
     const p = find("projects", "Project", id(req));
-    access(req, p.id, "write");
+    access(req, p.id, "manage");
     res.json(svc.reorder(p.id, req.body?.ids));
   });
 
@@ -36,12 +36,12 @@ export function mountAttributeRoutes(api, { svc, db, find, id, access, projectOf
   });
   api.patch("/attributes/:id", (req, res) => {
     const d = defOf(req);
-    access(req, d.project_id, "write");
+    access(req, d.project_id, "manage");
     res.json(svc.updateDefinition(d, req.body ?? {}));
   });
   api.delete("/attributes/:id", (req, res) => {
     const d = defOf(req);
-    access(req, d.project_id, "write");
+    access(req, d.project_id, "manage");
     svc.deleteDefinition(d.id);
     res.status(204).end();
   });

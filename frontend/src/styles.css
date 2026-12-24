@@ -638,3 +638,11 @@ table.grid td.actions > button { margin: .1rem .2rem .1rem 0; }
 table.attr-table td.actions { white-space: nowrap; width: 1%; }
 table.attr-table:not([style]) td:first-child { width: 45%; }
 table.attr-table:not([style]) th:nth-child(4) { width: 22%; }
+
+/* filter menu and adding people */
+.col-picker summary { display: inline-flex; align-items: center; gap: .4rem; }
+.filter-menu { max-height: 60vh; overflow-y: auto; min-width: 14rem; gap: .6rem; }
+.filter-menu [role="group"] { display: grid; gap: .1rem; }
+.filter-menu strong { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--burgundy); }
+.toolbar .toolbar-end { margin-left: auto; }
+.page-head > button { display: inline-flex; align-items: center; gap: .4rem; }

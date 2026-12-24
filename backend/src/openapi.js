@@ -259,10 +259,10 @@ export const openapi = {
         responses: ok("Created", ref("User"), "201"),
       }),
     },
-    "/projects/{id}/members/{userId}/modules": {
-      put: op("Set the modules a member is responsible for", "Users", {
-        params: [idParam, { name: "userId", in: "path", required: true, schema: { type: "integer" } }],
-        requestBody: body({ type: "object", required: ["module_ids"], properties: { module_ids: { type: "array", items: { type: "integer" } } } }),
+    "/modules/{id}/assignees": {
+      put: op("Set the people responsible for a module", "Modules", {
+        params: [idParam],
+        requestBody: body({ type: "object", required: ["user_ids"], properties: { user_ids: { type: "array", items: { type: "integer" } } } }),
         responses: ok("Assignment", { type: "object" }),
       }),
     },

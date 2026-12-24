@@ -63,20 +63,19 @@ test("an administrator changes a user's name, user name, e-mail and job title", 
   }
 });
 
-test("modules assigned to a member are listed with the module and go when the member is removed", async () => {
+test("people assigned to a module are listed with it and go when they leave the project", async () => {
   const c = await setup();
   try {
     const p = (await c.post("/projects", { name: "P" })).body;
     const m = (await c.post(`/projects/${p.id}/modules`, { name: "M" })).body;
     const u = (await c.post("/users", { username: "qa", password: "long-enough-pw" })).body;
-    const path = `/projects/${p.id}/members/${u.id}`;
-    assert.equal((await c.put(`${path}/modules`, { module_ids: [m.id] })).status, 404); // not a member yet
-    await c.put(path, { role: "author" });
-    assert.equal((await c.put(`${path}/modules`, { module_ids: [999] })).status, 422);
-    assert.equal((await c.put(`${path}/modules`, { module_ids: [m.id] })).status, 200);
+    const path = `/modules/${m.id}/assignees`;
+    assert.equal((await c.put(path, { user_ids: [u.id] })).status, 422); // not a member yet
+    await c.put(`/projects/${p.id}/members/${u.id}`, { role: "author" });
+    assert.equal((await (await login(c, "qa")).put(path, { user_ids: [] })).status, 403);
+    assert.equal((await c.put(path, { user_ids: [u.id] })).status, 200);
     assert.deepEqual((await c.get(`/projects/${p.id}/modules`)).body[0].assignees, [{ id: u.id, username: "qa" }]);
-    assert.deepEqual((await c.get(`/projects/${p.id}/members`)).body[0].module_ids, [m.id]);
-    await c.del(path);
+    await c.del(`/projects/${p.id}/members/${u.id}`);
     assert.deepEqual((await c.get(`/projects/${p.id}/modules`)).body[0].assignees, []);
   } finally {
     c.close();

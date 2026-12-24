@@ -404,8 +404,8 @@ describe("signed in", () => {
     await userEvent.selectOptions(dialog.getByLabelText("Test type"), "System");
     await userEvent.type(dialog.getByLabelText("Heading"), "Boot");
     await userEvent.click(dialog.getByRole("button", { name: "Add" }));
-    await waitFor(() => expect(sent.map(([n]) => n)).toEqual(["attribute", "object"]));
-    expect(sent[1][1]).toEqual({ heading: "Boot", text: "", attributes: { level: "TC", test_type: "System" } });
+    await waitFor(() => expect(sent.map(([n]) => n)).toEqual(["object"]));
+    expect(sent[0][1]).toEqual({ heading: "Boot", text: "", attributes: { level: "TC", test_type: "System" } });
   });
 
   it("authors delete an object after confirming; cancelling does nothing", async () => {
@@ -549,7 +549,7 @@ describe("project tile actions", () => {
 });
 
 describe("list screens and admin panel", () => {
-  const signedIn = (user, posts) => {
+  const signedIn = (user, posts, extra = {}) => {
     sessionStorage.setItem("traqs.token", "t");
     const level = { id: 3, project_id: 1, key: "level", name: "Level", description: "", type: "enumeration", options: { values: ["UR", "SR", "SW", "DI", "TC"] }, position: 0 };
     const item = (id, lv, heading) => ({ id, display_id: `REQ-000${id}`, heading, text: "", attributes: { level: lv }, children: [] });
@@ -567,6 +567,7 @@ describe("list screens and admin panel", () => {
       "GET /users": json(200, []),
       "POST /modules/7/objects": (o) => { posts?.push(JSON.parse(o.body)); return json(201, { id: 9 }); },
       "POST /objects/9/links": (o) => { posts?.push(JSON.parse(o.body)); return json(201, {}); },
+      ...extra,
     });
   };
 
@@ -595,17 +596,44 @@ describe("list screens and admin panel", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Admin panel" }));
     const dialog = within(screen.getByRole("dialog"));
     await userEvent.click(dialog.getByRole("button", { name: /Attributes/ }));
-    expect(await dialog.findByRole("button", { name: /Add default/i })).toBeInTheDocument();
+    expect(await dialog.findByRole("button", { name: "+ Add attribute" })).toBeInTheDocument();
     await userEvent.click(dialog.getByRole("tab", { name: "Users" }));
     expect(dialog.getByRole("heading", { name: "Users" })).toBeInTheDocument();
   });
 
-  it("an author finds the attributes in the admin panel, and nothing else", async () => {
+  it("authors have no admin panel: attributes are managed by administrators", async () => {
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }));
     mount("/projects/1/modules");
-    await userEvent.click(await screen.findByRole("button", { name: "Admin panel" }));
+    await screen.findByRole("heading", { name: /Modules/ });
+    expect(screen.queryByRole("button", { name: "Admin panel" })).not.toBeInTheDocument();
+  });
+
+  it("filters requirements by status and hides columns", async () => {
+    signedIn(me(), { "GET /projects/1/kinds": json(200, { level: ["SR"], test_type: [] }) });
+    mount("/projects/1/requirements");
+    await screen.findByText("Behaviour");
+    await userEvent.click(screen.getByText(/^Filter/));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Validated" }));
+    expect(screen.queryByText("Behaviour")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Clear filter" }));
+    expect(screen.getByText("Behaviour")).toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("group", { name: "Columns" })).getByRole("checkbox", { name: "Heading" }));
+    expect(screen.queryByText("Behaviour")).not.toBeInTheDocument();
+    localStorage.clear();
+  });
+
+  it("assigns people to a module from its card", async () => {
+    const put = [];
+    signedIn(me({ is_admin: true }), null, {
+      "GET /projects/1/members": json(200, [{ user_id: 3, username: "ali", role: "viewer" }]),
+      "GET /users": json(200, [{ id: 3, username: "ali", full_name: "Ali Demir" }]),
+      "PUT /modules/7/assignees": (o) => { put.push(JSON.parse(o.body)); return json(200, {}); },
+    });
+    mount("/projects/1/modules");
+    await userEvent.click((await screen.findAllByRole("button", { name: /^Add people:/ }))[0]);
     const dialog = within(screen.getByRole("dialog"));
-    expect(dialog.getByRole("button", { name: /Attributes/ })).toBeInTheDocument();
-    expect(dialog.queryByRole("button", { name: /Access|Users/ })).not.toBeInTheDocument();
+    await userEvent.click(await dialog.findByRole("checkbox", { name: "Ali Demir (ali)" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(put).toEqual([{ user_ids: [3] }]));
   });
 });

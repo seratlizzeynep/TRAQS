@@ -7,6 +7,7 @@ import { useAttributes } from "../attributes/useAttributes.js";
 import { useAuth } from "../auth.jsx";
 import EditObjectModal from "../components/EditObjectModal.jsx";
 import Icon from "../components/Icon.jsx";
+import FilterMenu, { useFilters } from "../components/FilterMenu.jsx";
 import ImportExport from "../components/ImportExport.jsx";
 import Modal from "../components/Modal.jsx";
 import { useColumnResize } from "../components/useColumnResize.jsx";
@@ -14,7 +15,7 @@ import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
 import { isPart, REQUIREMENT_LEVELS, TEST_TYPES } from "../nav.js";
 import { can, roleIn } from "../permissions.js";
-import { StatusBadge } from "../validation.jsx";
+import { STATUS, StatusBadge } from "../validation.jsx";
 
 const flatten = (rows) => rows.flatMap((m) => m.objects.map((o) => ({ ...o, module: m.name, module_id: m.id })));
 const EMPTY = { heading: "", text: "", level: "", testType: "", target: "" };
@@ -26,7 +27,8 @@ export default function ItemList({ kind }) {
   const { user } = useAuth();
   const { projectId, level } = useParams();
   const writable = can(roleIn(user, projectId), "write");
-  const { types, definitions, loading, reload } = useAttributes(projectId);
+  const { types, definitions, loading } = useAttributes(projectId);
+  const filters = useFilters(`items-${kind}`);
   const [data, setData] = useState(null); // { modules, items, relations }
   const [error, setError] = useState(false);
   const [adding, setAdding] = useState(null);
@@ -53,7 +55,8 @@ export default function ItemList({ kind }) {
   const levelOf = (o) => o.attributes?.level;
   const wanted = kind === "tests" ? ["TC"] : level ? [level] : REQUIREMENT_LEVELS;
   const branch = (o) => kind !== "tests" || !level || o.attributes?.test_type === level;
-  const rows = (data?.items ?? []).filter((o) => wanted.includes(levelOf(o)) && branch(o)).sort((a, b) => a.display_id.localeCompare(b.display_id));
+  const valueIn = (o) => (group) => (group === "status" ? o.validation_status ?? "not_reviewed" : o.attributes?.[group]);
+  const rows = (data?.items ?? []).filter((o) => wanted.includes(levelOf(o)) && branch(o) && filters.passes(valueIn(o))).sort((a, b) => a.display_id.localeCompare(b.display_id));
   const requirements = (data?.items ?? []).filter((o) => REQUIREMENT_LEVELS.includes(levelOf(o)));
   const shownDefs = definitions.filter((d) => d.key !== "level" && d.key !== "test_type");
   const editDefs = kind === "tests" ? definitions.filter((d) => d.key !== "level") : shownDefs;
@@ -70,19 +73,20 @@ export default function ItemList({ kind }) {
     ["relation", t(`items.relation.${kind}`)],
     ...(writable ? [["actions", t("admin.actions")]] : []),
   ];
-  const cols = useColumnResize(`items-${kind}`, columns.map(([id]) => id));
+  const visible = columns.filter(([id]) => filters.shows(id));
+  const cols = useColumnResize(`items-${kind}`, visible.map(([id]) => id));
+  const groups = [
+    { id: "status", label: t("col.status"), options: Object.entries(STATUS).map(([v, [key]]) => [v, t(`status.${key}`)]) },
+    ...(kind === "requirements" && !level ? [{ id: "level", label: t("trace.level"), options: REQUIREMENT_LEVELS.map((v) => [v, v]) }] : []),
+    ...(kind === "tests" && !level ? [{ id: "test_type", label: t("items.testType"), options: TEST_TYPES.map((v) => [v, t(`testtype.${v}`)]) }] : []),
+    ...shownDefs.filter((d) => d.options?.values).map((d) => ({ id: d.key, label: attrName(d, t), options: d.options.values.map((v) => [v, v]) })),
+  ];
 
   const add = async (e) => {
     e.preventDefault();
     const newLevel = kind === "tests" ? "TC" : adding.level;
     const attributes = { level: newLevel, ...(kind === "tests" && { test_type: adding.testType }) };
     try {
-      // projects get the test type attribute with their first test case; 409: it is already there
-      if (kind === "tests" && !definitions.some((d) => d.key === "test_type")) {
-        await post(`/projects/${projectId}/attributes`, { name: "Test type", key: "test_type", type: "enumeration", options: { values: TEST_TYPES } })
-          .catch((err) => { if (err.status !== 409) throw err; });
-        await reload();
-      }
       // the screen does not ask for a module: new entries are stored in the project's first one
       const created = await post(`/modules/${data.modules[0].id}/objects`, { heading: adding.heading, text: adding.text, attributes });
       setAdding(null);
@@ -109,15 +113,16 @@ export default function ItemList({ kind }) {
     <section>
       <div className="page-head">
         <h1 className="screen-title">{title}</h1>
-        {writable && (
-          <div className="toolbar">
+        <div className="toolbar">
+          {writable && (
             <button type="button" className="primary" disabled={!data?.modules.length || !levelDef}
               onClick={() => setAdding({ ...EMPTY, level: kind === "requirements" ? level ?? "" : "", testType: kind === "tests" ? level ?? "" : "" })}>
               <Icon name="plus" />{t(`items.add.${kind}`)}
             </button>
-            <ImportExport />
-          </div>
-        )}
+          )}
+          <FilterMenu filters={filters} groups={groups} columns={columns.filter(([id]) => !["id", "actions"].includes(id))} />
+          {writable && <ImportExport />}
+        </div>
       </div>
       {error && <p role="alert" className="error">{t("common.error")}</p>}
       {data && !data.modules.length && <p className="muted">{t("items.needModule")}</p>}
@@ -128,27 +133,23 @@ export default function ItemList({ kind }) {
           {cols.colgroup}
           <thead>
             <tr>
-              {columns.map(([id, label]) => (
+              {visible.map(([id, label]) => (
                 <th key={id} {...cols.th(id, label)}>{id === "actions" ? <span className="sr-only">{label}</span> : <>{label}{cols.handle(id, label)}</>}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows.length === 0 && <tr className="empty-row"><td colSpan={columns.length}>{data ? t("items.empty") : t("common.loading")}</td></tr>}
+            {rows.length === 0 && <tr className="empty-row"><td colSpan={visible.length}>{data ? t("items.empty") : t("common.loading")}</td></tr>}
             {rows.map((o) => (
               <tr key={o.id}>
                 <td className="id"><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link></td>
-                <td>{o.heading}</td>
-                {kind === "tests" && <td>{o.attributes?.test_type ? t(`testtype.${o.attributes.test_type}`) : <span className="muted">—</span>}</td>}
-                {kind === "requirements" && (
-                  <>
-                    <td><span className="badge purple">{levelOf(o)}</span></td>
-                    <td>{partsOf(o).map((p) => p.heading).join(", ") || <span className="muted">—</span>}</td>
-                  </>
-                )}
-                {shownDefs.map((d) => <td key={d.id}><ValueDisplay def={d} types={types} value={o.attributes?.[d.key]} /></td>)}
-                <td><StatusBadge obj={o} /></td>
-                <td>{relation(o)}</td>
+                {filters.shows("heading") && <td>{o.heading}</td>}
+                {kind === "tests" && filters.shows("testType") && <td>{o.attributes?.test_type ? t(`testtype.${o.attributes.test_type}`) : <span className="muted">—</span>}</td>}
+                {kind === "requirements" && filters.shows("level") && <td><span className="badge purple">{levelOf(o)}</span></td>}
+                {kind === "requirements" && filters.shows("part") && <td>{partsOf(o).map((p) => p.heading).join(", ") || <span className="muted">—</span>}</td>}
+                {shownDefs.map((d) => filters.shows(`attr-${d.id}`) && <td key={d.id}><ValueDisplay def={d} types={types} value={o.attributes?.[d.key]} /></td>)}
+                {filters.shows("status") && <td><StatusBadge obj={o} /></td>}
+                {filters.shows("relation") && <td>{relation(o)}</td>}
                 {writable && (
                   <td className="actions">
                     <button type="button" aria-label={`${t("common.edit")} ${o.display_id}`} title={t("common.edit")} onClick={() => setEditing(o)}><Icon name="edit" /></button>

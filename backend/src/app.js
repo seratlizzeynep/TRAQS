@@ -47,6 +47,13 @@ export function createApp(db, options = {}) {
   const links = createLinkService(db, { config: options.linkRules ?? {}, attrs });
   const trace = createTraceabilityService(db, { config: links.config });
   const { access, canSeeProject: visibleProject } = auth;
+  // Once: projects made before get the default attributes they are missing, without anyone asking.
+  if (options.defaultAttributes?.length && db.pragma("user_version", { simple: true }) < 2) {
+    db.transaction(() => {
+      for (const p of db.prepare("SELECT id FROM projects").all()) attrs.applyDefaults(p.id);
+      db.pragma("user_version = 2");
+    })();
+  }
   const app = express();
   app.use(express.json());
   app.set("json replacer", (k, v) => (k === "next_seq" || k === "deleted_at" ? undefined : v));
@@ -142,6 +149,25 @@ export function createApp(db, options = {}) {
       "SELECT u.id, u.username FROM module_assignees a JOIN users u ON u.id = a.user_id WHERE a.module_id = ? ORDER BY u.username");
     res.json(db.prepare("SELECT * FROM modules WHERE project_id = ? ORDER BY id").all(p.id)
       .map((m) => ({ ...m, assignees: assignees.all(m.id) })));
+  });
+  // Who is responsible for a module: members of the project (and administrators of the system).
+  api.put("/modules/:id/assignees", (req, res) => {
+    const m = find("modules", "Module", id(req));
+    const projectId = projectOfModule(m);
+    access(req, projectId, "manage");
+    const ids = req.body?.user_ids;
+    const allowed = new Set(db.prepare(
+      `SELECT u.id FROM users u LEFT JOIN memberships ms ON ms.user_id = u.id AND ms.project_id = ?
+       WHERE u.is_admin = 1 OR ms.user_id IS NOT NULL`).all(projectId).map((u) => u.id));
+    if (!Array.isArray(ids) || !ids.every((x) => allowed.has(x))) {
+      throw new HttpError(422, "user_ids must be a list of members of this project");
+    }
+    db.transaction(() => {
+      db.prepare("DELETE FROM module_assignees WHERE module_id = ?").run(m.id);
+      const add = db.prepare("INSERT INTO module_assignees (module_id, user_id) VALUES (?, ?)");
+      for (const uid of new Set(ids)) add.run(m.id, uid);
+    })();
+    res.json({ module_id: m.id, user_ids: [...new Set(ids)] });
   });
   api.get("/modules/:id", (req, res) => {
     const m = find("modules", "Module", id(req));
