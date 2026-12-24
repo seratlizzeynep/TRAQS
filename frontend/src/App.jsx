@@ -42,7 +42,6 @@ export default function App() {
           <Route path="objects/:objectId" element={<ObjectDetail />} />
           <Route path="requirements" element={<ItemList key="requirements" kind="requirements" />} />
           <Route path="requirements/:level" element={<ItemList key="requirements" kind="requirements" />} />
-          <Route path="design" element={<ItemList key="design" kind="design" />} />
           <Route path="tests" element={<ItemList key="tests" kind="tests" />} />
           <Route path="changes" element={<ChangeRequest />} />
           <Route path="analysis" element={<AnalysisDashboard />} />

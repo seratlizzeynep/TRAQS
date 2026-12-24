@@ -12,14 +12,14 @@ import Modal from "../components/Modal.jsx";
 import { useColumnResize } from "../components/useColumnResize.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
-import { REQUIREMENT_LEVELS } from "../nav.js";
+import { isPart, REQUIREMENT_LEVELS } from "../nav.js";
 import { can, roleIn } from "../permissions.js";
 import { StatusBadge } from "../validation.jsx";
 
 const flatten = (rows) => rows.flatMap((m) => m.objects.map((o) => ({ ...o, module: m.name })));
 const EMPTY = { heading: "", text: "", module: "", level: "", target: "" };
 
-// All requirements, design items or test cases of a project, across its modules. These are views on
+// All requirements or test cases of a project, across its modules. These are views on
 // the same objects as the module screen: the "Level" attribute decides where an object appears.
 export default function ItemList({ kind }) {
   const { t } = useI18n();
@@ -50,16 +50,18 @@ export default function ItemList({ kind }) {
 
   const levelDef = definitions.find((d) => d.key === "level");
   const levelOf = (o) => o.attributes?.level;
-  const wanted = kind === "design" ? ["DI"] : kind === "tests" ? ["TC"] : level ? [level] : REQUIREMENT_LEVELS;
+  const wanted = kind === "tests" ? ["TC"] : level ? [level] : REQUIREMENT_LEVELS;
   const rows = (data?.items ?? []).filter((o) => wanted.includes(levelOf(o))).sort((a, b) => a.display_id.localeCompare(b.display_id));
   const requirements = (data?.items ?? []).filter((o) => REQUIREMENT_LEVELS.includes(levelOf(o)));
   const shownDefs = definitions.filter((d) => d.key !== "level");
-  const linkType = kind === "design" ? "Satisfies" : kind === "tests" ? "Verifies" : null;
+  const linkType = kind === "tests" ? "Verifies" : null;
+  // the parts a requirement belongs to: the one it sits under, and every part linked as satisfying it
+  const partsOf = (req) => (data?.items ?? []).filter((p) => isPart(p) && (p.id === req.parent_id || data.relations[p.id]?.parents.some((r) => r.id === req.id)));
   const title = t(`items.${kind}`) + (kind === "requirements" && level ? ` · ${level}` : "");
 
   const columns = [
     ["id", t("col.id")], ["heading", t("modules.objectHeading")],
-    ...(kind === "requirements" ? [["level", levelDef ? attrName(levelDef, t) : t("trace.level")]] : []),
+    ...(kind === "requirements" ? [["level", levelDef ? attrName(levelDef, t) : t("trace.level")], ["part", t("items.part")]] : []),
     ...shownDefs.map((d) => [`attr-${d.id}`, attrName(d, t)]),
     ["module", t("modules.module")], ["status", t("col.status")],
     ["relation", t(`items.relation.${kind}`)],
@@ -70,7 +72,7 @@ export default function ItemList({ kind }) {
   const add = async (e) => {
     e.preventDefault();
     const moduleId = adding.module || data.modules[0].id;
-    const newLevel = kind === "design" ? "DI" : kind === "tests" ? "TC" : adding.level;
+    const newLevel = kind === "tests" ? "TC" : adding.level;
     try {
       const created = await post(`/modules/${moduleId}/objects`, { heading: adding.heading, text: adding.text, attributes: { level: newLevel } });
       setAdding(null);
@@ -127,7 +129,12 @@ export default function ItemList({ kind }) {
               <tr key={o.id}>
                 <td style={{ whiteSpace: "nowrap" }}><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link></td>
                 <td>{o.heading}</td>
-                {kind === "requirements" && <td><span className="badge purple">{levelOf(o)}</span></td>}
+                {kind === "requirements" && (
+                  <>
+                    <td><span className="badge purple">{levelOf(o)}</span></td>
+                    <td>{partsOf(o).map((p) => p.heading).join(", ") || <span className="muted">—</span>}</td>
+                  </>
+                )}
                 {shownDefs.map((d) => <td key={d.id}><ValueDisplay def={d} types={types} value={o.attributes?.[d.key]} /></td>)}
                 <td>{o.module}</td>
                 <td><StatusBadge obj={o} /></td>
