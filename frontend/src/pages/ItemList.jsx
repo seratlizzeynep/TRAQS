@@ -133,7 +133,7 @@ export default function ItemList({ kind }) {
             {rows.length === 0 && <tr className="empty-row"><td colSpan={columns.length}>{data ? t("items.empty") : t("common.loading")}</td></tr>}
             {rows.map((o) => (
               <tr key={o.id}>
-                <td style={{ whiteSpace: "nowrap" }}><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link></td>
+                <td className="id"><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link></td>
                 <td>{o.heading}</td>
                 {kind === "requirements" && (
                   <>
@@ -146,8 +146,8 @@ export default function ItemList({ kind }) {
                 <td><StatusBadge obj={o} /></td>
                 <td>{relation(o)}</td>
                 {writable && (
-                  <td style={{ whiteSpace: "nowrap" }}>
-                    <button type="button" aria-label={`${t("common.edit")} ${o.display_id}`} title={t("common.edit")} onClick={() => setEditing(o)}><Icon name="edit" /></button>{" "}
+                  <td className="actions">
+                    <button type="button" aria-label={`${t("common.edit")} ${o.display_id}`} title={t("common.edit")} onClick={() => setEditing(o)}><Icon name="edit" /></button>
                     <button type="button" className="danger" aria-label={`${t("modules.delete")} ${o.display_id}`} title={t("modules.delete")} onClick={() => remove(o)}><Icon name="trash" /></button>
                   </td>
                 )}

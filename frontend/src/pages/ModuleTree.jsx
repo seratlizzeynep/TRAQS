@@ -210,7 +210,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
                     <span className="num">{numbers.get(node.id)}</span>
                     <span>{node.heading}</span>
                   </td>
-                  <td style={{ whiteSpace: "nowrap" }}><Link to={`/projects/${module.project_id}/objects/${node.id}`}>{node.display_id}</Link></td>
+                  <td className="id"><Link to={`/projects/${module.project_id}/objects/${node.id}`}>{node.display_id}</Link></td>
                   <td>{node.text}</td>
                   {shownDefs.map((d) => <td key={d.id}><span className={chipOf(d, node.attributes?.[d.key])}><ValueDisplay def={d} types={types} value={node.attributes?.[d.key]} /></span></td>)}
                   <td>
@@ -224,8 +224,8 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
                   <td><StatusBadge obj={node} /></td>
                   <td className="muted">—</td>
                   {writable && (
-                    <td style={{ whiteSpace: "nowrap" }}>
-                      <button type="button" aria-label={`${t("common.edit")} ${node.display_id}`} title={t("common.edit")} onClick={() => setEditing(node)}><Icon name="edit" /></button>{" "}
+                    <td className="actions">
+                      <button type="button" aria-label={`${t("common.edit")} ${node.display_id}`} title={t("common.edit")} onClick={() => setEditing(node)}><Icon name="edit" /></button>
                       <button type="button" className="danger" aria-label={`${t("modules.delete")} ${node.display_id}`} title={t("modules.delete")} onClick={() => remove(node)}><Icon name="trash" /></button>
                     </td>
                   )}

@@ -216,3 +216,8 @@ test("relations list each object's parents and number of tests", withApp(async (
   assert.equal(r[sr.id].tests, 1);
   assert.deepEqual(r[di.id].parents.map((x) => x.id), [sr.id]);
 }));
+
+test("the ID prefix tells parts and test cases from requirements, with one number sequence", withApp(async (c, p, { obj }) => {
+  const ids = [(await obj("DI", "part")).display_id, (await obj("SR", "req")).display_id, (await obj("TC", "case")).display_id];
+  assert.deepEqual(ids, ["NSN-0001", "REQ-0002", "TC-0003"]);
+}));
