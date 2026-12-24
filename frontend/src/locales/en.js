@@ -149,6 +149,8 @@ export default {
   "items.title.Integration": "Integration Tests (IT)",
   "items.title.System": "System Tests (ST)",
   "items.title.Acceptance": "Acceptance Tests (AT)",
+  "nav.widen": "Widen the menu",
+  "nav.narrow": "Narrow the menu",
   "projects.add": "Create",
   "projects.role": "Role",
   "role.admin": "Admin",

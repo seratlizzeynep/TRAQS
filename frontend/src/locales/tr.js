@@ -149,6 +149,8 @@ export default {
   "items.title.Integration": "Entegrasyon Testleri (IT)",
   "items.title.System": "Sistem Testleri (ST)",
   "items.title.Acceptance": "Kabul Testleri (AT)",
+  "nav.widen": "Menüyü genişlet",
+  "nav.narrow": "Menüyü daralt",
   "projects.add": "Oluştur",
   "projects.role": "Rol",
   "role.admin": "Yönetici",
