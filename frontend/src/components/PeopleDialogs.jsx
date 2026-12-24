@@ -6,20 +6,22 @@ import Modal from "./Modal.jsx";
 
 const BUILT_IN = ["admin", "author", "reviewer", "viewer"];
 
-function PickUsers({ users, chosen, onToggle }) {
+// The searchable, multi-select list of people: initials, name and job title.
+export function PickUsers({ users, chosen, onToggle }) {
   const { t } = useI18n();
   const [q, setQ] = useState("");
-  const name = (u) => (u.full_name ? `${u.full_name} (${u.username})` : u.username);
+  const name = (u) => u.full_name || u.username;
   const needle = q.trim().toLocaleLowerCase();
   return (
     <>
       <input type="search" aria-label={t("admin.search")} placeholder={t("admin.search")} value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="pick-list" role="group" aria-label={t("admin.users")}>
         {users.length === 0 && <span className="muted">{t("admin.noCandidates")}</span>}
-        {users.filter((u) => name(u).toLocaleLowerCase().includes(needle)).map((u) => (
-          <label key={u.id} className="check">
+        {users.filter((u) => `${name(u)} ${u.username} ${u.title ?? ""}`.toLocaleLowerCase().includes(needle)).map((u) => (
+          <label key={u.id} className="check person">
             <input type="checkbox" checked={chosen.includes(u.id)} onChange={() => onToggle(u.id)} />
-            <span>{name(u)}</span>
+            <span className="avatar" aria-hidden="true">{name(u).slice(0, 2).toLocaleUpperCase()}</span>
+            <span><strong>{name(u)}</strong>{u.title && <span className="muted"> — {u.title}</span>}</span>
           </label>
         ))}
       </div>
@@ -100,7 +102,7 @@ export function ModulePeople({ projectId, module, onClose }) {
   useEffect(() => {
     Promise.all([get(`/projects/${projectId}/members`), user?.is_admin ? get("/users") : []])
       .then(([members, all]) => {
-        const list = members.map((m) => ({ id: m.user_id, username: m.username, full_name: all.find((u) => u.id === m.user_id)?.full_name }));
+        const list = members.map((m) => ({ id: m.user_id, username: m.username, full_name: m.full_name, title: m.title }));
         const ids = new Set(list.map((u) => u.id));
         setUsers([...list, ...all.filter((u) => u.is_admin && !ids.has(u.id))]);
       })

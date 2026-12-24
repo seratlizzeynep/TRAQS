@@ -646,3 +646,21 @@ table.attr-table:not([style]) th:nth-child(4) { width: 22%; }
 .filter-menu strong { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--burgundy); }
 .toolbar .toolbar-end { margin-left: auto; }
 .page-head > button { display: inline-flex; align-items: center; gap: .4rem; }
+
+/* roles: actions on the right of the card */
+.role-list li:has(.row-actions) { flex-wrap: nowrap; align-items: center; }
+.role-list li:has(.row-actions) .role-pick { flex: 1 1 auto; min-width: 0; }
+.role-list li:has(.row-actions) .row-actions { flex: none; padding: 0 .5rem 0 .25rem; }
+/* people to pick: initials, name and job title */
+.form-grid .pick-list label.check.person { grid-template-columns: auto auto 1fr; }
+.change-password { display: inline-flex; align-items: center; gap: .4rem; justify-self: start; }
+/* a part's requirements and tests: a large button each, with a plus above it */
+.assign-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; margin-top: .5rem; }
+.assign-tile { display: grid; grid-template-rows: 2.2rem 1fr; justify-items: center; gap: .4rem; }
+.assign-tile .assign-plus { grid-row: 1; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; padding: 0; border-radius: 50%; border: 1px solid var(--gold); background: #fff; color: var(--burgundy); }
+.assign-tile .assign-open { grid-row: 2; display: grid; justify-items: center; gap: .3rem; width: 100%; padding: 1.4rem 1rem; border-radius: 10px; border: 1px solid var(--gold); background: linear-gradient(120deg, #2a0c14, var(--burgundy)); color: var(--gold-light); }
+.assign-tile .assign-open strong { font-family: var(--serif); font-size: 1.15rem; letter-spacing: 0; text-transform: none; }
+.assign-tile .assign-open span { font-size: 1.6rem; font-weight: 700; }
+.assigned-list li { padding: .55rem 0; border-bottom: 1px solid var(--border); }
+.assign-tile .assign-open strong, .assign-tile .assign-open span { color: inherit; }
+.assigned-body { padding: 1rem 1.25rem 1.25rem; }

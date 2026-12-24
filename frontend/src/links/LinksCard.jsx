@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { del, get, post } from "../api.js";
+import Icon from "../components/Icon.jsx";
+import Modal from "../components/Modal.jsx";
 import Panel from "../components/Panel.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
@@ -22,6 +24,7 @@ export default function LinksCard({ obj, projectId, writable }) {
   const [results, setResults] = useState(null);
   const [target, setTarget] = useState(null);
   const [assigning, setAssigning] = useState(null); // "requirements" | "tests"
+  const [listing, setListing] = useState(null); // the assigned entries being looked at
 
   const load = useCallback(() => get(`/objects/${obj.id}/links`).then(setLinks).catch(() => { setLinks([]); setMessage(t("common.error")); }), [obj.id, t]);
   useEffect(() => { load(); }, [load]);
@@ -80,50 +83,75 @@ export default function LinksCard({ obj, projectId, writable }) {
     }
   };
 
+  // a part's requirements and test cases are behind their own buttons; other links stay listed here
+  const part = isPartObject(obj);
+  const assigned = {
+    requirements: (links ?? []).filter((l) => part && l.type === "Satisfies" && l.source_id === obj.id),
+    tests: (links ?? []).filter((l) => part && l.type === "Verifies" && l.target_id === obj.id),
+  };
+  const listed = (links ?? []).filter((l) => !assigned.requirements.includes(l) && !assigned.tests.includes(l));
+
+  const row = (l) => {
+    const outgoing = l.source_id === obj.id;
+    const other = outgoing ? l.target : l.source;
+    const cfg = types.find((x) => x.name === l.type);
+    const label = outgoing ? t(`linktype.${l.type}`, l.type) : t(`linktype.${l.type}.inverse`, cfg?.inverse ?? l.type);
+    return (
+      <li key={l.id}>
+        <span className="muted" aria-hidden="true">{outgoing ? "→" : "←"}</span>{" "}
+        <span className="badge purple">{label}</span>{" "}
+        {other.deleted ? (
+          <><code>{other.display_id}</code> <span className="muted">{t("detail.deleted")}</span></>
+        ) : (
+          <>
+            <Link to={`../objects/${other.id}`} onClick={() => setListing(null)}>{other.display_id}</Link> <strong>{other.heading}</strong>
+            {other.module_id !== obj.module_id && <span className="muted"> ({other.module_name})</span>}
+          </>
+        )}
+        {l.suspect ? <> <span className="badge red">{t("detail.suspect")}</span>{writable && <> <button type="button" onClick={() => clearSuspect(l)}>{t("link.clearSuspect")}</button></>}</> : null}
+        {l.rule?.status === "gap" && <> <span className="badge yellow" title={l.rule.message}>{t("link.gap")}</span></>}
+        {l.rule?.status === "violation" && <> <span className="badge red" title={l.rule.message}>{t("link.violation")}</span></>}
+        {cfg?.informative && <> <span className="badge gray">{t("link.informative")}</span></>}
+        {writable && (
+          <button type="button" className="danger" aria-label={`${t("link.delete")} ${label} ${other.display_id}`} title={t("link.delete")} onClick={() => remove(l)}>✕</button>
+        )}
+      </li>
+    );
+  };
+
   return (
     <Panel id="links" title={t("detail.links")} badge={links?.length ? <span className="badge">{links.length}</span> : null}>
-      {message && <p role="alert" className="error">{message}</p>}
-      {links === null ? <span className="muted">{t("common.loading")}</span> : links.length === 0 ? (
+      {message && !listing && <p role="alert" className="error">{message}</p>}
+      {links === null ? <span className="muted">{t("common.loading")}</span> : links.length === 0 && !part ? (
         <span className="muted">{t("detail.noLinks")}</span>
-      ) : (
-        <ul className="link-list">
-          {links.map((l) => {
-            const outgoing = l.source_id === obj.id;
-            const other = outgoing ? l.target : l.source;
-            const cfg = types.find((x) => x.name === l.type);
-            const label = outgoing ? t(`linktype.${l.type}`, l.type) : t(`linktype.${l.type}.inverse`, cfg?.inverse ?? l.type);
-            return (
-              <li key={l.id}>
-                <span className="muted" aria-hidden="true">{outgoing ? "→" : "←"}</span>{" "}
-                <span className="badge purple">{label}</span>{" "}
-                {other.deleted ? (
-                  <><code>{other.display_id}</code> <span className="muted">{t("detail.deleted")}</span></>
-                ) : (
-                  <>
-                    <Link to={`../objects/${other.id}`}>{other.display_id}</Link> <strong>{other.heading}</strong>
-                    {other.module_id !== obj.module_id && <span className="muted"> ({other.module_name})</span>}
-                  </>
-                )}
-                {l.suspect ? <> <span className="badge red">{t("detail.suspect")}</span>{writable && <> <button type="button" onClick={() => clearSuspect(l)}>{t("link.clearSuspect")}</button></>}</> : null}
-                {l.rule?.status === "gap" && <> <span className="badge yellow" title={l.rule.message}>{t("link.gap")}</span></>}
-                {l.rule?.status === "violation" && <> <span className="badge red" title={l.rule.message}>{t("link.violation")}</span></>}
-                {cfg?.informative && <> <span className="badge gray">{t("link.informative")}</span></>}
-                {writable && (
-                  <button type="button" className="danger" aria-label={`${t("link.delete")} ${label} ${other.display_id}`} title={t("link.delete")} onClick={() => remove(l)}>✕</button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      ) : listed.length > 0 && <ul className="link-list">{listed.map(row)}</ul>}
 
-      {/* a part gets requirements and test cases, several at once; everything else links one target at a time */}
-      {writable && isPartObject(obj) && (
-        <div className="toolbar assign-bar">
+      {part && links !== null && (
+        <div className="assign-tiles">
           {["requirements", "tests"].map((kind) => (
-            <button key={kind} type="button" className="primary" aria-haspopup="dialog" onClick={() => setAssigning(kind)}>{t(`assign.${kind}`)}</button>
+            <div key={kind} className="assign-tile">
+              {writable && (
+                <button type="button" className="assign-plus" aria-haspopup="dialog" aria-label={t(`assign.${kind}`)} title={t(`assign.${kind}`)} onClick={() => setAssigning(kind)}>
+                  <Icon name="plus" />
+                </button>
+              )}
+              <button type="button" className="assign-open" aria-haspopup="dialog" onClick={() => { setMessage(null); setListing(kind); }}>
+                <strong>{t(`items.${kind}`)}</strong>
+                <span>{assigned[kind].length}</span>
+              </button>
+            </div>
           ))}
         </div>
+      )}
+      {listing && (
+        <Modal title={`${t(`items.${listing}`)} · ${obj.display_id}`} wide onClose={() => setListing(null)}>
+          <div className="assigned-body">
+          {message && <p role="alert" className="error">{message}</p>}
+          {assigned[listing].length === 0 ? <p className="muted">{t(`assign.empty.${listing}`)}</p> : (
+            <ul className="link-list assigned-list">{assigned[listing].map(row)}</ul>
+          )}
+          </div>
+        </Modal>
       )}
       {assigning && (
         <AssignDialog kind={assigning} obj={obj} projectId={projectId} links={links ?? []} onClose={() => setAssigning(null)} onDone={load} />

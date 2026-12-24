@@ -345,6 +345,24 @@ describe("signed in", () => {
     await waitFor(() => expect(sent).toEqual([{ target_id: 5, type: "Satisfies" }, { target_id: 6, type: "Satisfies" }]));
   });
 
+  it("lists a part's requirements in a pop-up and removes one there", async () => {
+    const removed = [];
+    const part = { id: 1, module_id: 7, display_id: "NSN-0001", heading: "Fuse", text: "", attributes: { level: "DI" }, approvals: [] };
+    const link = { id: 4, type: "Satisfies", source_id: 1, target_id: 5, source: part, target: { id: 5, display_id: "REQ-0005", heading: "Stays dry", module_id: 7 } };
+    signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
+      "GET /objects/1": json(200, part),
+      "GET /objects/1/links": json(200, [link]),
+      "DELETE /links/4": () => { removed.push(4); return json(204, null); },
+    });
+    mount("/projects/1/objects/1");
+    await userEvent.click(await screen.findByRole("button", { name: /^Requirements\s*1$/ }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText("Stays dry")).toBeInTheDocument();
+    await userEvent.click(dialog.getByRole("button", { name: /REQ-0005$/ }));
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(removed).toEqual([4]));
+  });
+
   it("tests are assigned to a part: the test verifies it", async () => {
     const sent = [];
     const part = { id: 1, module_id: 7, display_id: "NSN-0001", heading: "Fuse", text: "", attributes: { level: "DI" }, approvals: [] };
@@ -625,14 +643,14 @@ describe("list screens and admin panel", () => {
   it("assigns people to a module from its card", async () => {
     const put = [];
     signedIn(me({ is_admin: true }), null, {
-      "GET /projects/1/members": json(200, [{ user_id: 3, username: "ali", role: "viewer" }]),
+      "GET /projects/1/members": json(200, [{ user_id: 3, username: "ali", role: "viewer", full_name: "Ali Demir" }]),
       "GET /users": json(200, [{ id: 3, username: "ali", full_name: "Ali Demir" }]),
       "PUT /modules/7/assignees": (o) => { put.push(JSON.parse(o.body)); return json(200, {}); },
     });
     mount("/projects/1/modules");
     await userEvent.click((await screen.findAllByRole("button", { name: /^Add people:/ }))[0]);
     const dialog = within(screen.getByRole("dialog"));
-    await userEvent.click(await dialog.findByRole("checkbox", { name: "Ali Demir (ali)" }));
+    await userEvent.click(await dialog.findByRole("checkbox", { name: "Ali Demir" }));
     await userEvent.click(dialog.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(put).toEqual([{ user_ids: [3] }]));
   });
