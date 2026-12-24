@@ -28,6 +28,8 @@ export default function TopBar({ projects: given }) {
     <header className="topbar" role="banner">
       <Link to="/projects" className="brand" aria-label={t("app.name")}><img src="/brand.jpg" alt="" aria-hidden="true" draggable="false" /></Link>
 
+      {projectId && <Link to="/projects" className="back-projects">← {t("project.back")}</Link>}
+
       <label className="project-switch pill">
         <span aria-hidden="true">{t("topbar.projectLabel")}</span>
         <select
