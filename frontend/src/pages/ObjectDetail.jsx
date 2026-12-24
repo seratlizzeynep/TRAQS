@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { get } from "../api.js";
 import { ValueDisplay } from "../attributes/inputs.jsx";
 import { attrName } from "../attributes/labels.js";
@@ -18,6 +18,8 @@ import ImpactCard from "../ImpactCard.jsx";
 export default function ObjectDetail() {
   const { t } = useI18n();
   const { projectId, objectId } = useParams();
+  const navigate = useNavigate();
+  const { key } = useLocation(); // "default" when the page was opened directly, with nothing to go back to
   const { user } = useAuth();
   const { types, definitions } = useAttributes(projectId);
   const [state, setState] = useState({ loading: true });
@@ -44,7 +46,10 @@ export default function ObjectDetail() {
 
   return (
     <section>
-      <Link to={`/projects/${projectId}/modules`} className="back-link">← {t("nav.modules")}</Link>
+      <button type="button" className="back-link"
+        onClick={() => (key !== "default" ? navigate(-1) : navigate(`/projects/${projectId}/${part ? "modules" : obj.attributes?.level === "TC" ? "tests" : "requirements"}`))}>
+        ← {t("common.back")}
+      </button>
       <h1 className="screen-title">
         <span>{obj.display_id}</span>
         {obj.heading && <span className="title-name">{obj.heading}</span>}

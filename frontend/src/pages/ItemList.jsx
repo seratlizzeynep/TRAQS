@@ -9,6 +9,7 @@ import EditObjectModal from "../components/EditObjectModal.jsx";
 import Icon from "../components/Icon.jsx";
 import ViewMenu, { ClearFilters, ColumnFilter, useFilters, valuesOf } from "../components/FilterMenu.jsx";
 import ImportExport from "../components/ImportExport.jsx";
+import PickEntries from "../components/PickEntries.jsx";
 import Modal from "../components/Modal.jsx";
 import { useColumnResize } from "../components/useColumnResize.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
@@ -18,7 +19,7 @@ import { can, roleIn } from "../permissions.js";
 import { STATUS, StatusBadge } from "../validation.jsx";
 
 const flatten = (rows) => rows.flatMap((m) => m.objects.map((o) => ({ ...o, module: m.name, module_id: m.id })));
-const EMPTY = { heading: "", text: "", level: "", testType: "", target: "" };
+const EMPTY = { heading: "", text: "", level: "", testType: "", targets: [] };
 
 // All requirements or test cases of a project, across its modules. These are views on
 // the same objects as the module screen: the "Level" attribute decides where an object appears.
@@ -105,7 +106,7 @@ export default function ItemList({ kind }) {
       // the screen does not ask for a module: new entries are stored in the project's first one
       const created = await post(`/modules/${data.modules[0].id}/objects`, { heading: adding.heading, text: adding.text, attributes });
       setAdding(null);
-      if (linkType && adding.target) await post(`/objects/${created.id}/links`, { target_id: Number(adding.target), type: linkType });
+      if (linkType) for (const target of adding.targets) await post(`/objects/${created.id}/links`, { target_id: target, type: linkType });
       setError(false);
     } catch {
       setError(true);
@@ -205,13 +206,8 @@ export default function ItemList({ kind }) {
                       {TEST_TYPES.map((v) => <option key={v} value={v}>{t(`testtype.${v}`)}</option>)}
                     </select>
                   </label>
-                  <label>
-                    <span>{t(`items.target.${kind}`)}</span>
-                    <select value={adding.target} onChange={(e) => setAdding({ ...adding, target: e.target.value })}>
-                      <option value="">{t("modules.choose")}</option>
-                      {requirements.map((r) => <option key={r.id} value={r.id}>{r.display_id} {r.heading}</option>)}
-                    </select>
-                  </label>
+                  <PickEntries label={t(`items.target.${kind}`)} entries={requirements} chosen={adding.targets}
+                    onChange={(targets) => setAdding({ ...adding, targets })} />
                 </>
               )}
             </div>

@@ -11,6 +11,7 @@ export const isPart = (o) => !o.attributes?.level || o.attributes.level === "DI"
 // Left navigation of an opened project. `action` is the permission a role needs to see the entry.
 export const NAV_ITEMS = [
   { key: "modules", path: "modules", labelKey: "nav.modules", action: "read" },
+  { key: "assigned", path: "assigned", labelKey: "nav.assigned", action: "read" },
   { key: "requirements", path: "requirements", labelKey: "nav.requirements", action: "read", branches: REQUIREMENT_LEVELS, kindKey: "level", branchLabel: "modules.level" },
   { key: "tests", path: "tests", labelKey: "nav.tests", action: "read", branches: TEST_TYPES, kindKey: "test_type", branchLabel: "testtype" },
   { key: "traceability", path: "traceability", labelKey: "nav.traceability", action: "read" },

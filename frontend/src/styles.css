@@ -737,3 +737,15 @@ table.attr-table:not([style]) th:nth-child(4) { width: 22%; }
 /* any window with a close button keeps it in its own header */
 .modal:has(> .modal-close) { position: relative; }
 .modal:has(> .modal-close) > h2 { padding-right: 3.5rem; }
+/* the way back is a button that looks like a link */
+button.back-link { display: table; padding: 0; background: none; border: 0; color: var(--gold); text-transform: none; letter-spacing: 0; cursor: pointer; }
+button.back-link:hover:not(:disabled):not(.primary) { background: none; text-decoration: underline; }
+/* searchable multiple choice inside a form */
+.pick-entries { display: grid; gap: .35rem; min-width: 0; }
+.pick-entries .pick-list { height: 11rem; min-height: 0; }
+.modal-content .form-grid .pick-entries .check { display: flex; align-items: center; gap: .5rem; }
+/* assigned to me */
+.assigned-module h3 { display: flex; align-items: center; gap: .45rem; margin: .25rem 0 .4rem; font: 600 1rem var(--serif); }
+.assigned-module ul, .assigned-votes { list-style: none; margin: 0 0 .75rem; padding: 0; display: grid; gap: .4rem; }
+.assigned-module li { display: flex; align-items: center; gap: .45rem; padding-left: 1.4rem; }
+.assigned-votes li { display: flex; justify-content: space-between; align-items: center; gap: .75rem; border-bottom: 1px solid var(--border); padding-bottom: .4rem; }
