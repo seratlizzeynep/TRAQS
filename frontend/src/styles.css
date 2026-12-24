@@ -882,3 +882,4 @@ body { font-size: 14.5px; }
 /* wider tables: less empty space at the sides of the page and inside the cards */
 .content { padding-left: 1rem; padding-right: .6rem; }
 .card.panel:has(table.grid, table.module-table) > .panel-body { padding-left: .4rem; padding-right: .4rem; }
+.topbar .back-projects { padding: .2rem .55rem; font-size: .72rem; }
