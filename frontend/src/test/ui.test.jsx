@@ -358,6 +358,7 @@ describe("signed in", () => {
     await userEvent.click(await screen.findByRole("button", { name: /^Requirements\s*1$/ }));
     const dialog = within(screen.getByRole("dialog"));
     expect(dialog.getByText("Stays dry")).toBeInTheDocument();
+    expect(dialog.getByRole("button", { name: "Close" })).toBeInTheDocument();
     await userEvent.click(dialog.getByRole("button", { name: /REQ-0005$/ }));
     await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(removed).toEqual([4]));
@@ -626,17 +627,26 @@ describe("list screens and admin panel", () => {
     expect(screen.queryByRole("button", { name: "Admin panel" })).not.toBeInTheDocument();
   });
 
-  it("filters requirements by status and hides columns", async () => {
-    signedIn(me(), { "GET /projects/1/kinds": json(200, { level: ["SR"], test_type: [] }) });
+  it("filters each column in its header, hides columns in the view filter, and resets both", async () => {
+    signedIn(me(), null, { "GET /projects/1/kinds": json(200, { level: ["SR"], test_type: [] }) });
     mount("/projects/1/requirements");
     await screen.findByText("Behaviour");
-    await userEvent.click(screen.getByText(/^Filter/));
-    await userEvent.click(screen.getByRole("checkbox", { name: "Validated" }));
-    expect(screen.queryByText("Behaviour")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Clear filter" }));
-    expect(screen.getByText("Behaviour")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clear all filters" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Filter: Heading" }));
+    await userEvent.click(within(screen.getByRole("group", { name: "Heading" })).getByRole("checkbox", { name: "Need" }));
+    expect(screen.queryByRole("cell", { name: "Behaviour" })).not.toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "Need" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Remove filter: Heading" }));
+    expect(screen.getByRole("cell", { name: "Behaviour" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Filter: ID" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "REQ-0001" }));
+    await userEvent.click(screen.getByRole("button", { name: "Clear all filters" }));
+    expect(screen.getByRole("cell", { name: "Behaviour" })).toBeInTheDocument();
+    await userEvent.click(screen.getByText(/^Filter view/));
     await userEvent.click(within(screen.getByRole("group", { name: "Columns" })).getByRole("checkbox", { name: "Heading" }));
-    expect(screen.queryByText("Behaviour")).not.toBeInTheDocument();
+    expect(screen.queryByRole("cell", { name: "Behaviour" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Reset the view" }));
+    expect(screen.getByRole("cell", { name: "Behaviour" })).toBeInTheDocument();
     localStorage.clear();
   });
 

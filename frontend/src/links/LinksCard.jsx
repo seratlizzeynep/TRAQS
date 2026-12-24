@@ -144,7 +144,7 @@ export default function LinksCard({ obj, projectId, writable }) {
         </div>
       )}
       {listing && (
-        <Modal title={`${t(`items.${listing}`)} · ${obj.display_id}`} wide onClose={() => setListing(null)}>
+        <Modal title={`${t(`items.${listing}`)} · ${obj.display_id}`} wide closeLabel={t("common.close")} onClose={() => setListing(null)}>
           <div className="assigned-body">
           {message && <p role="alert" className="error">{message}</p>}
           {assigned[listing].length === 0 ? <p className="muted">{t(`assign.empty.${listing}`)}</p> : (

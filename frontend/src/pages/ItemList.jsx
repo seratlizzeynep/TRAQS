@@ -7,7 +7,7 @@ import { useAttributes } from "../attributes/useAttributes.js";
 import { useAuth } from "../auth.jsx";
 import EditObjectModal from "../components/EditObjectModal.jsx";
 import Icon from "../components/Icon.jsx";
-import FilterMenu, { useFilters } from "../components/FilterMenu.jsx";
+import ViewMenu, { ClearFilters, ColumnFilter, useFilters, valuesOf } from "../components/FilterMenu.jsx";
 import ImportExport from "../components/ImportExport.jsx";
 import Modal from "../components/Modal.jsx";
 import { useColumnResize } from "../components/useColumnResize.jsx";
@@ -55,8 +55,7 @@ export default function ItemList({ kind }) {
   const levelOf = (o) => o.attributes?.level;
   const wanted = kind === "tests" ? ["TC"] : level ? [level] : REQUIREMENT_LEVELS;
   const branch = (o) => kind !== "tests" || !level || o.attributes?.test_type === level;
-  const valueIn = (o) => (group) => (group === "status" ? o.validation_status ?? "not_reviewed" : o.attributes?.[group]);
-  const rows = (data?.items ?? []).filter((o) => wanted.includes(levelOf(o)) && branch(o) && filters.passes(valueIn(o))).sort((a, b) => a.display_id.localeCompare(b.display_id));
+  const all = (data?.items ?? []).filter((o) => wanted.includes(levelOf(o)) && branch(o)).sort((a, b) => a.display_id.localeCompare(b.display_id));
   const requirements = (data?.items ?? []).filter((o) => REQUIREMENT_LEVELS.includes(levelOf(o)));
   const shownDefs = definitions.filter((d) => d.key !== "level" && d.key !== "test_type");
   const editDefs = kind === "tests" ? definitions.filter((d) => d.key !== "level") : shownDefs;
@@ -75,12 +74,24 @@ export default function ItemList({ kind }) {
   ];
   const visible = columns.filter(([id]) => filters.shows(id));
   const cols = useColumnResize(`items-${kind}`, visible.map(([id]) => id));
-  const groups = [
-    { id: "status", label: t("col.status"), options: Object.entries(STATUS).map(([v, [key]]) => [v, t(`status.${key}`)]) },
-    ...(kind === "requirements" && !level ? [{ id: "level", label: t("trace.level"), options: REQUIREMENT_LEVELS.map((v) => [v, v]) }] : []),
-    ...(kind === "tests" && !level ? [{ id: "test_type", label: t("items.testType"), options: TEST_TYPES.map((v) => [v, t(`testtype.${v}`)]) }] : []),
-    ...shownDefs.filter((d) => d.options?.values).map((d) => ({ id: d.key, label: attrName(d, t), options: d.options.values.map((v) => [v, v]) })),
-  ];
+  // what a row shows in a column, as text: the column filters choose among these
+  const attrText = (o, d) => String(o.attributes?.[d.key] ?? "—");
+  const textOf = (o, column) => {
+    if (column === "id") return o.display_id;
+    if (column === "heading") return o.heading;
+    if (column === "testType") return o.attributes?.test_type ? t(`testtype.${o.attributes.test_type}`) : "—";
+    if (column === "level") return levelOf(o);
+    if (column === "part") { const names = partsOf(o).map((p) => p.heading); return names.length ? names : "—"; }
+    if (column === "status") return t(`status.${(STATUS[o.validation_status] ?? STATUS.not_reviewed)[0]}`);
+    if (column === "relation") {
+      const rel = data.relations[o.id];
+      if (kind === "requirements") return rel?.tests ? String(rel.tests) : t("items.noTest");
+      return rel?.parents.length ? rel.parents.map((p) => p.display_id) : t("items.noLink");
+    }
+    const d = shownDefs.find((x) => `attr-${x.id}` === column);
+    return d ? attrText(o, d) : "";
+  };
+  const rows = all.filter((o) => filters.passes((column) => textOf(o, column)));
 
   const add = async (e) => {
     e.preventDefault();
@@ -120,8 +131,9 @@ export default function ItemList({ kind }) {
               <Icon name="plus" />{t(`items.add.${kind}`)}
             </button>
           )}
-          <FilterMenu filters={filters} groups={groups} columns={columns.filter(([id]) => !["id", "actions"].includes(id))} />
+          <ViewMenu filters={filters} columns={columns.filter(([id]) => !["id", "actions"].includes(id))} />
           {writable && <ImportExport />}
+          <ClearFilters filters={filters} />
         </div>
       </div>
       {error && <p role="alert" className="error">{t("common.error")}</p>}
@@ -134,7 +146,7 @@ export default function ItemList({ kind }) {
           <thead>
             <tr>
               {visible.map(([id, label]) => (
-                <th key={id} {...cols.th(id, label)}>{id === "actions" ? <span className="sr-only">{label}</span> : <>{label}{cols.handle(id, label)}</>}</th>
+                <th key={id} {...cols.th(id, label)}>{id === "actions" ? <span className="sr-only">{label}</span> : <>{label}<ColumnFilter filters={filters} id={id} label={label} values={valuesOf(all, (o) => textOf(o, id))} />{cols.handle(id, label)}</>}</th>
               ))}
             </tr>
           </thead>

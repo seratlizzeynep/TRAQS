@@ -4,8 +4,6 @@ import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import Modal from "./Modal.jsx";
 
-const BUILT_IN = ["admin", "author", "reviewer", "viewer"];
-
 // The searchable, multi-select list of people: initials, name and job title.
 export function PickUsers({ users, chosen, onToggle }) {
   const { t } = useI18n();
@@ -52,23 +50,22 @@ export function ProjectPeople({ project, onClose }) {
   const { t } = useI18n();
   const [data, setData] = useState(null); // { users, members, roles }
   const [chosen, setChosen] = useState([]);
-  const [role, setRole] = useState("");
+  const [role, setRole] = useState(null); // new members start as viewers; changed in the management panel
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     Promise.all([get("/users"), get(`/projects/${project.id}/members`), get(`/projects/${project.id}/roles`).catch(() => null)])
       .then(([users, members, roles]) => {
-        const active = (roles ?? BUILT_IN.map((key) => ({ key, active: true }))).filter((r) => r.active)
-          .map((r) => ({ value: r.key ?? `c:${r.id}`, label: r.name || t(`role.${r.key}`) }));
-        setData({ users, members, roles: active });
-        setRole((active.find((r) => r.value === "viewer") ?? active[0])?.value ?? "");
+        const active = (roles ?? [{ key: "viewer", active: true }]).filter((r) => r.active);
+        const start = active.find((r) => r.key === "viewer") ?? active[0];
+        setRole(start ? (start.key ? { role: start.key } : { role_id: start.id }) : null);
+        setData({ users, members });
       })
       .catch(() => setFailed(true));
-  }, [project.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [project.id]);
   const inProject = new Set((data?.members ?? []).map((m) => m.user_id));
   const save = async () => {
     try {
-      const body = role.startsWith("c:") ? { role_id: Number(role.slice(2)) } : { role };
-      for (const uid of chosen) await put(`/projects/${project.id}/members/${uid}`, body);
+      for (const uid of chosen) await put(`/projects/${project.id}/members/${uid}`, role);
       onClose(true);
     } catch {
       setFailed(true);
@@ -79,12 +76,6 @@ export function ProjectPeople({ project, onClose }) {
       {data === null ? <p className="muted">{t("common.loading")}</p> : (
         <>
           {data.members.length > 0 && <p className="muted">{t("people.inProject")}: {data.members.map((m) => m.username).join(", ")}</p>}
-          <label>
-            <span>{t("admin.role")}</span>
-            <select value={role} onChange={(e) => setRole(e.target.value)}>
-              {data.roles.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-            </select>
-          </label>
           <PickUsers users={data.users.filter((u) => !inProject.has(u.id))} chosen={chosen} onToggle={(x) => setChosen(toggle(chosen, x))} />
         </>
       )}
