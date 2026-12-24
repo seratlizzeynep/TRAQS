@@ -390,3 +390,14 @@ button.danger:hover:not(:disabled) { background: #f3dde0; border-color: #7d1f31;
 .project-actions button:hover { background: var(--gold-light); color: var(--burgundy); }
 .project-edit { position: relative; z-index: 1; flex: 1; display: grid; gap: .5rem; padding: .9rem 1.25rem; }
 .project-edit div { display: flex; gap: .5rem; }
+
+/* in-app confirmation dialog */
+.modal-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1rem; background: rgba(27, 8, 14, .6); backdrop-filter: blur(3px); }
+.modal { width: min(28rem, 100%); overflow: hidden; background: linear-gradient(180deg, #fff, var(--tint)); border: 1px solid var(--gold); border-radius: 8px; box-shadow: 0 30px 60px -20px rgba(20, 4, 10, .8); }
+.modal h2 { margin: 0; padding: 1rem 1.25rem; overflow-wrap: anywhere; font-size: 1.3rem; color: var(--gold-light); background: linear-gradient(120deg, #2a0c14, var(--burgundy)); border-bottom: 3px solid var(--gold); }
+.modal p { margin: 0; padding: 1.25rem; line-height: 1.55; }
+.modal-actions { display: flex; justify-content: flex-end; gap: .6rem; padding: 0 1.25rem 1.25rem; }
+.modal-actions button { padding: .6rem 1.2rem; }
+.modal-actions button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.modal-actions button.confirm-delete { background: var(--burgundy); border-color: var(--burgundy); color: var(--gold-light); }
+.modal-actions button.confirm-delete:hover:not(:disabled) { background: #2a0c14; border-color: #2a0c14; color: var(--gold-light); }

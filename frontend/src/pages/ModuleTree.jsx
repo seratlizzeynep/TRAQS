@@ -6,6 +6,7 @@ import { attrName } from "../attributes/labels.js";
 import { useAttributes } from "../attributes/useAttributes.js";
 import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
+import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
 import { can, roleIn } from "../permissions.js";
 import { StatusBadge } from "../validation.jsx";
@@ -48,6 +49,7 @@ export function zoneOf(clientY, rect) {
 }
 
 function ModuleTable({ module, tree, q, writable, definitions, types, onChanged, onError }) {
+  const [confirm, confirmDialog] = useConfirm();
   const { t } = useI18n();
   const [collapsed, setCollapsed] = useState(new Set());
   const [adding, setAdding] = useState(false);
@@ -103,7 +105,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
   };
   const onEditKey = (e) => e.key === "Escape" && setEditing(null);
   const remove = async (node) => {
-    if (!window.confirm(`${node.display_id} ${node.heading}\n\n${t("modules.confirmDelete")}`)) return;
+    if (!(await confirm(`${node.display_id} ${node.heading}`, t("modules.confirmDelete")))) return;
     await del(`/objects/${node.id}`).catch(onError);
     onChanged();
   };
@@ -226,6 +228,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
           </tbody>
         </table>
       </div>
+      {confirmDialog}
     </article>
   );
 }

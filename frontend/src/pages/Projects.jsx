@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { del, get, patch, post } from "../api.js";
 import { useAuth } from "../auth.jsx";
+import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
 import { can, roleIn } from "../permissions.js";
 
@@ -19,6 +20,7 @@ export default function Projects() {
   const [name, setName] = useState("");
   const [error, setError] = useState(false);
   const [editing, setEditing] = useState(null); // { id, name, description }
+  const [confirm, confirmDialog] = useConfirm();
 
   const load = () => get("/projects").then(setProjects).catch(() => setError(true));
   useEffect(() => { load(); }, []);
@@ -42,8 +44,8 @@ export default function Projects() {
     run(() => patch(`/projects/${id}`, { name, description }));
   };
 
-  const remove = (p) => {
-    if (window.confirm(`${p.name}\n\n${t("projects.confirmDelete")}`)) run(() => del(`/projects/${p.id}`));
+  const remove = async (p) => {
+    if (await confirm(p.name, t("projects.confirmDelete"))) run(() => del(`/projects/${p.id}`));
   };
 
   const create = async (e) => {
@@ -121,6 +123,7 @@ export default function Projects() {
           ))}
         </ul>
       )}
+      {confirmDialog}
     </section>
   );
 }
