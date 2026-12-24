@@ -515,3 +515,22 @@ table.grid th:last-child, table.grid td:last-child { border-right: 0; }
 table.module-table { width: 100%; }
 .module-table td.tree { white-space: normal; }
 .module-table td:last-child { width: 1%; }
+
+/* requirement branches in the left navigation */
+.nav-row { display: flex; align-items: center; gap: .15rem; }
+.nav-row > a { flex: 1; }
+.leftnav .nav-toggle, .leftnav .nav-toggle:hover:not(:disabled):not(.primary) { padding: .5rem .6rem; background: none; border: 0; color: var(--gold); }
+.leftnav .nav-toggle .chevron { display: block; margin: 0; }
+.leftnav ul.nav-branches { margin: .15rem 0 .25rem 1.05rem; padding-left: .5rem; border-left: 1px solid rgba(235, 215, 156, .4); }
+.leftnav .nav-branches a { font-size: .8rem; padding: .35rem .6rem; }
+.leftnav .nav-branches a::before { width: 4px; height: 4px; }
+
+/* admin panel button and pop-up */
+.topbar .admin-button { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .8rem; border-radius: 4px; background: rgba(235, 215, 156, .16); border: 1px solid var(--gold-light); color: var(--gold-light); }
+.topbar .admin-button:hover:not(:disabled):not(.primary) { background: var(--gold-light); color: var(--burgundy); }
+.modal.wide:has(.admin-panel) { width: min(60rem, 100%); }
+.admin-panel { padding: 1rem 1.25rem; }
+.admin-panel h2 { margin-top: .5rem; }
+@media (max-width: 800px) {
+  .leftnav ul.nav-branches { display: none; }
+}

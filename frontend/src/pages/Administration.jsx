@@ -10,10 +10,10 @@ const ROLES = ["admin", "author", "reviewer", "viewer"];
 // S13: users, passwords and roles per project.
 // Project administrators manage the members of their project; creating users, resetting passwords
 // and adding people to a project needs a global administrator (users of other projects stay hidden).
-export default function Administration() {
+export default function Administration({ projectId: given, embedded = false }) {
   const { t } = useI18n();
   const { user } = useAuth();
-  const { projectId } = useParams();
+  const projectId = useParams().projectId ?? given; // no project: users only
   const isGlobal = !!user?.is_admin;
 
   const [members, setMembers] = useState(null);
@@ -27,7 +27,7 @@ export default function Administration() {
 
   const load = useCallback(async () => {
     try {
-      setMembers(await get(`/projects/${projectId}/members`));
+      if (projectId) setMembers(await get(`/projects/${projectId}/members`));
       if (isGlobal) setUsers(await get("/users"));
     } catch {
       setMessage({ kind: "error", key: "common.error" });
@@ -74,13 +74,15 @@ export default function Administration() {
 
   return (
     <section>
-      <h1 className="screen-title">{t("admin.title")}</h1>
+      {!embedded && <h1 className="screen-title">{t("admin.title")}</h1>}
       {message && (
         <p role={message.kind === "error" ? "alert" : "status"} className={message.kind === "error" ? "error" : "muted"}>
           {t(message.key)}
         </p>
       )}
 
+      {projectId && (
+      <>
       <h2>{t("admin.members")}</h2>
       {isGlobal && (
         <form onSubmit={addMember} className="inline-form">
@@ -116,6 +118,9 @@ export default function Administration() {
           </tbody>
         </table>
       </div>
+
+      </>
+      )}
 
       {isGlobal && (
         <>

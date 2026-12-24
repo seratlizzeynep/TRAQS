@@ -7,22 +7,18 @@ const keys = (role) => navFor(role).map((i) => i.key);
 
 describe("role based navigation", () => {
   it("admin sees everything", () => {
-    expect(keys("admin")).toEqual(["modules", "traceability", "changes", "baselines", "tests", "analysis", "importExport", "attributes", "admin"]);
+    expect(keys("admin")).toEqual(["modules", "requirements", "design", "tests", "traceability", "changes", "baselines", "analysis", "attributes"]);
   });
   it("authors define attributes; viewers and reviewers do not", () => {
     expect(keys("author")).toContain("attributes");
     expect(keys("viewer")).not.toContain("attributes");
     expect(keys("reviewer")).not.toContain("attributes");
   });
-  it("author may import/export but not administer", () => {
-    expect(keys("author")).toContain("importExport");
-    expect(keys("author")).not.toContain("admin");
-  });
-  it("viewer and reviewer get read-only screens", () => {
+  it("viewer and reviewer get the read-only screens", () => {
     for (const r of ["viewer", "reviewer"]) {
-      expect(keys(r)).not.toContain("importExport");
-      expect(keys(r)).not.toContain("admin");
       expect(keys(r)).toContain("modules");
+      expect(keys(r)).toContain("requirements");
+      expect(keys(r)).not.toContain("attributes");
     }
   });
   it("no role, no navigation", () => {

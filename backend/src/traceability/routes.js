@@ -13,6 +13,12 @@ export function mountTraceabilityRoutes(api, { trace, find, id, access, projectO
     res.json(trace.tree(p.id));
   });
 
+  api.get("/projects/:id/relations", (req, res) => {
+    const p = find("projects", "Project", id(req));
+    access(req, p.id, "read");
+    res.json(trace.relations(p.id));
+  });
+
   api.get("/projects/:id/trace-coverage", (req, res) => {
     const p = find("projects", "Project", id(req));
     access(req, p.id, "read");

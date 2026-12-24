@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { del, get, patch, post, put } from "../api.js";
+import { del, get, post, put } from "../api.js";
 import { inputFor, ValueDisplay } from "../attributes/inputs.jsx";
 import { attrName } from "../attributes/labels.js";
 import { useAttributes } from "../attributes/useAttributes.js";
@@ -8,6 +8,8 @@ import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
 import Panel from "../components/Panel.jsx";
+import EditObjectModal from "../components/EditObjectModal.jsx";
+import ImportExport from "../components/ImportExport.jsx";
 import Modal from "../components/Modal.jsx";
 import { useColumnResize } from "../components/useColumnResize.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
@@ -76,7 +78,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
     .filter(([, offered]) => offered).map(([k]) => k);
   const chosenKind = kinds.includes(kind) ? kind : kinds[0];
   const newLevel = { requirement: reqLevel, design: "DI", test: "TC" }[chosenKind];
-  const [editing, setEditing] = useState(null); // { id, heading, text }
+  const [editing, setEditing] = useState(null); // the object being edited
   const [dragId, setDragId] = useState(null);
   const [hover, setHover] = useState(null); // { id, zone }
   const numbers = useMemo(() => outlineNumbers(tree), [tree]);
@@ -111,23 +113,6 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
     await post(`/objects/${id}/move`, move).catch(onError);
     onChanged();
   };
-  const save = async (e) => {
-    e.preventDefault();
-    const { id, heading: h, text: tx, attrs, original } = editing;
-    await patch(`/objects/${id}`, { heading: h, text: tx }).catch(onError);
-    // only attributes that were changed are sent; "" clears a value
-    const changed = {};
-    for (const d of definitions) {
-      if (attrs[d.key] !== original[d.key]) changed[d.key] = inputFor(d, types).parse(attrs[d.key]);
-    }
-    if (Object.keys(changed).length) await put(`/objects/${id}/attributes`, changed).catch(onError);
-    setEditing(null);
-    onChanged();
-  };
-  const startEdit = (node) => {
-    const raw = Object.fromEntries(definitions.map((d) => [d.key, inputFor(d, types).initial(node.attributes?.[d.key])]));
-    setEditing({ id: node.id, heading: node.heading, text: node.text, attrs: raw, original: raw });
-  };
   const remove = async (node) => {
     if (!(await confirm(`${node.display_id} ${node.heading}`, t("modules.confirmDelete")))) return;
     await del(`/objects/${node.id}`).catch(onError);
@@ -145,8 +130,6 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
         )}
         <button type="button" {...unavailable}><Icon name="filter" />{t("modules.filter")} ▾</button>
         <button type="button" {...unavailable}><Icon name="columns" />{t("modules.columns")} ▾</button>
-        <button type="button" {...unavailable}><Icon name="import" />{t("modules.import")}</button>
-        <button type="button" {...unavailable}><Icon name="export" />{t("modules.export")}</button>
       </div>
       <div className="table-wrap">
         <table className="grid module-table" {...cols.table}>
@@ -200,7 +183,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
                   <td className="muted">—</td>
                   {writable && (
                     <td style={{ whiteSpace: "nowrap" }}>
-                      <button type="button" aria-label={`${t("common.edit")} ${node.display_id}`} title={t("common.edit")} onClick={() => startEdit(node)}><Icon name="edit" /></button>{" "}
+                      <button type="button" aria-label={`${t("common.edit")} ${node.display_id}`} title={t("common.edit")} onClick={() => setEditing(node)}><Icon name="edit" /></button>{" "}
                       <button type="button" className="danger" aria-label={`${t("modules.delete")} ${node.display_id}`} title={t("modules.delete")} onClick={() => remove(node)}><Icon name="trash" /></button>
                     </td>
                   )}
@@ -240,29 +223,8 @@ function ModuleTable({ module, tree, q, writable, definitions, types, onChanged,
         </Modal>
       )}
       {editing && (
-        <Modal title={t("modules.editObject")} wide onClose={() => setEditing(null)}>
-          <form onSubmit={save} className="form-grid two-col">
-            <div className="form-col">
-            <label><span>{t("modules.objectHeading")}</span><input value={editing.heading} onChange={(e) => setEditing({ ...editing, heading: e.target.value })} /></label>
-            <label><span>{t("modules.objectText")}</span><textarea rows={7} value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} /></label>
-            </div>
-            <div className="form-col">
-            {definitions.map((d) => {
-              const { Editor } = inputFor(d, types);
-              return (
-                <label key={d.id}>
-                  <span>{attrName(d, t)}</span>
-                  <Editor def={d} label={attrName(d, t)} value={editing.attrs[d.key]} onChange={(raw) => setEditing({ ...editing, attrs: { ...editing.attrs, [d.key]: raw } })} />
-                </label>
-              );
-            })}
-            </div>
-            <div className="modal-actions">
-              <button type="button" onClick={() => setEditing(null)}>{t("common.cancel")}</button>
-              <button className="primary" type="submit">{t("common.save")}</button>
-            </div>
-          </form>
-        </Modal>
+        <EditObjectModal node={editing} definitions={definitions} types={types} onError={onError}
+          onClose={() => setEditing(null)} onSaved={() => { setEditing(null); onChanged(); }} />
       )}
       {confirmDialog}
     </Panel>
@@ -310,10 +272,13 @@ export default function ModuleTree() {
       <div className="page-head">
         <h1 className="screen-title">{t("modules.title")}</h1>
         {writable && (
-          <form onSubmit={addModule} className="inline-form">
-            <input aria-label={t("modules.name")} placeholder={t("modules.name")} value={moduleName} onChange={(e) => setModuleName(e.target.value)} required />
-            <button className="primary" type="submit"><Icon name="plus" />{t("modules.add")}</button>
-          </form>
+          <div className="toolbar">
+            <form onSubmit={addModule} className="inline-form">
+              <input aria-label={t("modules.name")} placeholder={t("modules.name")} value={moduleName} onChange={(e) => setModuleName(e.target.value)} required />
+              <button className="primary" type="submit"><Icon name="plus" />{t("modules.add")}</button>
+            </form>
+            <ImportExport />
+          </div>
         )}
       </div>
       {modules === null ? (

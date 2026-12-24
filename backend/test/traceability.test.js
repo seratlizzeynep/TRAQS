@@ -207,3 +207,12 @@ test("impact skips deleted objects and flags suspect links", withApp(async (c, p
   const r = (await c.get(`/objects/${ur.id}/impact`)).body;
   assert.deepEqual(r.items.map((i) => [i.heading, i.suspect]), [["sr", true]]);
 }));
+
+test("relations list each object's parents and number of tests", withApp(async (c, p, { obj, link }) => {
+  const sr = await obj("SR", "sr"), di = await obj("DI", "di"), tc = await obj("TC", "tc");
+  await link(di, sr, "Satisfies");
+  await link(tc, sr, "Verifies");
+  const r = (await c.get(`/projects/${p.id}/relations`)).body;
+  assert.equal(r[sr.id].tests, 1);
+  assert.deepEqual(r[di.id].parents.map((x) => x.id), [sr.id]);
+}));
