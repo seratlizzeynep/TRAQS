@@ -7,6 +7,8 @@ import { NAV_ITEMS } from "./nav.js";
 import Administration from "./pages/Administration.jsx";
 import Attributes from "./pages/Attributes.jsx";
 import Assigned from "./pages/Assigned.jsx";
+import Home from "./pages/Home.jsx";
+import HomeLayout from "./pages/HomeLayout.jsx";
 import ItemList from "./pages/ItemList.jsx";
 import FirstPassword from "./pages/FirstPassword.jsx";
 import Login from "./pages/Login.jsx";
@@ -39,8 +41,10 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Shell />}>
-        <Route path="/" element={<Navigate to="/projects" replace />} />
-        <Route path="/projects" element={<Projects />} />
+        <Route element={<HomeLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/projects" element={<Projects />} />
+        </Route>
         <Route path="/projects/:projectId" element={<ProjectLayout />}>
           <Route index element={<Navigate to="modules" replace />} />
           <Route path="modules" element={<ModuleTree />} />

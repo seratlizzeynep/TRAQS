@@ -36,7 +36,7 @@ export default function TopBar({ projects: given }) {
         </div>
       )}
       <nav className="topbar-links" aria-label={t("topbar.pages")}>
-        <Link to="/projects">{t("topbar.home")}</Link>
+        <Link to="/">{t("topbar.home")}</Link>
         {canAdminister && (
           <button type="button" className="admin-button" aria-haspopup="dialog" onClick={() => setAdminOpen(true)}>{t("topbar.admin")}</button>
         )}
