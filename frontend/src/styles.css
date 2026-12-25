@@ -1079,3 +1079,7 @@ body { font-size: 14.5px; }
 .content { padding-top: .25rem; }
 .plain { padding: 1rem; }
 @media (max-width: 800px) { .project-area { padding: 1rem; } .app-banner { padding: 1rem 1.25rem; } .app-banner img { width: 4rem; height: 4rem; } .app-banner strong { font-size: 1.4rem; } }
+.topbar-project { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.topbar-back { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 1px solid var(--border); border-radius: 8px; color: #2a212c; }
+.topbar-back:hover { background: #f2edf3; }
+.topbar-project strong { color: #2a212c; font-size: 1.05rem; overflow-wrap: anywhere; }

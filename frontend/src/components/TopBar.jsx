@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import AccountMenu from "./AccountMenu.jsx";
 import AdminPanel, { adminSections } from "./AdminPanel.jsx";
+import Icon from "./Icon.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
 import Notifications from "./Notifications.jsx";
 
 export default function TopBar({ projects: given }) {
   const { t } = useI18n();
   const { user } = useAuth();
-  const navigate = useNavigate();
   const { projectId } = useParams();
   const [projects, setProjects] = useState(given ?? []);
   useEffect(() => {
@@ -23,24 +23,17 @@ export default function TopBar({ projects: given }) {
   }, [given, projectId]); // reload when another project is opened, so new projects show up
 
   const [adminOpen, setAdminOpen] = useState(false);
+  const current = projectId && projects.find((p) => String(p.id) === projectId);
   const canAdminister = adminSections(user, projectId).length > 0;
   return (
     <header className="topbar" role="banner">
-      <Link to="/projects" className="brand" aria-label={t("app.name")}><b aria-hidden="true">{t("nav.workspace")}</b></Link>
-
-      <label className="project-switch pill">
-        <span aria-hidden="true">{t("topbar.projectLabel")}</span>
-        <select
-          aria-label={t("topbar.project")}
-          value={projectId ?? ""}
-          onChange={(e) => e.target.value && navigate(`/projects/${e.target.value}/modules`)}
-        >
-          <option value="">{t("topbar.selectProject")}</option>
-          {projects.map((p) => (
-            <option key={p.id} value={p.id}>{p.name}</option>
-          ))}
-        </select>
-      </label>
+      {/* inside a project: the way back and where one is; another project is chosen on the project list */}
+      {current && (
+        <div className="topbar-project">
+          <Link to="/projects" className="topbar-back" aria-label={t("project.back")} title={t("project.back")}><Icon name="chevronLeft" size={18} /></Link>
+          <strong>{current.name}</strong>
+        </div>
+      )}
 
       <nav className="topbar-links" aria-label={t("topbar.pages")}>
         <Link to="/projects">{t("topbar.home")}</Link>
