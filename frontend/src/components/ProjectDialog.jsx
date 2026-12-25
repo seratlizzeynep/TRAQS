@@ -67,11 +67,11 @@ export default function ProjectDialog({ project, onSave, onClose }) {
         <aside className="project-preview" aria-hidden="true">
           <b>{t("projects.preview")}</b>
           <div className="project-tile">
-            <div className="project-head">
-              <ProjectMark icon={form.icon} color={form.color} />
+            <ProjectMark icon={form.icon} color={form.color} />
+            <div className="project-body">
               <span className="project-name">{form.name || t("projects.name")}</span>
+              <div className="project-foot"><span className="project-open">{t("modules.open")}</span></div>
             </div>
-            <div className="project-foot"><span className="project-open">{t("modules.open")}</span></div>
           </div>
         </aside>
         <div className="modal-actions">
