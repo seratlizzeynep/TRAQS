@@ -1080,4 +1080,5 @@ body { font-size: 14.5px; }
 .leftnav .nav-branches a.active .branch-code { border-width: 2px; }
 .leftnav-menu > li.leftnav-group { color: #3c2a40; }
 /* the name in the banner in the gold of the emblem; it shrinks to its letters so the shades run across them */
-.app-banner strong { justify-self: start; background: linear-gradient(100deg, #b8933f, #f3e0a6 40%, #d3b266 70%, #a9842f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.app-banner strong { justify-self: start; background: linear-gradient(100deg, #dcc077, #fdf2cc 40%, #ead494 70%, #d3b566); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.topbar.topbar { border-bottom: 2px solid #c2a35c; }
