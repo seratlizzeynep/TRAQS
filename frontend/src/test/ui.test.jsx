@@ -579,8 +579,8 @@ describe("signed in", () => {
     cleanup();
     signedIn(me());
     mount("/projects/1/modules/7");
-    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
-    await userEvent.click(screen.getByRole("button", { name: "Log out" }));
+    const nav = await screen.findByRole("navigation", { name: "Project navigation" });
+    await userEvent.click(within(nav).getByRole("button", { name: "Log out" }));
     await userEvent.click(screen.getByRole("button", { name: "Yes, log out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
   });
