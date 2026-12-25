@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
@@ -45,7 +45,9 @@ export default function LeftNav({ projectId }) {
           const branches = i.branches?.filter((b) => kinds[i.kindKey]?.includes(b)) ?? [];
           const open = !closed[i.key];
           return (
-            <li key={i.key} className={branches.length ? "has-branches" : undefined}>
+            <Fragment key={i.key}>
+            {(i.key === "tests" || i.key === "baselines") && <li className="leftnav-rule" aria-hidden="true" />}
+            <li className={branches.length ? "has-branches" : undefined}>
               <div className="nav-row">
                 <NavLink
                   to={`/projects/${projectId}/${i.path}`}
@@ -73,6 +75,7 @@ export default function LeftNav({ projectId }) {
                 </ul>
               )}
             </li>
+            </Fragment>
           );
         })}
       </ul>
