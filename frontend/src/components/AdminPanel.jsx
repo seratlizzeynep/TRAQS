@@ -23,7 +23,9 @@ export default function AdminPanel({ projectId, onClose }) {
   const { t } = useI18n();
   const { user } = useAuth();
   const sections = adminSections(user, projectId);
-  const [open, setOpen] = useState(null);
+  // with only one section there is nothing to choose: it is opened right away
+  const only = sections.length === 1;
+  const [open, setOpen] = useState(only ? sections[0].key : null);
   const title = open ? `${t("topbar.admin")} · ${t(`admin.section.${open}`)}` : t("topbar.admin");
 
   return (
@@ -31,7 +33,7 @@ export default function AdminPanel({ projectId, onClose }) {
       <div className="admin-panel">
         {!open ? (
           <>
-            <div className={sections.length > 1 ? "admin-cards" : "admin-cards single"}>
+            <div className="admin-cards">
               {sections.map((s, i) => (
                 <button key={s.key} type="button" className={i === 0 ? "admin-card hero" : "admin-card"} autoFocus={i === 0} onClick={() => setOpen(s.key)}>
                   <span className="admin-card-icon"><Icon name={s.icon} size={24} /></span>
@@ -47,14 +49,18 @@ export default function AdminPanel({ projectId, onClose }) {
           </>
         ) : (
           <>
-            <button type="button" className="admin-back" autoFocus onClick={() => setOpen(null)}>‹ {t("admin.back")}</button>
-            <div className="admin-tabs" role="tablist">
-              {sections.map((s) => (
-                <button key={s.key} type="button" role="tab" aria-selected={open === s.key} onClick={() => setOpen(s.key)}>
-                  <Icon name={s.icon} size={20} />{t(`admin.section.${s.key}`)}
-                </button>
-              ))}
-            </div>
+            {!only && (
+              <>
+                <button type="button" className="admin-back" autoFocus onClick={() => setOpen(null)}>‹ {t("admin.back")}</button>
+                <div className="admin-tabs" role="tablist">
+                  {sections.map((s) => (
+                    <button key={s.key} type="button" role="tab" aria-selected={open === s.key} onClick={() => setOpen(s.key)}>
+                      <Icon name={s.icon} size={20} />{t(`admin.section.${s.key}`)}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
             <div role="tabpanel">
               {open === "access" && <Administration projectId={projectId} embedded section="members" />}
               {open === "users" && <Administration projectId={projectId} embedded section="users" />}
