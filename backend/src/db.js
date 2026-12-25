@@ -10,6 +10,8 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       description TEXT NOT NULL DEFAULT '',
+      icon TEXT NOT NULL DEFAULT 'layers',
+      color TEXT NOT NULL DEFAULT 'plum',
       next_seq INTEGER NOT NULL DEFAULT 1
     );
     CREATE TABLE IF NOT EXISTS modules (
@@ -159,6 +161,9 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
 function migrate(db) {
   const has = (table, col) => db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col);
   if (!has("projects", "next_seq")) db.exec("ALTER TABLE projects ADD COLUMN next_seq INTEGER NOT NULL DEFAULT 1");
+  // the symbol and colour of a project's card
+  if (!has("projects", "icon")) db.exec("ALTER TABLE projects ADD COLUMN icon TEXT NOT NULL DEFAULT 'layers'");
+  if (!has("projects", "color")) db.exec("ALTER TABLE projects ADD COLUMN color TEXT NOT NULL DEFAULT 'plum'");
   // set: the member has this custom role; `role` then is 'viewer', what remains if it is deleted
   if (!has("memberships", "custom_role_id")) db.exec("ALTER TABLE memberships ADD COLUMN custom_role_id INTEGER REFERENCES roles(id) ON DELETE SET NULL");
   // builtin: this row changes one of the four built-in roles in its project (name '@<role>' = keeps its own name)

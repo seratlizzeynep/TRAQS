@@ -122,12 +122,20 @@ export function createApp(db, options = {}) {
   });
 
   // ------------------------------------------------ projects & modules
-  // Both share the {name, description} shape.
+  // Both share the {name, description} shape; a project also has the symbol and colour of its card.
+  // They are names the screens know; one they do not know shows as the default.
+  const look = (body, key) => {
+    const value = str(body, key, { max: 30 });
+    if (value !== undefined && !/^[a-z-]+$/.test(value)) throw new HttpError(422, `${key} is not valid`);
+    return value;
+  };
   api.post("/projects", (req, res) => {
     access(req, null, "manage");
     const name = str(req.body, "name", { required: true, max: 200 });
     const description = str(req.body, "description") ?? "";
-    const r = db.prepare("INSERT INTO projects (name, description) VALUES (?, ?)").run(name, description);
+    const icon = look(req.body, "icon") ?? "layers";
+    const color = look(req.body, "color") ?? "plum";
+    const r = db.prepare("INSERT INTO projects (name, description, icon, color) VALUES (?, ?, ?, ?)").run(name, description, icon, color);
     attrs.applyDefaults(r.lastInsertRowid); // configured default attributes (config/default-attributes.json)
     res.status(201).json(find("projects", "Project", r.lastInsertRowid));
   });
@@ -144,7 +152,9 @@ export function createApp(db, options = {}) {
     access(req, p.id, "manage");
     const name = str(req.body, "name", { required: req.body.name !== undefined, max: 200 }) ?? p.name;
     const description = str(req.body, "description") ?? p.description;
-    db.prepare("UPDATE projects SET name = ?, description = ? WHERE id = ?").run(name, description, p.id);
+    const icon = look(req.body, "icon") ?? p.icon;
+    const color = look(req.body, "color") ?? p.color;
+    db.prepare("UPDATE projects SET name = ?, description = ?, icon = ?, color = ? WHERE id = ?").run(name, description, icon, color, p.id);
     res.json(find("projects", "Project", p.id));
   });
   api.delete("/projects/:id", (req, res) => {

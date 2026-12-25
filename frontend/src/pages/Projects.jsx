@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { del, get, patch, post } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { ProjectPeople } from "../components/PeopleDialogs.jsx";
+import ProjectDialog from "../components/ProjectDialog.jsx";
+import { ProjectMark } from "../components/projectLook.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
 import { can, roleIn, roleLabel } from "../permissions.js";
@@ -18,9 +20,8 @@ export default function Projects() {
   const { t } = useI18n();
   const { user } = useAuth();
   const [projects, setProjects] = useState(null);
-  const [name, setName] = useState("");
   const [error, setError] = useState(false);
-  const [editing, setEditing] = useState(null); // { id, name, description }
+  const [editing, setEditing] = useState(null); // the project being changed, or {} for a new one
   const [confirm, confirmDialog] = useConfirm();
   const [people, setPeople] = useState(null); // the project people are being added to
 
@@ -40,26 +41,13 @@ export default function Projects() {
     }
   };
 
-  const save = (e) => {
-    e.preventDefault();
-    const { id, name, description } = editing;
-    run(() => patch(`/projects/${id}`, { name, description }));
+  const save = async (form) => {
+    if (!editing.id) return run(() => post("/projects", form));
+    if (await confirm(form.name, t("projects.confirmSave"), t("common.save"))) run(() => patch(`/projects/${editing.id}`, form));
   };
 
   const remove = async (p) => {
     if (await confirm(p.name, t("projects.confirmDelete"))) run(() => del(`/projects/${p.id}`));
-  };
-
-  const create = async (e) => {
-    e.preventDefault();
-    try {
-      await post("/projects", { name });
-      setName("");
-      window.dispatchEvent(new Event("traqs:projects-changed"));
-      load();
-    } catch {
-      setError(true);
-    }
   };
 
   return (
@@ -67,28 +55,25 @@ export default function Projects() {
       <h1>{t("projects.title")}</h1>
       {error && <p role="alert" className="error">{t("common.error")}</p>}
       {can(roleIn(user, null), "manage") && (
-        <form onSubmit={create} className="inline-form">
-          <input
-            aria-label={t("projects.name")}
-            placeholder={t("projects.name")}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
-          <button className="primary" type="submit">{t("projects.add")}</button>
-        </form>
+        <button type="button" className="primary new-project" onClick={() => setEditing({})}>+ {t("projects.create")}</button>
       )}
       {projects === null ? (
         <p>{t("common.loading")}</p>
       ) : projects.length === 0 ? (
         <p>{t("projects.empty")}</p>
       ) : (
-        <ul className="cards project-cards">
+        <ul className="project-tiles">
           {projects.map((p) => (
-            <li key={p.id} className="card">
+            <li key={p.id} className="project-tile">
               <div className="project-head">
-                <span className="project-mark" aria-hidden="true">{p.name.charAt(0).toLocaleUpperCase()}</span>
-                <span className="project-name">{p.name}</span>
+                <ProjectMark icon={p.icon} color={p.color} />
+                <div className="project-title">
+                  <span className="project-name">{p.name}</span>
+                  {p.description && <p>{p.description}</p>}
+                </div>
+                <span className="project-role" lang={user?.is_admin ? "en" : undefined}>{user?.is_admin ? t("role.system") : roleLabel(roleIn(user, p.id), t)}</span>
+              </div>
+              <div className="project-foot">
                 {can(roleIn(user, p.id), "manage") && (
                   <div className="project-actions">
                     {user?.is_admin && (
@@ -97,38 +82,22 @@ export default function Projects() {
                       </button>
                     )}
                     <button type="button" title={t("common.edit")} aria-label={`${t("common.edit")}: ${p.name}`}
-                      onClick={() => setEditing({ id: p.id, name: p.name, description: p.description ?? "" })}>
+                      onClick={() => setEditing(p)}>
                       <Icon d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
                     </button>
-                    <button type="button" title={t("common.delete")} aria-label={`${t("common.delete")}: ${p.name}`}
+                    <button type="button" className="danger" title={t("common.delete")} aria-label={`${t("common.delete")}: ${p.name}`}
                       onClick={() => remove(p)}>
                       <Icon d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
                     </button>
                   </div>
                 )}
-              </div>
-              {editing?.id === p.id ? (
-                <form className="project-edit" onSubmit={save} onKeyDown={(e) => e.key === "Escape" && setEditing(null)}>
-                  <input aria-label={t("projects.name")} value={editing.name} maxLength={200} required autoFocus
-                    onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
-                  <input aria-label={t("projects.description")} placeholder={t("projects.description")} value={editing.description}
-                    onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
-                  <div>
-                    <button className="primary" type="submit">{t("common.save")}</button>
-                    <button type="button" onClick={() => setEditing(null)}>{t("common.cancel")}</button>
-                  </div>
-                </form>
-              ) : (
-                <p>{p.description}</p>
-              )}
-              <div className="project-foot">
-                <span className="badge">{user?.is_admin ? t("role.system") : roleLabel(roleIn(user, p.id), t)}</span>
                 <Link className="project-open" to={`/projects/${p.id}/modules`} aria-label={`${t("modules.open")}: ${p.name}`}>{t("modules.open")}</Link>
               </div>
             </li>
           ))}
         </ul>
       )}
+      {editing && <ProjectDialog project={editing.id ? editing : null} onSave={save} onClose={() => setEditing(null)} />}
       {people && <ProjectPeople project={people} onClose={() => setPeople(null)} />}
       {confirmDialog}
     </section>

@@ -53,11 +53,11 @@ export const openapi = {
       ProjectInput: {
         type: "object",
         required: ["name"],
-        properties: { name: { type: "string", maxLength: 200 }, description: { type: "string" } },
+        properties: { name: { type: "string", maxLength: 200 }, description: { type: "string" }, icon: { type: "string", description: "Symbol of a project card" }, color: { type: "string", description: "Colour of a project card" } },
       },
       ProjectUpdate: {
         type: "object",
-        properties: { name: { type: "string", maxLength: 200 }, description: { type: "string" } },
+        properties: { name: { type: "string", maxLength: 200 }, description: { type: "string" }, icon: { type: "string", description: "Symbol of a project card" }, color: { type: "string", description: "Colour of a project card" } },
       },
       Module: {
         type: "object",
