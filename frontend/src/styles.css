@@ -1074,3 +1074,7 @@ body { font-size: 14.5px; }
 .leftnav.narrow .nav-branches li::before, .leftnav.narrow .nav-branches li::after { content: none; }
 .leftnav.narrow .nav-branches a { padding-left: .5rem; }
 @media (max-width: 800px) { .leftnav, .leftnav.narrow { flex: none; } .leftnav-menu > li.leftnav-group { display: none; } }
+.leftnav .nav-icon, .leftnav a.active .nav-icon { border: 1px solid var(--nav-gold); background: #fff; }
+.leftnav a .icon, .leftnav a.active .icon { color: #a8863a; }
+.branch-code, .leftnav .nav-branches a.active .branch-code { border: 1px solid var(--nav-gold); background: #fff; color: #8a6c2b; }
+.leftnav .nav-branches a.active .branch-code { border-width: 2px; }
