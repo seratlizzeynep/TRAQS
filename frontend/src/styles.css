@@ -548,8 +548,6 @@ table.module-table { width: 100%; }
 .module-table td.tree { min-width: 11rem; }
 .module-table th, .module-table td { padding-left: .5rem; padding-right: .5rem; }
 .req-list { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
-.module-cards .card { min-height: 8rem; }
-.module-cards .card:hover { transform: none; }
 
 /* tables fit the page: text wraps instead of making the page scroll sideways */
 table.grid th, table.grid td { overflow-wrap: break-word; white-space: normal; min-width: 0; }
@@ -955,7 +953,6 @@ body { font-size: 14.5px; }
 .project-cards .project-actions { align-self: center; }
 .project-cards .project-actions button { border-color: transparent; color: #7a6a62; }
 .project-cards .project-actions button:hover { background: var(--tint); color: var(--burgundy); }
-.module-cards .card p { flex: none; align-self: flex-start; margin: .9rem 1.25rem 1.1rem; padding: .2rem .85rem; font-size: .85rem; background: var(--tint); border: 1px solid var(--border); border-radius: 999px; }
 
 /* own profile and the first-login password screen */
 .profile { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; padding: 1.5rem 2rem; }
@@ -1002,3 +999,26 @@ body { font-size: 14.5px; }
   .login-form input { padding: 1.15rem 1.25rem; font-size: 1.2rem; }
   .login-form button.primary { margin-top: 2.25rem; padding: 1.3rem 1.5rem; font-size: 1.1rem; }
 }
+
+/* module overview */
+.module-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1.4rem; margin: 0; padding: 0; list-style: none; }
+.module-card { position: relative; display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 18px 34px -26px rgba(42, 12, 20, .6); transition: transform .15s, box-shadow .15s; }
+.module-card:hover { transform: translateY(-3px); box-shadow: 0 22px 34px -24px rgba(42, 12, 20, .7); }
+.module-card:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+.module-card header { display: flex; align-items: center; gap: .8rem; padding: 1rem 1.15rem; background: linear-gradient(120deg, #2a0c14, var(--burgundy)); border-bottom: 3px solid var(--gold); color: var(--gold-light); }
+.module-no { padding-right: .8rem; border-right: 1px solid rgba(235, 215, 156, .35); color: var(--gold); font: 600 1.45rem Georgia, serif; }
+.module-card header a { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--gold-light); font-size: 1.1rem; font-weight: 700; text-decoration: none; }
+.module-card header a::after { content: ""; position: absolute; inset: 0; }
+.module-card header small { font-size: .8rem; white-space: nowrap; }
+.module-bar { display: flex; gap: 2px; height: 8px; margin: 1.4rem 1.15rem .4rem; border-radius: 9px; background: #efe7de; }
+.module-bar span { border-radius: 9px; }
+.module-card .requirement { background: var(--burgundy); }
+.module-card .test { background: var(--gold); }
+.module-card footer { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.6rem; padding: .5rem 1.15rem .9rem; }
+.module-legend { display: flex; flex-wrap: wrap; gap: .8rem; color: #7a6a62; font-size: .8rem; }
+.module-legend i { display: inline-block; width: 8px; height: 8px; margin-right: .3rem; border-radius: 50%; }
+.module-people { position: relative; z-index: 1; display: flex; align-items: center; gap: .4rem; }
+.module-people button { display: flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; padding: 0; background: none; border: 0; color: #7a6a62; }
+.module-avatars b { display: grid; place-items: center; width: 1.85rem; height: 1.85rem; margin-left: -.4rem; border: 2px solid #fff; border-radius: 50%; background: var(--gold-light); color: #2a0c14; font-size: .65rem; }
+.module-people .module-add { border: 1px dashed var(--gold); border-radius: 50%; width: 2rem; color: var(--burgundy); }
+.module-people .module-assign { height: auto; padding: .25rem .7rem; border: 1px dashed var(--gold); border-radius: 999px; color: var(--burgundy); font-size: .8rem; font-weight: 700; }
