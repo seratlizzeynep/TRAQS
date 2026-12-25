@@ -47,18 +47,27 @@ export default function TopBar({ projects: given }) {
         </select>
       </label>
 
-      <LanguageSwitch />
-      <Notifications />
-
-      {/* inside a project the account is behind the avatar in the left menu */}
-      {!projectId && <button type="button" className="logout-button" aria-haspopup="dialog" onClick={() => setProfileOpen(true)}>{t("profile.title")}</button>}
-      {!projectId && <LogoutButton className="logout-button" />}
+      {/* what is managed on the left of the divider, one's own things on the right */}
+      <div className="topbar-actions">
+        {canAdminister && (
+          <>
+            <button type="button" className="admin-button" aria-haspopup="dialog" onClick={() => setAdminOpen(true)}>
+              <Icon name="settings" />{t("topbar.admin")}
+            </button>
+            <span className="topbar-divider" aria-hidden="true" />
+          </>
+        )}
+        <LanguageSwitch />
+        <Notifications />
+        {/* inside a project the account is behind the left menu */}
+        {!projectId && (
+          <>
+            <button type="button" className="logout-button" aria-haspopup="dialog" onClick={() => setProfileOpen(true)}><Icon name="gear" />{t("profile.title")}</button>
+            <LogoutButton className="logout-button"><Icon name="logout" />{t("topbar.logout")}</LogoutButton>
+          </>
+        )}
+      </div>
       {profileOpen && <ProfileDialog onClose={() => setProfileOpen(false)} />}
-      {canAdminister && (
-        <button type="button" className="admin-button" aria-haspopup="dialog" onClick={() => setAdminOpen(true)}>
-          <Icon name="settings" />{t("topbar.admin")}
-        </button>
-      )}
       {adminOpen && <AdminPanel projectId={projectId} onClose={() => setAdminOpen(false)} />}
     </header>
   );
