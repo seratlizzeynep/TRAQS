@@ -169,10 +169,14 @@ export const openapi = {
       UserInput: {
         type: "object",
         required: ["username", "password"],
+        description: "full_name and email are also required unless is_admin is true",
         properties: {
           username: { type: "string" },
           password: { type: "string", minLength: 8 },
           is_admin: { type: "boolean" },
+          full_name: { type: "string" },
+          email: { type: "string", format: "email" },
+          title: { type: "string" },
         },
       },
       Member: {
