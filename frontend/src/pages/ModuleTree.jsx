@@ -233,29 +233,39 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
 
 // S3: the modules of a project as cards; an opened module shows its ordered object tree.
 // A module on the overview: its number and name, what is in it and who is responsible.
-function ModuleRow({ module: m, number, tree, to, manages, onView, onAdd }) {
+function ModuleCard({ module: m, number, tree, to, manages, onView, onAdd }) {
   const { t } = useI18n();
   const all = flatten(tree);
+  const parts = countAll(partsOnly(tree));
+  const kinds = [
+    ["requirement", all.filter(isRequirement).length, "modules.reqCount"],
+    ["test", all.filter((o) => !isRequirement(o) && o.attributes?.test_type).length, "modules.testCount"],
+  ];
   const people = m.assignees ?? [];
   return (
-    <tr>
-      <td className="module-no">{String(number).padStart(2, "0")}</td>
-      <td><Link to={to}>{m.name}</Link></td>
-      <td>{countAll(partsOnly(tree))}</td>
-      <td>{all.filter(isRequirement).length}</td>
-      <td>{all.filter((o) => !isRequirement(o) && o.attributes?.test_type).length}</td>
-      <td>
-        <span className="module-people">
-          {people.length === 0 && <span className="muted">—</span>}
-          {people.slice(0, 4).map((u) => <b key={u.id} title={u.full_name || u.username}>{(u.full_name || u.username).slice(0, 2).toLocaleUpperCase()}</b>)}
+    <li className="module-card">
+      <header>
+        <span className="module-no" aria-hidden="true">{String(number).padStart(2, "0")}</span>
+        <Link to={to}>{m.name}</Link>
+        <small>{parts} {t("modules.objects")}</small>
+        <div className="module-actions">
+          <button type="button" aria-haspopup="dialog" title={t("people.assigned")} aria-label={`${t("people.assigned")}: ${m.name}`} onClick={onView}><Icon name="users" /></button>
+          {manages && <button type="button" aria-haspopup="dialog" title={t("people.add")} aria-label={`${t("people.add")}: ${m.name}`} onClick={onAdd}><Icon name="userPlus" /></button>}
+        </div>
+      </header>
+      <div className="module-bar" aria-hidden="true">
+        {kinds.map(([kind, n]) => n > 0 && <span key={kind} className={kind} style={{ flexGrow: n }} />)}
+      </div>
+      <footer>
+        <span className="module-legend">
+          {kinds.map(([kind, n, label]) => <span key={kind}><i className={kind} aria-hidden="true" />{n} {t(label)}</span>)}
+        </span>
+        <span className="module-people" aria-hidden="true">
+          {people.slice(0, 4).map((u) => <b key={u.id}>{(u.full_name || u.username).slice(0, 2).toLocaleUpperCase()}</b>)}
           {people.length > 4 && <b>+{people.length - 4}</b>}
         </span>
-      </td>
-      <td className="row-tools">
-        <button type="button" aria-haspopup="dialog" title={t("people.assigned")} aria-label={`${t("people.assigned")}: ${m.name}`} onClick={onView}><Icon name="users" /></button>
-        {manages && <button type="button" aria-haspopup="dialog" title={t("people.add")} aria-label={`${t("people.add")}: ${m.name}`} onClick={onAdd}><Icon name="userPlus" /></button>}
-      </td>
-    </tr>
+      </footer>
+    </li>
   );
 }
 
@@ -347,27 +357,12 @@ export default function ModuleTree() {
       ) : cards.length === 0 ? (
         <p>{t("modules.noMatch")}</p>
       ) : (
-        <div className="table-wrap module-list">
-          <table className="grid">
-            <thead>
-              <tr>
-                <th>{t("modules.number")}</th>
-                <th>{t("modules.name")}</th>
-                <th>{t("modules.objectsHead")}</th>
-                <th>{t("modules.reqHead")}</th>
-                <th>{t("modules.testHead")}</th>
-                <th>{t("people.assigned")}</th>
-                <th aria-label={t("modules.actions")} />
-              </tr>
-            </thead>
-            <tbody>
-              {cards.map(([m, number]) => (
-                <ModuleRow key={m.id} module={m} number={number} tree={trees[m.id] ?? []} to={`/projects/${projectId}/modules/${m.id}`}
-                  manages={manages} onView={() => setViewing(m)} onAdd={() => setPeopleFor(m)} />
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="module-cards">
+          {cards.map(([m, number]) => (
+            <ModuleCard key={m.id} module={m} number={number} tree={trees[m.id] ?? []} to={`/projects/${projectId}/modules/${m.id}`}
+              manages={manages} onView={() => setViewing(m)} onAdd={() => setPeopleFor(m)} />
+          ))}
+        </ul>
       )}
       {viewing && <ModuleAssignees module={viewing} onClose={() => setViewing(null)} />}
       {peopleFor && (
