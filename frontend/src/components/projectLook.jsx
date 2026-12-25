@@ -65,8 +65,9 @@ export const Symbol = ({ name, size = 30 }) => (
   </svg>
 );
 
+// The beige side of a card: the chosen symbol in the chosen colour.
 export const ProjectMark = ({ icon, color }) => (
-  <span className="project-mark" style={{ background: COLORS[color] ?? COLORS.plum }} aria-hidden="true">
-    <Symbol name={icon} />
+  <span className="project-mark" style={{ color: COLORS[color] ?? COLORS.plum }} aria-hidden="true">
+    <Symbol name={icon} size={44} />
   </span>
 );

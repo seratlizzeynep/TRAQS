@@ -55,7 +55,7 @@ export default function Projects() {
       <h1>{t("projects.title")}</h1>
       {error && <p role="alert" className="error">{t("common.error")}</p>}
       {can(roleIn(user, null), "manage") && (
-        <button type="button" className="primary new-project" onClick={() => setEditing({})}>+ {t("projects.create")}</button>
+        <button type="button" className="new-project" onClick={() => setEditing({})}>+ {t("projects.create")}</button>
       )}
       {projects === null ? (
         <p>{t("common.loading")}</p>
@@ -65,14 +65,11 @@ export default function Projects() {
         <ul className="project-tiles">
           {projects.map((p) => (
             <li key={p.id} className="project-tile">
-              <div className="project-head">
-                <ProjectMark icon={p.icon} color={p.color} />
-                <div className="project-title">
-                  <span className="project-name">{p.name}</span>
-                  {p.description && <p>{p.description}</p>}
-                </div>
+              <ProjectMark icon={p.icon} color={p.color} />
+              <div className="project-body">
                 <span className="project-role" lang={user?.is_admin ? "en" : undefined}>{user?.is_admin ? t("role.system") : roleLabel(roleIn(user, p.id), t)}</span>
-              </div>
+                <span className="project-name">{p.name}</span>
+                {p.description && <p>{p.description}</p>}
               <div className="project-foot">
                 {can(roleIn(user, p.id), "manage") && (
                   <div className="project-actions">
@@ -92,6 +89,7 @@ export default function Projects() {
                   </div>
                 )}
                 <Link className="project-open" to={`/projects/${p.id}/modules`} aria-label={`${t("modules.open")}: ${p.name}`}>{t("modules.open")}</Link>
+              </div>
               </div>
             </li>
           ))}
