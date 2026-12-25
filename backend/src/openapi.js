@@ -521,15 +521,6 @@ export const openapi = {
       }),
     },
     "/notifications": { get: op("The signed-in user's notifications, newest first", "Comments", { responses: ok("Notifications") }) },
-    "/home": { get: op("Start screen: progress per visible project, requirement levels, this week's changes and the open approvals", "Projects", { responses: ok("Summary") }) },
-    "/todos": {
-      get: op("The signed-in user's own to-do list", "Projects", { responses: ok("To-dos") }),
-      post: op("Add a to-do", "Projects", { requestBody: body({ type: "object", required: ["title"], properties: { title: { type: "string", maxLength: 200 } } }), responses: ok("To-dos", undefined, "201") }),
-    },
-    "/todos/{id}": {
-      patch: op("Tick or untick a to-do", "Projects", { params: [idParam], requestBody: body({ type: "object", required: ["done"], properties: { done: { type: "boolean" } } }), responses: ok("To-dos") }),
-      delete: op("Remove a to-do", "Projects", { params: [idParam], responses: ok("To-dos") }),
-    },
     "/notifications/read": {
       post: op("Mark one notification (id) or all of them as read", "Comments", {
         requestBody: body({ type: "object", properties: { id: { type: "integer" } } }),

@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import { roleIn, roleLabel } from "../permissions.js";
-import AdminPanel, { adminSections } from "./AdminPanel.jsx";
 import Icon from "./Icon.jsx";
 import LogoutButton from "./LogoutButton.jsx";
 import ProfileDialog from "./ProfileDialog.jsx";
@@ -16,8 +15,6 @@ export default function AccountMenu() {
   const [open, setOpen] = useState(false);
   const [profile, setProfile] = useState(false);
   const { projectId } = useParams();
-  const [admin, setAdmin] = useState(false);
-  const canAdminister = adminSections(user, projectId).length > 0;
   const name = user?.full_name || user?.username || "";
   const role = projectId && roleIn(user, projectId);
   const what = user?.title || (user?.is_admin ? t("role.system") : role && roleLabel(role, t));
@@ -31,20 +28,17 @@ export default function AccountMenu() {
   return (
     <div className="account-menu" ref={box} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       <button type="button" className="account-button" aria-expanded={open} aria-label={`${t("topbar.account")}: ${name}`} onClick={() => setOpen(!open)}>
-        <span className="account-face" aria-hidden="true">{name.slice(0, 2).toLocaleUpperCase()}</span>
-        <span className="account-name">{name}</span>
-        <span className="account-chevron" aria-hidden="true" />
+        <span className="account-face" aria-hidden="true"><Icon name="user" /></span>
+        <span className="account-name">{name}{what && <small>{what}</small>}</span>
+        <span aria-hidden="true">▾</span>
       </button>
       {open && (
         <div className="account-list">
-          {what && <p className="account-role">{what}</p>}
           <button type="button" aria-haspopup="dialog" onClick={() => setProfile(true)}><Icon name="gear" />{t("profile.title")}</button>
-          {canAdminister && <button type="button" aria-haspopup="dialog" onClick={() => setAdmin(true)}><Icon name="users" />{t("topbar.admin")}</button>}
           <LogoutButton><Icon name="logout" />{t("topbar.logout")}</LogoutButton>
         </div>
       )}
       {profile && <ProfileDialog onClose={() => setProfile(false)} />}
-      {admin && <AdminPanel projectId={projectId} onClose={() => setAdmin(false)} />}
     </div>
   );
 }

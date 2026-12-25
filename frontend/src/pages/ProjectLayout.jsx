@@ -27,7 +27,7 @@ export default function ProjectLayout() {
     return (
       <div className="plain">
         <p role="alert" className="error">{t("project.notFound")}</p>
-        <Link to="/">{t("project.back")}</Link>
+        <Link to="/projects">{t("project.back")}</Link>
       </div>
     );
   }

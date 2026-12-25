@@ -145,29 +145,10 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
     CREATE INDEX IF NOT EXISTS idx_objects_parent ON objects(parent_id);
   `);
   migrate(db);
-  trackChanges(db);
   return db;
 }
 
 // Bring databases created by an earlier schema version up to date.
-// For the start screen: when an entry was last written, and each user's own to-do list.
-function trackChanges(db) {
-  if (!db.prepare("PRAGMA table_info(objects)").all().some((c) => c.name === "updated_at")) db.exec("ALTER TABLE objects ADD COLUMN updated_at TEXT");
-  const touch = (id) => `UPDATE objects SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ${id}`;
-  db.exec(`
-    CREATE TRIGGER IF NOT EXISTS objects_added AFTER INSERT ON objects BEGIN ${touch("NEW.id")}; END;
-    CREATE TRIGGER IF NOT EXISTS objects_changed AFTER UPDATE OF heading, text, validation_status ON objects BEGIN ${touch("NEW.id")}; END;
-    CREATE TRIGGER IF NOT EXISTS values_added AFTER INSERT ON attribute_values BEGIN ${touch("NEW.object_id")}; END;
-    CREATE TRIGGER IF NOT EXISTS values_changed AFTER UPDATE ON attribute_values BEGIN ${touch("NEW.object_id")}; END;
-    CREATE TABLE IF NOT EXISTS todos (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      title TEXT NOT NULL,
-      done INTEGER NOT NULL DEFAULT 0
-    );
-  `);
-}
-
 function migrate(db) {
   const has = (table, col) => db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col);
   if (!has("projects", "next_seq")) db.exec("ALTER TABLE projects ADD COLUMN next_seq INTEGER NOT NULL DEFAULT 1");

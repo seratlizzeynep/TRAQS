@@ -7,7 +7,6 @@ import { I18nProvider } from "./i18n.jsx";
 import "@fontsource/fraunces/400.css";
 import "@fontsource/fraunces/500.css";
 import "@fontsource/fraunces/600.css";
-import "@fontsource/playfair-display/600.css";
 import "./styles.css";
 
 createRoot(document.getElementById("root")).render(
