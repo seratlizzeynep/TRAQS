@@ -1060,7 +1060,6 @@ body { background: var(--bg); }
   .leftnav-menu { display: flex !important; flex-wrap: wrap; padding-top: .6rem !important; }
   .leftnav .nav-branches { display: none; }
 }
-.content .page-head { flex-direction: column; align-items: flex-start; gap: 1rem; margin-bottom: 1.3rem; }
-.content .page-head .toolbar { margin: 0; }
-.content .page-head .toolbar button { gap: .5rem; padding: .75rem 1.35rem; border: 1px solid #6a5048; border-radius: 10px; font-size: .9rem; }
+.content .page-head { margin-bottom: 1.3rem; }
+.content section > .toolbar > button.primary { gap: .5rem; padding: .75rem 1.35rem; border: 1px solid #6a5048; border-radius: 10px; font-size: .9rem; }
 .module-cards { grid-template-columns: repeat(auto-fill, minmax(min(28rem, 100%), 1fr)); }
