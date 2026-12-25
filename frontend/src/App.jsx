@@ -1,4 +1,4 @@
-import { Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import AppBanner from "./components/AppBanner.jsx";
 import TopBar from "./components/TopBar.jsx";
@@ -19,10 +19,12 @@ import Projects from "./pages/Projects.jsx";
 import Traceability from "./pages/Traceability.jsx";
 
 function Shell() {
+  // the project list carries the emblem in the top bar instead of the banner
+  const onList = useLocation().pathname === "/projects";
   return (
     <>
       <TopBar />
-      <AppBanner />
+      {!onList && <AppBanner />}
       <main className="main">
         <Outlet />
       </main>
