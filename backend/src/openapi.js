@@ -278,6 +278,18 @@ export const openapi = {
       patch: op("Rename, activate or change the access of a role", "Users", { params: [idParam, { name: "ref", in: "path", required: true, schema: { type: "string" } }], requestBody: body({ type: "object" }), responses: ok("Role", { type: "object" }) }),
       delete: op("Delete a role; its members leave the project", "Users", { params: [idParam, { name: "ref", in: "path", required: true, schema: { type: "string" } }], responses: ok("Deleted", null, "204") }),
     },
+    "/projects/{id}/groups": {
+      get: op("User groups of the project with their members (project administrator)", "Users", { params: [idParam], responses: ok("Groups", { type: "array", items: { type: "object" } }) }),
+      post: op("Create a group", "Users", {
+        params: [idParam],
+        requestBody: body({ type: "object", required: ["name"], properties: { name: { type: "string" }, user_ids: { type: "array", items: { type: "integer" } } } }),
+        responses: ok("Group", { type: "object" }, "201"),
+      }),
+    },
+    "/projects/{id}/groups/{groupId}": {
+      patch: op("Rename a group or set its members (members of the project only)", "Users", { params: [idParam, { name: "groupId", in: "path", required: true, schema: { type: "integer" } }], requestBody: body({ type: "object" }), responses: ok("Group", { type: "object" }) }),
+      delete: op("Delete a group", "Users", { params: [idParam, { name: "groupId", in: "path", required: true, schema: { type: "integer" } }], responses: ok("Deleted", null, "204") }),
+    },
     "/users/{id}": {
       patch: op("Change the user name, full name, e-mail or job title", "Users", { params: [idParam], requestBody: body({ type: "object" }), responses: ok("User", ref("User")) }),
       delete: op("Delete a user account (administrator); refused for your own account and for users with approval votes", "Users", { params: [idParam], responses: ok("Deleted", null, "204") }),

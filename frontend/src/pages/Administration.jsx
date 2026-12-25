@@ -36,11 +36,13 @@ export default function Administration({ projectId: given, embedded = false, sec
   const [roles, setRoles] = useState(DEFAULT_ROLES);
   const [roleFilter, setRoleFilter] = useState(""); // "" = every member
   const [q, setQ] = useState("");
+  const [groups, setGroups] = useState([]);
 
   const load = useCallback(async () => {
     try {
       if (projectId) setMembers(await get(`/projects/${projectId}/members`));
       if (projectId) setRoles((await get(`/projects/${projectId}/roles`).catch(() => null)) ?? DEFAULT_ROLES);
+      if (projectId) setGroups((await get(`/projects/${projectId}/groups`).catch(() => null)) ?? []);
       if (isGlobal) setUsers(await get("/users"));
     } catch {
       setMessage({ kind: "error", key: "common.error" });
@@ -93,6 +95,10 @@ export default function Administration({ projectId: given, embedded = false, sec
           const body = { active: d.active, permissions: d.permissions, ...(d.name !== d.had && { name: d.name }) };
           await patch(`/projects/${projectId}/roles/${d.ref}`, body);
         }
+      } else if (d.type === "group") {
+        const body = { name: d.name, user_ids: d.ids };
+        if (d.gid) await patch(`/projects/${projectId}/groups/${d.gid}`, body);
+        else await post(`/projects/${projectId}/groups`, body);
       } else { // only what was changed is sent
         if (d.role !== d.was) await put(`/projects/${projectId}/members/${d.uid}`, roleBody(d.role));
         const changed = Object.fromEntries(Object.entries(d.had).filter(([f, v]) => d[f] !== v).map(([f]) => [f, d[f]]));
@@ -100,7 +106,7 @@ export default function Administration({ projectId: given, embedded = false, sec
         if (d.password) await put(`/users/${d.uid}/password`, { password: d.password });
         else if (d.unlock) await post(`/users/${d.uid}/unlock`); // a new password unlocks too
       }
-    }, dialog.type === "role" ? { 409: "admin.roleExists" } : dialog.type === "edit" && !dialog.password ? { 409: "admin.exists", 422: "admin.invalid" } : passwordErrors);
+    }, dialog.type === "role" ? { 409: "admin.roleExists" } : dialog.type === "group" ? { 409: "admin.groupExists" } : dialog.type === "edit" && !dialog.password ? { 409: "admin.exists", 422: "admin.invalid" } : passwordErrors);
     if (done) setDialog(null);
   };
 
@@ -116,6 +122,10 @@ export default function Administration({ projectId: given, embedded = false, sec
   };
   const deleteUser = async (u) => {
     if (await confirm(u.username, t("admin.confirmDelete"))) await run(() => del(`/users/${u.id}`), { 409: "admin.hasVotes" });
+  };
+
+  const removeGroup = async (g) => {
+    if (await confirm(g.name, t("admin.confirmDeleteGroup"))) await run(() => del(`/projects/${projectId}/groups/${g.id}`));
   };
 
   const rowButtons = (name, onEdit, onDelete) => (
@@ -136,7 +146,8 @@ export default function Administration({ projectId: given, embedded = false, sec
     </label>
   );
   const dialogTitle = dialog && (dialog.type === "create" ? t("admin.createUser") : dialog.type === "member" ? t("admin.addMember")
-    : dialog.type === "role" ? t(dialog.ref ? "admin.editRole" : "admin.addRole") : `${t("admin.actions")} · ${dialog.title_}`);
+    : dialog.type === "role" ? t(dialog.ref ? "admin.editRole" : "admin.addRole")
+    : dialog.type === "group" ? t(dialog.gid ? "admin.editGroup" : "admin.addGroup") : `${t("admin.actions")} · ${dialog.title_}`);
   // everyone who does not have the chosen role yet
   const candidates = dialog?.type === "member"
     ? users.filter((u) => !memberOf(u.id) || valueOf(memberOf(u.id)) !== dialog.role)
@@ -216,6 +227,31 @@ export default function Administration({ projectId: given, embedded = false, sec
         </div>
       )}
 
+      {projectId && section !== "users" && (
+        <div className="access-col">
+          <div className="admin-head">
+            <h2>{t("admin.groups")}</h2>
+            {add(t("admin.addGroup"), { type: "group", name: "", ids: [] })}
+          </div>
+          {groups.length === 0 && <p className="muted">{t("admin.noGroups")}</p>}
+          <ul className="person-list" aria-label={t("admin.groups")}>
+            {groups.map((g) => (
+              <li key={g.id}>
+                {avatar(g.name)}
+                <span className="person-name">
+                  <strong>{g.name}</strong>
+                  <small className="person-modules">{g.members.map((m) => m.full_name || m.username).join(", ")}</small>
+                </span>
+                <span className="person-role"><small>{t("admin.members")}</small>{g.members.length}</span>
+                {rowButtons(g.name,
+                  () => open({ type: "group", gid: g.id, name: g.name, ids: g.members.map((m) => m.user_id) }),
+                  () => removeGroup(g))}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {isGlobal && section !== "members" && (
         <div className="access-col">
           <div className="admin-head">
@@ -254,6 +290,13 @@ export default function Administration({ projectId: given, embedded = false, sec
             {dialog.type === "member" && (
               <>
                 <PickUsers users={candidates} chosen={dialog.ids}
+                  onToggle={(x) => set({ ids: dialog.ids.includes(x) ? dialog.ids.filter((y) => y !== x) : [...dialog.ids, x] })} />
+              </>
+            )}
+            {dialog.type === "group" && (
+              <>
+                <label><span>{t("admin.groupName")}</span><input value={dialog.name} required maxLength={50} onChange={(e) => set({ name: e.target.value })} /></label>
+                <PickUsers users={(members ?? []).map((m) => ({ id: m.user_id, username: m.username, full_name: m.full_name, title: m.title }))} chosen={dialog.ids}
                   onToggle={(x) => set({ ids: dialog.ids.includes(x) ? dialog.ids.filter((y) => y !== x) : [...dialog.ids, x] })} />
               </>
             )}
