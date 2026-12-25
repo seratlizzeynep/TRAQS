@@ -79,10 +79,9 @@ describe("login", () => {
     await userEvent.type(screen.getByLabelText("User name"), "elif");
     await userEvent.type(screen.getByLabelText("Password"), "good");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    await userEvent.click(await screen.findByRole("link", { name: "See all →" }));
+    expect(await screen.findByRole("heading", { name: "My projects" })).toBeInTheDocument();
     expect(screen.getByRole("banner")).toBeInTheDocument();
-    expect(await screen.findByRole("heading", { name: "Projects" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Alpha" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Alpha" })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Project" })).not.toBeInTheDocument(); // projects are chosen on the list
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument(); // search is on the requirement pages only
     expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
@@ -135,7 +134,8 @@ describe("signed in", () => {
   it("admin has the admin panel button and can create projects", async () => {
     signedIn(me({ is_admin: true, memberships: [] }));
     mount("/projects/1/modules/7");
-    expect(await screen.findByRole("button", { name: "Admin panel" })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
+    expect(screen.getByRole("button", { name: "Admin panel" })).toBeInTheDocument();
   });
 
   it("shows the object tree and collapses a branch", async () => {
@@ -560,7 +560,7 @@ describe("signed in", () => {
     });
     mount("/projects/9/modules");
     expect(await screen.findByRole("alert")).toHaveTextContent("This project does not exist, or you have no access to it.");
-    expect(screen.getByRole("link", { name: "Back to projects" })).toHaveAttribute("href", "/projects");
+    expect(screen.getByRole("link", { name: "Back to projects" })).toHaveAttribute("href", "/");
     expect(screen.queryByText("Loading…")).not.toBeInTheDocument();
   });
 
@@ -573,16 +573,16 @@ describe("signed in", () => {
   it("log out returns to the login screen, from the project list and from inside a project", async () => {
     signedIn(me());
     mount("/projects");
-    const menu = await screen.findByRole("navigation", { name: "Main menu" });
-    await userEvent.click(within(menu).getByRole("button", { name: "Log out" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Log out" }));
     await userEvent.click(screen.getByRole("button", { name: "Yes, log out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
     expect(sessionStorage.getItem("traqs.token")).toBeNull();
     cleanup();
     signedIn(me());
     mount("/projects/1/modules/7");
-    const nav = await screen.findByRole("navigation", { name: "Project navigation" });
-    await userEvent.click(within(nav).getByRole("button", { name: "Log out" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Log out" }));
     await userEvent.click(screen.getByRole("button", { name: "Yes, log out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
   });
@@ -676,7 +676,8 @@ describe("list screens and admin panel", () => {
   it("the admin panel opens as a pop-up with a card per section", async () => {
     signedIn(me({ is_admin: true }));
     mount("/projects/1/modules");
-    await userEvent.click(await screen.findByRole("button", { name: "Admin panel" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Admin panel" }));
     const dialog = within(screen.getByRole("dialog"));
     await userEvent.click(dialog.getByRole("button", { name: /Attributes/ }));
     expect(await dialog.findByRole("button", { name: "+ Add attribute" })).toBeInTheDocument();

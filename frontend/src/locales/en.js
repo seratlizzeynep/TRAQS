@@ -41,6 +41,7 @@ export default {
   "topbar.account": "Account",
   "banner.tagline": "Requirement management and traceability",
   "topbar.home": "Home",
+  "home.open": "Open project",
   "home.menu": "Main menu",
   "home.projects": "My projects",
   "home.projectsSub": "Active requirement and traceability projects",

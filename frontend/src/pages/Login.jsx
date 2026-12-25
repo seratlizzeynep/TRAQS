@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
 import LanguageSwitch from "../components/LanguageSwitch.jsx";
 import { useI18n } from "../i18n.jsx";
@@ -6,6 +7,7 @@ import { useI18n } from "../i18n.jsx";
 export default function Login() {
   const { t } = useI18n();
   const { login } = useAuth();
+  const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
@@ -16,6 +18,7 @@ export default function Login() {
     setBusy(true);
     setError(null);
     try {
+      navigate("/", { replace: true }); // signing in always starts on the start screen
       await login(username, password);
     } catch (err) {
       setError(err.status === 401 ? "login.failed" : err.status === 423 ? "login.locked" : "login.error");

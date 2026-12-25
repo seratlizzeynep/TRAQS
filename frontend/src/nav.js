@@ -8,14 +8,6 @@ export const TEST_TYPES = ["Unit", "Integration", "System", "Acceptance"];
 // A part (design item) is level DI; an object without a level counts as a part too.
 export const isPart = (o) => !o.attributes?.level || o.attributes.level === "DI";
 
-// The project opened last; the start screen shows its menu.
-export const lastProject = () => {
-  try { return localStorage.getItem("traqs.project"); } catch { return null; }
-};
-export const rememberProject = (id) => {
-  try { localStorage.setItem("traqs.project", id); } catch { /* storage unavailable */ }
-};
-
 // Left navigation of an opened project. `action` is the permission a role needs to see the entry.
 export const NAV_ITEMS = [
   { key: "modules", icon: "layers", path: "modules", labelKey: "nav.modules", action: "read" },

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { del, get, patch, post } from "../api.js";
 import { useAuth } from "../auth.jsx";
-import LeftNav from "../components/LeftNav.jsx";
+import Icon from "../components/Icon.jsx";
 import { useI18n } from "../i18n.jsx";
-import { lastProject } from "../nav.js";
+import Projects from "./Projects.jsx";
 
 const RING = 2 * Math.PI * 62;
 const LEVELS = ["UR", "SR", "SW"];
@@ -42,9 +42,11 @@ export default function Home() {
 
   useEffect(() => {
     let current = true;
-    get("/home").then((d) => current && setData(d)).catch(() => current && setFailed(true));
+    const load = () => get("/home").then((d) => current && setData(d)).catch(() => current && setFailed(true));
+    load();
     get("/todos").then((l) => current && setTodos(Array.isArray(l) ? l : [])).catch(() => {});
-    return () => { current = false; };
+    window.addEventListener("traqs:projects-changed", load);
+    return () => { current = false; window.removeEventListener("traqs:projects-changed", load); };
   }, []);
 
   const change = (request) => request.then((l) => { setTodos(l); return true; }).catch(() => { setFailed(true); return false; });
@@ -56,7 +58,6 @@ export default function Home() {
   const projects = data?.projects ?? [];
   const approvals = data?.approvals ?? [];
   const nameOf = (id) => projects.find((p) => p.id === id)?.name;
-  const current = projects.find((p) => String(p.id) === lastProject()) ?? projects[0];
   const left = approvals.length + todos.filter((x) => !x.done).length;
 
   const now = new Date();
@@ -87,28 +88,31 @@ export default function Home() {
         </span>
       </section>
       <div className="project-area">
-        {current && <LeftNav projectId={String(current.id)} />}
+        <nav className="leftnav wide" aria-label={t("home.menu")}>
+          <div className="leftnav-inner">
+            <div className="leftnav-label" aria-hidden="true">{t("nav.workspace")}</div>
+            <ul className="leftnav-menu">
+              <li>
+                <div className="nav-row">
+                  <NavLink to="/" end className="active"><Icon name="home" size={18} /><span>{t("topbar.home")}</span></NavLink>
+                </div>
+              </li>
+              {projects.length > 0 && <li className="leftnav-rule" aria-hidden="true" />}
+              {projects.map((p) => (
+                <li key={p.id}>
+                  <div className="nav-row">
+                    <NavLink to={`/projects/${p.id}/modules`} aria-label={`${t("home.open")}: ${p.name}`}><Icon name="layers" size={18} /><span>{p.name}</span></NavLink>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
         <div className="content home">
           {failed && <p role="alert" className="error">{t("common.error")}</p>}
           <div className="home-column">
-            <Card title={t("home.projects")} sub={t("home.projectsSub")} side={<Link className="home-all" to="/projects">{t("home.all")} →</Link>}>
-              {data === null ? (!failed && <p>{t("common.loading")}</p>) : projects.length === 0 ? <p className="muted">{t("projects.empty")}</p> : (
-                <ul className="home-projects">
-                  {projects.map((p) => {
-                    const share = percentOf(p.validated, p.requirements);
-                    return (
-                      <li key={p.id}>
-                        <div className="home-row"><Link to={`/projects/${p.id}/modules`}>{p.name}</Link><span className="home-chip">%{share}</span></div>
-                        <div className="home-bar" role="progressbar" aria-label={p.name} aria-valuenow={share} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${share}%` }} /></div>
-                        <div className="home-row home-meta">
-                          <span>{p.modules} {t("home.modules")} • {p.requirements} {t("home.requirements")}</span>
-                          {p.updated_at && <span>{t("home.updated")}: {new Date(p.updated_at).toLocaleDateString(lang)}</span>}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
+            <Card title={t("home.projects")} sub={t("home.projectsSub")}>
+              <Projects stats={Object.fromEntries(projects.map((p) => [p.id, p]))} />
             </Card>
             <Card title={t("home.activity")} sub={t("home.activitySub")} side={<span className="home-chip">{t("home.thisWeek")}</span>}>
               <ul className="home-week">

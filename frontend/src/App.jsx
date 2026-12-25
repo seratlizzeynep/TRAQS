@@ -8,7 +8,6 @@ import Administration from "./pages/Administration.jsx";
 import Attributes from "./pages/Attributes.jsx";
 import Assigned from "./pages/Assigned.jsx";
 import Home from "./pages/Home.jsx";
-import HomeLayout from "./pages/HomeLayout.jsx";
 import ItemList from "./pages/ItemList.jsx";
 import FirstPassword from "./pages/FirstPassword.jsx";
 import Login from "./pages/Login.jsx";
@@ -17,11 +16,10 @@ import ObjectDetail from "./pages/ObjectDetail.jsx";
 import ModuleTree from "./pages/ModuleTree.jsx";
 import Placeholder from "./pages/Placeholder.jsx";
 import ProjectLayout from "./pages/ProjectLayout.jsx";
-import Projects from "./pages/Projects.jsx";
 import Traceability from "./pages/Traceability.jsx";
 
 function Shell() {
-  const home = useLocation().pathname === "/"; // the start screen brings its own banner and menu
+  const home = useLocation().pathname === "/"; // the start screen brings its own banner
   return (
     <>
       <TopBar />
@@ -43,9 +41,7 @@ export default function App() {
     <Routes>
       <Route element={<Shell />}>
         <Route path="/" element={<Home />} />
-        <Route element={<HomeLayout />}>
-          <Route path="/projects" element={<Projects />} />
-        </Route>
+        <Route path="/projects" element={<Navigate to="/" replace />} />
         <Route path="/projects/:projectId" element={<ProjectLayout />}>
           <Route index element={<Navigate to="modules" replace />} />
           <Route path="modules" element={<ModuleTree />} />

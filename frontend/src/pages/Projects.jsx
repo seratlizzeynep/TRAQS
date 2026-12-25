@@ -13,9 +13,10 @@ const Icon = ({ d }) => (
   </svg>
 );
 
-// S2: project list with role badges.
-export default function Projects() {
-  const { t } = useI18n();
+// The user's projects on the start screen: open, create, rename, delete and add people.
+// `stats` holds the progress numbers of each project, by id.
+export default function Projects({ stats = {} }) {
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const [projects, setProjects] = useState(null);
   const [name, setName] = useState("");
@@ -63,11 +64,10 @@ export default function Projects() {
   };
 
   return (
-    <section className="plain">
-      <h1>{t("projects.title")}</h1>
+    <>
       {error && <p role="alert" className="error">{t("common.error")}</p>}
       {can(roleIn(user, null), "manage") && (
-        <form onSubmit={create} className="inline-form">
+        <form onSubmit={create} className="home-add">
           <input
             aria-label={t("projects.name")}
             placeholder={t("projects.name")}
@@ -75,7 +75,7 @@ export default function Projects() {
             onChange={(e) => setName(e.target.value)}
             required
           />
-          <button className="primary" type="submit">{t("projects.add")}</button>
+          <button type="submit">{t("projects.add")}</button>
         </form>
       )}
       {projects === null ? (
@@ -83,55 +83,67 @@ export default function Projects() {
       ) : projects.length === 0 ? (
         <p>{t("projects.empty")}</p>
       ) : (
-        <ul className="cards project-cards">
-          {projects.map((p) => (
-            <li key={p.id} className="card">
-              <div className="project-head">
-                <span className="project-mark" aria-hidden="true">{p.name.charAt(0).toLocaleUpperCase()}</span>
-                {editing?.id === p.id ? (
-                  <span className="project-name">{p.name}</span>
-                ) : (
-                  <Link className="project-name" to={`/projects/${p.id}/modules`}>{p.name}</Link>
-                )}
-                {can(roleIn(user, p.id), "manage") && (
-                  <div className="project-actions">
-                    {user?.is_admin && (
-                      <button type="button" title={t("people.add")} aria-label={`${t("people.add")}: ${p.name}`} onClick={() => setPeople(p)}>
-                        <Icon d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 7v6M16 10h6" />
+        <ul className="home-projects">
+          {projects.map((p) => {
+            const numbers = stats[p.id];
+            const share = numbers?.requirements ? Math.round((numbers.validated / numbers.requirements) * 100) : 0;
+            return (
+              <li key={p.id}>
+                <div className="home-row">
+                  {editing?.id === p.id ? (
+                    <b>{p.name}</b>
+                  ) : (
+                    <Link to={`/projects/${p.id}/modules`}>{p.name}</Link>
+                  )}
+                  <span className="home-chip">{user?.is_admin ? t("role.system") : roleLabel(roleIn(user, p.id), t)}</span>
+                  {can(roleIn(user, p.id), "manage") && (
+                    <div className="home-actions">
+                      {user?.is_admin && (
+                        <button type="button" title={t("people.add")} aria-label={`${t("people.add")}: ${p.name}`} onClick={() => setPeople(p)}>
+                          <Icon d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 7v6M16 10h6" />
+                        </button>
+                      )}
+                      <button type="button" title={t("common.edit")} aria-label={`${t("common.edit")}: ${p.name}`}
+                        onClick={() => setEditing({ id: p.id, name: p.name, description: p.description ?? "" })}>
+                        <Icon d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
                       </button>
-                    )}
-                    <button type="button" title={t("common.edit")} aria-label={`${t("common.edit")}: ${p.name}`}
-                      onClick={() => setEditing({ id: p.id, name: p.name, description: p.description ?? "" })}>
-                      <Icon d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
-                    </button>
-                    <button type="button" title={t("common.delete")} aria-label={`${t("common.delete")}: ${p.name}`}
-                      onClick={() => remove(p)}>
-                      <Icon d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
-                    </button>
-                  </div>
+                      <button type="button" title={t("common.delete")} aria-label={`${t("common.delete")}: ${p.name}`}
+                        onClick={() => remove(p)}>
+                        <Icon d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+                {editing?.id === p.id ? (
+                  <form className="project-edit" onSubmit={save} onKeyDown={(e) => e.key === "Escape" && setEditing(null)}>
+                    <input aria-label={t("projects.name")} value={editing.name} maxLength={200} required autoFocus
+                      onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
+                    <input aria-label={t("projects.description")} placeholder={t("projects.description")} value={editing.description}
+                      onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
+                    <div>
+                      <button className="primary" type="submit">{t("common.save")}</button>
+                      <button type="button" onClick={() => setEditing(null)}>{t("common.cancel")}</button>
+                    </div>
+                  </form>
+                ) : (
+                  p.description && <p className="home-meta">{p.description}</p>
                 )}
-              </div>
-              {editing?.id === p.id ? (
-                <form className="project-edit" onSubmit={save} onKeyDown={(e) => e.key === "Escape" && setEditing(null)}>
-                  <input aria-label={t("projects.name")} value={editing.name} maxLength={200} required autoFocus
-                    onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
-                  <input aria-label={t("projects.description")} placeholder={t("projects.description")} value={editing.description}
-                    onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
-                  <div>
-                    <button className="primary" type="submit">{t("common.save")}</button>
-                    <button type="button" onClick={() => setEditing(null)}>{t("common.cancel")}</button>
-                  </div>
-                </form>
-              ) : (
-                <p>{p.description}</p>
-              )}
-              <span className="badge">{user?.is_admin ? t("role.system") : roleLabel(roleIn(user, p.id), t)}</span>
-            </li>
-          ))}
+                {numbers && (
+                  <>
+                    <div className="home-bar" role="progressbar" aria-label={p.name} aria-valuenow={share} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${share}%` }} /></div>
+                    <div className="home-row home-meta">
+                      <span>{numbers.modules} {t("home.modules")} • {numbers.requirements} {t("home.requirements")} • %{share}</span>
+                      {numbers.updated_at && <span>{t("home.updated")}: {new Date(numbers.updated_at).toLocaleDateString(lang)}</span>}
+                    </div>
+                  </>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
       {people && <ProjectPeople project={people} onClose={() => setPeople(null)} />}
       {confirmDialog}
-    </section>
+    </>
   );
 }
