@@ -240,7 +240,7 @@ function ModuleCard({ module: m, number, to, manages, onView, onAdd }) {
     <li className="module-card">
       <header>
         <span className="module-no" aria-hidden="true">{String(number).padStart(2, "0")}</span>
-        <Link to={to}>{m.name}</Link>
+        <strong className="module-name">{m.name}</strong>
       </header>
       <footer>
         <span className="module-people">
