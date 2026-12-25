@@ -87,12 +87,10 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       .filter((u) => u.is_admin || members.has(u.id))
       .map(({ id, username }) => ({ id, username }));
   };
-  const unassign = (projectId, userId) => {
-    db.prepare("DELETE FROM module_assignees WHERE user_id = ? AND module_id IN (SELECT id FROM modules WHERE project_id = ?)")
+  const unassign = (projectId, userId) =>
+    db
+      .prepare("DELETE FROM module_assignees WHERE user_id = ? AND module_id IN (SELECT id FROM modules WHERE project_id = ?)")
       .run(userId, projectId);
-    db.prepare("DELETE FROM group_members WHERE user_id = ? AND group_id IN (SELECT id FROM user_groups WHERE project_id = ?)")
-      .run(userId, projectId);
-  };
 
   const grantsOf = (user) => {
     if (user.is_admin) return { "*": "admin" };

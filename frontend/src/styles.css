@@ -909,6 +909,3 @@ body { font-size: 14.5px; }
 .admin-panel [role="tabpanel"] .role-list :is(button, span) { font-size: .8rem; }
 .admin-panel [role="tabpanel"] .role-list strong { font-size: .85rem; }
 .admin-panel .role-list { max-height: max(12rem, calc(100vh - 22rem)); overflow-y: auto; align-content: start; grid-auto-rows: max-content; padding: 2px; scrollbar-gutter: stable; }
-
-/* blocks that follow the roles/members grid on the administration screen */
-section > .access ~ .access-col, section > .access-col + .access-col { margin-top: 1rem; }

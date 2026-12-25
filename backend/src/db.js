@@ -114,17 +114,6 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
       role TEXT NOT NULL CHECK (role IN ('admin', 'author', 'reviewer', 'viewer')),
       PRIMARY KEY (user_id, project_id)
     );
-    CREATE TABLE IF NOT EXISTS user_groups (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-      name TEXT NOT NULL COLLATE NOCASE,
-      UNIQUE (project_id, name)
-    );
-    CREATE TABLE IF NOT EXISTS group_members (
-      group_id INTEGER NOT NULL REFERENCES user_groups(id) ON DELETE CASCADE,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      PRIMARY KEY (group_id, user_id)
-    );
     CREATE TABLE IF NOT EXISTS sessions (
       id TEXT PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
