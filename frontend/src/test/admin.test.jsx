@@ -53,6 +53,22 @@ const popup = () => within(screen.getByRole("dialog"));
 beforeEach(() => sessionStorage.clear());
 
 describe("Administration (S13)", () => {
+  it("fills in the next free admin user name when Admin is ticked, and keeps a typed one", async () => {
+    backend(globalAdmin, { "GET /users": json(200, [...users, { id: 9, username: "admin2", is_admin: false }]) });
+    mount();
+    await ready();
+    await click("Add user");
+    const name = () => popup().getByLabelText("User name");
+    const admin = () => popup().getByRole("checkbox", { name: "Administrator" });
+    await userEvent.click(admin());
+    expect(name()).toHaveValue("admin3"); // one administrator so far, and admin2 is taken
+    await userEvent.click(admin());
+    expect(name()).toHaveValue("");
+    await userEvent.type(name(), "boss");
+    await userEvent.click(admin());
+    expect(name()).toHaveValue("boss");
+  });
+
   it("narrows the people to one job title and ticks everyone shown", async () => {
     const staff = [
       { id: 5, username: "a", full_name: "Ada", title: "Software Engineer", email: "ada@x.io" },

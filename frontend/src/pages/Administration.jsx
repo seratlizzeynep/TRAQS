@@ -142,6 +142,19 @@ export default function Administration({ projectId: given, embedded = false, sec
   const canAdd = assignable.includes(roleFilter);
   // a name and an e-mail are required, except for a system administrator
   const adminAccount = dialog?.type === "create" ? dialog.is_admin : !!account(dialog?.uid)?.is_admin;
+  // "admin2", "admin3", ...: counted from the administrators there are, skipping names already taken
+  const nextAdminName = () => {
+    const taken = new Set(users.map((u) => u.username.toLowerCase()));
+    let n = users.filter((u) => u.is_admin).length + 1;
+    while (taken.has(`admin${n}`)) n++;
+    return `admin${n}`;
+  };
+  // ticking "Admin" fills in the user name, unless one was typed by hand
+  const toggleAdmin = (checked) => {
+    const free = !dialog.username || dialog.username === dialog.suggested;
+    const suggested = checked ? nextAdminName() : "";
+    set({ is_admin: checked, ...(free && { username: suggested, suggested }) });
+  };
   const profileInputs = [["full_name", "text"], ["email", "email"], ["title", "text"]].map(([f, type]) => (
     <label key={f}><span>{t(f === "title" ? "admin.job" : `admin.${f}`)}</span><input type={type} value={dialog?.[f] ?? ""} maxLength={200} required={f !== "title" && !adminAccount} onChange={(e) => set({ [f]: e.target.value })} /></label>
   ));
@@ -276,7 +289,7 @@ export default function Administration({ projectId: given, embedded = false, sec
                 <label><span>{t("admin.username")}</span><input value={dialog.username} required autoComplete="off" onChange={(e) => set({ username: e.target.value })} /></label>
                 <label><span>{t("admin.password")}</span><input type="password" value={dialog.password} required autoComplete="new-password" onChange={(e) => set({ password: e.target.value })} /></label>
                 {profileInputs}
-                <label className="check"><input type="checkbox" checked={dialog.is_admin} onChange={(e) => set({ is_admin: e.target.checked })} /> {t("admin.isAdmin")}</label>
+                <label className="check"><input type="checkbox" checked={dialog.is_admin} onChange={(e) => toggleAdmin(e.target.checked)} /> {t("admin.isAdmin")}</label>
                 {!dialog.is_admin && <p className="muted">{t("admin.profileRequired")}</p>}
               </>
             )}
