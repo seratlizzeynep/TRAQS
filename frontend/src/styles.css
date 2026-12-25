@@ -1085,3 +1085,4 @@ body { font-size: 14.5px; }
 .topbar.topbar::after { height: 2px; bottom: -2px; background: #baa576; }
 /* the emblem picture keeps its drawing and takes the same pearl tone */
 .app-banner img { filter: saturate(.72) brightness(1.08); }
+.leftnav-head { border-bottom: 2px solid #3c2a40; }
