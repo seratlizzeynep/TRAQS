@@ -295,6 +295,13 @@ export const openapi = {
     "/projects/{id}/members": {
       get: op("Members and roles of a project", "Projects", { params: [idParam], responses: ok("Members", arr(ref("Member"))) }),
     },
+    "/projects/{id}/members/{userId}/permissions": {
+      put: op("Set the permissions a member has on top of the role (project administrator)", "Projects", {
+        params: [idParam, { name: "userId", in: "path", required: true, schema: { type: "integer" } }],
+        requestBody: body({ type: "object", required: ["permissions"], properties: { permissions: { type: "array", items: { type: "string", enum: ["read", "write", "review", "manage"] } } } }),
+        responses: ok("Member permissions", { type: "object" }),
+      }),
+    },
     "/projects/{id}/members/{userId}": {
       put: op("Set the role of a user in a project", "Projects", {
         params: [idParam, { name: "userId", in: "path", required: true, schema: { type: "integer" } }],

@@ -158,6 +158,8 @@ function migrate(db) {
   if (!has("roles", "builtin")) db.exec("ALTER TABLE roles ADD COLUMN builtin TEXT");
   if (!has("roles", "active")) db.exec("ALTER TABLE roles ADD COLUMN active INTEGER NOT NULL DEFAULT 1");
   if (!has("roles", "deleted")) db.exec("ALTER TABLE roles ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0");
+  // actions a single member may do in this project on top of the role (JSON list)
+  if (!has("memberships", "extra_permissions")) db.exec("ALTER TABLE memberships ADD COLUMN extra_permissions TEXT NOT NULL DEFAULT '[]'");
   for (const col of ["full_name", "email", "title"]) {
     if (!has("users", col)) db.exec(`ALTER TABLE users ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
   }
