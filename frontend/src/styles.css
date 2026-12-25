@@ -1263,6 +1263,6 @@ button.primary, button.primary:hover:not(:disabled), .modal-actions button.prima
 .topbar-name { display: grid; gap: .1rem; }
 .topbar-name strong { line-height: 1.15; }
 /* the last letter's spacing would push the rule off centre */
-.crown-rule { display: flex; align-items: center; gap: .3rem; margin-right: .16em; color: #baa576; }
-.crown-rule::before, .crown-rule::after { content: ""; flex: 1; height: 1.5px; background: #baa576; }
-.crown-rule svg { display: block; }
+.dot-rule { display: flex; align-items: center; gap: .3rem; margin-right: .16em; color: #baa576; }
+.dot-rule::before, .dot-rule::after { content: ""; flex: 1; height: 1.5px; background: #baa576; }
+.dot-rule i { width: 6px; height: 6px; border-radius: 50%; background: #baa576; }
