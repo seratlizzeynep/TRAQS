@@ -39,13 +39,11 @@ export default function LeftNav({ projectId }) {
     <nav className={wide ? "leftnav wide" : "leftnav"} aria-label={t("nav.label")}>
       <div className="leftnav-inner">
       <div className="leftnav-user">
-        <button type="button" className="leftnav-profile" aria-haspopup="dialog" aria-label={`${t("profile.title")}: ${name}`} title={t("profile.title")} onClick={() => setProfile(true)}>
-          <span className="leftnav-avatar" aria-hidden="true">{name.slice(0, 2).toLocaleUpperCase()}</span>
-          <span className="leftnav-who">
-            <small>{user?.title || (user?.is_admin ? t("role.system") : role && roleLabel(role, t))}</small>
-            <b>{name}</b>
-          </span>
-        </button>
+        <span className="leftnav-avatar" aria-hidden="true" title={name}>{name.slice(0, 2).toLocaleUpperCase()}</span>
+        <span className="leftnav-who">
+          <small>{user?.title || (user?.is_admin ? t("role.system") : role && roleLabel(role, t))}</small>
+          <b>{name}</b>
+        </span>
         <button type="button" className="leftnav-toggle" aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>
           <Icon name={wide ? "chevronLeft" : "chevronRight"} size={14} />
         </button>
@@ -87,9 +85,9 @@ export default function LeftNav({ projectId }) {
           );
         })}
       </ul>
-      <button type="button" className="leftnav-logout leftnav-account" aria-haspopup="dialog" title={t("profile.menu")} onClick={() => setProfile(true)}>
-        <Icon name="key" size={18} />
-        <span>{t("profile.menu")}</span>
+      <button type="button" className="leftnav-logout leftnav-account" aria-haspopup="dialog" title={t("profile.title")} onClick={() => setProfile(true)}>
+        <Icon name="gear" size={18} />
+        <span>{t("profile.title")}</span>
       </button>
       <button type="button" className="leftnav-logout" title={t("topbar.logout")} onClick={logout}>
         <Icon name="logout" size={18} />

@@ -42,7 +42,7 @@ it("lists the open sessions in the profile and ends another one", async () => {
     return json(200, []);
   });
   render(<MemoryRouter initialEntries={["/projects"]}><I18nProvider><AuthProvider><App /></AuthProvider></I18nProvider></MemoryRouter>);
-  await userEvent.click(await screen.findByRole("button", { name: "Profile" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Profile settings" }));
   expect(await screen.findByText("Chrome · Windows")).toBeInTheDocument();
   expect(screen.getByText("Firefox · Linux")).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "End session" }));
