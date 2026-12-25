@@ -4,7 +4,6 @@ import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import AccountMenu from "./AccountMenu.jsx";
 import AdminPanel, { adminSections } from "./AdminPanel.jsx";
-import Icon from "./Icon.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
 import Notifications from "./Notifications.jsx";
 
@@ -23,11 +22,7 @@ export default function TopBar() {
       <div className="topbar-actions">
         <LanguageSwitch />
         <Notifications />
-        {canAdminister && (
-          <button type="button" className="admin-button" aria-haspopup="dialog" onClick={() => setAdminOpen(true)}><Icon name="gear" size={15} />{t("topbar.admin")}</button>
-        )}
-        {/* inside a project the side bar holds the account; elsewhere it is here */}
-        {!projectId && <AccountMenu />}
+        <AccountMenu onAdmin={canAdminister ? () => setAdminOpen(true) : undefined} />
       </div>
       {adminOpen && <AdminPanel projectId={projectId} onClose={() => setAdminOpen(false)} />}
     </header>
