@@ -7,7 +7,8 @@ import Modal from "./Modal.jsx";
 //   if (await confirm(title, message)) ...   and render {dialog}
 export function useConfirm() {
   const [question, setQuestion] = useState(null); // { title, message, resolve }
-  const confirm = (title, message) => new Promise((resolve) => setQuestion({ title, message, resolve }));
+  // `label` names a confirming action that does not delete, such as saving
+  const confirm = (title, message, label) => new Promise((resolve) => setQuestion({ title, message, label, resolve }));
   const answer = (ok) => {
     question.resolve(ok);
     setQuestion(null);
@@ -15,7 +16,7 @@ export function useConfirm() {
   return [confirm, question && <ConfirmDialog {...question} onAnswer={answer} />];
 }
 
-function ConfirmDialog({ title, message, onAnswer }) {
+function ConfirmDialog({ title, message, label, onAnswer }) {
   const { t } = useI18n();
   const messageId = useId();
   return (
@@ -23,7 +24,7 @@ function ConfirmDialog({ title, message, onAnswer }) {
       <p id={messageId}>{message}</p>
       <div className="modal-actions">
         <button type="button" onClick={() => onAnswer(false)}>{t("common.cancel")}</button>
-        <button type="button" className="confirm-delete" onClick={() => onAnswer(true)}>{t("common.delete")}</button>
+        <button type="button" className={label ? "primary" : "confirm-delete"} onClick={() => onAnswer(true)}>{label ?? t("common.delete")}</button>
       </div>
     </Modal>
   );

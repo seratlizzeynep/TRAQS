@@ -1151,3 +1151,25 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .module-card a.module-open:active { transform: translateY(2px); box-shadow: inset 0 4px 9px rgba(0, 0, 0, .7); }
 .module-card .module-tools button:hover:not(:disabled) { background: #f4eef5; box-shadow: inset 0 2px 4px rgba(60, 42, 64, .25); transform: translateY(1px); }
 .module-card:hover { transform: none; } /* only the button opens the module, so only it reacts */
+/* card: number | name with the people buttons; open, edit and delete at the bottom */
+.module-card header { display: flex; align-items: center; }
+.module-card header .module-name { flex: 1; }
+.module-card header .module-tools button { background: #fff; border: 1px solid #c9bda4; color: #3c2a40; padding: .35rem .5rem; }
+.module-card header .module-tools button:hover:not(:disabled) { background: #f4eef5; }
+.module-card .module-tools button.danger { color: #8a1f35; border-color: #d9a9b2; }
+/* opened module: white title with plum lines left and top; framed table, plum head, two-tone rows */
+.card.panel.module { background: transparent !important; border: 0 !important; overflow: visible; }
+.card.panel.module > .panel-head { background: #fff !important; border: 1px solid #c9bda4 !important; border-top: 4px solid #3c2a40 !important; border-left: 6px solid #3c2a40 !important; border-radius: 8px; }
+.card.panel.module > .panel-head button { background: transparent !important; }
+.module .panel-head .module-title { font-weight: 700; }
+.module .panel-body { padding: .9rem 0 0 !important; }
+.module .toolbar > button:not(.primary), .module .toolbar details > summary, .module .toolbar .view-menu button, .module .toolbar > * > button:not(.primary) { background: #fff !important; border: 1px solid #baa576 !important; }
+.module .table-wrap { background: #fff; border: 1px solid #3c2a40 !important; border-radius: 8px; overflow: hidden; }
+.module table.grid { border: 0 !important; margin: 0; }
+.module table.grid th, .module table.grid td { border-left: 0 !important; border-right: 0 !important; }
+.module table.grid thead th { background: #3c2a40 !important; color: #fff !important; border-top: 0 !important; border-bottom: 2px solid #baa576 !important; }
+.module table.grid thead th button, .module table.grid thead th .icon { color: #fff !important; }
+.module table.grid tbody td { border-top: 0 !important; border-bottom: 0 !important; background: #fff !important; padding-top: .8rem; padding-bottom: .8rem; }
+.module table.grid tbody tr:nth-child(even) td { background: #e6dce9 !important; }
+.module table.grid tbody tr.empty-row td { background: #fff !important; }
+.module-cards { grid-template-columns: repeat(auto-fill, minmax(21.5rem, 1fr)); }
