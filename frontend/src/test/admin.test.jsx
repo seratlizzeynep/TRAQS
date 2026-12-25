@@ -23,8 +23,8 @@ const projectAdmin = { id: 2, username: "pa", is_admin: false, memberships: [{ p
 const members = [{ user_id: 3, username: "ali", role: "viewer" }];
 const users = [
   { id: 1, username: "root", is_admin: true, locked: false },
-  { id: 3, username: "ali", is_admin: false, locked: true },
-  { id: 4, username: "veli", is_admin: false, locked: false },
+  { id: 3, username: "ali", is_admin: false, locked: true, full_name: "ali", email: "ali@example.com" },
+  { id: 4, username: "veli", is_admin: false, locked: false, full_name: "veli", email: "veli@example.com" },
 ];
 
 let calls;
@@ -53,6 +53,43 @@ const popup = () => within(screen.getByRole("dialog"));
 beforeEach(() => sessionStorage.clear());
 
 describe("Administration (S13)", () => {
+  it("fills in the next free admin user name when Admin is ticked, and keeps a typed one", async () => {
+    backend(globalAdmin, { "GET /users": json(200, [...users, { id: 9, username: "admin2", is_admin: false }]) });
+    mount();
+    await ready();
+    await click("Add user");
+    const name = () => popup().getByLabelText("User name");
+    const admin = () => popup().getByRole("checkbox", { name: "Administrator" });
+    await userEvent.click(admin());
+    expect(name()).toHaveValue("admin3"); // one administrator so far, and admin2 is taken
+    await userEvent.click(admin());
+    expect(name()).toHaveValue("");
+    await userEvent.type(name(), "boss");
+    await userEvent.click(admin());
+    expect(name()).toHaveValue("boss");
+  });
+
+  it("narrows the people to one job title and ticks everyone shown", async () => {
+    const staff = [
+      { id: 5, username: "a", full_name: "Ada", title: "Software Engineer", email: "ada@x.io" },
+      { id: 6, username: "b", full_name: "Bora", title: "Tester" },
+      { id: 7, username: "c", full_name: "Can", title: "Software Engineer" },
+    ];
+    backend(globalAdmin, { "GET /users": json(200, staff) });
+    mount();
+    await screen.findByRole("button", { name: "Actions a" });
+    await userEvent.click(within(screen.getByRole("list", { name: "Roles / Groups" })).getByText("Reviewer"));
+    await click("Add member");
+    expect(screen.getByRole("dialog")).toHaveFocus(); // no field is active on opening
+    await userEvent.selectOptions(popup().getByLabelText("Job title"), "Software Engineer");
+    expect(popup().queryByText("Bora")).not.toBeInTheDocument();
+    await userEvent.click(popup().getByRole("checkbox", { name: /Select everyone shown/ }));
+    await click("Save (2)", popup());
+    await waitFor(() => expect(called("PUT /projects/1/members/7")).toHaveLength(1));
+    expect(called("PUT /projects/1/members/5")).toHaveLength(1);
+    expect(called("PUT /projects/1/members/6")).toHaveLength(0);
+  });
+
   it("global administrator sees members and users, and can reset a password", async () => {
     backend(globalAdmin);
     mount();
@@ -62,6 +99,11 @@ describe("Administration (S13)", () => {
     expect(popup().queryByLabelText("New password")).not.toBeInTheDocument();
     await click("Change password", popup());
     await userEvent.type(popup().getByLabelText("New password"), "brand-new-pass");
+    await userEvent.type(popup().getByLabelText("Repeat new password"), "brand-new-pas");
+    await click("Save", popup());
+    expect(popup().getByRole("alert")).toHaveTextContent("not the same");
+    expect(called("PUT /users/4/password")).toHaveLength(0);
+    await userEvent.type(popup().getByLabelText("Repeat new password"), "s");
     await click("Save", popup());
     await waitFor(() => expect(called("PUT /users/4/password")).toEqual([["PUT /users/4/password", { password: "brand-new-pass" }]]));
     expect(await screen.findByRole("status")).toHaveTextContent("Saved.");
@@ -75,19 +117,27 @@ describe("Administration (S13)", () => {
     await userEvent.type(popup().getByLabelText("User name"), "newbie");
     await userEvent.type(popup().getByLabelText("Password"), "abc");
     await click("Save", popup());
+    expect(called("POST /users")).toHaveLength(0); // name and e-mail are still missing
+    await userEvent.type(popup().getByLabelText("Full name"), "New Person");
+    await userEvent.type(popup().getByLabelText("E-mail"), "new@example.com");
+    await click("Save", popup());
     expect(await screen.findByRole("alert")).toHaveTextContent("at least 8 characters");
-    expect(called("POST /users")[0][1]).toEqual({ username: "newbie", password: "abc", is_admin: false });
+    expect(called("POST /users")[0][1]).toEqual({ username: "newbie", password: "abc", is_admin: false, full_name: "New Person", email: "new@example.com" });
   });
 
-  it("changes a member's role only on save, and removes a member after a confirmation", async () => {
+  it("changes a member's role and own permissions only on save, and removes a member after a confirmation", async () => {
     backend(globalAdmin);
     mount();
     await ready();
     await click("Actions ali", within(screen.getByRole("list", { name: "Project members" })));
-    await userEvent.selectOptions(popup().getByLabelText("Role"), "author");
-    expect(called("PUT /projects/1/members/3")).toHaveLength(0);
+    expect(popup().queryByLabelText("User name")).not.toBeInTheDocument(); // the account is edited under Users
+    await userEvent.selectOptions(popup().getByLabelText("Role"), "reviewer");
+    expect(popup().getByRole("checkbox", { name: /Read/ })).toBeDisabled(); // comes from the role
+    await userEvent.click(popup().getByRole("checkbox", { name: /Write/ }));
+    expect(called("PUT /projects/1/members/3/permissions")).toHaveLength(0);
     await click("Save", popup());
-    await waitFor(() => expect(called("PUT /projects/1/members/3")).toEqual([["PUT /projects/1/members/3", { role: "author" }]]));
+    await waitFor(() => expect(called("PUT /projects/1/members/3")).toEqual([["PUT /projects/1/members/3", { role: "reviewer" }]]));
+    await waitFor(() => expect(called("PUT /projects/1/members/3/permissions")).toEqual([["PUT /projects/1/members/3/permissions", { permissions: ["write"] }]]));
     await click("Delete ali", within(screen.getByRole("list", { name: "Project members" })));
     await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(called("DELETE /projects/1/members/3")).toHaveLength(1));
@@ -98,7 +148,7 @@ describe("Administration (S13)", () => {
     mount();
     await ready();
     expect(screen.getByRole("button", { name: "Add member" })).toBeDisabled(); // no role chosen yet
-    await userEvent.click(within(screen.getByRole("list", { name: "Roles" })).getByText("Reviewer"));
+    await userEvent.click(within(screen.getByRole("list", { name: "Roles / Groups" })).getByText("Reviewer"));
     await click("Add member");
     const list = () => within(popup().getByRole("group", { name: "Users" }));
     expect(popup().queryByLabelText("Role")).not.toBeInTheDocument();
@@ -133,6 +183,7 @@ describe("Administration (S13)", () => {
     mount();
     await ready();
     await click("Actions veli");
+    await userEvent.clear(popup().getByLabelText("Full name"));
     await userEvent.type(popup().getByLabelText("Full name"), "Veli Ak");
     await userEvent.type(popup().getByLabelText("Job title"), "Tester");
     await click("Save", popup());

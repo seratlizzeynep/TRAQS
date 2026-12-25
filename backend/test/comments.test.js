@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { setup } from "./helpers.js";
+import { setup, PERSON } from "./helpers.js";
 
 const login = async (c, username) =>
   c.withToken((await c.withToken(null).post("/auth/login", { username, password: "long-enough-pw" })).body.token);
@@ -11,7 +11,7 @@ test("writers comment; a mentioned member is notified and marks it read", async 
     const mod = await c.module();
     const o = await c.add(mod, "Part");
     for (const [name, role] of [["ali", "author"], ["alice", "viewer"], ["zey", "viewer"], ["out", null]]) {
-      const u = (await c.post("/users", { username: name, password: "long-enough-pw" })).body;
+      const u = (await c.post("/users", { ...PERSON, username: name, password: "long-enough-pw" })).body;
       if (role) await c.put(`/projects/${mod.project_id}/members/${u.id}`, { role });
     }
     const [ali, alice, zey, out] = [await login(c, "ali"), await login(c, "alice"), await login(c, "zey"), await login(c, "out")];

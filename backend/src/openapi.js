@@ -169,10 +169,14 @@ export const openapi = {
       UserInput: {
         type: "object",
         required: ["username", "password"],
+        description: "full_name and email are also required unless is_admin is true",
         properties: {
           username: { type: "string" },
           password: { type: "string", minLength: 8 },
           is_admin: { type: "boolean" },
+          full_name: { type: "string" },
+          email: { type: "string", format: "email" },
+          title: { type: "string" },
         },
       },
       Member: {
@@ -294,6 +298,13 @@ export const openapi = {
     },
     "/projects/{id}/members": {
       get: op("Members and roles of a project", "Projects", { params: [idParam], responses: ok("Members", arr(ref("Member"))) }),
+    },
+    "/projects/{id}/members/{userId}/permissions": {
+      put: op("Set the permissions a member has on top of the role (project administrator)", "Projects", {
+        params: [idParam, { name: "userId", in: "path", required: true, schema: { type: "integer" } }],
+        requestBody: body({ type: "object", required: ["permissions"], properties: { permissions: { type: "array", items: { type: "string", enum: ["read", "write", "review", "manage"] } } } }),
+        responses: ok("Member permissions", { type: "object" }),
+      }),
     },
     "/projects/{id}/members/{userId}": {
       put: op("Set the role of a user in a project", "Projects", {

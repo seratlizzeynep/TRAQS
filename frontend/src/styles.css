@@ -909,3 +909,39 @@ body { font-size: 14.5px; }
 .admin-panel [role="tabpanel"] .role-list :is(button, span) { font-size: .8rem; }
 .admin-panel [role="tabpanel"] .role-list strong { font-size: .85rem; }
 .admin-panel .role-list { max-height: max(12rem, calc(100vh - 22rem)); overflow-y: auto; align-content: start; grid-auto-rows: max-content; padding: 2px; scrollbar-gutter: stable; }
+
+/* member pop-up: the error line spans both columns */
+.two-col > [role="alert"], .two-col > [role="status"] { grid-column: 1 / -1; }
+
+/* large pop-ups for a member's and a role's permissions */
+.form-grid-flat { display: contents; }
+.modal.wide:has(.large-pop) { width: min(58rem, 100%); }
+.modal-content .large-pop { padding: 1.75rem 2rem 0; column-gap: 2rem; font-size: 1.05rem; }
+.modal-content .large-pop .form-col { min-height: 16rem; gap: 1rem; }
+.modal-content .large-pop .perm-list { padding: .75rem 1.25rem 1.25rem; }
+.modal-content .large-pop .perm-list .check { padding: .35rem 0; }
+.modal-content .large-pop .modal-actions { padding: 1rem 0 1.5rem; }
+
+/* every pop-up is wide (landscape); the admin panel and the assign window stay wider still */
+.modal, .modal.wide { width: min(58rem, 100%); }
+/* forms with several fields use the width: two columns, everything that is not a field spans both */
+@media (min-width: 800px) {
+  .modal-content .form-grid:not(.two-col):has(> label ~ label ~ label) { grid-template-columns: 1fr 1fr; column-gap: 1.25rem; align-items: start; }
+  .modal-content .form-grid:not(.two-col):has(> label ~ label ~ label) > :not(label, .change-password) { grid-column: 1 / -1; }
+}
+
+/* a pop-up takes the focus itself when it opens: no frame around the whole window */
+.modal:focus { outline: none; }
+.person-title { font-weight: 400; color: var(--muted, #8a7a74); }
+/* password as a block of its own */
+.password-box { display: grid; gap: .6rem; padding: .85rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--tint); }
+.modal-content .form-grid > .password-box { grid-column: 1 / -1; }
+.password-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.password-title { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; }
+.password-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .6rem 1.25rem; }
+/* choosing people: search and job title side by side */
+.pick-filters { display: flex; flex-wrap: wrap; gap: .6rem; }
+.modal-content .form-grid .pick-filters input { flex: 2 1 14rem; width: auto; }
+.modal-content .form-grid .pick-filters select { flex: 1 1 12rem; width: auto; }
+.pick-all { padding: 0 .9rem; }
+.pick-list .person-modules { display: block; font-weight: 400; font-size: .78rem; color: var(--muted, #8a7a74); }
