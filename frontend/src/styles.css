@@ -1130,3 +1130,18 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .module-search input { flex: 1; min-width: 0; border: 0; background: transparent; padding: .55rem 0; outline: 0; }
 .module-search:focus-within { border-color: #3c2a40; box-shadow: 0 0 0 1px #3c2a40; }
 @media (max-width: 600px) { .module-search { margin-left: 0; min-width: 0; width: 100%; } }
+/* module cards, plain and corporate: name, three figures, people and actions */
+.module-cards { grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1rem; }
+.module-card { display: flex; flex-direction: column; background: #fff; border: 1px solid #c9bda4; border-top: 4px solid #3c2a40; border-radius: 10px; overflow: hidden; }
+.module-card header { background: #fff; color: #2a212c; border: 0; padding: 1rem 1.2rem; gap: .8rem; }
+.module-card header .module-no { color: #8f7640; font-size: 1.05rem; }
+.module-card header a { color: #2a212c; font-size: 1.12rem; font-weight: 700; }
+.module-card .module-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-block: 1px solid #e3dccd; }
+.module-stats div { display: grid; gap: .15rem; padding: .7rem 1.2rem; border-left: 1px solid #e3dccd; }
+.module-stats div:first-child { border-left: 0; }
+.module-stats dt { color: #6d6270; font-size: .74rem; }
+.module-stats dd { margin: 0; color: #3c2a40; font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.module-card footer { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin: 0; padding: .65rem 1.2rem; border: 0; }
+.module-card .module-nobody { color: #6d6270; font-size: .82rem; }
+.module-tools { display: flex; gap: .4rem; }
+.module-card .module-tools button { background: #fff; border: 1px solid #c9bda4; color: #3c2a40; padding: .35rem .5rem; }
