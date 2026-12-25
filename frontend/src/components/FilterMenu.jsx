@@ -43,7 +43,8 @@ const Reset = ({ label, onClick, disabled }) => (
 );
 
 // Which columns are shown; the × shows them all again.
-export default function ViewMenu({ filters, columns }) {
+// `clearsFilters`: the × also drops the column filters, where there is no separate button for that
+export default function ViewMenu({ filters, columns, clearsFilters = false }) {
   const { t } = useI18n();
   return (
     <span className="view-filter">
@@ -53,7 +54,8 @@ export default function ViewMenu({ filters, columns }) {
           {columns.map(([id, label]) => <Box key={id} checked={filters.shows(id)} onChange={() => filters.toggleColumn(id)} label={label} />)}
         </div>
       </details>
-      <Reset label={t("filter.resetView")} onClick={filters.showAll} disabled={!filters.hidden.length} />
+      <Reset label={t("filter.resetView")} onClick={() => { filters.showAll(); if (clearsFilters) filters.clear(); }}
+        disabled={!filters.hidden.length && !(clearsFilters && filters.active)} />
     </span>
   );
 }
