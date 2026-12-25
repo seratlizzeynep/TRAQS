@@ -1229,8 +1229,6 @@ button.primary, button.primary:hover:not(:disabled), .modal-actions button.prima
 .project-role { margin-bottom: .3rem; color: #8f7640; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .project-name { overflow-wrap: anywhere; color: #2a212c; font-size: 1.35rem; font-weight: 700; line-height: 1.25; }
 .project-foot { display: flex; align-items: center; gap: .6rem; margin-top: auto; padding-top: 1rem; }
-button.new-project { margin-top: .25rem; padding: .45rem 1rem; color: #3c2a40; background: #fff; border: 1px solid #baa576; border-radius: 8px; font-weight: 700; cursor: pointer; }
-button.new-project:hover:not(:disabled) { color: #3c2a40; background: #f3eef5; border-color: #baa576; }
 .project-preview .project-tile { min-height: 8.5rem; }
 .project-preview .project-mark { width: 4.5rem; }
 .project-preview .project-name { font-size: 1.1rem; }
@@ -1241,3 +1239,7 @@ button.new-project:hover:not(:disabled) { color: #3c2a40; background: #f3eef5; b
 .project-body { background: #fff; border: 1px solid #baa576; border-left: 0; border-radius: 0 10px 10px 0; }
 .project-mark { background: #f8f4ea; border-width: 4.5px; }
 .member-role { margin-left: auto; color: #8f7640; font-size: .8rem; font-weight: 700; }
+/* like the add object button: plum, a white gap and a thin gold line */
+.project-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: .5rem 0 0; }
+.project-toolbar button.new-project { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1.2rem; color: #fff; background: #3c2a40; border: 2px solid #fff; border-radius: 8px; outline: 1.5px solid #baa576; font-weight: 700; cursor: pointer; }
+.project-toolbar button.new-project .icon { color: #fff; }

@@ -28,6 +28,8 @@ export default function Projects() {
 
   const [viewing, setViewing] = useState(null); // the project whose people are being looked at
 
+  const [find, setFind] = useState("");
+
   const load = () => get("/projects").then(setProjects).catch(() => setError(true));
   useEffect(() => { load(); }, []);
 
@@ -53,20 +55,33 @@ export default function Projects() {
     if (await confirm(p.name, t("projects.confirmDelete"))) run(() => del(`/projects/${p.id}`));
   };
 
+  const needle = find.trim().toLocaleLowerCase();
+  const shown = (projects ?? []).filter((p) => `${p.name} ${p.description ?? ""}`.toLocaleLowerCase().includes(needle));
+
   return (
     <section className="plain">
       <h1>{t("projects.title")}</h1>
       {error && <p role="alert" className="error">{t("common.error")}</p>}
-      {can(roleIn(user, null), "manage") && (
-        <button type="button" className="new-project" onClick={() => setEditing({})}>+ {t("projects.create")}</button>
-      )}
+      <div className="toolbar project-toolbar">
+        {can(roleIn(user, null), "manage") && (
+          <button type="button" className="primary new-project" aria-haspopup="dialog" onClick={() => setEditing({})}>
+            <SharedIcon name="plus" />{t("projects.create")}
+          </button>
+        )}
+        <label className="module-search">
+          <SharedIcon name="search" />
+          <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("projects.search")} aria-label={t("projects.search")} />
+        </label>
+      </div>
       {projects === null ? (
         <p>{t("common.loading")}</p>
       ) : projects.length === 0 ? (
         <p>{t("projects.empty")}</p>
+      ) : shown.length === 0 ? (
+        <p className="muted">{t("projects.noMatch")}</p>
       ) : (
         <ul className="project-tiles">
-          {projects.map((p) => (
+          {shown.map((p) => (
             <li key={p.id} className="project-tile">
               <ProjectMark icon={p.icon} color={p.color} />
               <div className="project-body">

@@ -44,6 +44,8 @@ export default {
   "colors.rose": "Dusty rose",
   "colors.coffee": "Coffee",
   "colors.slate": "Slate",
+  "projects.search": "Search projects",
+  "projects.noMatch": "No project matches the search.",
   "projects.name": "Project name",
   "projects.description": "Description",
   "projects.confirmDelete": "Permanently delete this project with all its modules, requirements and links? This cannot be undone.",

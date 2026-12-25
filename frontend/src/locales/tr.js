@@ -44,6 +44,8 @@ export default {
   "colors.rose": "Gül kurusu",
   "colors.coffee": "Kahve",
   "colors.slate": "Arduvaz",
+  "projects.search": "Proje ara",
+  "projects.noMatch": "Aramaya uyan proje yok.",
   "projects.name": "Proje adı",
   "projects.description": "Açıklama",
   "projects.confirmDelete": "Bu proje ve içindeki tüm modüller, gereksinimler ve bağlantılar kalıcı olarak silinsin mi? Bu işlem geri alınamaz.",
