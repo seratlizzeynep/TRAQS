@@ -69,7 +69,7 @@ describe("login", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/locked/i);
   });
 
-  it("signs in and lands on the project list with a top bar", async () => {
+  it("signs in, lands on the start screen and reaches the project list", async () => {
     fakeApi({
       "POST /auth/login": json(200, { token: "t" }),
       "GET /auth/me": json(200, me()),
@@ -79,14 +79,16 @@ describe("login", () => {
     await userEvent.type(screen.getByLabelText("User name"), "elif");
     await userEvent.type(screen.getByLabelText("Password"), "good");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    expect(await screen.findByRole("heading", { name: "Projects" })).toBeInTheDocument();
+    const menu = await screen.findByRole("navigation", { name: "Main menu" });
     expect(screen.getByRole("banner")).toBeInTheDocument();
+    await userEvent.click(within(menu).getByRole("link", { name: "Projects" }));
+    expect(await screen.findByRole("heading", { name: "Projects" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Alpha" })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Project" })).not.toBeInTheDocument(); // projects are chosen on the list
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument(); // search is on the requirement pages only
     expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
     await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
-    expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument(); // no left menu on the project list
+    expect(within(screen.getByRole("banner")).getByRole("button", { name: "Log out" })).toBeInTheDocument();
     expect(sessionStorage.getItem("traqs.token")).toBe("t");
   });
 });
@@ -572,8 +574,8 @@ describe("signed in", () => {
   it("log out returns to the login screen, from the project list and from inside a project", async () => {
     signedIn(me());
     mount("/projects");
-    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
-    await userEvent.click(await screen.findByRole("button", { name: "Log out" }));
+    const menu = await screen.findByRole("navigation", { name: "Main menu" });
+    await userEvent.click(within(menu).getByRole("button", { name: "Log out" }));
     await userEvent.click(screen.getByRole("button", { name: "Yes, log out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
     expect(sessionStorage.getItem("traqs.token")).toBeNull();

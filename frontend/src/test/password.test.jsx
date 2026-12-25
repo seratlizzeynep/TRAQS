@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { expect, it, vi } from "vitest";
@@ -61,11 +61,12 @@ it("asks before logging out", async () => {
   });
   render(<MemoryRouter initialEntries={["/projects"]}><I18nProvider><AuthProvider><App /></AuthProvider></I18nProvider></MemoryRouter>);
   await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
-  await userEvent.click(await screen.findByRole("button", { name: "Log out" }));
+  const menu = document.querySelector(".account-list"); // the side card has a log out button too
+  await userEvent.click(within(menu).getByRole("button", { name: "Log out" }));
   await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
   expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   expect(calls).not.toContain("/api/v1/auth/logout");
-  await userEvent.click(screen.getByRole("button", { name: "Log out" }));
+  await userEvent.click(within(screen.getByRole("navigation", { name: "Main menu" })).getByRole("button", { name: "Log out" }));
   await userEvent.click(screen.getByRole("button", { name: "Yes, log out" }));
   await waitFor(() => expect(calls).toContain("/api/v1/auth/logout"));
 });
