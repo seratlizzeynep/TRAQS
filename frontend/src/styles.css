@@ -1022,12 +1022,11 @@ body { font-size: 14.5px; }
 .module-people { display: flex; }
 .module-people b { display: grid; place-items: center; width: 1.85rem; height: 1.85rem; margin-left: -.4rem; border: 2px solid #fff; border-radius: 50%; background: var(--gold-light); color: #2a0c14; font-size: .65rem; }
 
-/* top bar actions: one row, one height */
-.topbar .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; margin-left: auto; }
-.topbar .topbar-actions .admin-button, .topbar .topbar-actions .logout-button, .topbar .topbar-actions .bell, .topbar .topbar-actions .lang button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; height: 2.4rem; margin: 0; padding: 0 .85rem; border-radius: 6px; font-size: .82rem; line-height: 1; }
-.topbar .topbar-actions .bell { width: 2.4rem; padding: 0; }
-.topbar .topbar-actions .lang { gap: 0; }
-.topbar .topbar-actions .lang button { border-radius: 0; padding: 0 .75rem; }
-.topbar .topbar-actions .lang button:first-of-type { border-radius: 6px 0 0 6px; }
-.topbar .topbar-actions .lang button:last-of-type { border-radius: 0 6px 6px 0; }
-.topbar-divider { width: 1px; height: 1.6rem; margin: 0 .35rem; background: rgba(235, 215, 156, .4); }
+/* top bar actions: one row of small buttons, clearly apart */
+.topbar .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .6rem; margin-left: auto; padding: .5rem 0; }
+.topbar .topbar-actions .admin-button, .topbar .topbar-actions .logout-button, .topbar .topbar-actions .bell, .topbar .topbar-actions .lang button { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; height: 1.9rem; margin: 0; padding: 0 .65rem; border-radius: 6px; font-size: .74rem; line-height: 1; white-space: nowrap; }
+.topbar .topbar-actions .icon { width: 14px; height: 14px; }
+.topbar .topbar-actions .bell { width: 1.9rem; padding: 0; }
+.topbar .topbar-actions .lang { gap: .25rem; }
+.topbar .topbar-actions .lang button { min-width: 2.2rem; padding: 0 .45rem; }
+.topbar-divider { width: 1px; height: 1.3rem; margin: 0 .15rem; background: rgba(235, 215, 156, .4); }
