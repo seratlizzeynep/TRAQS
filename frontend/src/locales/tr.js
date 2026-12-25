@@ -295,6 +295,7 @@ export default {
   "admin.confirmDelete": "Bu kullanıcı hesabı kalıcı olarak silinsin mi?",
   "admin.hasVotes": "Bu kullanıcının onay oyları olduğu için hesabı silinemiyor.",
   "admin.actions": "İşlemler",
+  "admin.profileRequired": "Yönetici dışındaki hesaplarda ad soyad ve e-posta zorunludur.",
   "admin.passwordShort": "Parola en az 8 karakter olmalıdır.",
   "admin.exists": "Bu kullanıcı adı zaten var.",
   "admin.done": "Kaydedildi.",

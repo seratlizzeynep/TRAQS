@@ -140,8 +140,10 @@ export default function Administration({ projectId: given, embedded = false, sec
     ? users.filter((u) => !memberOf(u.id) || valueOf(memberOf(u.id)) !== dialog.role)
     : [];
   const canAdd = assignable.includes(roleFilter);
+  // a name and an e-mail are required, except for a system administrator
+  const adminAccount = dialog?.type === "create" ? dialog.is_admin : !!account(dialog?.uid)?.is_admin;
   const profileInputs = [["full_name", "text"], ["email", "email"], ["title", "text"]].map(([f, type]) => (
-    <label key={f}><span>{t(f === "title" ? "admin.job" : `admin.${f}`)}</span><input type={type} value={dialog?.[f] ?? ""} maxLength={200} onChange={(e) => set({ [f]: e.target.value })} /></label>
+    <label key={f}><span>{t(f === "title" ? "admin.job" : `admin.${f}`)}</span><input type={type} value={dialog?.[f] ?? ""} maxLength={200} required={f !== "title" && !adminAccount} onChange={(e) => set({ [f]: e.target.value })} /></label>
   ));
 
   // editing a member of the project: role on the left, own permissions on the right (the account is edited under Users)
@@ -275,6 +277,7 @@ export default function Administration({ projectId: given, embedded = false, sec
                 <label><span>{t("admin.password")}</span><input type="password" value={dialog.password} required autoComplete="new-password" onChange={(e) => set({ password: e.target.value })} /></label>
                 {profileInputs}
                 <label className="check"><input type="checkbox" checked={dialog.is_admin} onChange={(e) => set({ is_admin: e.target.checked })} /> {t("admin.isAdmin")}</label>
+                {!dialog.is_admin && <p className="muted">{t("admin.profileRequired")}</p>}
               </>
             )}
             {dialog.type === "member" && (

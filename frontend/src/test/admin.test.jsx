@@ -23,8 +23,8 @@ const projectAdmin = { id: 2, username: "pa", is_admin: false, memberships: [{ p
 const members = [{ user_id: 3, username: "ali", role: "viewer" }];
 const users = [
   { id: 1, username: "root", is_admin: true, locked: false },
-  { id: 3, username: "ali", is_admin: false, locked: true },
-  { id: 4, username: "veli", is_admin: false, locked: false },
+  { id: 3, username: "ali", is_admin: false, locked: true, full_name: "ali", email: "ali@example.com" },
+  { id: 4, username: "veli", is_admin: false, locked: false, full_name: "veli", email: "veli@example.com" },
 ];
 
 let calls;
@@ -101,8 +101,12 @@ describe("Administration (S13)", () => {
     await userEvent.type(popup().getByLabelText("User name"), "newbie");
     await userEvent.type(popup().getByLabelText("Password"), "abc");
     await click("Save", popup());
+    expect(called("POST /users")).toHaveLength(0); // name and e-mail are still missing
+    await userEvent.type(popup().getByLabelText("Full name"), "New Person");
+    await userEvent.type(popup().getByLabelText("E-mail"), "new@example.com");
+    await click("Save", popup());
     expect(await screen.findByRole("alert")).toHaveTextContent("at least 8 characters");
-    expect(called("POST /users")[0][1]).toEqual({ username: "newbie", password: "abc", is_admin: false });
+    expect(called("POST /users")[0][1]).toEqual({ username: "newbie", password: "abc", is_admin: false, full_name: "New Person", email: "new@example.com" });
   });
 
   it("changes a member's role and own permissions only on save, and removes a member after a confirmation", async () => {
@@ -163,6 +167,7 @@ describe("Administration (S13)", () => {
     mount();
     await ready();
     await click("Actions veli");
+    await userEvent.clear(popup().getByLabelText("Full name"));
     await userEvent.type(popup().getByLabelText("Full name"), "Veli Ak");
     await userEvent.type(popup().getByLabelText("Job title"), "Tester");
     await click("Save", popup());

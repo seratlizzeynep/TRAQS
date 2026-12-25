@@ -295,6 +295,7 @@ export default {
   "admin.confirmDelete": "Delete this user account permanently?",
   "admin.hasVotes": "This account cannot be deleted because it has cast approval votes.",
   "admin.actions": "Actions",
+  "admin.profileRequired": "Full name and e-mail are required unless the account is an administrator.",
   "admin.passwordShort": "The password must have at least 8 characters.",
   "admin.exists": "This user name already exists.",
   "admin.done": "Saved.",

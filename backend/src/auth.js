@@ -45,6 +45,10 @@ const profileOf = (body) => {
   if (out.email && !/^[^\s@]+@[^\s@]+$/.test(out.email)) throw new HttpError(422, "email is invalid");
   return out;
 };
+// Everyone but a system administrator needs a name and an e-mail; a field that is not sent stays as it is.
+const requireProfile = (profile, fields) => {
+  for (const f of fields) if (!profile[f]) throw new HttpError(422, `${f} is required`);
+};
 const checkUsername = (username) => {
   if (typeof username !== "string" || username.trim() === "" || username.length > 100) {
     throw new HttpError(422, "username is invalid");
@@ -199,6 +203,7 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       access(req, null, "manage");
       const u = find("users", "User", id(req));
       const profile = profileOf(req.body);
+      if (!u.is_admin) requireProfile(profile, ["full_name", "email"].filter((f) => f in profile));
       const username = req.body?.username;
       if (username !== undefined) checkUsername(username);
       try {
@@ -222,6 +227,7 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
         throw new HttpError(422, "password must have at least 8 characters");
       }
       if (typeof is_admin !== "boolean") throw new HttpError(422, "is_admin must be a boolean");
+      if (!is_admin) requireProfile(profile, ["full_name", "email"]);
       try {
         const uid = await createUser(db, { username, password, isAdmin: is_admin });
         saveProfile(uid, profile);
