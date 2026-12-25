@@ -13,6 +13,8 @@ const Icon = ({ d }) => (
   </svg>
 );
 
+const SEARCH_FROM = 5; // with more projects than this, they can be searched by name
+
 // The user's projects on the start screen: open, create, rename, delete and add people.
 // `stats` holds the progress numbers of each project, by id.
 export default function Projects({ stats = {} }) {
@@ -20,6 +22,7 @@ export default function Projects({ stats = {} }) {
   const { user } = useAuth();
   const [projects, setProjects] = useState(null);
   const [name, setName] = useState("");
+  const [query, setQuery] = useState("");
   const [error, setError] = useState(false);
   const [editing, setEditing] = useState(null); // { id, name, description }
   const [confirm, confirmDialog] = useConfirm();
@@ -83,8 +86,12 @@ export default function Projects({ stats = {} }) {
       ) : projects.length === 0 ? (
         <p>{t("projects.empty")}</p>
       ) : (
+        <>
+        {projects.length > SEARCH_FROM && (
+          <input type="search" className="home-search" aria-label={t("home.search")} placeholder={t("home.search")} value={query} onChange={(e) => setQuery(e.target.value)} />
+        )}
         <ul className="home-projects">
-          {projects.map((p) => {
+          {projects.filter((p) => p.name.toLocaleLowerCase(lang).includes(query.trim().toLocaleLowerCase(lang))).map((p) => {
             const numbers = stats[p.id];
             const share = numbers?.requirements ? Math.round((numbers.validated / numbers.requirements) * 100) : 0;
             return (
@@ -95,7 +102,7 @@ export default function Projects({ stats = {} }) {
                   ) : (
                     <Link to={`/projects/${p.id}/modules`}>{p.name}</Link>
                   )}
-                  <span className="home-chip">{user?.is_admin ? t("role.system") : roleLabel(roleIn(user, p.id), t)}</span>
+                  {(user?.is_admin || roleIn(user, p.id)) && <span className="home-chip">{user?.is_admin ? t("role.system") : roleLabel(roleIn(user, p.id), t)}</span>}
                   {can(roleIn(user, p.id), "manage") && (
                     <div className="home-actions">
                       {user?.is_admin && (
@@ -141,6 +148,7 @@ export default function Projects({ stats = {} }) {
             );
           })}
         </ul>
+        </>
       )}
       {people && <ProjectPeople project={people} onClose={() => setPeople(null)} />}
       {confirmDialog}

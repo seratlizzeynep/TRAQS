@@ -26,3 +26,17 @@ it("shows the projects and keeps the user's own to-do list", async () => {
   await userEvent.click(await screen.findByRole("checkbox", { name: "Write the report" }));
   expect(await screen.findByRole("checkbox", { name: "Write the report" })).toBeChecked();
 });
+
+it("searches the project list once there are many projects", async () => {
+  sessionStorage.setItem("traqs.token", "t");
+  const projects = Array.from({ length: 30 }, (_, i) => ({ id: i + 1, name: `Project ${i + 1}`, description: "" }));
+  global.fetch = vi.fn(async (url) => {
+    if (url === "/api/v1/auth/me") return json(200, { id: 2, username: "ali", memberships: [] });
+    if (url === "/api/v1/projects") return json(200, projects);
+    return json(200, []);
+  });
+  render(<MemoryRouter initialEntries={["/"]}><I18nProvider><AuthProvider><App /></AuthProvider></I18nProvider></MemoryRouter>);
+  await userEvent.type(await screen.findByRole("searchbox", { name: "Search projects…" }), "ct 17");
+  expect(screen.getByRole("link", { name: "Project 17" })).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Project 2" })).not.toBeInTheDocument();
+});
