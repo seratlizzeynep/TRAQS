@@ -6,11 +6,12 @@ import { useI18n } from "../i18n.jsx";
 import { navFor } from "../nav.js";
 import { roleIn, roleLabel } from "../permissions.js";
 import Icon from "./Icon.jsx";
+import LogoutButton from "./LogoutButton.jsx";
 import ProfileDialog from "./ProfileDialog.jsx";
 
 export default function LeftNav({ projectId }) {
   const { t } = useI18n();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { pathname } = useLocation();
   const role = roleIn(user, projectId);
   const items = navFor(role);
@@ -89,10 +90,10 @@ export default function LeftNav({ projectId }) {
         <Icon name="gear" size={18} />
         <span>{t("profile.title")}</span>
       </button>
-      <button type="button" className="leftnav-logout" title={t("topbar.logout")} onClick={logout}>
+      <LogoutButton className="leftnav-logout" title={t("topbar.logout")}>
         <Icon name="logout" size={18} />
         <span>{t("topbar.logout")}</span>
-      </button>
+      </LogoutButton>
       </div>
       {profile && <ProfileDialog onClose={() => setProfile(false)} />}
     </nav>

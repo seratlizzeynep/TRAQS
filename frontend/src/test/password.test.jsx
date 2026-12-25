@@ -49,3 +49,21 @@ it("lists the open sessions in the profile and ends another one", async () => {
   await waitFor(() => expect(screen.queryByText("Firefox · Linux")).not.toBeInTheDocument());
   expect(calls).toContain("DELETE /auth/sessions/1");
 });
+
+it("asks before logging out", async () => {
+  sessionStorage.setItem("traqs.token", "t");
+  const calls = [];
+  global.fetch = vi.fn(async (url) => {
+    calls.push(url);
+    if (url === "/api/v1/auth/me") return json(200, { id: 2, username: "ali", memberships: [] });
+    return json(200, url === "/api/v1/auth/logout" ? null : []);
+  });
+  render(<MemoryRouter initialEntries={["/projects"]}><I18nProvider><AuthProvider><App /></AuthProvider></I18nProvider></MemoryRouter>);
+  await userEvent.click(await screen.findByRole("button", { name: "Log out" }));
+  await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  expect(calls).not.toContain("/api/v1/auth/logout");
+  await userEvent.click(screen.getByRole("button", { name: "Log out" }));
+  await userEvent.click(screen.getByRole("button", { name: "Yes, log out" }));
+  await waitFor(() => expect(calls).toContain("/api/v1/auth/logout"));
+});

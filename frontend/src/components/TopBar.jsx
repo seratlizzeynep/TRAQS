@@ -6,12 +6,13 @@ import { useI18n } from "../i18n.jsx";
 import AdminPanel, { adminSections } from "./AdminPanel.jsx";
 import Icon from "./Icon.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
+import LogoutButton from "./LogoutButton.jsx";
 import Notifications from "./Notifications.jsx";
 import ProfileDialog from "./ProfileDialog.jsx";
 
 export default function TopBar({ projects: given }) {
   const { t } = useI18n();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { projectId } = useParams();
   const [projects, setProjects] = useState(given ?? []);
@@ -51,7 +52,7 @@ export default function TopBar({ projects: given }) {
 
       {/* inside a project the account is behind the avatar in the left menu */}
       {!projectId && <button type="button" className="logout-button" aria-haspopup="dialog" onClick={() => setProfileOpen(true)}>{t("profile.title")}</button>}
-      {!projectId && <button type="button" className="logout-button" onClick={logout}>{t("topbar.logout")}</button>}
+      {!projectId && <LogoutButton className="logout-button" />}
       {profileOpen && <ProfileDialog onClose={() => setProfileOpen(false)} />}
       {canAdminister && (
         <button type="button" className="admin-button" aria-haspopup="dialog" onClick={() => setAdminOpen(true)}>
