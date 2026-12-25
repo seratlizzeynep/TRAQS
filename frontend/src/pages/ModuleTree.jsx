@@ -248,6 +248,10 @@ function ModuleCard({ module: m, number, tree, to, manages, onView, onAdd }) {
         <span className="module-no" aria-hidden="true">{String(number).padStart(2, "0")}</span>
         <Link to={to}>{m.name}</Link>
         <small>{parts} {t("modules.objects")}</small>
+        <div className="module-actions">
+          <button type="button" aria-haspopup="dialog" title={t("people.assigned")} aria-label={`${t("people.assigned")}: ${m.name}`} onClick={onView}><Icon name="users" /></button>
+          {manages && <button type="button" aria-haspopup="dialog" title={t("people.add")} aria-label={`${t("people.add")}: ${m.name}`} onClick={onAdd}><Icon name="userPlus" /></button>}
+        </div>
       </header>
       <div className="module-bar" aria-hidden="true">
         {kinds.map(([kind, n]) => n > 0 && <span key={kind} className={kind} style={{ flexGrow: n }} />)}
@@ -256,22 +260,9 @@ function ModuleCard({ module: m, number, tree, to, manages, onView, onAdd }) {
         <span className="module-legend">
           {kinds.map(([kind, n, label]) => <span key={kind}><i className={kind} aria-hidden="true" />{n} {t(label)}</span>)}
         </span>
-        <span className="module-people">
-          {!people.length && manages ? (
-            <button type="button" className="module-assign" aria-label={`${t("people.add")}: ${m.name}`} onClick={onAdd}>+ {t("modules.assign")}</button>
-          ) : (
-            <>
-              <button type="button" className="module-avatars" aria-haspopup="dialog" title={t("people.assigned")} aria-label={`${t("people.assigned")}: ${m.name}`} onClick={onView}>
-                {people.length ? people.slice(0, 4).map((u) => <b key={u.id}>{(u.full_name || u.username).slice(0, 2).toLocaleUpperCase()}</b>) : <Icon name="users" />}
-                {people.length > 4 && <b>+{people.length - 4}</b>}
-              </button>
-              {manages && (
-                <button type="button" className="module-add" title={t("people.add")} aria-label={`${t("people.add")}: ${m.name}`} onClick={onAdd}>
-                  <Icon name="userPlus" />
-                </button>
-              )}
-            </>
-          )}
+        <span className="module-people" aria-hidden="true">
+          {people.slice(0, 4).map((u) => <b key={u.id}>{(u.full_name || u.username).slice(0, 2).toLocaleUpperCase()}</b>)}
+          {people.length > 4 && <b>+{people.length - 4}</b>}
         </span>
       </footer>
     </li>

@@ -29,7 +29,6 @@ export default {
   "modules.editObject": "Edit object",
   "trace.overview": "Overview",
   "trace.testsSingle": "Tests verifying one requirement",
-  "modules.assign": "assign people",
   "modules.reqCount": "requirements",
   "modules.testCount": "tests",
   "modules.objects": "objects",

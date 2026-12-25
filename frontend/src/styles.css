@@ -1017,8 +1017,8 @@ body { font-size: 14.5px; }
 .module-card footer { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.6rem; padding: .5rem 1.15rem .9rem; }
 .module-legend { display: flex; flex-wrap: wrap; gap: .8rem; color: #7a6a62; font-size: .8rem; }
 .module-legend i { display: inline-block; width: 8px; height: 8px; margin-right: .3rem; border-radius: 50%; }
-.module-people { position: relative; z-index: 1; display: flex; align-items: center; gap: .4rem; }
-.module-people button { display: flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; padding: 0; background: none; border: 0; color: #7a6a62; }
-.module-avatars b { display: grid; place-items: center; width: 1.85rem; height: 1.85rem; margin-left: -.4rem; border: 2px solid #fff; border-radius: 50%; background: var(--gold-light); color: #2a0c14; font-size: .65rem; }
-.module-people .module-add { border: 1px dashed var(--gold); border-radius: 50%; width: 2rem; color: var(--burgundy); }
-.module-people .module-assign { height: auto; padding: .25rem .7rem; border: 1px dashed var(--gold); border-radius: 999px; color: var(--burgundy); font-size: .8rem; font-weight: 700; }
+.module-actions { position: relative; z-index: 1; display: flex; gap: .4rem; }
+.module-actions button { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; background: transparent; color: var(--gold-light); border: 1px solid var(--gold); border-radius: 6px; }
+.module-card .module-actions button:hover { background: var(--gold-light); color: var(--burgundy); }
+.module-people { display: flex; }
+.module-people b { display: grid; place-items: center; width: 1.85rem; height: 1.85rem; margin-left: -.4rem; border: 2px solid #fff; border-radius: 50%; background: var(--gold-light); color: #2a0c14; font-size: .65rem; }
