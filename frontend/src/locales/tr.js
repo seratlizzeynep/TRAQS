@@ -183,6 +183,8 @@ export default {
   "nav.admin": "Yönetim",
   "nav.label": "Proje gezinmesi",
   "nav.workspace": "Çalışma alanı",
+  "nav.group.quality": "Doğrulama",
+  "nav.group.tracking": "Takip",
   "modules.title": "Modüller ve nesneler",
   "modules.empty": "Henüz modül yok.",
   "modules.add": "Modül ekle",

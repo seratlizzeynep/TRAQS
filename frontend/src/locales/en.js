@@ -183,6 +183,8 @@ export default {
   "nav.admin": "Administration",
   "nav.label": "Project navigation",
   "nav.workspace": "Workspace",
+  "nav.group.quality": "Verification",
+  "nav.group.tracking": "Tracking",
   "modules.title": "Modules and objects",
   "modules.empty": "No modules yet.",
   "modules.add": "Add module",
