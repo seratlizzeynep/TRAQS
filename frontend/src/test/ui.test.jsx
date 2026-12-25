@@ -83,7 +83,7 @@ describe("login", () => {
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open: Alpha" })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Project" })).not.toBeInTheDocument(); // projects are chosen on the list
-    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument(); // search is on the requirement pages only
+    expect(screen.getByRole("searchbox", { name: "Search projects" })).toBeInTheDocument(); // the list has its own search
     expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
     await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument(); // no left menu on the project list
@@ -645,7 +645,7 @@ describe("project tile actions", () => {
     sessionStorage.setItem("traqs.token", "t");
     fakeApi({ "GET /auth/me": json(200, me({ is_admin: true })), "GET /projects": json(200, projects), "POST /projects": json(201, projects[0]) });
     mount("/projects");
-    await userEvent.click(await screen.findByRole("button", { name: "+ New project" }));
+    await userEvent.click(await screen.findByRole("button", { name: "New project" }));
     expect(screen.getAllByRole("button", { name: /^Symbol \d+$/ })).toHaveLength(12);
     expect(screen.queryByRole("button", { name: "Dusty rose" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "More symbols" }));
@@ -670,6 +670,17 @@ describe("project tile actions", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Project members: Alpha" }));
     expect(await screen.findByText("Ada Kaya")).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toHaveTextContent("Viewer");
+  });
+
+  it("narrows the projects by the search box", async () => {
+    signedIn(me({ is_admin: true }));
+    mount("/projects");
+    const box = await screen.findByRole("searchbox", { name: "Search projects" });
+    await userEvent.type(box, "zzz");
+    expect(screen.getByText("No project matches the search.")).toBeInTheDocument();
+    await userEvent.clear(box);
+    await userEvent.type(box, "alp");
+    expect(screen.getByRole("link", { name: "Open: Alpha" })).toBeInTheDocument();
   });
 
   it("deletes a project only after confirmation", async () => {
