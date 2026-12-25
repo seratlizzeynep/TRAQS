@@ -1144,3 +1144,10 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .module-card a.module-open { display: inline-flex; align-items: center; padding: 0 1.1rem; background: #3c2a40; border: 1px solid #3c2a40; border-radius: 6px; color: #fff; font-size: .84rem; font-weight: 700; text-decoration: none; }
 .module-card a.module-open:hover { background: #2a212c; }
 .module-card header { border-bottom: 1px solid #e3dccd; }
+.module-card header .module-name { color: #2a212c; font-size: 1.12rem; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+/* the open button goes down under the pointer */
+.module-card a.module-open { transition: transform .08s, box-shadow .08s, background-color .08s; }
+.module-card a.module-open:hover, .module-card a.module-open:focus-visible { background: #241a27; border-color: #241a27; box-shadow: inset 0 3px 6px rgba(0, 0, 0, .55); transform: translateY(1px); }
+.module-card a.module-open:active { transform: translateY(2px); box-shadow: inset 0 4px 9px rgba(0, 0, 0, .7); }
+.module-card .module-tools button:hover:not(:disabled) { background: #f4eef5; box-shadow: inset 0 2px 4px rgba(60, 42, 64, .25); transform: translateY(1px); }
+.module-card:hover { transform: none; } /* only the button opens the module, so only it reacts */

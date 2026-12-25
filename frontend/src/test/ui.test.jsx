@@ -117,8 +117,9 @@ describe("signed in", () => {
     mount("/projects/1/modules");
     const box = await screen.findByRole("searchbox", { name: "Search modules" });
     await userEvent.type(box, "soft");
-    expect(screen.getByRole("link", { name: "Software" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "System" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open: Software" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Software" })).not.toBeInTheDocument(); // only the button opens a module
+    expect(screen.queryByRole("link", { name: "Open: System" })).not.toBeInTheDocument();
     await userEvent.type(box, "zzz");
     expect(screen.getByText("No module matches the search.")).toBeInTheDocument();
   });
@@ -416,7 +417,7 @@ describe("signed in", () => {
       "POST /projects/1/modules": (o) => { posts.push(JSON.parse(o.body)); return json(201, { id: 8 }); },
     });
     mount("/projects/1/modules");
-    expect(await screen.findByRole("link", { name: "System" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Open: System" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "+ Object" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Add module" }));
     const dialog = within(screen.getByRole("dialog"));
