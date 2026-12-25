@@ -1093,3 +1093,13 @@ body { font-size: 14.5px; }
 .app-banner img { filter: saturate(1.08) brightness(1.1) contrast(1.05); }
 .module-card header { border-bottom-color: #d0ae5c; }
 .module-card .test { background: #d0ae5c; }
+/* one plum everywhere: no shading towards the right */
+:root { --plum: #321d39; }
+.app-banner { background-color: var(--plum); background-image: radial-gradient(circle at calc(100% - 5.5rem) 50%, transparent 0 3.9rem, rgba(255, 248, 230, .12) 4rem 4.1rem, transparent 4.2rem 5.6rem, rgba(255, 248, 230, .08) 5.7rem 5.8rem, transparent 5.9rem); }
+.leftnav a.active, .module-card header, .content button.primary, .content button.primary:hover:not(:disabled) { background: var(--plum); }
+.content button.primary { border-color: var(--plum); }
+.module-card .requirement { background: var(--plum); }
+.content h2, .content h1 { color: var(--plum); }
+.topbar.topbar .account-button .avatar, .topbar.topbar button[aria-pressed="true"] { background: var(--plum); }
+.topbar.topbar .topbar-actions .lang button[aria-pressed="true"] { background: var(--plum); border-color: var(--plum); }
+.topbar.topbar .account-button > span:first-child { background: var(--plum); }
