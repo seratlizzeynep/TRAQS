@@ -1095,3 +1095,20 @@ body { font-size: 14.5px; }
 .content button.primary, .content button.primary:hover:not(:disabled) { background: #3c2a40; }
 .module-card .requirement { background: #3c2a40; }
 .content h1, .content h2 { color: #3c2a40; }
+/* module and list screens: readable back link, light table heads, one plum */
+.back-link, button.back-link { color: #3c2a40; font-size: .9rem; font-weight: 700; }
+.card.panel > .panel-head, .card.panel > .panel-head button, .card.panel > .panel-head button:hover:not(:disabled):not(.primary) { background: #3c2a40; color: #fff; }
+.card.panel > .panel-head button * { color: #fff; }
+.card.panel > .panel-head button .chevron { border-color: #fff; }
+.grid th, table.grid thead th, table.grid thead td { background: #f4eef5; color: #2a212c; font-size: .84rem; font-weight: 700; border-bottom: 2px solid #baa576; }
+table.grid thead th .icon, table.grid thead th button { color: #3c2a40; }
+table.grid th, table.grid td { border-right: 1px solid #e8e1d6; }
+table.grid th:last-child, table.grid td:last-child { border-right: 0; }
+.grid td { color: #2a212c; border-bottom: 1px solid #e8e1d6; font-size: .9rem; }
+table.grid tbody tr.empty-row td { color: #5d5262; text-align: center; padding: 1.4rem; }
+.grid td a { color: #3c2a40; }
+.toolbar button:disabled { color: #6d6270; opacity: 1; }
+.content button.primary, .content button.primary:hover:not(:disabled) { border-color: #3c2a40; }
+.grid td.tree, .grid td.tree a, .grid td.tree button { color: #2a212c; }
+.grid td.tree .icon, .grid td.tree button.twisty { color: #8f7640; }
+.grid td .muted { color: #6d6270; }
