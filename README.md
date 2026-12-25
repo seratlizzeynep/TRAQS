@@ -14,6 +14,7 @@ The reports are in [`docs/`](docs/) and the project web page is [`index.html`](i
 - Versioned REST API under `/api/v1` with OpenAPI documentation
 - Login with salted password hashes, JWT sessions (30 min inactivity timeout), account lock after 5 failed logins
 - Roles per project: Admin, Author, Reviewer, Viewer
+- User groups per project (they collect members; access comes from roles)
 - React single-page app with Turkish and English interface
 
 Screens S7 (change request) and S12 (analysis dashboard) are mock-ups with sample data; the
@@ -140,7 +141,7 @@ Every call is checked against the user's role in the project.
 
 | Resource | Endpoints |
 |---|---|
-| Projects | `/projects`, `/projects/{id}`, `/projects/{id}/members/{userId}` |
+| Projects | `/projects`, `/projects/{id}`, `/projects/{id}/members/{userId}`, `/projects/{id}/groups` |
 | Modules | `/projects/{id}/modules`, `/modules/{id}` |
 | Objects | `/modules/{id}/objects` (tree or `?flat=true`), `/objects/{id}`, `POST /objects/{id}/move` |
 | Links | `/link-types`, `/objects/{id}/links` (create with `type`), `DELETE /links/{id}`, `/projects/{id}/link-issues` |
