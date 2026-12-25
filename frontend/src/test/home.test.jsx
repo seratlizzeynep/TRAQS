@@ -13,7 +13,7 @@ it("shows the projects and keeps the user's own to-do list", async () => {
   let todos = [];
   global.fetch = vi.fn(async (url, opts = {}) => {
     if (url === "/api/v1/auth/me") return json(200, { id: 2, username: "ali", memberships: [{ project_id: 1, role: "author" }] });
-    if (url === "/api/v1/projects") return json(200, [{ id: 1, name: "Alpha" }]);
+    if (url === "/api/v1/projects") return json(200, [{ id: 1, name: "Alpha", description: "" }]);
     if (url === "/api/v1/home") return json(200, { projects: [{ id: 1, name: "Alpha", modules: 2, requirements: 4, validated: 1, updated_at: null }], levels: { UR: 2, SR: 1, SW: 1 }, activity: [], approvals: [] });
     if (url === "/api/v1/todos" && opts.method === "POST") { todos = [{ id: 5, title: JSON.parse(opts.body).title, done: false }]; return json(201, todos); }
     if (url === "/api/v1/todos/5") { todos = [{ ...todos[0], done: true }]; return json(200, todos); }

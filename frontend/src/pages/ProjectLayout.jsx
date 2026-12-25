@@ -4,7 +4,6 @@ import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import LeftNav from "../components/LeftNav.jsx";
 import { useI18n } from "../i18n.jsx";
-import { rememberProject } from "../nav.js";
 import { roleIn } from "../permissions.js";
 
 // Per-project area: left navigation + the selected screen.
@@ -19,11 +18,7 @@ export default function ProjectLayout() {
     let current = true;
     setState("loading");
     get(`/projects/${projectId}`)
-      .then(() => {
-        if (!current) return;
-        rememberProject(projectId);
-        setState("ok");
-      })
+      .then(() => current && setState("ok"))
       .catch(() => current && setState("missing"));
     return () => { current = false; };
   }, [projectId]);
@@ -32,7 +27,7 @@ export default function ProjectLayout() {
     return (
       <div className="plain">
         <p role="alert" className="error">{t("project.notFound")}</p>
-        <Link to="/projects">{t("project.back")}</Link>
+        <Link to="/">{t("project.back")}</Link>
       </div>
     );
   }

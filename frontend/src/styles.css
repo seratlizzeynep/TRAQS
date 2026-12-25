@@ -1163,3 +1163,11 @@ body { background: var(--bg); }
 .home-levels s.SR { background: #c99a84; }
 .home-levels s.SW { background: #66634c; }
 @media (max-width: 1200px) { .content.home { grid-template-columns: 1fr; } }
+
+.topbar.topbar .topbar-actions { grid-column: 3; justify-self: end; }
+.home-row .home-chip { margin-left: auto; margin-right: 0; }
+.home-actions { display: flex; gap: .25rem; }
+.home-actions button { display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 8px; background: none; color: #6f5f58; }
+.home-actions button:hover { background: #f4e6d8; color: #36282d; }
+.home-projects .project-edit { display: grid; gap: .5rem; margin-top: .7rem; }
+.home-projects > li > p { margin: .4rem 0 0; }

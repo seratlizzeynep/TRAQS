@@ -6,7 +6,6 @@ import { useI18n } from "../i18n.jsx";
 import { navFor } from "../nav.js";
 import { roleIn } from "../permissions.js";
 import Icon from "./Icon.jsx";
-import LogoutButton from "./LogoutButton.jsx";
 
 export default function LeftNav({ projectId }) {
   const { t } = useI18n();
@@ -87,10 +86,6 @@ export default function LeftNav({ projectId }) {
           );
         })}
       </ul>
-      <LogoutButton className="leftnav-logout" title={t("topbar.logout")}>
-        <Icon name="logout" size={18} />
-        <span>{t("topbar.logout")}</span>
-      </LogoutButton>
       </div>
     </nav>
   );

@@ -41,6 +41,7 @@ export default {
   "topbar.account": "Hesap",
   "banner.tagline": "Gereksinim yönetimi ve izlenebilirlik",
   "topbar.home": "Ana sayfa",
+  "home.open": "Projeyi aç",
   "home.menu": "Ana menü",
   "home.projects": "Projelerim",
   "home.projectsSub": "Aktif gereksinim ve izlenebilirlik projeleri",

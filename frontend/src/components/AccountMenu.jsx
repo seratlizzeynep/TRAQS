@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import { roleIn, roleLabel } from "../permissions.js";
+import AdminPanel, { adminSections } from "./AdminPanel.jsx";
 import Icon from "./Icon.jsx";
 import LogoutButton from "./LogoutButton.jsx";
 import ProfileDialog from "./ProfileDialog.jsx";
@@ -15,6 +16,8 @@ export default function AccountMenu() {
   const [open, setOpen] = useState(false);
   const [profile, setProfile] = useState(false);
   const { projectId } = useParams();
+  const [admin, setAdmin] = useState(false);
+  const canAdminister = adminSections(user, projectId).length > 0;
   const name = user?.full_name || user?.username || "";
   const role = projectId && roleIn(user, projectId);
   const what = user?.title || (user?.is_admin ? t("role.system") : role && roleLabel(role, t));
@@ -36,10 +39,12 @@ export default function AccountMenu() {
         <div className="account-list">
           {what && <p className="account-role">{what}</p>}
           <button type="button" aria-haspopup="dialog" onClick={() => setProfile(true)}><Icon name="gear" />{t("profile.title")}</button>
+          {canAdminister && <button type="button" aria-haspopup="dialog" onClick={() => setAdmin(true)}><Icon name="users" />{t("topbar.admin")}</button>}
           <LogoutButton><Icon name="logout" />{t("topbar.logout")}</LogoutButton>
         </div>
       )}
       {profile && <ProfileDialog onClose={() => setProfile(false)} />}
+      {admin && <AdminPanel projectId={projectId} onClose={() => setAdmin(false)} />}
     </div>
   );
 }
