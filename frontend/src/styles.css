@@ -1085,11 +1085,16 @@ body { font-size: 14.5px; }
 .topbar.topbar::after { height: 2px; bottom: -2px; background: #baa576; }
 /* the emblem picture keeps its drawing and takes the same pearl tone */
 .app-banner img { filter: saturate(.72) brightness(1.08); }
-/* the branches carry the plum of the application, darkest at the top and lighter further down */
-.leftnav .nav-branches li { --branch: #3c2a40; }
-.leftnav .nav-branches li:nth-child(2) { --branch: #6d5074; }
-.leftnav .nav-branches li:nth-child(n+3) { --branch: #9d80a5; }
-.leftnav .nav-branches li::before, .leftnav .nav-branches li::after { width: 2px; background: var(--branch); }
-.leftnav .nav-branches li::after { width: .7rem; height: 2px; }
-.leftnav .nav-branches a .branch-code, .leftnav .nav-branches a.active .branch-code { border: 1px solid var(--branch); background: var(--branch); color: #fff; }
-.leftnav .nav-branches a.active { background: #f3edf5; }
+/* one plum per level: the heading is the darkest, the pages are lighter, their branches lighter still */
+.leftnav-head, .leftnav.narrow .leftnav-head { border-bottom: 2px solid #b9a57a; background: #2d2030; color: #fff; }
+.leftnav .leftnav-toggle { border-color: rgba(255, 255, 255, .3); background: transparent; color: #fff; }
+.leftnav-menu > li > .nav-row { border-radius: 10px; background: #e4dae7; }
+.leftnav-menu > li + li { margin-top: .35rem; }
+.leftnav a:hover { background: #d8cbdd; }
+.leftnav a.active, .leftnav a.active:hover { background: linear-gradient(100deg, #5a4060, #755579); }
+.leftnav .nav-branches { margin-top: .35rem; }
+.leftnav .nav-branches li + li { padding-top: .2rem; }
+.leftnav .nav-branches a { background: #f5f1f6; }
+.leftnav .nav-branches a:hover { background: #ebe3ee; }
+.leftnav .nav-branches a.active { background: #ded1e2; }
+.leftnav.narrow .nav-branches { background: #fff; }
