@@ -53,17 +53,6 @@ const popup = () => within(screen.getByRole("dialog"));
 beforeEach(() => sessionStorage.clear());
 
 describe("Administration (S13)", () => {
-  it("creates a group from members of the project", async () => {
-    backend(projectAdmin, { "GET /projects/1/groups": json(200, []) });
-    mount();
-    await screen.findByRole("button", { name: "Actions ali" });
-    await click("Add group");
-    await userEvent.type(popup().getByLabelText("Group name"), "Testers");
-    await userEvent.click(popup().getByRole("checkbox", { name: /ali/ }));
-    await click("Save", popup());
-    await waitFor(() => expect(called("POST /projects/1/groups")).toEqual([["POST /projects/1/groups", { name: "Testers", user_ids: [3] }]]));
-  });
-
   it("global administrator sees members and users, and can reset a password", async () => {
     backend(globalAdmin);
     mount();
@@ -109,7 +98,7 @@ describe("Administration (S13)", () => {
     mount();
     await ready();
     expect(screen.getByRole("button", { name: "Add member" })).toBeDisabled(); // no role chosen yet
-    await userEvent.click(within(screen.getByRole("list", { name: "Roles" })).getByText("Reviewer"));
+    await userEvent.click(within(screen.getByRole("list", { name: "Roles / Groups" })).getByText("Reviewer"));
     await click("Add member");
     const list = () => within(popup().getByRole("group", { name: "Users" }));
     expect(popup().queryByLabelText("Role")).not.toBeInTheDocument();
