@@ -87,6 +87,10 @@ export default function LeftNav({ projectId }) {
           );
         })}
       </ul>
+      <button type="button" className="leftnav-logout leftnav-account" aria-haspopup="dialog" title={t("profile.menu")} onClick={() => setProfile(true)}>
+        <Icon name="key" size={18} />
+        <span>{t("profile.menu")}</span>
+      </button>
       <button type="button" className="leftnav-logout" title={t("topbar.logout")} onClick={logout}>
         <Icon name="logout" size={18} />
         <span>{t("topbar.logout")}</span>

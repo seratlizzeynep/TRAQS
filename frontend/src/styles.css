@@ -980,3 +980,5 @@ body { font-size: 14.5px; }
 .sessions li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem .8rem; border: 1px solid var(--border); border-radius: 8px; }
 .sessions li > span:first-child { display: grid; min-width: 0; }
 .sessions small { color: var(--muted, #8a7a74); }
+/* profile sits at the bottom of the menu, log out right below it */
+.leftnav-account + .leftnav-logout { margin-top: 0; border-top: 0; }

@@ -297,6 +297,7 @@ export default {
   "admin.hasVotes": "Bu kullanıcının onay oyları olduğu için hesabı silinemiyor.",
   "admin.actions": "İşlemler",
   "admin.profileRequired": "Admin dışındaki hesaplarda ad soyad ve e-posta zorunludur.",
+  "profile.menu": "Profil ve parola",
   "profile.title": "Profil",
   "profile.account": "Hesap bilgileri",
   "profile.roles": "Projelerdeki rollerim",
