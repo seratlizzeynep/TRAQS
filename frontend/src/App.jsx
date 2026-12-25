@@ -1,5 +1,6 @@
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
+import AppBanner from "./components/AppBanner.jsx";
 import TopBar from "./components/TopBar.jsx";
 import { useI18n } from "./i18n.jsx";
 import { NAV_ITEMS } from "./nav.js";
@@ -21,6 +22,7 @@ function Shell() {
   return (
     <>
       <TopBar />
+      <AppBanner />
       <main className="main">
         <Outlet />
       </main>

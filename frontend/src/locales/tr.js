@@ -38,6 +38,7 @@ export default {
   "modules.level.SR": "SR – Sistem gereksinimi",
   "modules.level.SW": "SW – Yazılım gereksinimi",
   "nav.requirements": "Gereksinimler",
+  "banner.tagline": "Gereksinim yönetimi ve izlenebilirlik",
   "topbar.home": "Ana sayfa",
   "topbar.account": "Hesap",
   "topbar.pages": "Sayfalar",

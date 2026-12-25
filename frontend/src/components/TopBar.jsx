@@ -26,8 +26,7 @@ export default function TopBar({ projects: given }) {
   const canAdminister = adminSections(user, projectId).length > 0;
   return (
     <header className="topbar" role="banner">
-      <Link to="/projects" className="brand" aria-label={t("app.name")}><img src="/brand.jpg" alt="" aria-hidden="true" draggable="false" /><b aria-hidden="true">TRAQS</b></Link>
-      <span className="topbar-area">{t("nav.workspace")}</span>
+      <Link to="/projects" className="brand" aria-label={t("app.name")}><b aria-hidden="true">{t("nav.workspace")}</b></Link>
 
       <label className="project-switch pill">
         <span aria-hidden="true">{t("topbar.projectLabel")}</span>
