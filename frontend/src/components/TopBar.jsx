@@ -7,6 +7,7 @@ import AdminPanel, { adminSections } from "./AdminPanel.jsx";
 import Icon from "./Icon.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
 import Notifications from "./Notifications.jsx";
+import ProfileDialog from "./ProfileDialog.jsx";
 
 export default function TopBar({ projects: given }) {
   const { t } = useI18n();
@@ -23,6 +24,7 @@ export default function TopBar({ projects: given }) {
   }, [given, projectId]); // reload when another project is opened, so new projects show up
 
   const [adminOpen, setAdminOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const canAdminister = adminSections(user, projectId).length > 0;
   return (
     <header className="topbar" role="banner">
@@ -48,7 +50,9 @@ export default function TopBar({ projects: given }) {
       <Notifications />
 
       {/* inside a project the account is behind the avatar in the left menu */}
+      {!projectId && <button type="button" className="logout-button" aria-haspopup="dialog" onClick={() => setProfileOpen(true)}>{t("profile.title")}</button>}
       {!projectId && <button type="button" className="logout-button" onClick={logout}>{t("topbar.logout")}</button>}
+      {profileOpen && <ProfileDialog onClose={() => setProfileOpen(false)} />}
       {canAdminister && (
         <button type="button" className="admin-button" aria-haspopup="dialog" onClick={() => setAdminOpen(true)}>
           <Icon name="settings" />{t("topbar.admin")}

@@ -249,6 +249,12 @@ export const openapi = {
       }),
     },
     "/auth/logout": { post: op("End the session", "Auth", { responses: ok("Logged out", null, "204") }) },
+    "/auth/password": {
+      post: op("Change your own password; ends your other sessions", "Auth", {
+        requestBody: body({ type: "object", required: ["current_password", "new_password"], properties: { current_password: { type: "string", format: "password" }, new_password: { type: "string", minLength: 8, format: "password" } } }),
+        responses: ok("Password changed", null, "204"),
+      }),
+    },
     "/auth/me": {
       get: op("Current user and memberships", "Auth", {
         responses: ok("User", {

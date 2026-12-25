@@ -70,7 +70,7 @@ function client(base, tok, server, db) {
 // Starts a fresh app on an in-memory database; the returned client is an all-projects admin.
 export async function setup(options = {}) {
   const db = openDb(":memory:");
-  const server = createApp(db, { jwtSecret: SECRET, linkRules: LINK_RULES, ...options }).listen(0);
+  const server = createApp(db, { jwtSecret: SECRET, linkRules: LINK_RULES, forcePasswordChange: false, ...options }).listen(0);
   await new Promise((r) => server.once("listening", r));
   const base = `http://127.0.0.1:${server.address().port}${API}`;
   return client(base, await tokenFor(db, { "*": "admin" }), server, db);
