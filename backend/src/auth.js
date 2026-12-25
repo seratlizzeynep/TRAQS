@@ -181,7 +181,8 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       }
       db.prepare("UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = ?").run(user.id);
       const sid = randomBytes(16).toString("hex");
-      db.prepare("INSERT INTO sessions (id, user_id, last_activity) VALUES (?, ?, ?)").run(sid, user.id, now());
+      db.prepare("INSERT INTO sessions (id, user_id, last_activity, created_at, user_agent) VALUES (?, ?, ?, ?, ?)")
+        .run(sid, user.id, now(), now(), (req.get("user-agent") ?? "").slice(0, 300));
       const exp = Math.floor(now() / 1000) + cfg.tokenLifetimeSec;
       res.json({
         token: signJwt({ sub: user.id, sid, exp }, jwtSecret),
@@ -222,6 +223,40 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       })();
       res.status(204).end();
     }));
+    // The own sessions that can still be used, and when the account was logged in before this session.
+    const openSessions = (userId) =>
+      db
+        .prepare(
+          `SELECT rowid AS id, id AS sid, created_at, last_activity, user_agent FROM sessions
+           WHERE user_id = ? AND revoked = 0 AND last_activity >= ? AND (created_at IS NULL OR created_at >= ?)
+           ORDER BY last_activity DESC`
+        )
+        .all(userId, now() - cfg.sessionTimeoutMs, now() - cfg.tokenLifetimeSec * 1000);
+    api.get("/auth/sessions", (req, res) => {
+      const { user, sid } = req.auth;
+      const before = db
+        .prepare(
+          `SELECT created_at FROM sessions WHERE user_id = ? AND created_at IS NOT NULL
+           AND rowid < (SELECT rowid FROM sessions WHERE id = ?) ORDER BY rowid DESC LIMIT 1`
+        )
+        .get(user.id, sid);
+      res.json({
+        previous_login: before?.created_at ?? null,
+        sessions: openSessions(user.id).map(({ sid: other, ...s }) => ({ ...s, current: other === sid })),
+      });
+    });
+    // End one of the own sessions, or all but the one in use.
+    api.delete("/auth/sessions", (req, res) => {
+      db.prepare("UPDATE sessions SET revoked = 1 WHERE user_id = ? AND id <> ?").run(req.auth.user.id, req.auth.sid);
+      res.status(204).end();
+    });
+    api.delete("/auth/sessions/:sessionId", (req, res) => {
+      const r = db
+        .prepare("UPDATE sessions SET revoked = 1 WHERE rowid = ? AND user_id = ?")
+        .run(Number(req.params.sessionId), req.auth.user.id);
+      if (!r.changes) throw new HttpError(404, "Session not found");
+      res.status(204).end();
+    });
     api.get("/auth/me", (req, res) => {
       res.json({ ...publicUser(req.auth.user), memberships: membershipsOf(req.auth.user.id) });
     });

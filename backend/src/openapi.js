@@ -255,6 +255,13 @@ export const openapi = {
         responses: ok("Password changed", null, "204"),
       }),
     },
+    "/auth/sessions": {
+      get: op("Your open sessions and your previous login", "Auth", { responses: ok("Sessions", { type: "object" }) }),
+      delete: op("End all your other sessions", "Auth", { responses: ok("Ended", null, "204") }),
+    },
+    "/auth/sessions/{sessionId}": {
+      delete: op("End one of your sessions", "Auth", { params: [{ name: "sessionId", in: "path", required: true, schema: { type: "integer" } }], responses: ok("Ended", null, "204") }),
+    },
     "/auth/me": {
       get: op("Current user and memberships", "Auth", {
         responses: ok("User", {
