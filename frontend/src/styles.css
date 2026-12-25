@@ -1079,3 +1079,8 @@ body { font-size: 14.5px; }
 .module-card { border-color: rgba(185, 154, 85, .55); }
 .module-card header { border-bottom: 2px solid var(--frame); }
 .content .page-head h1, .content .page-head h2 { padding-bottom: .35rem; background: linear-gradient(#b99a55, #b99a55) left bottom / 3rem 2px no-repeat; }
+/* the side bar stands apart from the window edge, lined up with the banner */
+.leftnav { margin: 0 0 1rem 1rem; align-self: flex-start; min-height: calc(100vh - 13rem); border: 1px solid var(--frame); border-top-width: 2px; border-radius: 8px; }
+.leftnav-inner { top: .7rem; }
+.leftnav .leftnav-logout { border-radius: 0 0 7px 7px; }
+@media (max-width: 800px) { .leftnav, .leftnav.narrow { margin: 0 1rem; min-height: 0; align-self: stretch; } }
