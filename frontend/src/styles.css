@@ -1085,16 +1085,24 @@ body { font-size: 14.5px; }
 .topbar.topbar::after { height: 2px; bottom: -2px; background: #baa576; }
 /* the emblem picture keeps its drawing and takes the same pearl tone */
 .app-banner img { filter: saturate(.72) brightness(1.08); }
-/* one plum per level: the heading is the darkest, the pages are lighter, their branches lighter still */
+/* the branches carry the plum of the application, darkest at the top and lighter further down */
+.leftnav .nav-branches li { --branch: #3c2a40; }
+.leftnav .nav-branches li:nth-child(2) { --branch: #6d5074; }
+.leftnav .nav-branches li:nth-child(n+3) { --branch: #9d80a5; }
+.leftnav .nav-branches li::before, .leftnav .nav-branches li::after { width: 2px; background: var(--branch); }
+.leftnav .nav-branches li::after { width: .7rem; height: 2px; }
+.leftnav .nav-branches a .branch-code, .leftnav .nav-branches a.active .branch-code { border: 1px solid var(--branch); background: var(--branch); color: #fff; }
+.leftnav .nav-branches a.active { background: #f3edf5; }
+/* levels told apart by a line on the left: dark heading, medium line for pages, light line for branches */
 .leftnav-head, .leftnav.narrow .leftnav-head { border-bottom: 2px solid #b9a57a; background: #2d2030; color: #fff; }
 .leftnav .leftnav-toggle { border-color: rgba(255, 255, 255, .3); background: transparent; color: #fff; }
-.leftnav-menu > li > .nav-row { border-radius: 10px; background: #e4dae7; }
-.leftnav-menu > li + li { margin-top: .35rem; }
-.leftnav a:hover { background: #d8cbdd; }
-.leftnav a.active, .leftnav a.active:hover { background: linear-gradient(100deg, #5a4060, #755579); }
-.leftnav .nav-branches { margin-top: .35rem; }
-.leftnav .nav-branches li + li { padding-top: .2rem; }
-.leftnav .nav-branches a { background: #f5f1f6; }
-.leftnav .nav-branches a:hover { background: #ebe3ee; }
-.leftnav .nav-branches a.active { background: #ded1e2; }
-.leftnav.narrow .nav-branches { background: #fff; }
+.leftnav-menu > li > .nav-row a { border-left: 3px solid #8a6a92; border-radius: 0 8px 8px 0; }
+.leftnav-menu > li + li { margin-top: .3rem; }
+.leftnav a:hover { background: #f7f3f8; }
+.leftnav-menu > li > .nav-row a.active, .leftnav-menu > li > .nav-row a.active:hover { border-left-color: #2d2030; background: #efe8f1; box-shadow: none; color: #2c2230; }
+.leftnav .nav-branches { margin: .2rem 0 .1rem 1.6rem; }
+.leftnav .nav-branches li { padding-left: 0; }
+.leftnav .nav-branches li::before, .leftnav .nav-branches li:last-child::before, .leftnav .nav-branches li::after { content: none; }
+.leftnav .nav-branches a { padding-left: .7rem; border-left: 2px solid #d3c3d8; border-radius: 0 8px 8px 0; }
+.leftnav .nav-branches a.active { border-left-color: #5a4060; background: #f4eff5; }
+.leftnav.narrow .leftnav-menu > li > .nav-row a { border-radius: 0 8px 8px 0; }
