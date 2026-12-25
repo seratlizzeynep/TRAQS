@@ -32,6 +32,7 @@ export default function TopBar({ projects: given }) {
         <div className="topbar-project">
           <Link to="/projects" className="topbar-back" aria-label={t("project.back")} title={t("project.back")}><Icon name="chevronLeft" size={18} /></Link>
           <strong>{current.name}</strong>
+          <span className="topbar-dot" aria-hidden="true" />
         </div>
       )}
       <nav className="topbar-links" aria-label={t("topbar.pages")}>
