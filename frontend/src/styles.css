@@ -1172,4 +1172,9 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .module table.grid tbody td { border-top: 0 !important; border-bottom: 0 !important; background: #fff !important; padding-top: .8rem; padding-bottom: .8rem; }
 .module table.grid tbody tr:nth-child(even) td { background: #e6dce9 !important; }
 .module table.grid tbody tr.empty-row td { background: #fff !important; }
-.module-cards { grid-template-columns: repeat(auto-fill, minmax(21.5rem, 1fr)); }
+.module-card header { gap: .5rem; padding-left: .8rem; padding-right: .8rem; }
+.module-card header .module-no { padding-right: .5rem; }
+.module-card header .module-name { font-size: 1.02rem; }
+.module-card header .module-tools { gap: .3rem; }
+.module-card header .module-tools button { padding: .3rem .35rem; }
+.module-card footer { padding-left: .8rem; padding-right: .8rem; }
