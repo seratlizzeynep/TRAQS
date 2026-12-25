@@ -945,3 +945,14 @@ body { font-size: 14.5px; }
 .modal-content .form-grid .pick-filters select { flex: 1 1 12rem; width: auto; }
 .pick-all { padding: 0 .9rem; }
 .pick-list .person-modules { display: block; font-weight: 400; font-size: .78rem; color: var(--muted, #8a7a74); }
+
+/* project and module tiles: white card with the burgundy part as a spine on the left */
+.project-cards .card { border: 1px solid var(--border); border-left: 8px solid var(--burgundy); border-radius: 10px; box-shadow: 0 10px 24px -18px rgba(42, 12, 20, .45); }
+.project-cards .card:hover { box-shadow: 0 16px 28px -18px rgba(42, 12, 20, .55); }
+.project-cards .project-head { margin: 0 1.25rem; padding: 1.25rem 0 1rem; background: none; border-bottom: 1px solid var(--border); }
+.project-cards .project-mark { border: 0; background: var(--gold); color: #2a0c14; }
+.project-cards .project-name { color: #2a0c14; font: 700 1.35rem/1.25 var(--sans, inherit); }
+.project-cards .project-actions { align-self: center; }
+.project-cards .project-actions button { border-color: transparent; color: #7a6a62; }
+.project-cards .project-actions button:hover { background: var(--tint); color: var(--burgundy); }
+.module-cards .card p { flex: none; align-self: flex-start; margin: .9rem 1.25rem 1.1rem; padding: .2rem .85rem; font-size: .85rem; background: var(--tint); border: 1px solid var(--border); border-radius: 999px; }
