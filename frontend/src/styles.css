@@ -961,18 +961,6 @@ body { font-size: 14.5px; }
 .topbar.topbar .bell-count { background: var(--gold); color: #2a212c; }
 
 /* trial: a roomy white header with the pages in the middle, and the page title as a banner under it */
-.topbar.topbar { flex-wrap: wrap; gap: 1rem; min-height: 4.75rem; padding: .6rem 2rem; background: #fff; border: 0; border-bottom: 1px solid var(--border); box-shadow: 0 6px 18px -16px rgba(42, 33, 44, .45); }
-.topbar.topbar .brand { display: flex; align-items: center; gap: .65rem; align-self: center; margin: 0; padding: 0; border: 0; text-decoration: none; }
-.topbar.topbar .brand img { width: 2.75rem; height: 2.75rem; border-radius: 10px; object-fit: cover; }
-.topbar .brand b { color: #2a212c; font-size: 1.15rem; letter-spacing: .14em; }
-.topbar.topbar .pill { background: #fff; border-color: var(--border); color: #2a212c; }
-.topbar.topbar .pill :is(select, span), .topbar.topbar .project-switch::after { color: #2a212c; }
-.topbar-links { display: flex; flex: 1; justify-content: center; gap: .5rem; }
-.topbar.topbar .topbar-links a, .topbar.topbar .topbar-links .admin-button { padding: .5rem .9rem; border: 0; border-radius: 8px; background: none; color: #2a212c; font: 600 .9rem var(--sans); text-decoration: none; text-transform: none; letter-spacing: 0; }
-.topbar.topbar .topbar-links a:hover, .topbar.topbar .topbar-links .admin-button:hover { background: #f2edf3; color: #2a212c; }
-.topbar.topbar .topbar-actions { margin: 0; padding: 0; }
-.topbar.topbar .topbar-actions .bell, .topbar.topbar .topbar-actions .lang button { background: #fff; border: 1px solid var(--border); color: #2a212c; }
-.topbar.topbar .topbar-actions .lang button[aria-pressed="true"] { background: #2a212c; border-color: #2a212c; color: #fff; }
 .account-menu { position: relative; }
 .topbar .account-menu button { display: flex; align-items: center; gap: .55rem; border: 0; text-transform: none; letter-spacing: 0; color: #2a212c; }
 .topbar .account-button { padding: .35rem .7rem .35rem .4rem; border-radius: 10px; background: #f2edf3; font-size: .85rem; font-weight: 700; }
@@ -980,7 +968,6 @@ body { font-size: 14.5px; }
 .account-list { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 40; display: grid; min-width: 13rem; padding: .35rem; background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 18px 40px -18px rgba(42, 33, 44, .55); }
 .topbar .account-list button { width: 100%; justify-content: flex-start; padding: .6rem .7rem; border-radius: 7px; background: #fff; font-weight: 600; white-space: nowrap; }
 .topbar .account-list button:hover { background: #f2edf3; }
-@media (max-width: 900px) { .topbar-links { flex: none; } .topbar.topbar { padding: .6rem 1rem; } }
 .topbar .brand b { font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; }
 /* white bar, then the application banner, then the side menu and the screen */
 .app-banner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin: 1rem 1rem 0; padding: 1.4rem 2rem; overflow: hidden; border: 1px solid var(--gold); border-radius: 14px; color: #f4eedf;
@@ -993,10 +980,6 @@ body { font-size: 14.5px; }
 .content { padding-top: .25rem; }
 .plain { padding: 1rem; }
 @media (max-width: 800px) { .project-area { padding: 1rem; } .app-banner { padding: 1rem 1.25rem; } .app-banner img { width: 4rem; height: 4rem; } .app-banner strong { font-size: 1.4rem; } }
-.topbar-project { display: flex; align-items: center; gap: .75rem; min-width: 0; }
-.topbar-back { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 1px solid var(--border); border-radius: 8px; color: #2a212c; }
-.topbar-back:hover { background: #f2edf3; }
-.topbar-project strong { color: #2a212c; font-size: 1.05rem; overflow-wrap: anywhere; }
 
 .account-name { display: grid; text-align: left; line-height: 1.2; }
 .account-name small { color: #725a77; font-size: .7rem; font-weight: 600; }
@@ -1063,7 +1046,6 @@ body { font-size: 14.5px; }
 .module-no { font: 600 1.2rem var(--sans); }
 /* restrained gold: thin lines and small accents only */
 .leftnav, .app-banner, .module-card { --frame: #b99a55; }
-.topbar.topbar { border-bottom: 2px solid #b99a55; }
 .app-banner { border-bottom: 3px solid var(--frame); }
 .app-banner strong { color: #e6d3a3; }
 .app-banner img { border: 1.5px solid var(--frame); }
@@ -1084,3 +1066,25 @@ body { font-size: 14.5px; }
 .leftnav-inner { top: .7rem; }
 .leftnav .leftnav-logout { border-radius: 0 0 7px 7px; }
 @media (max-width: 800px) { .leftnav, .leftnav.narrow { margin: 0 1rem; min-height: 0; align-self: stretch; } }
+/* top bar: one dark plum band with gold lines, holding the brand, the way back, the project and the page */
+.topbar.topbar { flex-wrap: wrap; gap: 1rem; min-height: 4.4rem; padding: .6rem 1.4rem; background: #2a212c; color: #f4eedf; border: 0; border-top: 2px solid #b99a55; border-bottom: 2px solid #b99a55; box-shadow: none; }
+.topbar.topbar::after { display: none; }
+.topbar.topbar .brand { display: flex; align-items: center; gap: .7rem; align-self: center; margin: 0 .5rem 0 0; padding: 0; border: 0; text-decoration: none; }
+.topbar.topbar .brand img { width: 2.6rem; height: 2.6rem; border: 1px solid #b99a55; border-radius: 50%; object-fit: cover; }
+.topbar.topbar .brand b { color: #e6d3a3; font-size: 1.05rem; letter-spacing: .16em; }
+.topbar.topbar .back-projects { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .85rem; border: 1px solid #e6d3a3; border-radius: 6px; background: #f8f1df; color: #2a212c; font-size: .82rem; font-weight: 600; text-decoration: none; }
+.topbar.topbar .back-projects:hover { background: #fff; }
+.topbar-project-name { padding: .42rem .85rem; border: 1px solid rgba(185, 154, 85, .6); border-radius: 6px; background: rgba(255, 255, 255, .07); color: #f4eedf; font-size: .82rem; font-weight: 600; overflow-wrap: anywhere; }
+.topbar-crumbs { display: flex; align-items: center; gap: .5rem; color: #c3b394; font-size: .82rem; }
+.topbar-crumbs b { color: #f4eedf; font-weight: 600; }
+.topbar.topbar .topbar-actions { margin: 0 0 0 auto; padding: 0; }
+.topbar.topbar .topbar-actions .bell, .topbar.topbar .topbar-actions .lang button { background: rgba(255, 255, 255, .07); border: 1px solid rgba(185, 154, 85, .6); color: #f4eedf; }
+.topbar.topbar .topbar-actions .lang button[aria-pressed="true"] { background: #e6d3a3; border-color: #e6d3a3; color: #2a212c; }
+.topbar.topbar .topbar-actions .admin-button { height: 2.1rem; padding: 0 .85rem; border: 1px solid #e6d3a3; background: #f8f1df; color: #2a212c; font-size: .82rem; font-weight: 600; }
+.topbar.topbar .topbar-actions .admin-button:hover { background: #fff; color: #2a212c; }
+.topbar.topbar .account-menu .account-button { background: rgba(255, 255, 255, .07); border: 1px solid rgba(185, 154, 85, .6); color: #f4eedf; }
+.topbar.topbar .account-button .account-face { background: #e6d3a3; color: #2a212c; }
+.topbar.topbar .account-button small { color: #c3b394; }
+.project-area { margin-top: 1rem; min-height: calc(100vh - 6.5rem); }
+.leftnav { min-height: calc(100vh - 7.5rem); }
+@media (max-width: 900px) { .topbar.topbar { padding: .6rem 1rem; } .topbar-crumbs { display: none; } }
