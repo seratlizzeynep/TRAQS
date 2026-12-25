@@ -3,23 +3,43 @@ import { get, put } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import Modal from "./Modal.jsx";
+import PersonName from "./PersonName.jsx";
 
-// The searchable, multi-select list of people: initials, name and job title.
+// The searchable, multi-select list of people. It can be narrowed to one job title, and everyone
+// shown can be ticked at once.
 export function PickUsers({ users, chosen, onToggle }) {
   const { t } = useI18n();
   const [q, setQ] = useState("");
+  const [job, setJob] = useState("");
   const name = (u) => u.full_name || u.username;
   const needle = q.trim().toLocaleLowerCase();
+  const jobs = [...new Set(users.map((u) => u.title).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const shown = users.filter((u) =>
+    (!job || u.title === job) && `${name(u)} ${u.username} ${u.title ?? ""} ${u.email ?? ""}`.toLocaleLowerCase().includes(needle));
+  const all = shown.length > 0 && shown.every((u) => chosen.includes(u.id));
+  // only those whose state differs are toggled
+  const toggleAll = () => shown.filter((u) => chosen.includes(u.id) === all).forEach((u) => onToggle(u.id));
   return (
     <>
-      <input type="search" aria-label={t("admin.search")} placeholder={t("admin.search")} value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="pick-filters">
+        <input type="search" aria-label={t("admin.search")} placeholder={t("admin.search")} value={q} onChange={(e) => setQ(e.target.value)} />
+        {jobs.length > 0 && (
+          <select aria-label={t("admin.job")} value={job} onChange={(e) => setJob(e.target.value)}>
+            <option value="">{t("admin.allJobs")}</option>
+            {jobs.map((j) => <option key={j} value={j}>{j}</option>)}
+          </select>
+        )}
+      </div>
+      {shown.length > 0 && (
+        <label className="check pick-all"><input type="checkbox" checked={all} onChange={toggleAll} /> {t("admin.pickShown")} ({shown.length})</label>
+      )}
       <div className="pick-list" role="group" aria-label={t("admin.users")}>
-        {users.length === 0 && <span className="muted">{t("admin.noCandidates")}</span>}
-        {users.filter((u) => `${name(u)} ${u.username} ${u.title ?? ""}`.toLocaleLowerCase().includes(needle)).map((u) => (
+        {shown.length === 0 && <span className="muted">{t("admin.noCandidates")}</span>}
+        {shown.map((u) => (
           <label key={u.id} className="check person">
             <input type="checkbox" checked={chosen.includes(u.id)} onChange={() => onToggle(u.id)} />
             <span className="avatar" aria-hidden="true">{name(u).slice(0, 2).toLocaleUpperCase()}</span>
-            <span><strong>{name(u)}</strong>{u.title && <span className="muted"> — {u.title}</span>}</span>
+            <PersonName person={u} fallback={u.username} />
           </label>
         ))}
       </div>
@@ -76,7 +96,7 @@ export function ProjectPeople({ project, onClose }) {
       {data === null ? <p className="muted">{t("common.loading")}</p> : (
         <>
           {data.members.length > 0 && <p className="muted">{t("people.inProject")}: {data.members.map((m) => m.username).join(", ")}</p>}
-          <PickUsers users={data.users.filter((u) => !inProject.has(u.id))} chosen={chosen} onToggle={(x) => setChosen(toggle(chosen, x))} />
+          <PickUsers users={data.users.filter((u) => !inProject.has(u.id))} chosen={chosen} onToggle={(x) => setChosen((list) => toggle(list, x))} />
         </>
       )}
     </PeopleDialog>
@@ -111,7 +131,7 @@ export function ModulePeople({ projectId, module, onClose }) {
     <PeopleDialog title={`${t("people.add")} · ${module.name}`} onClose={() => onClose(false)} onSave={save} canSave={users !== null} failed={failed}>
       <p className="muted">{t("people.moduleHint")}</p>
       {users === null ? <p className="muted">{t("common.loading")}</p>
-        : <PickUsers users={users} chosen={chosen} onToggle={(x) => setChosen(toggle(chosen, x))} />}
+        : <PickUsers users={users} chosen={chosen} onToggle={(x) => setChosen((list) => toggle(list, x))} />}
     </PeopleDialog>
   );
 }

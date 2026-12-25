@@ -53,6 +53,27 @@ const popup = () => within(screen.getByRole("dialog"));
 beforeEach(() => sessionStorage.clear());
 
 describe("Administration (S13)", () => {
+  it("narrows the people to one job title and ticks everyone shown", async () => {
+    const staff = [
+      { id: 5, username: "a", full_name: "Ada", title: "Software Engineer", email: "ada@x.io" },
+      { id: 6, username: "b", full_name: "Bora", title: "Tester" },
+      { id: 7, username: "c", full_name: "Can", title: "Software Engineer" },
+    ];
+    backend(globalAdmin, { "GET /users": json(200, staff) });
+    mount();
+    await screen.findByRole("button", { name: "Actions a" });
+    await userEvent.click(within(screen.getByRole("list", { name: "Roles / Groups" })).getByText("Reviewer"));
+    await click("Add member");
+    expect(screen.getByRole("dialog")).toHaveFocus(); // no field is active on opening
+    await userEvent.selectOptions(popup().getByLabelText("Job title"), "Software Engineer");
+    expect(popup().queryByText("Bora")).not.toBeInTheDocument();
+    await userEvent.click(popup().getByRole("checkbox", { name: /Select everyone shown/ }));
+    await click("Save (2)", popup());
+    await waitFor(() => expect(called("PUT /projects/1/members/7")).toHaveLength(1));
+    expect(called("PUT /projects/1/members/5")).toHaveLength(1);
+    expect(called("PUT /projects/1/members/6")).toHaveLength(0);
+  });
+
   it("global administrator sees members and users, and can reset a password", async () => {
     backend(globalAdmin);
     mount();
@@ -62,6 +83,11 @@ describe("Administration (S13)", () => {
     expect(popup().queryByLabelText("New password")).not.toBeInTheDocument();
     await click("Change password", popup());
     await userEvent.type(popup().getByLabelText("New password"), "brand-new-pass");
+    await userEvent.type(popup().getByLabelText("Repeat new password"), "brand-new-pas");
+    await click("Save", popup());
+    expect(popup().getByRole("alert")).toHaveTextContent("not the same");
+    expect(called("PUT /users/4/password")).toHaveLength(0);
+    await userEvent.type(popup().getByLabelText("Repeat new password"), "s");
     await click("Save", popup());
     await waitFor(() => expect(called("PUT /users/4/password")).toEqual([["PUT /users/4/password", { password: "brand-new-pass" }]]));
     expect(await screen.findByRole("status")).toHaveTextContent("Saved.");

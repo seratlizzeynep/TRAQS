@@ -929,3 +929,19 @@ body { font-size: 14.5px; }
   .modal-content .form-grid:not(.two-col):has(> label ~ label ~ label) { grid-template-columns: 1fr 1fr; column-gap: 1.25rem; align-items: start; }
   .modal-content .form-grid:not(.two-col):has(> label ~ label ~ label) > :not(label, .change-password) { grid-column: 1 / -1; }
 }
+
+/* a pop-up takes the focus itself when it opens: no frame around the whole window */
+.modal:focus { outline: none; }
+.person-title { font-weight: 400; color: var(--muted, #8a7a74); }
+/* password as a block of its own */
+.password-box { display: grid; gap: .6rem; padding: .85rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--tint); }
+.modal-content .form-grid > .password-box { grid-column: 1 / -1; }
+.password-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.password-title { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; }
+.password-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .6rem 1.25rem; }
+/* choosing people: search and job title side by side */
+.pick-filters { display: flex; flex-wrap: wrap; gap: .6rem; }
+.modal-content .form-grid .pick-filters input { flex: 2 1 14rem; width: auto; }
+.modal-content .form-grid .pick-filters select { flex: 1 1 12rem; width: auto; }
+.pick-all { padding: 0 .9rem; }
+.pick-list .person-modules { display: block; font-weight: 400; font-size: .78rem; color: var(--muted, #8a7a74); }
