@@ -232,6 +232,52 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
 }
 
 // S3: the modules of a project as cards; an opened module shows its ordered object tree.
+// A module on the overview: its number and name, what is in it and who is responsible.
+function ModuleCard({ module: m, number, tree, to, manages, onView, onAdd }) {
+  const { t } = useI18n();
+  const all = flatten(tree);
+  const parts = countAll(partsOnly(tree));
+  const kinds = [
+    ["requirement", all.filter(isRequirement).length, "modules.reqCount"],
+    ["test", all.filter((o) => !isRequirement(o) && o.attributes?.test_type).length, "modules.testCount"],
+  ];
+  const people = m.assignees ?? [];
+  return (
+    <li className="module-card">
+      <header>
+        <span className="module-no" aria-hidden="true">{String(number).padStart(2, "0")}</span>
+        <Link to={to}>{m.name}</Link>
+        <small>{parts} {t("modules.objects")}</small>
+      </header>
+      <div className="module-bar" aria-hidden="true">
+        {kinds.map(([kind, n]) => n > 0 && <span key={kind} className={kind} style={{ flexGrow: n }} />)}
+      </div>
+      <footer>
+        <span className="module-legend">
+          {kinds.map(([kind, n, label]) => <span key={kind}><i className={kind} aria-hidden="true" />{n} {t(label)}</span>)}
+        </span>
+        <span className="module-people">
+          {!people.length && manages ? (
+            <button type="button" className="module-assign" aria-label={`${t("people.add")}: ${m.name}`} onClick={onAdd}>+ {t("modules.assign")}</button>
+          ) : (
+            <>
+              <button type="button" className="module-avatars" aria-haspopup="dialog" title={t("people.assigned")} aria-label={`${t("people.assigned")}: ${m.name}`} onClick={onView}>
+                {people.length ? people.slice(0, 4).map((u) => <b key={u.id}>{(u.full_name || u.username).slice(0, 2).toLocaleUpperCase()}</b>) : <Icon name="users" />}
+                {people.length > 4 && <b>+{people.length - 4}</b>}
+              </button>
+              {manages && (
+                <button type="button" className="module-add" title={t("people.add")} aria-label={`${t("people.add")}: ${m.name}`} onClick={onAdd}>
+                  <Icon name="userPlus" />
+                </button>
+              )}
+            </>
+          )}
+        </span>
+      </footer>
+    </li>
+  );
+}
+
 export default function ModuleTree() {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -310,19 +356,10 @@ export default function ModuleTree() {
             definitions={definitions} types={types} requirements={requirements} relations={relations} onChanged={load} onError={fail} />
         ))
       ) : (
-        <ul className="cards project-cards module-cards">
-          {modules.map((m) => (
-            <li key={m.id} className="card">
-              <div className="project-head">
-                <span className="project-mark" aria-hidden="true"><Icon name="layers" size={24} /></span>
-                <Link className="project-name" to={`/projects/${projectId}/modules/${m.id}`}>{m.name}</Link>
-                <div className="project-actions">
-                  <button type="button" aria-haspopup="dialog" title={t("people.assigned")} aria-label={`${t("people.assigned")}: ${m.name}`} onClick={() => setViewing(m)}><Icon name="users" /></button>
-                  {manages && <button type="button" title={t("people.add")} aria-label={`${t("people.add")}: ${m.name}`} onClick={() => setPeopleFor(m)}><Icon name="userPlus" /></button>}
-                </div>
-              </div>
-              <p>{countAll(partsOnly(trees[m.id] ?? []))} {t("modules.objects")}</p>
-            </li>
+        <ul className="module-cards">
+          {modules.map((m, i) => (
+            <ModuleCard key={m.id} module={m} number={i + 1} tree={trees[m.id] ?? []} to={`/projects/${projectId}/modules/${m.id}`}
+              manages={manages} onView={() => setViewing(m)} onAdd={() => setPeopleFor(m)} />
           ))}
         </ul>
       )}
