@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { del, get, patch, post } from "../api.js";
 import { useAuth } from "../auth.jsx";
-import Icon from "../components/Icon.jsx";
 import { useI18n } from "../i18n.jsx";
 import Projects from "./Projects.jsx";
 
@@ -88,26 +87,6 @@ export default function Home() {
         </span>
       </section>
       <div className="project-area">
-        <nav className="leftnav wide" aria-label={t("home.menu")}>
-          <div className="leftnav-inner">
-            <div className="leftnav-label" aria-hidden="true">{t("nav.workspace")}</div>
-            <ul className="leftnav-menu">
-              <li>
-                <div className="nav-row">
-                  <NavLink to="/" end className="active"><Icon name="home" size={18} /><span>{t("topbar.home")}</span></NavLink>
-                </div>
-              </li>
-              {projects.length > 0 && <li className="leftnav-rule" aria-hidden="true" />}
-              {projects.map((p) => (
-                <li key={p.id}>
-                  <div className="nav-row">
-                    <NavLink to={`/projects/${p.id}/modules`} aria-label={`${t("home.open")}: ${p.name}`}><Icon name="layers" size={18} /><span>{p.name}</span></NavLink>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </nav>
         <div className="content home">
           {failed && <p role="alert" className="error">{t("common.error")}</p>}
           <div className="home-column">

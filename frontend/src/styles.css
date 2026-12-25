@@ -1171,3 +1171,6 @@ body { background: var(--bg); }
 .home-actions button:hover { background: #f4e6d8; color: #36282d; }
 .home-projects .project-edit { display: grid; gap: .5rem; margin-top: .7rem; }
 .home-projects > li > p { margin: .4rem 0 0; }
+
+.home-search { width: 100%; box-sizing: border-box; margin-bottom: .9rem; padding: .65rem 1rem; border: 1px solid var(--border); border-radius: 12px; background: #fcf8f3; }
+.home-card .home-projects { max-height: 27rem; overflow-y: auto; }
