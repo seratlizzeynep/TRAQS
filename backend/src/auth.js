@@ -12,6 +12,7 @@ export const DEFAULTS = {
   maxFailedLogins: 5, // lock the account after this many failures (NFR-11)
   lockMs: 15 * 60 * 1000, // how long a locked account stays locked
   tokenLifetimeSec: 12 * 60 * 60, // absolute cap on a token, independent of activity
+  forcePasswordChange: true, // a password someone else set must be replaced at the first login
 };
 
 export async function createUser(db, { username, password, isAdmin = false }) {
@@ -31,6 +32,7 @@ const publicUser = (u) => ({
   username: u.username,
   is_admin: !!u.is_admin,
   locked: !!u.locked_until,
+  ...(u.must_change_password ? { must_change_password: true } : {}),
   ...Object.fromEntries(PROFILE.filter((f) => u[f]).map((f) => [f, u[f]])),
 });
 
@@ -128,6 +130,10 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
     const user = db.prepare("SELECT * FROM users WHERE id = ?").get(session.user_id);
     if (!user) throw new HttpError(401, "invalid session");
     db.prepare("UPDATE sessions SET last_activity = ? WHERE id = ?").run(now(), session.id);
+    // until the password is changed, nothing but that (and logging out) is possible
+    if (user.must_change_password && !["/auth/me", "/auth/logout", "/auth/password"].includes(req.path)) {
+      throw new HttpError(403, "the password must be changed first");
+    }
     req.auth = { user, sid: session.id, grants: grantsOf(user) };
     next();
   };
@@ -192,6 +198,30 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       db.prepare("UPDATE sessions SET revoked = 1 WHERE id = ?").run(req.auth.sid);
       res.status(204).end();
     });
+    // Everyone changes their own password here; it ends their other sessions.
+    api.post("/auth/password", wrap(async (req, res) => {
+      const { user, sid } = req.auth;
+      const { current_password: current, new_password: next } = req.body ?? {};
+      if (typeof current !== "string" || typeof next !== "string" || next.length < 8) {
+        throw new HttpError(422, "current_password and a new_password of at least 8 characters are required");
+      }
+      if (!(await verifyPassword(current, user.password_hash))) {
+        // guessing is limited the same way as at the login
+        const failed = user.failed_attempts + 1;
+        const lock = failed >= cfg.maxFailedLogins ? now() + cfg.lockMs : null;
+        db.prepare("UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?").run(failed, lock, user.id);
+        if (!lock) throw new HttpError(422, "the current password is wrong");
+        db.prepare("UPDATE sessions SET revoked = 1 WHERE user_id = ?").run(user.id);
+        throw new HttpError(423, "account is locked after too many failed logins");
+      }
+      if (next === current) throw new HttpError(409, "the new password must differ from the current one");
+      const hash = await hashPassword(next);
+      db.transaction(() => {
+        db.prepare("UPDATE users SET password_hash = ?, failed_attempts = 0, must_change_password = 0 WHERE id = ?").run(hash, user.id);
+        db.prepare("UPDATE sessions SET revoked = 1 WHERE user_id = ? AND id <> ?").run(user.id, sid);
+      })();
+      res.status(204).end();
+    }));
     api.get("/auth/me", (req, res) => {
       res.json({ ...publicUser(req.auth.user), memberships: membershipsOf(req.auth.user.id) });
     });
@@ -231,6 +261,7 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       try {
         const uid = await createUser(db, { username, password, isAdmin: is_admin });
         saveProfile(uid, profile);
+        if (cfg.forcePasswordChange) db.prepare("UPDATE users SET must_change_password = 1 WHERE id = ?").run(uid);
         res.status(201).json(publicUser(db.prepare("SELECT * FROM users WHERE id = ?").get(uid)));
       } catch (e) {
         if (String(e.code).startsWith("SQLITE_CONSTRAINT")) throw new HttpError(409, "username already exists");
@@ -271,6 +302,10 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       db.transaction(() => {
         db.prepare("UPDATE users SET password_hash = ?, failed_attempts = 0, locked_until = NULL WHERE id = ?").run(hash, u.id);
         db.prepare("UPDATE sessions SET revoked = 1 WHERE user_id = ?").run(u.id);
+        // a password set for somebody else is only a temporary one
+        if (cfg.forcePasswordChange && u.id !== req.auth.user.id) {
+          db.prepare("UPDATE users SET must_change_password = 1 WHERE id = ?").run(u.id);
+        }
       })();
       res.status(204).end();
     }));
@@ -446,6 +481,7 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
 export async function ensureAdmin(db, username, password) {
   if (db.prepare("SELECT COUNT(*) c FROM users").get().c > 0) return false;
   if (!username || !password) return false;
-  await createUser(db, { username, password, isAdmin: true });
+  const uid = await createUser(db, { username, password, isAdmin: true });
+  db.prepare("UPDATE users SET must_change_password = 1 WHERE id = ?").run(uid);
   return true;
 }

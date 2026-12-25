@@ -7,6 +7,7 @@ import Administration from "./pages/Administration.jsx";
 import Attributes from "./pages/Attributes.jsx";
 import Assigned from "./pages/Assigned.jsx";
 import ItemList from "./pages/ItemList.jsx";
+import FirstPassword from "./pages/FirstPassword.jsx";
 import Login from "./pages/Login.jsx";
 import { AnalysisDashboard, ChangeRequest } from "./pages/Mockups.jsx";
 import ObjectDetail from "./pages/ObjectDetail.jsx";
@@ -32,6 +33,7 @@ export default function App() {
   const { t } = useI18n();
   if (!ready) return <p className="center">{t("common.loading")}</p>;
   if (!user) return <Login />;
+  if (user.must_change_password) return <FirstPassword />;
   return (
     <Routes>
       <Route element={<Shell />}>

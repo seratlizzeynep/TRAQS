@@ -956,3 +956,21 @@ body { font-size: 14.5px; }
 .project-cards .project-actions button { border-color: transparent; color: #7a6a62; }
 .project-cards .project-actions button:hover { background: var(--tint); color: var(--burgundy); }
 .module-cards .card p { flex: none; align-self: flex-start; margin: .9rem 1.25rem 1.1rem; padding: .2rem .85rem; font-size: .85rem; background: var(--tint); border: 1px solid var(--border); border-radius: 999px; }
+
+/* own profile and the first-login password screen */
+.leftnav-profile { display: flex; align-items: center; gap: .65rem; min-width: 0; padding: 0; background: none; border: 0; text-align: left; cursor: pointer; }
+.leftnav-profile:hover .leftnav-avatar { border-color: var(--gold-light); }
+.profile { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; padding: 1.5rem 2rem; }
+.profile section { min-width: 0; }
+.profile h3 { margin: 0 0 .75rem; color: var(--burgundy); }
+.profile dl { display: grid; gap: .5rem; margin: 0 0 1.5rem; }
+.profile dt { font-size: .75rem; color: var(--muted, #8a7a74); }
+.profile dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; }
+.password-form { display: grid; gap: .7rem; }
+.password-form label:not(.check) { display: grid; gap: .2rem; }
+.password-form input:not([type="checkbox"]) { width: 100%; box-sizing: border-box; padding: .55rem .7rem; }
+.password-form p { margin: 0; }
+.first-password { display: grid; place-items: center; min-height: 100vh; padding: 1rem; background: linear-gradient(135deg, #2a0c14, var(--burgundy)); }
+.first-password-box { display: grid; gap: .9rem; width: min(28rem, 100%); padding: 2rem; background: #fff; border: 1px solid var(--gold); border-radius: 10px; }
+.first-password-box h1 { margin: 0; }
+@media (max-width: 800px) { .profile { grid-template-columns: 1fr; } }

@@ -28,7 +28,9 @@ export function AuthProvider({ children }) {
     setUser(await get("/auth/me"));
   }, []);
 
-  return <AuthContext.Provider value={{ user, ready, login, logout }}>{children}</AuthContext.Provider>;
+  const refresh = useCallback(async () => setUser(await get("/auth/me")), []);
+
+  return <AuthContext.Provider value={{ user, ready, login, logout, refresh }}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);

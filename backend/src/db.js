@@ -163,6 +163,11 @@ function migrate(db) {
   for (const col of ["full_name", "email", "title"]) {
     if (!has("users", col)) db.exec(`ALTER TABLE users ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
   }
+  // Accounts made before all have a password that was set for them.
+  if (!has("users", "must_change_password")) {
+    db.exec("ALTER TABLE users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0");
+    db.exec("UPDATE users SET must_change_password = 1");
+  }
   if (!has("objects", "display_id")) db.exec("ALTER TABLE objects ADD COLUMN display_id TEXT");
   if (!has("objects", "validation_status")) {
     db.exec(`

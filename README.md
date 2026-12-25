@@ -12,6 +12,7 @@ The reports are in [`docs/`](docs/) and the project web page is [`index.html`](i
 - Typed links between objects (Derives, Satisfies, Verifies, Refers), within and across modules; links to deleted objects become *suspect*
 - User-defined, typed attributes per project (text, enumeration, number, date) shown as columns in the module table
 - Versioned REST API under `/api/v1` with OpenAPI documentation
+- A password set by somebody else must be changed at the first login; own password and account under Profile
 - Login with salted password hashes, JWT sessions (30 min inactivity timeout), account lock after 5 failed logins
 - Roles per project: Admin, Author, Reviewer, Viewer
 - A member can get extra permissions of their own in a project, on top of the role
