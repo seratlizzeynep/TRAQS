@@ -1043,3 +1043,29 @@ body { font-size: 14.5px; }
 .leftnav.leftnav :is(a, button, span, small, b, .leftnav-label, .icon) { color: #fff; }
 .leftnav.leftnav .leftnav-avatar { color: #2a212c; }
 .leftnav.leftnav .leftnav-toggle, .leftnav.leftnav .leftnav-toggle .icon { color: #fff; }
+
+/* trial: a roomy white header with the pages in the middle, and the page title as a banner under it */
+.topbar.topbar { flex-wrap: wrap; gap: 1rem; min-height: 4.75rem; padding: .6rem 2rem; background: #fff; border: 0; border-bottom: 1px solid var(--border); box-shadow: 0 6px 18px -16px rgba(42, 33, 44, .45); }
+.topbar.topbar .brand { display: flex; align-items: center; gap: .65rem; align-self: center; margin: 0; padding: 0; border: 0; text-decoration: none; }
+.topbar.topbar .brand img { width: 2.75rem; height: 2.75rem; border-radius: 10px; object-fit: cover; }
+.topbar .brand b { color: #2a212c; font-size: 1.15rem; letter-spacing: .14em; }
+.topbar-area { padding-left: 1rem; border-left: 1px solid var(--border); color: #2a212c; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.topbar.topbar .pill { background: #fff; border-color: var(--border); color: #2a212c; }
+.topbar.topbar .pill :is(select, span), .topbar.topbar .project-switch::after { color: #2a212c; }
+.topbar-links { display: flex; flex: 1; justify-content: center; gap: .5rem; }
+.topbar.topbar .topbar-links a, .topbar.topbar .topbar-links .admin-button { padding: .5rem .9rem; border: 0; border-radius: 8px; background: none; color: #2a212c; font: 600 .9rem var(--sans); text-decoration: none; text-transform: none; letter-spacing: 0; }
+.topbar.topbar .topbar-links a:hover, .topbar.topbar .topbar-links .admin-button:hover { background: #f2edf3; color: #2a212c; }
+.topbar.topbar .topbar-actions { margin: 0; padding: 0; }
+.topbar.topbar .topbar-actions .bell, .topbar.topbar .topbar-actions .lang button { background: #fff; border: 1px solid var(--border); color: #2a212c; }
+.topbar.topbar .topbar-actions .lang button[aria-pressed="true"] { background: #2a212c; border-color: #2a212c; color: #fff; }
+.account-menu { position: relative; }
+.topbar .account-menu button { display: flex; align-items: center; gap: .55rem; border: 0; text-transform: none; letter-spacing: 0; color: #2a212c; }
+.topbar .account-button { padding: .35rem .7rem .35rem .4rem; border-radius: 10px; background: #f2edf3; font-size: .85rem; font-weight: 700; }
+.account-face { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 8px; background: #2a212c; color: #f4eedf; }
+.account-list { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 40; display: grid; min-width: 13rem; padding: .35rem; background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 18px 40px -18px rgba(42, 33, 44, .55); }
+.topbar .account-list button { width: 100%; justify-content: flex-start; padding: .6rem .7rem; border-radius: 7px; background: #fff; font-weight: 600; white-space: nowrap; }
+.topbar .account-list button:hover { background: #f2edf3; }
+.content .screen-title, .plain > h1 { box-sizing: border-box; width: 100%; margin: 0 0 1rem; padding: 1.6rem 1.8rem; border: 1px solid var(--gold); border-radius: 14px; color: #f4eedf; font-size: 1.6rem;
+  background: radial-gradient(circle at calc(100% - 5rem) 50%, rgba(244, 238, 223, .14) 0 2.2rem, transparent 2.3rem 3.6rem, rgba(244, 238, 223, .08) 3.7rem 3.8rem, transparent 3.9rem 5.6rem, rgba(244, 238, 223, .06) 5.7rem 5.8rem, transparent 5.9rem), linear-gradient(110deg, #2a212c, #4a3650 70%, #57445c); }
+.content .page-head .screen-title { flex: 1; }
+@media (max-width: 900px) { .topbar-area { display: none; } .topbar-links { flex: none; } .topbar.topbar { padding: .6rem 1rem; } }
