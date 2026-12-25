@@ -258,6 +258,7 @@ function ModuleCard({ module: m, number, tree, to, manages, onView, onAdd }) {
           {people.length > 4 && <b>+{people.length - 4}</b>}
         </span>
         <span className="module-tools">
+          <Link to={to} className="module-open" aria-label={`${t("modules.open")}: ${m.name}`}>{t("modules.open")}</Link>
           <button type="button" aria-haspopup="dialog" title={t("people.assigned")} aria-label={`${t("people.assigned")}: ${m.name}`} onClick={onView}><Icon name="users" /></button>
           {manages && <button type="button" aria-haspopup="dialog" title={t("people.add")} aria-label={`${t("people.add")}: ${m.name}`} onClick={onAdd}><Icon name="userPlus" /></button>}
         </span>

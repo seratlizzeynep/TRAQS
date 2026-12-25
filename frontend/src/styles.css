@@ -1145,3 +1145,6 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .module-card .module-nobody { color: #6d6270; font-size: .82rem; }
 .module-tools { display: flex; gap: .4rem; }
 .module-card .module-tools button { background: #fff; border: 1px solid #c9bda4; color: #3c2a40; padding: .35rem .5rem; }
+.module-tools { align-items: stretch; }
+.module-card a.module-open { display: inline-flex; align-items: center; padding: 0 1.1rem; background: #3c2a40; border: 1px solid #3c2a40; border-radius: 6px; color: #fff; font-size: .84rem; font-weight: 700; text-decoration: none; }
+.module-card a.module-open:hover { background: #2a212c; }

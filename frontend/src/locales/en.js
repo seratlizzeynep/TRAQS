@@ -193,6 +193,7 @@ export default {
   "modules.reqHead": "Requirements",
   "modules.testHead": "Tests",
   "modules.nobody": "No one assigned",
+  "modules.open": "Open",
   "modules.add": "Add module",
   "modules.name": "Module name",
   "modules.noObjects": "No objects in this module.",
