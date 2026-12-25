@@ -7,6 +7,15 @@ import { navFor } from "../nav.js";
 import { roleIn, roleLabel } from "../permissions.js";
 import Icon from "./Icon.jsx";
 
+// the sections that begin with a heading of their own
+const GROUPS = { tests: "nav.group.quality", baselines: "nav.group.tracking" };
+
+// "UR – User requirement" shows its code as a small tag in front of the name.
+function Branch({ label }) {
+  const [code, name] = label.split(" – ");
+  return name ? <><b className="branch-code">{code}</b><span>{name}</span></> : <span>{label}</span>;
+}
+
 export default function LeftNav({ projectId }) {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -46,7 +55,7 @@ export default function LeftNav({ projectId }) {
           const open = !closed[i.key];
           return (
             <Fragment key={i.key}>
-            {(i.key === "tests" || i.key === "baselines") && <li className="leftnav-rule" aria-hidden="true" />}
+            {GROUPS[i.key] && <li className="leftnav-group" aria-hidden="true">{t(GROUPS[i.key])}</li>}
             <li className={branches.length ? "has-branches" : undefined}>
               <div className="nav-row">
                 <NavLink
@@ -56,7 +65,7 @@ export default function LeftNav({ projectId }) {
                     isActive || (i.key === "modules" && pathname.includes("/objects/")) ? "active" : undefined
                   }
                 >
-                  <Icon name={i.icon} size={18} />
+                  <span className="nav-icon"><Icon name={i.icon} size={17} /></span>
                   <span>{t(i.labelKey)}</span>
                 </NavLink>
                 {branches.length > 0 && (
@@ -69,7 +78,7 @@ export default function LeftNav({ projectId }) {
                 <ul className="nav-branches">
                   {branches.map((b) => (
                     <li key={b}>
-                      <NavLink to={`/projects/${projectId}/${i.path}/${b}`} className={({ isActive }) => (isActive ? "active" : undefined)} onClick={(e) => e.currentTarget.blur()}>{t(`${i.branchLabel}.${b}`)}</NavLink>
+                      <NavLink to={`/projects/${projectId}/${i.path}/${b}`} className={({ isActive }) => (isActive ? "active" : undefined)} aria-label={t(`${i.branchLabel}.${b}`)} onClick={(e) => e.currentTarget.blur()}><Branch label={t(`${i.branchLabel}.${b}`)} /></NavLink>
                     </li>
                   ))}
                 </ul>
