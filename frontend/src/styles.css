@@ -1078,3 +1078,4 @@ body { font-size: 14.5px; }
 .leftnav a .icon, .leftnav a.active .icon { color: #a8863a; }
 .branch-code, .leftnav .nav-branches a.active .branch-code { border: 1px solid var(--nav-gold); background: #fff; color: #8a6c2b; }
 .leftnav .nav-branches a.active .branch-code { border-width: 2px; }
+.leftnav-menu > li.leftnav-group { color: #3c2a40; }
