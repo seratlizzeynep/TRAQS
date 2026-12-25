@@ -89,7 +89,6 @@ export default {
   "admin.roleName": "Rol adı",
   "admin.ownPermissions": "Kişiye özel yetkiler",
   "admin.ownPermissionsHint": "Roldeki yetkilere eklenir, yalnızca bu projede geçerlidir.",
-  "admin.fromRole": "rolden",
   "admin.access": "Projedeki erişimi",
   "admin.roleExists": "Bu adda bir rol zaten var.",
   "admin.confirmDeleteRole": "Bu rol silinsin mi? Bu roldeki üyeler projeden çıkarılır.",

@@ -89,7 +89,6 @@ export default {
   "admin.roleName": "Role name",
   "admin.ownPermissions": "Own permissions",
   "admin.ownPermissionsHint": "Added to the role's permissions, in this project only.",
-  "admin.fromRole": "from the role",
   "admin.access": "Access in the project",
   "admin.roleExists": "A role with this name already exists.",
   "admin.confirmDeleteRole": "Delete this role? Its members are removed from the project.",
