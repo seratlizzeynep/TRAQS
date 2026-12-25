@@ -1181,7 +1181,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 /* opened module: its symbol and name are the page title; view filter on the right; framed add button */
 .module-heading { display: flex; align-items: center; gap: .7rem; margin: .3rem 0 1rem; color: #3c2a40; font-size: 1.9rem; font-weight: 700; overflow-wrap: anywhere; }
 .module .toolbar .view-filter { margin-left: auto; }
-.module .toolbar button.primary { color: #fff !important; border: 2px solid #fff !important; outline: 1px solid #3c2a40; }
+.module .toolbar button.primary { color: #fff !important; border: 2px solid #fff !important; outline: 1px solid #baa576; }
 .module .toolbar button.primary .icon { color: #fff !important; }
 /* module cards: the roomier type of the earlier design */
 .module-cards { grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); }
