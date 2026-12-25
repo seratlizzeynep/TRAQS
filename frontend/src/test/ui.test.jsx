@@ -172,9 +172,8 @@ describe("signed in", () => {
       expect(screen.getByRole("columnheader", { name: h })).toBeInTheDocument();
     }
     expect(screen.getByText("1.1")).toBeInTheDocument();
-    const nav = screen.getByRole("navigation", { name: "Project navigation" });
-    expect(nav).toHaveTextContent("Viewer"); // the role sits with the avatar in the left menu
-    expect(nav).toHaveTextContent("elif");
+    expect(screen.getByRole("banner")).toHaveTextContent("Viewer"); // the role sits with the account in the top bar
+    expect(screen.getByRole("banner")).toHaveTextContent("elif");
   });
 
   it("objects have no requirement attributes or approval status", async () => {
@@ -569,7 +568,7 @@ describe("signed in", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("does not exist, or you have no access");
   });
 
-  it("log out returns to the login screen, from the project list and from the bottom of the left menu in a project", async () => {
+  it("log out returns to the login screen, from the project list and from inside a project", async () => {
     signedIn(me());
     mount("/projects");
     await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
@@ -580,8 +579,8 @@ describe("signed in", () => {
     cleanup();
     signedIn(me());
     mount("/projects/1/modules/7");
-    const nav = await screen.findByRole("navigation", { name: "Project navigation" });
-    await userEvent.click(within(nav).getByRole("button", { name: "Log out" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Log out" }));
     await userEvent.click(screen.getByRole("button", { name: "Yes, log out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
   });

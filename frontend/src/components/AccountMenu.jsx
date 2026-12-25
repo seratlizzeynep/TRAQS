@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
+import { roleIn, roleLabel } from "../permissions.js";
 import Icon from "./Icon.jsx";
 import LogoutButton from "./LogoutButton.jsx";
 import ProfileDialog from "./ProfileDialog.jsx";
@@ -12,7 +14,10 @@ export default function AccountMenu() {
   const box = useRef(null);
   const [open, setOpen] = useState(false);
   const [profile, setProfile] = useState(false);
+  const { projectId } = useParams();
   const name = user?.full_name || user?.username || "";
+  const role = projectId && roleIn(user, projectId);
+  const what = user?.title || (user?.is_admin ? t("role.system") : role && roleLabel(role, t));
   useEffect(() => {
     if (!open) return;
     // a click elsewhere closes the menu; the pop-ups it opens do not count as elsewhere
@@ -24,7 +29,7 @@ export default function AccountMenu() {
     <div className="account-menu" ref={box} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       <button type="button" className="account-button" aria-expanded={open} aria-label={`${t("topbar.account")}: ${name}`} onClick={() => setOpen(!open)}>
         <span className="account-face" aria-hidden="true"><Icon name="user" /></span>
-        <span className="account-name">{name}</span>
+        <span className="account-name">{name}{what && <small>{what}</small>}</span>
         <span aria-hidden="true">▾</span>
       </button>
       {open && (
