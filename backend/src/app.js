@@ -100,6 +100,27 @@ export function createApp(db, options = {}) {
       .run(status, status === "not_reviewed" ? null : last?.username ?? null, status === "not_reviewed" ? null : last?.voted_at ?? null, objectId);
   };
 
+  // ------------------------------------------------ the signed-in user's own preferences
+  const PREFERENCE = /^[\w.-]{1,100}$/;
+  const preferenceKey = (req) => {
+    if (!PREFERENCE.test(req.params.key)) throw new HttpError(422, "Invalid preference key");
+    return req.params.key;
+  };
+  api.get("/me/preferences/:key", (req, res) => {
+    const row = db.prepare("SELECT value FROM user_preferences WHERE user_id = ? AND key = ?").get(req.auth.user.id, preferenceKey(req));
+    res.json({ value: row ? JSON.parse(row.value) : null });
+  });
+  api.put("/me/preferences/:key", (req, res) => {
+    const key = preferenceKey(req);
+    const value = req.body?.value;
+    if (!Array.isArray(value) || value.length > 100 || !value.every((x) => typeof x === "string" && x.length <= 200)) {
+      throw new HttpError(422, "value must be a list of texts");
+    }
+    db.prepare("INSERT INTO user_preferences (user_id, key, value) VALUES (?, ?, ?) ON CONFLICT (user_id, key) DO UPDATE SET value = excluded.value")
+      .run(req.auth.user.id, key, JSON.stringify(value));
+    res.json({ value });
+  });
+
   // ------------------------------------------------ projects & modules
   // Both share the {name, description} shape.
   api.post("/projects", (req, res) => {

@@ -24,6 +24,13 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       PRIMARY KEY (module_id, user_id)
     );
+    -- what a user chose about how lists are shown, such as the hidden columns of a table
+    CREATE TABLE IF NOT EXISTS user_preferences (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      key TEXT NOT NULL,
+      value TEXT NOT NULL,
+      PRIMARY KEY (user_id, key)
+    );
     CREATE TABLE IF NOT EXISTS objects (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       module_id INTEGER NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
