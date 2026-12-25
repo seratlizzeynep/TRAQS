@@ -1228,3 +1228,6 @@ button.new-project { margin-top: .25rem; }
 .project-form .symbol-grid button { height: 2.5rem; }
 .color-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 @media (max-width: 46rem) { .symbol-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .color-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.project-form .more-options { margin-top: .55rem; }
+/* a question with two answers stays a small window */
+.modal[role="alertdialog"] { width: min(27rem, 100%); }

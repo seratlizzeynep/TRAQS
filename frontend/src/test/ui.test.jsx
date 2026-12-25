@@ -647,8 +647,10 @@ describe("project tile actions", () => {
     await userEvent.click(await screen.findByRole("button", { name: "+ New project" }));
     expect(screen.getAllByRole("button", { name: /^Symbol \d+$/ })).toHaveLength(12);
     expect(screen.queryByRole("button", { name: "Dusty rose" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "More options" }));
+    await userEvent.click(screen.getByRole("button", { name: "More symbols" }));
     expect(screen.getAllByRole("button", { name: /^Symbol \d+$/ })).toHaveLength(36);
+    expect(screen.queryByRole("button", { name: "Dusty rose" })).not.toBeInTheDocument(); // colours open on their own
+    await userEvent.click(screen.getByRole("button", { name: "More colours" }));
     await userEvent.click(screen.getByRole("button", { name: "Symbol 17" }));
     await userEvent.click(screen.getByRole("button", { name: "Dusty rose" }));
     await userEvent.type(screen.getByLabelText("Project name"), "Gamma");

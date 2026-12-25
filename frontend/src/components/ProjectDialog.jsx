@@ -14,8 +14,14 @@ export default function ProjectDialog({ project, onSave, onClose }) {
   });
   const icons = Object.keys(ICONS);
   const colors = Object.keys(COLORS);
-  // open at once when what the project has is among the further ones
-  const [more, setMore] = useState(icons.indexOf(form.icon) >= FIRST_ICONS || colors.indexOf(form.color) >= FIRST_COLORS);
+  // each list opens on its own; at once when what the project has is among its further ones
+  const [moreIcons, setMoreIcons] = useState(icons.indexOf(form.icon) >= FIRST_ICONS);
+  const [moreColors, setMoreColors] = useState(colors.indexOf(form.color) >= FIRST_COLORS);
+  const toggle = (open, setOpen, more, fewer) => (
+    <button type="button" className="more-options" aria-expanded={open} onClick={() => setOpen(!open)}>
+      {t(open ? fewer : more)}
+    </button>
+  );
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
   const submit = (e) => {
     e.preventDefault();
@@ -37,27 +43,26 @@ export default function ProjectDialog({ project, onSave, onClose }) {
           <fieldset>
             <legend>{t("projects.symbol")}</legend>
             <div className="symbol-grid">
-              {(more ? icons : icons.slice(0, FIRST_ICONS)).map((key, i) => (
+              {(moreIcons ? icons : icons.slice(0, FIRST_ICONS)).map((key, i) => (
                 <button key={key} type="button" aria-pressed={form.icon === key} aria-label={`${t("projects.symbol")} ${i + 1}`} onClick={() => set("icon", key)}>
                   <Symbol name={key} size={24} />
                 </button>
               ))}
             </div>
+            {toggle(moreIcons, setMoreIcons, "projects.moreSymbols", "projects.fewerSymbols")}
           </fieldset>
           <fieldset>
             <legend>{t("projects.color")}</legend>
             <div className="color-grid">
-              {(more ? colors : colors.slice(0, FIRST_COLORS)).map((key) => (
+              {(moreColors ? colors : colors.slice(0, FIRST_COLORS)).map((key) => (
                 <button key={key} type="button" aria-pressed={form.color === key} onClick={() => set("color", key)}>
                   <span style={{ background: COLORS[key] }} aria-hidden="true" />
                   {t(`colors.${key}`)}
                 </button>
               ))}
             </div>
+            {toggle(moreColors, setMoreColors, "projects.moreColors", "projects.fewerColors")}
           </fieldset>
-          <button type="button" className="more-options" aria-expanded={more} onClick={() => setMore(!more)}>
-            {t(more ? "projects.fewerOptions" : "projects.moreOptions")}
-          </button>
         </div>
         <aside className="project-preview" aria-hidden="true">
           <b>{t("projects.preview")}</b>
