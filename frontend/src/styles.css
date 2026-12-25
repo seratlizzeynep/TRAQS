@@ -921,3 +921,11 @@ body { font-size: 14.5px; }
 .modal-content .large-pop .perm-list { padding: .75rem 1.25rem 1.25rem; }
 .modal-content .large-pop .perm-list .check { padding: .35rem 0; }
 .modal-content .large-pop .modal-actions { padding: 1rem 0 1.5rem; }
+
+/* every pop-up is wide (landscape); the admin panel and the assign window stay wider still */
+.modal, .modal.wide { width: min(58rem, 100%); }
+/* forms with several fields use the width: two columns, everything that is not a field spans both */
+@media (min-width: 800px) {
+  .modal-content .form-grid:not(.two-col):has(> label ~ label ~ label) { grid-template-columns: 1fr 1fr; column-gap: 1.25rem; align-items: start; }
+  .modal-content .form-grid:not(.two-col):has(> label ~ label ~ label) > :not(label, .change-password) { grid-column: 1 / -1; }
+}
