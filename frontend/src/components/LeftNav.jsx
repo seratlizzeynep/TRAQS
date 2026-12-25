@@ -39,7 +39,7 @@ export default function LeftNav({ projectId }) {
       <div className="leftnav-user">
         <span className="leftnav-avatar" aria-hidden="true" title={name}>{name.slice(0, 2).toLocaleUpperCase()}</span>
         <span className="leftnav-who">
-          <small>{user?.title || (role && roleLabel(role, t))}</small>
+          <small>{user?.title || (user?.is_admin ? t("role.system") : role && roleLabel(role, t))}</small>
           <b>{name}</b>
         </span>
         <button type="button" className="leftnav-toggle" aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>

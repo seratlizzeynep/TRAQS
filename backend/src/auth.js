@@ -45,6 +45,10 @@ const profileOf = (body) => {
   if (out.email && !/^[^\s@]+@[^\s@]+$/.test(out.email)) throw new HttpError(422, "email is invalid");
   return out;
 };
+// Everyone but a system administrator needs a name and an e-mail; a field that is not sent stays as it is.
+const requireProfile = (profile, fields) => {
+  for (const f of fields) if (!profile[f]) throw new HttpError(422, `${f} is required`);
+};
 const checkUsername = (username) => {
   if (typeof username !== "string" || username.trim() === "" || username.length > 100) {
     throw new HttpError(422, "username is invalid");
@@ -57,23 +61,29 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
   const cfg = { ...DEFAULTS, ...Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined)) };
 
   // Memberships with the role that applies: the project's own role, or its changes to a built-in one.
-  // An inactive role grants nothing.
+  // An inactive role grants nothing. A member's own permissions are added to what the role gives.
   const effective = (where, value) =>
     db
       .prepare(
-        `SELECT m.user_id, m.project_id, m.role, r.name, r.permissions, r.active FROM memberships m
+        `SELECT m.user_id, m.project_id, m.role, m.extra_permissions, r.name, r.permissions, r.active FROM memberships m
          LEFT JOIN roles r ON r.id = m.custom_role_id
               OR (m.custom_role_id IS NULL AND r.project_id = m.project_id AND r.builtin = m.role)
          WHERE ${where} ORDER BY m.project_id`
       )
       .all(value)
-      .map(({ user_id, project_id, role, name, permissions, active }) => ({
-        user_id,
-        project_id,
-        role,
-        grant: permissions ? (active ? JSON.parse(permissions) : []) : role,
-        name: permissions ? ownName(name) : undefined,
-      }));
+      .map(({ user_id, project_id, role, extra_permissions, name, permissions, active }) => {
+        const fromRole = permissions ? (active ? JSON.parse(permissions) : []) : role;
+        const extra = JSON.parse(extra_permissions);
+        const has = (a) => can(fromRole, a) || extra.includes(a);
+        return {
+          user_id,
+          project_id,
+          role,
+          // with own permissions the member can at least read the project
+          grant: extra.length ? ACTIONS.filter((a) => a === "read" || has(a)) : fromRole,
+          name: permissions ? ownName(name) : undefined,
+        };
+      });
   const membershipsOf = (userId) =>
     effective("m.user_id = ?", userId).map(({ project_id, role, grant, name }) =>
       Array.isArray(grant) ? { project_id, role, role_name: name, permissions: grant } : { project_id, role }
@@ -193,6 +203,7 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       access(req, null, "manage");
       const u = find("users", "User", id(req));
       const profile = profileOf(req.body);
+      if (!u.is_admin) requireProfile(profile, ["full_name", "email"].filter((f) => f in profile));
       const username = req.body?.username;
       if (username !== undefined) checkUsername(username);
       try {
@@ -216,6 +227,7 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
         throw new HttpError(422, "password must have at least 8 characters");
       }
       if (typeof is_admin !== "boolean") throw new HttpError(422, "is_admin must be a boolean");
+      if (!is_admin) requireProfile(profile, ["full_name", "email"]);
       try {
         const uid = await createUser(db, { username, password, isAdmin: is_admin });
         saveProfile(uid, profile);
@@ -369,15 +381,17 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       res.json(
         db
           .prepare(
-            `SELECT m.user_id, u.username, u.full_name, u.title, m.role, r.id AS role_id, r.name AS role_name FROM memberships m
+            `SELECT m.user_id, u.username, u.full_name, u.email, u.title, m.role, m.extra_permissions, r.id AS role_id, r.name AS role_name FROM memberships m
              JOIN users u ON u.id = m.user_id LEFT JOIN roles r ON r.id = m.custom_role_id
              WHERE m.project_id = ? ORDER BY u.username`
           )
           .all(p.id)
-          .map(({ role_id, role_name, full_name, title, ...m }) => ({
+          .map(({ role_id, role_name, full_name, email, title, extra_permissions, ...m }) => ({
             ...m,
+            ...(extra_permissions !== "[]" && { extra_permissions: JSON.parse(extra_permissions) }),
             ...(full_name && { full_name }),
             ...(title && { title }),
+            ...(email && { email }),
             ...(role_id && { role_id, role_name }),
           }))
       );
@@ -399,6 +413,20 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
          ON CONFLICT(user_id, project_id) DO UPDATE SET role = excluded.role, custom_role_id = excluded.custom_role_id`
       ).run(u.id, p.id, role, roleId ?? null);
       res.json({ user_id: u.id, project_id: p.id, role, ...(roleId !== undefined && { role_id: roleId }) });
+    });
+    // Permissions of one member in this project, on top of the role; the list replaces the earlier one.
+    api.put("/projects/:id/members/:userId/permissions", (req, res) => {
+      const p = project(req);
+      const permissions = req.body?.permissions;
+      if (!Array.isArray(permissions) || !permissions.every((a) => ACTIONS.includes(a))) {
+        throw new HttpError(422, `permissions must be a list of ${ACTIONS.join(", ")}`);
+      }
+      const own = ACTIONS.filter((a) => permissions.includes(a));
+      const r = db
+        .prepare("UPDATE memberships SET extra_permissions = ? WHERE project_id = ? AND user_id = ?")
+        .run(JSON.stringify(own), p.id, Number(req.params.userId));
+      if (!r.changes) throw new HttpError(404, "Member not found");
+      res.json({ user_id: Number(req.params.userId), project_id: p.id, extra_permissions: own });
     });
     api.delete("/projects/:id/members/:userId", (req, res) => {
       const p = find("projects", "Project", id(req));

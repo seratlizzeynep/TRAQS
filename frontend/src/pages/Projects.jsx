@@ -125,7 +125,7 @@ export default function Projects() {
               ) : (
                 <p>{p.description}</p>
               )}
-              <span className="badge">{roleLabel(roleIn(user, p.id), t)}</span>
+              <span className="badge">{user?.is_admin ? t("role.system") : roleLabel(roleIn(user, p.id), t)}</span>
             </li>
           ))}
         </ul>

@@ -75,3 +75,6 @@ export async function setup(options = {}) {
   const base = `http://127.0.0.1:${server.address().port}${API}`;
   return client(base, await tokenFor(db, { "*": "admin" }), server, db);
 }
+
+// the name and e-mail every account except a system administrator's needs
+export const PERSON = { full_name: "Test Person", email: "test@example.com" };

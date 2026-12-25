@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { setup } from "./helpers.js";
+import { setup, PERSON } from "./helpers.js";
 import { createUser } from "../src/auth.js";
 import { hashPassword, verifyPassword } from "../src/password.js";
 import { can } from "../src/permissions.js";
@@ -155,10 +155,10 @@ test("roles are enforced per project", run({}, async ({ c }) => {
 
 test("administrators manage users and project members", run({}, async ({ c, anon }) => {
   const m = await c.module();
-  const u = (await c.post("/users", { username: "ali", password: "long-enough-pw" })).body;
+  const u = (await c.post("/users", { ...PERSON, username: "ali", password: "long-enough-pw" })).body;
   assert.equal(u.is_admin, false);
-  assert.equal((await c.post("/users", { username: "ali", password: "long-enough-pw" })).status, 409);
-  assert.equal((await c.post("/users", { username: "b", password: "short" })).status, 422);
+  assert.equal((await c.post("/users", { ...PERSON, username: "ali", password: "long-enough-pw" })).status, 409);
+  assert.equal((await c.post("/users", { ...PERSON, username: "b", password: "short" })).status, 422);
 
   const put = await c.put(`/projects/${m.project_id}/members/${u.id}`, { role: "viewer" });
   assert.equal(put.status, 200);
