@@ -4,7 +4,7 @@ import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import { navFor } from "../nav.js";
-import { roleIn } from "../permissions.js";
+import { roleIn, roleLabel } from "../permissions.js";
 import Icon from "./Icon.jsx";
 
 export default function LeftNav({ projectId }) {
@@ -21,6 +21,7 @@ export default function LeftNav({ projectId }) {
     setWide(!wide);
     try { localStorage.setItem("traqs.nav", wide ? "narrow" : "wide"); } catch { /* storage unavailable */ }
   };
+  const name = user?.full_name || user?.username || "";
   const [closed, setClosed] = useState({});
   const [kinds, setKinds] = useState({});
 
@@ -35,6 +36,13 @@ export default function LeftNav({ projectId }) {
   return (
     <nav className={wide ? "leftnav wide" : "leftnav narrow"} aria-label={t("nav.label")}>
       <div className="leftnav-inner">
+      <div className="leftnav-user">
+        <span className="leftnav-avatar" aria-hidden="true">{name.slice(0, 2).toLocaleUpperCase()}</span>
+        <span className="leftnav-who">
+          <b>{name}</b>
+          <small>{user?.title || (user?.is_admin ? t("role.system") : role && roleLabel(role, t))}</small>
+        </span>
+      </div>
       <button type="button" className="leftnav-toggle" aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>
         <Icon name={wide ? "chevronLeft" : "chevronRight"} size={14} />
       </button>

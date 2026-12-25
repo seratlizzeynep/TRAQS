@@ -8,7 +8,7 @@ import LogoutButton from "./LogoutButton.jsx";
 import ProfileDialog from "./ProfileDialog.jsx";
 
 // The signed-in person at the right end of the top bar, with what concerns their own account.
-export default function AccountMenu({ onAdmin }) {
+export default function AccountMenu() {
   const { t } = useI18n();
   const { user } = useAuth();
   const box = useRef(null);
@@ -28,13 +28,12 @@ export default function AccountMenu({ onAdmin }) {
   return (
     <div className="account-menu" ref={box} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       <button type="button" className="account-button" aria-expanded={open} aria-label={`${t("topbar.account")}: ${name}`} onClick={() => setOpen(!open)}>
-        <span className="account-face" aria-hidden="true">{name.slice(0, 2).toLocaleUpperCase()}</span>
-        <span className="account-name">{what && <small lang={!user?.title && user?.is_admin ? "en" : undefined}>{what}</small>}{name}</span>
-        <span aria-hidden="true">▾</span>
+        <span className="account-face" aria-hidden="true"><Icon name="user" /></span>
+        <span className="account-name">{name}{what && <small>{what}</small>}</span>
+        <span className="account-chevron" aria-hidden="true" />
       </button>
       {open && (
         <div className="account-list">
-          {onAdmin && <button type="button" aria-haspopup="dialog" onClick={() => { setOpen(false); onAdmin(); }}><Icon name="users" />{t("topbar.admin")}</button>}
           <button type="button" aria-haspopup="dialog" onClick={() => setProfile(true)}><Icon name="gear" />{t("profile.title")}</button>
           <LogoutButton><Icon name="logout" />{t("topbar.logout")}</LogoutButton>
         </div>
