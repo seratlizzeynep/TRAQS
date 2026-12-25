@@ -987,3 +987,14 @@ body { font-size: 14.5px; }
 .sessions small { color: var(--muted, #8a7a74); }
 /* profile sits at the bottom of the menu, log out right below it */
 .leftnav-account + .leftnav-logout { margin-top: 0; border-top: 0; }
+
+.logout-ask { display: grid; gap: 1.25rem; padding: 1.5rem 2rem; }
+.logout-ask p { margin: 0; font-size: 1.05rem; }
+.logout-ask div { display: flex; justify-content: flex-end; gap: .6rem; }
+.logout-ask button { padding: .55rem 1.2rem; }
+
+/* login: a wider form in the middle of the side next to the artwork */
+@media (min-width: 861px) {
+  .login { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; padding: 0 2rem; }
+  .login-form { grid-column: 2; width: min(36rem, 100%); padding: 3rem 3.5rem 3.25rem; }
+}

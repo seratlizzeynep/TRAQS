@@ -572,6 +572,7 @@ describe("signed in", () => {
     signedIn(me());
     mount("/projects");
     await userEvent.click(await screen.findByRole("button", { name: "Log out" }));
+    await userEvent.click(screen.getByRole("button", { name: "Yes, log out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
     expect(sessionStorage.getItem("traqs.token")).toBeNull();
     cleanup();
@@ -579,6 +580,7 @@ describe("signed in", () => {
     mount("/projects/1/modules/7");
     const nav = await screen.findByRole("navigation", { name: "Project navigation" });
     await userEvent.click(within(nav).getByRole("button", { name: "Log out" }));
+    await userEvent.click(screen.getByRole("button", { name: "Yes, log out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
   });
 });
