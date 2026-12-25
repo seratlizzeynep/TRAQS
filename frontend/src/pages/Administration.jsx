@@ -74,7 +74,8 @@ export default function Administration({ projectId: given, embedded = false, sec
 
   const edit = (uid, username, role) => {
     const had = { username, ...profileFields(account(uid)) };
-    open({ type: "edit", uid, ...had, had, title_: username, role, was: role, password: "", unlock: false, locked: !!account(uid)?.locked });
+    const extra = memberOf(uid)?.extra_permissions ?? [];
+    open({ type: "edit", uid, ...had, had, title_: username, role, extra, hadExtra: extra, password: "", unlock: false, locked: !!account(uid)?.locked });
   };
 
   const submit = async (e) => {
@@ -94,7 +95,9 @@ export default function Administration({ projectId: given, embedded = false, sec
           await patch(`/projects/${projectId}/roles/${d.ref}`, body);
         }
       } else { // only what was changed is sent
-        if (d.role !== d.was) await put(`/projects/${projectId}/members/${d.uid}`, roleBody(d.role));
+        if (d.role && [...d.extra].sort().join() !== [...d.hadExtra].sort().join()) {
+          await put(`/projects/${projectId}/members/${d.uid}/permissions`, { permissions: d.extra });
+        }
         const changed = Object.fromEntries(Object.entries(d.had).filter(([f, v]) => d[f] !== v).map(([f]) => [f, d[f]]));
         if (Object.keys(changed).length) await patch(`/users/${d.uid}`, changed);
         if (d.password) await put(`/users/${d.uid}/password`, { password: d.password });
@@ -127,14 +130,6 @@ export default function Administration({ projectId: given, embedded = false, sec
   const notice = message && (
     <p role={message.kind === "error" ? "alert" : "status"} className={message.kind === "error" ? "error" : "muted"}>{t(message.key)}</p>
   );
-  const roleSelect = (label) => (
-    <label>
-      <span>{label}</span>
-      <select value={dialog.role} onChange={(e) => set({ role: e.target.value })}>
-        {assignable.map((r) => <option key={r} value={r}>{labelOf(r)}</option>)}
-      </select>
-    </label>
-  );
   const dialogTitle = dialog && (dialog.type === "create" ? t("admin.createUser") : dialog.type === "member" ? t("admin.addMember")
     : dialog.type === "role" ? t(dialog.ref ? "admin.editRole" : "admin.addRole") : `${t("admin.actions")} · ${dialog.title_}`);
   // everyone who does not have the chosen role yet
@@ -145,6 +140,23 @@ export default function Administration({ projectId: given, embedded = false, sec
   const profileInputs = [["full_name", "text"], ["email", "email"], ["title", "text"]].map(([f, type]) => (
     <label key={f}><span>{t(f === "title" ? "admin.job" : `admin.${f}`)}</span><input type={type} value={dialog?.[f] ?? ""} maxLength={200} onChange={(e) => set({ [f]: e.target.value })} /></label>
   ));
+
+  // editing a member of the project: account on the left, permissions on the right
+  const memberEdit = dialog?.type === "edit" && !!dialog.role;
+  const accountFields = dialog?.type === "edit" && (
+    <>
+      {isGlobal && (
+        <>
+          <label><span>{t("admin.username")}</span><input value={dialog.username} required autoComplete="off" onChange={(e) => set({ username: e.target.value })} /></label>
+          {profileInputs}
+        </>
+      )}
+      {isGlobal && (dialog.changing
+        ? <label><span>{t("admin.newPassword")}</span><input type="password" value={dialog.password} autoFocus required minLength={8} autoComplete="new-password" onChange={(e) => set({ password: e.target.value })} /></label>
+        : <button type="button" className="change-password" onClick={() => set({ changing: true })}><Icon name="key" />{t("admin.changePassword")}</button>)}
+      {isGlobal && dialog.locked && <label className="check"><input type="checkbox" checked={dialog.unlock} onChange={(e) => set({ unlock: e.target.checked })} /> {t("admin.unlock")}</label>}
+    </>
+  );
 
   const matches = (...names) => names.some((n) => (n ?? "").toLocaleLowerCase().includes(q.trim().toLocaleLowerCase()));
   const count = (role) => (members ?? []).filter((m) => !role || valueOf(m) === role).length;
@@ -240,8 +252,8 @@ export default function Administration({ projectId: given, embedded = false, sec
       )}
 
       {dialog && (
-        <Modal title={dialogTitle} onClose={() => setDialog(null)}>
-          <form onSubmit={submit} className="form-grid" aria-label={dialogTitle}>
+        <Modal title={dialogTitle} wide={memberEdit} onClose={() => setDialog(null)}>
+          <form onSubmit={submit} className={memberEdit ? "form-grid two-col" : "form-grid"} aria-label={dialogTitle}>
             {notice}
             {dialog.type === "create" && (
               <>
@@ -275,21 +287,31 @@ export default function Administration({ projectId: given, embedded = false, sec
                 )}
               </>
             )}
-            {dialog.type === "edit" && (
+            {dialog.type === "edit" && (memberEdit ? (
               <>
-                {isGlobal && (
-                  <>
-                    <label><span>{t("admin.username")}</span><input value={dialog.username} required autoComplete="off" onChange={(e) => set({ username: e.target.value })} /></label>
-                    {profileInputs}
-                  </>
-                )}
-                {dialog.was && roleSelect(t("admin.role"))}
-                {isGlobal && (dialog.changing
-                  ? <label><span>{t("admin.newPassword")}</span><input type="password" value={dialog.password} autoFocus required minLength={8} autoComplete="new-password" onChange={(e) => set({ password: e.target.value })} /></label>
-                  : <button type="button" className="change-password" onClick={() => set({ changing: true })}><Icon name="key" />{t("admin.changePassword")}</button>)}
-                {isGlobal && dialog.locked && <label className="check"><input type="checkbox" checked={dialog.unlock} onChange={(e) => set({ unlock: e.target.checked })} /> {t("admin.unlock")}</label>}
+                <div className="form-col">
+                  {isGlobal ? accountFields : <p><strong>{dialog.username}</strong></p>}
+                </div>
+                <div className="form-col">
+                  <div><strong>{t("admin.role")}</strong><p className="role-fixed">{labelOf(dialog.role)}</p></div>
+                  <p className="muted">{t("admin.roleFixed")}</p>
+                  <fieldset className="perm-list">
+                    <legend>{t("admin.ownPermissions")}</legend>
+                    <p className="muted">{t("admin.ownPermissionsHint")}</p>
+                    {ACTIONS.map((a) => {
+                      const fromRole = !!roleOf(dialog.role)?.active && roleOf(dialog.role).permissions.includes(a);
+                      return (
+                        <label key={a} className="check">
+                          <input type="checkbox" disabled={fromRole} checked={fromRole || dialog.extra.includes(a)}
+                            onChange={() => set({ extra: dialog.extra.includes(a) ? dialog.extra.filter((x) => x !== a) : [...dialog.extra, a] })} />
+                          <span>{t(`perm.${a}.long`)}{fromRole && <small className="muted"> · {t("admin.fromRole")}</small>}</span>
+                        </label>
+                      );
+                    })}
+                  </fieldset>
+                </div>
               </>
-            )}
+            ) : accountFields)}
             <div className="modal-actions">
               <button type="button" onClick={() => setDialog(null)}>{t("common.cancel")}</button>
               <button className="primary" type="submit" disabled={dialog.type === "member" && !dialog.ids.length}>{t("common.save")}{dialog.type === "member" && dialog.ids.length ? ` (${dialog.ids.length})` : ""}</button>

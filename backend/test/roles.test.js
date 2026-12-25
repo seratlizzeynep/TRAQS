@@ -81,3 +81,29 @@ test("people assigned to a module are listed with it and go when they leave the 
     c.close();
   }
 });
+
+test("a member can have permissions of their own on top of the role, in that project only", async () => {
+  const c = await setup();
+  try {
+    const p = (await c.post("/projects", { name: "P" })).body;
+    const other = (await c.post("/projects", { name: "O" })).body;
+    const u = (await c.post("/users", { username: "vi", password: "long-enough-pw" })).body;
+    await c.put(`/projects/${p.id}/members/${u.id}`, { role: "viewer" });
+    await c.put(`/projects/${other.id}/members/${u.id}`, { role: "viewer" });
+    const vi = await login(c, "vi");
+    const path = `/projects/${p.id}/members/${u.id}/permissions`;
+    const addModule = (pid) => vi.post(`/projects/${pid}/modules`, { name: "M" });
+    assert.equal((await addModule(p.id)).status, 403);
+    assert.equal((await vi.put(path, { permissions: ["write"] })).status, 403); // not for themselves
+    assert.equal((await c.put(path, { permissions: ["fly"] })).status, 422);
+    assert.equal((await c.put(path, { permissions: ["write"] })).status, 200);
+    assert.equal((await addModule(p.id)).status, 201);
+    assert.equal((await addModule(other.id)).status, 403);
+    assert.deepEqual((await vi.get("/auth/me")).body.memberships[0].permissions, ["read", "write"]);
+    assert.deepEqual((await c.get(`/projects/${p.id}/members`)).body[0].extra_permissions, ["write"]);
+    await c.put(path, { permissions: [] });
+    assert.equal((await addModule(p.id)).status, 403);
+  } finally {
+    c.close();
+  }
+});
