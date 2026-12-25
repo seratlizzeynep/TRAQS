@@ -1164,14 +1164,6 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .module .panel-head .module-title { font-weight: 700; }
 .module .panel-body { padding: .9rem 0 0 !important; }
 .module .toolbar > button:not(.primary), .module .toolbar details > summary, .module .toolbar .view-menu button, .module .toolbar > * > button:not(.primary) { background: #fff !important; border: 1px solid #baa576 !important; }
-.module .table-wrap { background: #fff; border: 1px solid #3c2a40 !important; border-radius: 8px; overflow: hidden; }
-.module table.grid { border: 0 !important; margin: 0; }
-.module table.grid th, .module table.grid td { border-left: 0 !important; border-right: 0 !important; }
-.module table.grid thead th { background: #3c2a40 !important; color: #fff !important; border-top: 0 !important; border-bottom: 2px solid #baa576 !important; }
-.module table.grid thead th button, .module table.grid thead th .icon { color: #fff !important; }
-.module table.grid tbody td { border-top: 0 !important; border-bottom: 0 !important; background: #fff !important; padding-top: .8rem; padding-bottom: .8rem; }
-.module table.grid tbody tr:nth-child(even) td { background: #e6dce9 !important; }
-.module table.grid tbody tr.empty-row td { background: #fff !important; }
 .module-card header { gap: .5rem; padding-left: .8rem; padding-right: .8rem; }
 .module-card header .module-no { padding-right: .5rem; }
 .module-card header .module-name { font-size: 1.02rem; }
@@ -1189,3 +1181,24 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .module-card header .module-no { padding-right: .8rem; font-size: 1.05rem; }
 .module-card header .module-name { font-size: 1.12rem; }
 .module-card footer { padding: .65rem 1.2rem; }
+/* every table: framed, plum head, white and off-white rows */
+.table-wrap { background: #fff; border: 1px solid #3c2a40; border-radius: 8px; overflow: auto; }
+.table-wrap table.grid { border: 0; margin: 0; }
+.table-wrap table.grid th, .table-wrap table.grid td { border-left: 0; border-right: 0; }
+.table-wrap table.grid thead th, .table-wrap table.grid thead td { background: #3c2a40; color: #fff; border-top: 0; border-bottom: 2px solid #baa576; }
+.table-wrap table.grid thead th button, .table-wrap table.grid thead th .icon { color: #fff; }
+.table-wrap table.grid tbody td { border-top: 0; border-bottom: 0; padding-top: .8rem; padding-bottom: .8rem; }
+.table-wrap table.grid tbody tr:not(.gap-row):not(.drop-child) td { background: #fff; }
+.table-wrap table.grid tbody tr:not(.gap-row):not(.drop-child):not(.empty-row):nth-child(even) td { background: #f2efe9; }
+/* a column that is being filtered, and the × that removes its filter */
+.table-wrap table.grid thead th .th-filter button.on { background: #fff; border: 1px solid #baa576; opacity: 1; }
+.table-wrap table.grid thead th .th-filter button.on .icon { color: #3c2a40; }
+.table-wrap table.grid thead th .th-filter .filter-reset { background: #fff; border: 1px solid #baa576; color: #3c2a40; font-weight: 700; opacity: 1; padding: .05rem .35rem; }
+.filter-answer { display: flex; justify-content: flex-end; gap: .4rem; position: sticky; bottom: 0; background: #fff; padding-top: .5rem; border-top: 1px solid #e3dccd; }
+.filter-answer button { padding: .35rem .8rem; font-size: .8rem; }
+.filter-answer button.ok { background: #3c2a40; border-color: #3c2a40; color: #fff; }
+/* pop-ups: bold labels */
+.modal-content label, .modal-content label > span, .modal-content legend { font-weight: 700; }
+.modal-content input, .modal-content select, .modal-content textarea { font-weight: 400; }
+/* the module numbers look the same on every computer */
+.module-card header .module-no { font-family: "DejaVu Serif", serif; font-weight: 700; }

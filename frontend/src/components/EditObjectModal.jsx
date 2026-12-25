@@ -25,12 +25,12 @@ export default function EditObjectModal({ node, definitions, types, onClose, onS
 
   return (
     <Modal title={t("modules.editObject")} wide onClose={onClose}>
-      <form onSubmit={save} className="form-grid two-col">
+      <form onSubmit={save} className={definitions.length ? "form-grid two-col" : "form-grid"}>
         <div className="form-col">
           <label><span>{t("modules.objectHeading")}</span><input value={form.heading} onChange={(e) => setForm({ ...form, heading: e.target.value })} /></label>
           <label><span>{t("modules.objectText")}</span><textarea rows={7} value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} /></label>
         </div>
-        <div className="form-col">
+        {definitions.length > 0 && <div className="form-col">
           {definitions.map((d) => {
             const { Editor } = inputFor(d, types);
             return (
@@ -40,7 +40,7 @@ export default function EditObjectModal({ node, definitions, types, onClose, onS
               </label>
             );
           })}
-        </div>
+        </div>}
         <div className="modal-actions">
           <button type="button" onClick={onClose}>{t("common.cancel")}</button>
           <button className="primary" type="submit">{t("common.save")}</button>
