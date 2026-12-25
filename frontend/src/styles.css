@@ -1063,3 +1063,44 @@ body { background: var(--bg); }
 .content .page-head { margin-bottom: 1.3rem; }
 .content section > .toolbar > button.primary { gap: .5rem; padding: .75rem 1.35rem; border: 1px solid #6a5048; border-radius: 10px; font-size: .9rem; }
 .module-cards { grid-template-columns: repeat(auto-fill, minmax(min(28rem, 100%), 1fr)); }
+
+/* ---- the reference screen, matched ---- */
+.topbar.topbar { position: sticky; top: 0; z-index: 30; min-height: 4.4rem; padding: .7rem 2.2rem; background: #fbf7f0; border: 0; box-shadow: 0 10px 24px -20px rgba(54, 40, 45, .45); }
+.topbar-back { width: 2.35rem; height: 2.35rem; border-radius: 50%; background: #fffdfb; }
+.topbar-dot { flex: none; width: .45rem; height: .45rem; margin-left: -.25rem; border: .2rem solid #ebe1d3; border-radius: 50%; background: #66634c; box-sizing: content-box; }
+.topbar-links { align-self: center; gap: 0; padding: .2rem; border: 1px solid var(--border); border-radius: 999px; background: #f6ebdd; }
+.topbar.topbar .topbar-links :is(a, button) { height: 2rem; padding: 0 1.35rem; display: inline-flex; align-items: center; border: 0; border-radius: 999px; font-size: .88rem; }
+.topbar.topbar .topbar-links a { background: #fffdfb; box-shadow: 0 2px 6px -3px rgba(54, 40, 45, .35); }
+.topbar.topbar .topbar-actions { gap: .9rem; }
+.topbar.topbar .topbar-actions .lang { border-radius: 999px; }
+.topbar.topbar .topbar-actions .lang button { min-width: 2.6rem; height: 1.65rem; border-radius: 999px; }
+.topbar.topbar .topbar-actions .notifications { padding-left: .9rem; border-left: 1px solid var(--border); }
+.topbar.topbar .topbar-actions .bell { border: 0; background: none; }
+.topbar.topbar .account-menu .account-button { gap: .65rem; padding: 0; border: 0; background: none; font-size: .92rem; font-weight: 600; }
+.account-face { width: 2.2rem; height: 2.2rem; border-radius: 50%; font-size: .75rem; font-weight: 700; box-shadow: 0 0 0 2px #fbf7f0, 0 0 0 4px #d9b7a3; margin-left: 4px; }
+.account-name { display: block; min-width: 0; }
+.account-role { margin: 0; padding: .4rem .7rem .5rem; border-bottom: 1px solid var(--border); color: #6f5f58; font-size: .76rem; }
+
+.app-banner { margin: 1.3rem 2.1rem 0; }
+.app-banner strong { font-family: "Playfair Display", "Fraunces", Georgia, serif; font-size: 2.35rem; }
+
+.project-area { padding: 1.3rem 2.1rem 1.3rem; gap: 1.5rem; }
+.leftnav { flex-basis: 15.8rem; }
+.leftnav .leftnav-toggle { top: 1.9rem; }
+.leftnav-label { padding-top: 1.35rem; }
+.leftnav .leftnav-logout { display: flex; align-items: center; gap: .85rem; width: 100%; margin: 0; padding: 1.15rem 1.55rem; border: 0; border-top: 1px solid var(--border); border-radius: 0 0 18px 18px; background: none; color: #36282d; font: 500 .88rem var(--sans); letter-spacing: 0; text-transform: none; }
+.leftnav .leftnav-logout:hover { background: #f5e9dc; }
+.leftnav .leftnav-logout .icon { color: #66634c; }
+.leftnav.narrow .leftnav-logout { justify-content: center; padding-inline: 0; }
+.leftnav.narrow .leftnav-logout span { display: none; }
+.leftnav.narrow .leftnav-menu { padding-top: 3.4rem !important; }
+.content section > .toolbar > button.primary { border-radius: 12px; box-shadow: 0 10px 18px -14px rgba(54, 40, 45, .8); }
+.content section > .toolbar { margin-bottom: 1.3rem; }
+@media (max-width: 900px) { .topbar.topbar { padding: .6rem 1rem; } .app-banner { margin: 1rem 1rem 0; } }
+@media (max-width: 800px) { .project-area { padding: 1rem; } .leftnav.narrow .leftnav-menu { padding-top: .6rem !important; } }
+.leftnav-label { padding: 1.2rem 1.4rem .6rem; }
+.leftnav-menu { gap: .2rem; padding-bottom: .5rem !important; }
+.leftnav a { padding-block: .56rem; }
+.leftnav .nav-branches a { padding-block: .4rem; }
+.leftnav .leftnav-toggle { top: 1.7rem; }
+.leftnav .leftnav-logout { padding-block: 1rem; }
