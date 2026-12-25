@@ -1239,3 +1239,5 @@ button.new-project:hover:not(:disabled) { color: #3c2a40; background: #f3eef5; b
 .project-tile { background: none; border: 0; border-radius: 0; }
 .project-mark { border: 3px solid currentColor; border-radius: 10px 0 0 10px; }
 .project-body { background: #fff; border: 1px solid #baa576; border-left: 0; border-radius: 0 10px 10px 0; }
+.project-mark { background: #f8f4ea; border-width: 4.5px; }
+.member-role { margin-left: auto; color: #8f7640; font-size: .8rem; font-weight: 700; }
