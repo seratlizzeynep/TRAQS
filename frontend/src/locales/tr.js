@@ -193,6 +193,7 @@ export default {
   "modules.reqHead": "Gereksinim",
   "modules.testHead": "Test",
   "modules.nobody": "Kimse atanmadı",
+  "modules.open": "Aç",
   "modules.add": "Modül ekle",
   "modules.name": "Modül adı",
   "modules.noObjects": "Bu modülde nesne yok.",
