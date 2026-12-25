@@ -970,9 +970,16 @@ body { font-size: 14.5px; }
 .password-form label:not(.check) { display: grid; gap: .2rem; }
 .password-form input:not([type="checkbox"]) { width: 100%; box-sizing: border-box; padding: .55rem .7rem; }
 .password-form p { margin: 0; }
-.first-password { display: grid; place-items: center; min-height: 100vh; padding: 1rem; background: linear-gradient(135deg, #2a0c14, var(--burgundy)); }
-.first-password-box { display: grid; gap: .9rem; width: min(28rem, 100%); padding: 2rem; background: #fff; border: 1px solid var(--gold); border-radius: 10px; }
-.first-password-box h1 { margin: 0; }
+.first-password { display: grid; place-items: center; min-height: 100vh; padding: 1rem; background: var(--bg); }
+.first-password-box { width: min(58rem, 100%); overflow: hidden; background: #fff; border: 1px solid var(--gold); border-radius: 10px; box-shadow: 0 24px 48px -28px rgba(42, 12, 20, .55); }
+.first-password-box header { display: flex; align-items: center; gap: 1rem; padding: 1rem 2rem; background: linear-gradient(120deg, #2a0c14, var(--burgundy)); border-bottom: 3px solid var(--gold); }
+.first-password-box header img { width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; }
+.first-password-box h1 { flex: 1; margin: 0; color: var(--gold-light); font-size: 1.35rem; }
+.first-password-body { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; padding: 2rem; }
+.first-password-body section { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; padding-right: 2rem; border-right: 1px solid var(--border); }
+.first-password-body section p { margin: 0; }
+.first-password-body section button { margin-top: auto; }
+@media (max-width: 800px) { .first-password-body { grid-template-columns: 1fr; } .first-password-body section { padding: 0; border: 0; } }
 @media (max-width: 800px) { .profile { grid-template-columns: 1fr; } }
 
 .profile .sessions { grid-column: 1 / -1; border-top: 1px solid var(--border); padding-top: 1.25rem; }

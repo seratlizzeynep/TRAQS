@@ -10,11 +10,19 @@ export default function FirstPassword() {
   return (
     <main className="first-password">
       <div className="first-password-box">
-        <LanguageSwitch />
-        <h1>{t("password.firstTitle")}</h1>
-        <p className="muted">{t("password.firstHint")}</p>
-        <PasswordForm onDone={refresh} />
-        <button type="button" onClick={logout}>{t("topbar.logout")}</button>
+        <header>
+          <img src="/brand.jpg" alt="" aria-hidden="true" />
+          <h1>{t("password.firstTitle")}</h1>
+          <LanguageSwitch />
+        </header>
+        <div className="first-password-body">
+          <section>
+            <p>{t("password.firstHint")}</p>
+            <p className="muted">{t("password.rule")}</p>
+            <button type="button" onClick={logout}>{t("topbar.logout")}</button>
+          </section>
+          <PasswordForm onDone={refresh} />
+        </div>
       </div>
     </main>
   );
