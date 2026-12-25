@@ -1092,3 +1092,9 @@ body { font-size: 14.5px; }
 .topbar.topbar { margin: 1rem 1rem 0; border: 1px solid #b99a55; border-top-width: 2px; border-bottom-width: 2px; border-radius: 8px; }
 .project-area { min-height: calc(100vh - 7.5rem); }
 .leftnav { min-height: calc(100vh - 8.5rem); }
+/* the account block at the head of the side bar: pearl gold, with a white badge lettered and framed in plum */
+.leftnav .leftnav-user { background: #efe6cc; border-bottom-color: #b99a55; border-radius: 6px 6px 0 0; }
+.leftnav .leftnav-avatar { background: #fff; color: #3c2a40; border: 2px solid #3c2a40; box-shadow: none; }
+.leftnav .leftnav-who small { color: #554d59; }
+.leftnav .leftnav-profile { border-radius: 0; }
+.leftnav .leftnav-profile + .leftnav-logout { margin-top: 0; border-top: 0; }
