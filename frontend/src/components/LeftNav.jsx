@@ -1,10 +1,10 @@
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import { navFor } from "../nav.js";
-import { roleIn } from "../permissions.js";
+import { roleIn, roleLabel } from "../permissions.js";
 import Icon from "./Icon.jsx";
 
 export default function LeftNav({ projectId }) {
@@ -34,27 +34,18 @@ export default function LeftNav({ projectId }) {
   }, [projectId, pathname]);
   return (
     <nav className={wide ? "leftnav wide" : "leftnav narrow"} aria-label={t("nav.label")}>
-      <div className="leftnav-inner">
-      <button type="button" className="leftnav-toggle" aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>
-        <Icon name={wide ? "chevronLeft" : "chevronRight"} size={14} />
-      </button>
-      <div className="leftnav-label" aria-hidden="true">{t("nav.workspace")}</div>
+      <div className="leftnav-head">
+        {wide && <span aria-hidden="true">{t("nav.workspace")}</span>}
+        <button type="button" className="leftnav-toggle" aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>
+          <Icon name={wide ? "chevronLeft" : "chevronRight"} size={14} />
+        </button>
+      </div>
       <ul className="leftnav-menu">
-        <li>
-          <div className="nav-row">
-            <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : undefined)}>
-              <Icon name="home" size={18} />
-              <span>{t("topbar.home")}</span>
-            </NavLink>
-          </div>
-        </li>
         {items.map((i) => {
           const branches = i.branches?.filter((b) => kinds[i.kindKey]?.includes(b)) ?? [];
           const open = !closed[i.key];
           return (
-            <Fragment key={i.key}>
-            {i.key === "baselines" && <li className="leftnav-rule" aria-hidden="true" />}
-            <li className={branches.length ? "has-branches" : undefined}>
+            <li key={i.key} className={branches.length ? "has-branches" : undefined}>
               <div className="nav-row">
                 <NavLink
                   to={`/projects/${projectId}/${i.path}`}
@@ -82,11 +73,9 @@ export default function LeftNav({ projectId }) {
                 </ul>
               )}
             </li>
-            </Fragment>
           );
         })}
       </ul>
-      </div>
     </nav>
   );
 }

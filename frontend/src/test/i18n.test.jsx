@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import LanguageSwitch from "../components/LanguageSwitch.jsx";
 import en from "../locales/en.js";
@@ -60,7 +59,7 @@ describe("language selection", () => {
 
   it("the login screen has the language switch and translates", async () => {
     Object.defineProperty(navigator, "language", { value: "en-US", configurable: true });
-    render(<MemoryRouter><I18nProvider><AuthProvider><Login /></AuthProvider></I18nProvider></MemoryRouter>);
+    render(<I18nProvider><AuthProvider><Login /></AuthProvider></I18nProvider>);
     expect(screen.getByLabelText("User name")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Türkçe" }));
     expect(screen.getByLabelText("Kullanıcı adı")).toBeInTheDocument();

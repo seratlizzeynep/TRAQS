@@ -69,7 +69,7 @@ describe("login", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/locked/i);
   });
 
-  it("signs in, lands on the start screen and reaches the project list", async () => {
+  it("signs in and lands on the project list with a top bar", async () => {
     fakeApi({
       "POST /auth/login": json(200, { token: "t" }),
       "GET /auth/me": json(200, me()),
@@ -79,14 +79,14 @@ describe("login", () => {
     await userEvent.type(screen.getByLabelText("User name"), "elif");
     await userEvent.type(screen.getByLabelText("Password"), "good");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    expect(await screen.findByRole("heading", { name: "My projects" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Projects" })).toBeInTheDocument();
     expect(screen.getByRole("banner")).toBeInTheDocument();
-    expect(await screen.findByRole("link", { name: "Alpha" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Alpha" })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Project" })).not.toBeInTheDocument(); // projects are chosen on the list
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument(); // search is on the requirement pages only
     expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
     await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
-    expect(within(screen.getByRole("banner")).getByRole("button", { name: "Log out" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument(); // no left menu on the project list
     expect(sessionStorage.getItem("traqs.token")).toBe("t");
   });
 });
@@ -134,8 +134,7 @@ describe("signed in", () => {
   it("admin has the admin panel button and can create projects", async () => {
     signedIn(me({ is_admin: true, memberships: [] }));
     mount("/projects/1/modules/7");
-    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
-    expect(screen.getByRole("button", { name: "Admin panel" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Admin panel" })).toBeInTheDocument();
   });
 
   it("shows the object tree and collapses a branch", async () => {
@@ -173,8 +172,7 @@ describe("signed in", () => {
       expect(screen.getByRole("columnheader", { name: h })).toBeInTheDocument();
     }
     expect(screen.getByText("1.1")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /^Account:/ }));
-    expect(screen.getByRole("banner")).toHaveTextContent("Viewer"); // the role sits in the account menu
+    expect(screen.getByRole("banner")).toHaveTextContent("Viewer"); // the role sits with the account in the top bar
     expect(screen.getByRole("banner")).toHaveTextContent("elif");
   });
 
@@ -560,7 +558,7 @@ describe("signed in", () => {
     });
     mount("/projects/9/modules");
     expect(await screen.findByRole("alert")).toHaveTextContent("This project does not exist, or you have no access to it.");
-    expect(screen.getByRole("link", { name: "Back to projects" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Back to projects" })).toHaveAttribute("href", "/projects");
     expect(screen.queryByText("Loading…")).not.toBeInTheDocument();
   });
 
@@ -574,7 +572,7 @@ describe("signed in", () => {
     signedIn(me());
     mount("/projects");
     await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
-    await userEvent.click(screen.getByRole("button", { name: "Log out" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Log out" }));
     await userEvent.click(screen.getByRole("button", { name: "Yes, log out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
     expect(sessionStorage.getItem("traqs.token")).toBeNull();
@@ -676,8 +674,7 @@ describe("list screens and admin panel", () => {
   it("the admin panel opens as a pop-up with a card per section", async () => {
     signedIn(me({ is_admin: true }));
     mount("/projects/1/modules");
-    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
-    await userEvent.click(screen.getByRole("button", { name: "Admin panel" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Admin panel" }));
     const dialog = within(screen.getByRole("dialog"));
     await userEvent.click(dialog.getByRole("button", { name: /Attributes/ }));
     expect(await dialog.findByRole("button", { name: "+ Add attribute" })).toBeInTheDocument();

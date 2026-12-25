@@ -1,4 +1,4 @@
-import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import AppBanner from "./components/AppBanner.jsx";
 import TopBar from "./components/TopBar.jsx";
@@ -7,7 +7,6 @@ import { NAV_ITEMS } from "./nav.js";
 import Administration from "./pages/Administration.jsx";
 import Attributes from "./pages/Attributes.jsx";
 import Assigned from "./pages/Assigned.jsx";
-import Home from "./pages/Home.jsx";
 import ItemList from "./pages/ItemList.jsx";
 import FirstPassword from "./pages/FirstPassword.jsx";
 import Login from "./pages/Login.jsx";
@@ -16,14 +15,14 @@ import ObjectDetail from "./pages/ObjectDetail.jsx";
 import ModuleTree from "./pages/ModuleTree.jsx";
 import Placeholder from "./pages/Placeholder.jsx";
 import ProjectLayout from "./pages/ProjectLayout.jsx";
+import Projects from "./pages/Projects.jsx";
 import Traceability from "./pages/Traceability.jsx";
 
 function Shell() {
-  const home = useLocation().pathname === "/"; // the start screen brings its own banner
   return (
     <>
       <TopBar />
-      {!home && <AppBanner />}
+      <AppBanner />
       <main className="main">
         <Outlet />
       </main>
@@ -40,8 +39,8 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Shell />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/projects" element={<Navigate to="/" replace />} />
+        <Route path="/" element={<Navigate to="/projects" replace />} />
+        <Route path="/projects" element={<Projects />} />
         <Route path="/projects/:projectId" element={<ProjectLayout />}>
           <Route index element={<Navigate to="modules" replace />} />
           <Route path="modules" element={<ModuleTree />} />
