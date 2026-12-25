@@ -1050,8 +1050,8 @@ body { font-size: 14.5px; }
 .leftnav-group::after { content: ""; flex: 1; height: 1px; background: var(--nav-line); }
 .leftnav a, .leftnav-menu > li:last-child > .nav-row a { gap: .7rem; padding: .38rem .5rem; border: 0; border-radius: 10px; color: var(--nav-ink); font-size: .9rem; font-weight: 500; letter-spacing: -.005em; transition: background .15s; }
 .leftnav a:hover { background: #f7f3f8; }
-.leftnav .nav-icon { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 8px; background: #f4eff5; }
-.leftnav a .icon { color: #5b4361; }
+.leftnav .nav-icon { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 8px; background: #f8f1df; }
+.leftnav a .icon { color: #9c7c34; }
 .leftnav a.active { background: linear-gradient(100deg, #2d2030, #4d3652); color: #fff; font-weight: 600; box-shadow: 0 10px 18px -12px rgba(45, 32, 48, .9); }
 .leftnav a.active .nav-icon { background: rgba(255, 255, 255, .12); }
 .leftnav a.active .icon { color: #e6cf98; }
@@ -1063,7 +1063,7 @@ body { font-size: 14.5px; }
 .leftnav .nav-branches li::after { content: ""; position: absolute; left: 0; top: 50%; width: .7rem; height: 1.5px; background: #dccb9f; }
 .leftnav .nav-branches a { gap: .55rem; padding: .38rem .5rem; color: #5d5262; font-size: .81rem; white-space: nowrap; }
 .leftnav .nav-branches a.active { background: #f6f0e2; color: var(--nav-ink); box-shadow: none; font-weight: 600; }
-.branch-code { flex: none; min-width: 1.9rem; padding: .1rem 0; border-radius: 6px; background: #f4eff5; color: #5b4361; font-size: .66rem; font-weight: 700; text-align: center; letter-spacing: .03em; }
+.branch-code { flex: none; min-width: 1.9rem; padding: .1rem 0; border-radius: 6px; background: #f8f1df; color: #86692a; font-size: .66rem; font-weight: 700; text-align: center; letter-spacing: .03em; }
 .leftnav .nav-branches a.active .branch-code { background: #3c2a40; color: #e6cf98; }
 .leftnav.narrow .leftnav-menu { padding-inline: .5rem !important; }
 .leftnav.narrow .leftnav-head { padding-inline: 0; }
