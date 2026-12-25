@@ -5,7 +5,7 @@ import { useAttributes } from "../attributes/useAttributes.js";
 import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
-import ViewMenu, { ClearFilters, ColumnFilter, useFilters, valuesOf } from "../components/FilterMenu.jsx";
+import ViewMenu, { ColumnFilter, useFilters, valuesOf } from "../components/FilterMenu.jsx";
 import { ModuleAssignees, ModulePeople } from "../components/PeopleDialogs.jsx";
 import Panel from "../components/Panel.jsx";
 import EditObjectModal from "../components/EditObjectModal.jsx";
@@ -59,8 +59,9 @@ export function zoneOf(clientY, rect) {
   return r < 0.25 ? "before" : r > 0.75 ? "after" : "child";
 }
 
-function ModuleTable({ module, tree, q, writable, definitions, types, requirements, relations, onChanged, onError }) {
+function ModuleTable({ module, alone, tree, q, writable, definitions, types, requirements, relations, onChanged, onError }) {
   const [confirm, confirmDialog] = useConfirm();
+  const Frame = alone ? "div" : Panel; // an opened module needs no box that folds
   const { t } = useI18n();
   const [collapsed, setCollapsed] = useState(new Set());
   const [form, setForm] = useState({ heading: "", text: "" });
@@ -130,15 +131,16 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
     onChanged();
   };
   return (
-    <Panel id={`module-${module.id}`} className="module"
-      title={<span className="module-title"><Icon name="layers" size={20} />{module.name}</span>}
-      badge={<span className="badge">{countAll(parts)} {t("modules.objects")}</span>}>
+    <Frame id={`module-${module.id}`} className="module" {...(alone ? {} : {
+      title: <span className="module-title"><Icon name="layers" size={20} />{module.name}</span>,
+      badge: <span className="badge">{countAll(parts)} {t("modules.objects")}</span>,
+    })}>
+      {alone && <h1 className="module-heading"><Icon name="layers" size={26} />{module.name}</h1>}
       <div className="toolbar">
         {writable && (
           <button type="button" className="primary" aria-haspopup="dialog" aria-label={t("modules.addObjectBtn")} onClick={openAdd}><Icon name="plus" />{t("modules.addObjectBtn").replace("+ ", "")}</button>
         )}
-        <ViewMenu filters={filters} columns={columns.filter(([id]) => id !== "col.tree")} />
-        <ClearFilters filters={filters} />
+        <ViewMenu filters={filters} columns={columns.filter(([id]) => id !== "col.tree")} clearsFilters />
       </div>
       <div className="table-wrap">
         <table className="grid module-table" {...cols.table}>
@@ -226,7 +228,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
           onClose={() => setEditing(null)} onSaved={() => { setEditing(null); onChanged(); }} />
       )}
       {confirmDialog}
-    </Panel>
+    </Frame>
   );
 }
 
@@ -339,9 +341,11 @@ export default function ModuleTree() {
     <section>
       {error && <p role="alert" className="error">{t("common.error")}</p>}
       {moduleId && <Link to={`/projects/${projectId}/modules`} className="back-link">← {t("nav.modules")}</Link>}
-      <div className="page-head">
-        <h1 className="screen-title">{t("modules.title")}</h1>
-      </div>
+      {!opened && (
+        <div className="page-head">
+          <h1 className="screen-title">{t("modules.title")}</h1>
+        </div>
+      )}
       {!moduleId && (
         <div className="toolbar">
           {writable && <button type="button" className="primary" aria-haspopup="dialog" onClick={() => setAdding(true)}><Icon name="plus" />{t("modules.add")}</button>}
@@ -359,7 +363,7 @@ export default function ModuleTree() {
         <p>{t("modules.empty")}</p>
       ) : shown ? (
         shown.map((m) => (
-          <ModuleTable key={m.id} module={{ ...m, project_id: projectId }} tree={trees[m.id] ?? []} q={q} writable={writable}
+          <ModuleTable key={m.id} alone={!!opened} module={{ ...m, project_id: projectId }} tree={trees[m.id] ?? []} q={q} writable={writable}
             definitions={definitions} types={types} requirements={requirements} relations={relations} onChanged={load} onError={fail} />
         ))
       ) : cards.length === 0 ? (
