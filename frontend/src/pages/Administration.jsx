@@ -5,6 +5,7 @@ import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import Icon from "../components/Icon.jsx";
 import Modal from "../components/Modal.jsx";
+import PersonName from "../components/PersonName.jsx";
 import { PickUsers } from "../components/PeopleDialogs.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import { can, roleIn } from "../permissions.js";
@@ -81,6 +82,7 @@ export default function Administration({ projectId: given, embedded = false, sec
   const submit = async (e) => {
     e.preventDefault();
     const d = dialog;
+    if (d.type === "edit" && d.changing && d.password !== d.repeat) return set({ mismatch: true });
     const done = await run(async () => {
       if (d.type === "create") {
         const profile = Object.fromEntries(PROFILE.filter((f) => d[f]).map((f) => [f, d[f]]));
@@ -152,9 +154,27 @@ export default function Administration({ projectId: given, embedded = false, sec
           {profileInputs}
         </>
       )}
-      {isGlobal && (dialog.changing
-        ? <label><span>{t("admin.newPassword")}</span><input type="password" value={dialog.password} autoFocus required minLength={8} autoComplete="new-password" onChange={(e) => set({ password: e.target.value })} /></label>
-        : <button type="button" className="change-password" onClick={() => set({ changing: true })}><Icon name="key" />{t("admin.changePassword")}</button>)}
+      {isGlobal && (
+        <section className="password-box" aria-label={t("admin.password")}>
+          <div className="password-head">
+            <span className="password-title"><Icon name="key" />{t("admin.password")}</span>
+            <button type="button" onClick={() => set({ changing: !dialog.changing, password: "", repeat: "", mismatch: false })}>
+              {dialog.changing ? t("admin.keepPassword") : t("admin.changePassword")}
+            </button>
+          </div>
+          {dialog.changing && (
+            <>
+              <div className="password-fields">
+                {[["password", "admin.newPassword"], ["repeat", "admin.repeatPassword"]].map(([f, label]) => (
+                  <label key={f}><span>{t(label)}</span><input type={dialog.visible ? "text" : "password"} value={dialog[f] ?? ""} required minLength={8} autoComplete="new-password" onChange={(e) => set({ [f]: e.target.value, mismatch: false })} /></label>
+                ))}
+              </div>
+              <label className="check"><input type="checkbox" checked={!!dialog.visible} onChange={(e) => set({ visible: e.target.checked })} /> {t("admin.showPassword")}</label>
+              {dialog.mismatch ? <p role="alert" className="error">{t("admin.passwordMismatch")}</p> : <p className="muted">{t("admin.passwordHint")}</p>}
+            </>
+          )}
+        </section>
+      )}
       {isGlobal && dialog.locked && <label className="check"><input type="checkbox" checked={dialog.unlock} onChange={(e) => set({ unlock: e.target.checked })} /> {t("admin.unlock")}</label>}
     </>
   );
@@ -164,11 +184,7 @@ export default function Administration({ projectId: given, embedded = false, sec
 
   const matches = (...names) => names.some((n) => (n ?? "").toLocaleLowerCase().includes(q.trim().toLocaleLowerCase()));
   const count = (role) => (members ?? []).filter((m) => !role || valueOf(m) === role).length;
-  const shownMembers = (members ?? []).filter((m) => (!roleFilter || valueOf(m) === roleFilter) && matches(m.username, account(m.user_id)?.full_name));
-  const details = (u, username) => {
-    const line = [u?.full_name && username, u?.title, u?.email].filter(Boolean).join(" · ");
-    return line && <small className="person-modules">{line}</small>;
-  };
+  const shownMembers = (members ?? []).filter((m) => (!roleFilter || valueOf(m) === roleFilter) && matches(m.username, m.full_name, m.title, account(m.user_id)?.full_name));
   const avatar = (name) => <span className="avatar" aria-hidden="true">{name.slice(0, 2).toLocaleUpperCase()}</span>;
   const search = <input type="search" className="people-search" aria-label={t("admin.search")} placeholder={t("admin.search")} value={q} onChange={(e) => setQ(e.target.value)} />;
   const add = (label, next) => (
@@ -218,11 +234,8 @@ export default function Administration({ projectId: given, embedded = false, sec
             <ul className="person-list" aria-label={t("admin.members")}>
               {shownMembers.map((m) => (
                 <li key={m.user_id}>
-                  {avatar(m.username)}
-                  <span className="person-name">
-                    <strong>{account(m.user_id)?.full_name || m.username}</strong>
-                    {details(account(m.user_id), m.username)}
-                  </span>
+                  {avatar(m.full_name || m.username)}
+                  <PersonName person={account(m.user_id) ?? m} fallback={m.username} />
                   <span className="person-role"><small>{t("admin.role")}</small>{labelOf(valueOf(m))}</span>
                   {rowButtons(m.username, () => edit(m.user_id, m.username, valueOf(m)), () => removeMember(m))}
                 </li>
@@ -240,13 +253,10 @@ export default function Administration({ projectId: given, embedded = false, sec
           </div>
           {search}
           <ul className="person-list" aria-label={t("admin.users")}>
-            {users.filter((u) => matches(u.username, u.full_name, u.email)).map((u) => (
+            {users.filter((u) => matches(u.username, u.full_name, u.email, u.title)).map((u) => (
               <li key={u.id}>
-                {avatar(u.username)}
-                <span className="person-name">
-                  <strong>{u.full_name || u.username}</strong> {u.locked && <span className="badge red">{t("admin.locked")}</span>}
-                  {details(u, u.username)}
-                </span>
+                {avatar(u.full_name || u.username)}
+                <PersonName person={u} fallback={u.username}>{u.locked && <> <span className="badge red">{t("admin.locked")}</span></>}</PersonName>
                 <span className="person-role"><small>{t("admin.accountType")}</small>{u.is_admin ? t("admin.globalAdmin") : t("admin.normalUser")}</span>
                 {rowButtons(u.username, () => edit(u.id, u.username, undefined), u.id === user.id ? null : () => deleteUser(u))}
               </li>
@@ -270,7 +280,7 @@ export default function Administration({ projectId: given, embedded = false, sec
             {dialog.type === "member" && (
               <>
                 <PickUsers users={candidates} chosen={dialog.ids}
-                  onToggle={(x) => set({ ids: dialog.ids.includes(x) ? dialog.ids.filter((y) => y !== x) : [...dialog.ids, x] })} />
+                  onToggle={(x) => setDialog((d) => ({ ...d, ids: d.ids.includes(x) ? d.ids.filter((y) => y !== x) : [...d.ids, x] }))} />
               </>
             )}
             {dialog.type === "role" && (
