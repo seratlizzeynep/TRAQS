@@ -75,7 +75,7 @@ export default function Administration({ projectId: given, embedded = false, sec
   const edit = (uid, username, role) => {
     const had = { username, ...profileFields(account(uid)) };
     const extra = memberOf(uid)?.extra_permissions ?? [];
-    open({ type: "edit", uid, ...had, had, title_: username, role, extra, hadExtra: extra, password: "", unlock: false, locked: !!account(uid)?.locked });
+    open({ type: "edit", uid, ...had, had, title_: username, role, was: role, extra, hadExtra: extra, password: "", unlock: false, locked: !!account(uid)?.locked });
   };
 
   const submit = async (e) => {
@@ -95,6 +95,7 @@ export default function Administration({ projectId: given, embedded = false, sec
           await patch(`/projects/${projectId}/roles/${d.ref}`, body);
         }
       } else { // only what was changed is sent
+        if (d.role !== d.was) await put(`/projects/${projectId}/members/${d.uid}`, roleBody(d.role));
         if (d.role && [...d.extra].sort().join() !== [...d.hadExtra].sort().join()) {
           await put(`/projects/${projectId}/members/${d.uid}/permissions`, { permissions: d.extra });
         }
@@ -141,7 +142,7 @@ export default function Administration({ projectId: given, embedded = false, sec
     <label key={f}><span>{t(f === "title" ? "admin.job" : `admin.${f}`)}</span><input type={type} value={dialog?.[f] ?? ""} maxLength={200} onChange={(e) => set({ [f]: e.target.value })} /></label>
   ));
 
-  // editing a member of the project: account on the left, permissions on the right
+  // editing a member of the project: role on the left, own permissions on the right (the account is edited under Users)
   const memberEdit = dialog?.type === "edit" && !!dialog.role;
   const accountFields = dialog?.type === "edit" && (
     <>
@@ -290,11 +291,15 @@ export default function Administration({ projectId: given, embedded = false, sec
             {dialog.type === "edit" && (memberEdit ? (
               <>
                 <div className="form-col">
-                  {isGlobal ? accountFields : <p><strong>{dialog.username}</strong></p>}
+                  <label>
+                    <span>{t("admin.role")}</span>
+                    <select value={dialog.role} onChange={(e) => set({ role: e.target.value })}>
+                      {/* the current role stays in the list even when it was made inactive */}
+                      {[...new Set([dialog.was, ...assignable])].map((r) => <option key={r} value={r}>{labelOf(r)}</option>)}
+                    </select>
+                  </label>
                 </div>
                 <div className="form-col">
-                  <div><strong>{t("admin.role")}</strong><p className="role-fixed">{labelOf(dialog.role)}</p></div>
-                  <p className="muted">{t("admin.roleFixed")}</p>
                   <fieldset className="perm-list">
                     <legend>{t("admin.ownPermissions")}</legend>
                     <p className="muted">{t("admin.ownPermissionsHint")}</p>
