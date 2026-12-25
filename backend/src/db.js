@@ -168,6 +168,9 @@ function migrate(db) {
     db.exec("ALTER TABLE users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0");
     db.exec("UPDATE users SET must_change_password = 1");
   }
+  // when and from what a session was opened (shown in the profile)
+  if (!has("sessions", "created_at")) db.exec("ALTER TABLE sessions ADD COLUMN created_at INTEGER");
+  if (!has("sessions", "user_agent")) db.exec("ALTER TABLE sessions ADD COLUMN user_agent TEXT NOT NULL DEFAULT ''");
   if (!has("objects", "display_id")) db.exec("ALTER TABLE objects ADD COLUMN display_id TEXT");
   if (!has("objects", "validation_status")) {
     db.exec(`

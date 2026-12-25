@@ -45,3 +45,33 @@ test("the first administrator changes the password too, and guessing locks the a
     c.close();
   }
 });
+
+test("the own open sessions are listed with the previous login, and can be ended", async () => {
+  let clock = 1_000_000_000_000;
+  const c = await setup({ now: () => clock });
+  try {
+    await c.post("/users", { ...PERSON, username: "ali", password: "long-enough-pw" });
+    await c.post("/users", { ...PERSON, username: "veli", password: "long-enough-pw" });
+    const first = await login(c, "ali", "long-enough-pw");
+    const firstAt = clock;
+    clock += 60_000;
+    const second = await login(c, "ali", "long-enough-pw");
+    const list = (await second.get("/auth/sessions")).body;
+    assert.equal(list.previous_login, firstAt);
+    assert.deepEqual(list.sessions.map((s) => s.current), [true, false]);
+    assert.equal(list.sessions[0].sid, undefined);
+
+    const other = list.sessions[1].id;
+    const veli = await login(c, "veli", "long-enough-pw");
+    assert.equal((await veli.del(`/auth/sessions/${other}`)).status, 404); // not theirs
+    assert.equal((await second.del(`/auth/sessions/${other}`)).status, 204);
+    assert.equal((await first.get("/auth/me")).status, 401);
+
+    const third = await login(c, "ali", "long-enough-pw");
+    assert.equal((await third.del("/auth/sessions")).status, 204);
+    assert.equal((await second.get("/auth/me")).status, 401);
+    assert.equal((await third.get("/auth/me")).status, 200);
+  } finally {
+    c.close();
+  }
+});

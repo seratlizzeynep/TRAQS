@@ -26,3 +26,26 @@ it("asks for an own password before the application can be used", async () => {
   await waitFor(() => expect(screen.queryByRole("heading", { name: "Set your password" })).not.toBeInTheDocument());
   expect(sent).toEqual([{ current_password: "given-password", new_password: "my-own-password" }]);
 });
+
+it("lists the open sessions in the profile and ends another one", async () => {
+  sessionStorage.setItem("traqs.token", "t");
+  const calls = [];
+  let sessions = [
+    { id: 2, current: true, user_agent: "Mozilla/5.0 (Windows NT 10.0) Chrome/140.0", created_at: 1, last_activity: 2 },
+    { id: 1, current: false, user_agent: "Mozilla/5.0 (X11; Linux) Firefox/140.0", created_at: 1, last_activity: 1 },
+  ];
+  global.fetch = vi.fn(async (url, opts = {}) => {
+    calls.push(`${opts.method ?? "GET"} ${url.replace("/api/v1", "")}`);
+    if (opts.method === "DELETE") { sessions = sessions.slice(0, 1); return json(204, null); }
+    if (url === "/api/v1/auth/me") return json(200, { id: 2, username: "ali", memberships: [] });
+    if (url === "/api/v1/auth/sessions") return json(200, { previous_login: null, sessions });
+    return json(200, []);
+  });
+  render(<MemoryRouter initialEntries={["/projects"]}><I18nProvider><AuthProvider><App /></AuthProvider></I18nProvider></MemoryRouter>);
+  await userEvent.click(await screen.findByRole("button", { name: "Profile" }));
+  expect(await screen.findByText("Chrome · Windows")).toBeInTheDocument();
+  expect(screen.getByText("Firefox · Linux")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "End session" }));
+  await waitFor(() => expect(screen.queryByText("Firefox · Linux")).not.toBeInTheDocument());
+  expect(calls).toContain("DELETE /auth/sessions/1");
+});

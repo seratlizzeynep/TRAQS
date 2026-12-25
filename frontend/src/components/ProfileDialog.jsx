@@ -5,6 +5,7 @@ import { useI18n } from "../i18n.jsx";
 import { roleIn, roleLabel } from "../permissions.js";
 import Modal from "./Modal.jsx";
 import PasswordForm from "./PasswordForm.jsx";
+import SessionList from "./SessionList.jsx";
 
 // The own account: who you are, your role in each project, and your password.
 export default function ProfileDialog({ onClose }) {
@@ -32,6 +33,7 @@ export default function ProfileDialog({ onClose }) {
           <h3>{t("admin.changePassword")}</h3>
           <PasswordForm />
         </section>
+        <SessionList />
       </div>
     </Modal>
   );

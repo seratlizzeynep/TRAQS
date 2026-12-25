@@ -974,3 +974,9 @@ body { font-size: 14.5px; }
 .first-password-box { display: grid; gap: .9rem; width: min(28rem, 100%); padding: 2rem; background: #fff; border: 1px solid var(--gold); border-radius: 10px; }
 .first-password-box h1 { margin: 0; }
 @media (max-width: 800px) { .profile { grid-template-columns: 1fr; } }
+
+.profile .sessions { grid-column: 1 / -1; border-top: 1px solid var(--border); padding-top: 1.25rem; }
+.sessions ul { display: grid; gap: .5rem; margin: 0 0 .75rem; padding: 0; list-style: none; }
+.sessions li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem .8rem; border: 1px solid var(--border); border-radius: 8px; }
+.sessions li > span:first-child { display: grid; min-width: 0; }
+.sessions small { color: var(--muted, #8a7a74); }
