@@ -82,7 +82,7 @@ describe("login", () => {
     expect(await screen.findByRole("heading", { name: "Projects" })).toBeInTheDocument();
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Alpha" })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Project" })).toBeInTheDocument(); // project switch
+    expect(screen.queryByRole("combobox", { name: "Project" })).not.toBeInTheDocument(); // projects are chosen on the list
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument(); // search is on the requirement pages only
     expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
     await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
