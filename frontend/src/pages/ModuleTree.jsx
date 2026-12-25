@@ -286,6 +286,7 @@ export default function ModuleTree() {
   const [error, setError] = useState(false);
   const [peopleFor, setPeopleFor] = useState(null); // a module
   const [viewing, setViewing] = useState(null); // the module whose people are looked at
+  const [find, setFind] = useState(""); // narrows the module cards by name
   const manages = can(roleIn(user, projectId), "manage");
   const fail = useCallback(() => setError(true), []);
 
@@ -321,6 +322,9 @@ export default function ModuleTree() {
   const opened = modules?.find((m) => String(m.id) === moduleId);
   // a search from the top bar looks into every module
   const shown = moduleId ? (opened ? [opened] : []) : q ? modules ?? [] : null;
+  // the number on a card stays the module's place in the whole list
+  const wanted = find.trim().toLocaleLowerCase();
+  const cards = (modules ?? []).map((m, i) => [m, i + 1]).filter(([m]) => m.name.toLocaleLowerCase().includes(wanted));
   const requirements = Object.values(trees).flatMap(flatten).filter(isRequirement);
 
   return (
@@ -333,6 +337,10 @@ export default function ModuleTree() {
       {!moduleId && (
         <div className="toolbar">
           {writable && <button type="button" className="primary" aria-haspopup="dialog" onClick={() => setAdding(true)}><Icon name="plus" />{t("modules.add")}</button>}
+          <label className="module-search">
+            <Icon name="search" />
+            <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("modules.search")} aria-label={t("modules.search")} />
+          </label>
         </div>
       )}
       {modules === null ? (
@@ -346,10 +354,12 @@ export default function ModuleTree() {
           <ModuleTable key={m.id} module={{ ...m, project_id: projectId }} tree={trees[m.id] ?? []} q={q} writable={writable}
             definitions={definitions} types={types} requirements={requirements} relations={relations} onChanged={load} onError={fail} />
         ))
+      ) : cards.length === 0 ? (
+        <p>{t("modules.noMatch")}</p>
       ) : (
         <ul className="module-cards">
-          {modules.map((m, i) => (
-            <ModuleCard key={m.id} module={m} number={i + 1} tree={trees[m.id] ?? []} to={`/projects/${projectId}/modules/${m.id}`}
+          {cards.map(([m, number]) => (
+            <ModuleCard key={m.id} module={m} number={number} tree={trees[m.id] ?? []} to={`/projects/${projectId}/modules/${m.id}`}
               manages={manages} onView={() => setViewing(m)} onAdd={() => setPeopleFor(m)} />
           ))}
         </ul>

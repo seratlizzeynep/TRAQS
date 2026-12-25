@@ -187,6 +187,8 @@ export default {
   "nav.group.tracking": "Takip",
   "modules.title": "Modüller ve nesneler",
   "modules.empty": "Henüz modül yok.",
+  "modules.search": "Modül ara",
+  "modules.noMatch": "Aramaya uyan modül yok.",
   "modules.add": "Modül ekle",
   "modules.name": "Modül adı",
   "modules.noObjects": "Bu modülde nesne yok.",

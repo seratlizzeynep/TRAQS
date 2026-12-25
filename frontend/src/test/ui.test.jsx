@@ -112,6 +112,17 @@ describe("signed in", () => {
     });
   };
 
+  it("the module list can be narrowed by name", async () => {
+    signedIn(me(), { "GET /projects/1/modules": json(200, [{ id: 7, project_id: 1, name: "System" }, { id: 8, project_id: 1, name: "Software" }]), "GET /modules/8/objects": json(200, []) });
+    mount("/projects/1/modules");
+    const box = await screen.findByRole("searchbox", { name: "Search modules" });
+    await userEvent.type(box, "soft");
+    expect(screen.getByRole("link", { name: "Software" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "System" })).not.toBeInTheDocument();
+    await userEvent.type(box, "zzz");
+    expect(screen.getByText("No module matches the search.")).toBeInTheDocument();
+  });
+
   it("viewer sees read-only navigation and no edit forms", async () => {
     signedIn(me());
     mount("/projects/1/modules/7");

@@ -1126,3 +1126,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .card.panel > .panel-head button .badge { border-color: #3c2a40; }
 .card.panel > .panel-head { overflow: hidden; }
 .card.panel > .panel-head button, .card.panel > .panel-head button[aria-expanded="true"], .card.panel > .panel-head button[aria-expanded="true"]:hover:not(:disabled):not(.primary) { border-radius: 0; }
+.module-search { display: flex; align-items: center; gap: .5rem; margin-left: auto; min-width: 18rem; padding: 0 .8rem; background: #fff; border: 1px solid #c9bda4; border-radius: 8px; color: #3c2a40; }
+.module-search input { flex: 1; min-width: 0; border: 0; background: transparent; padding: .55rem 0; outline: 0; }
+.module-search:focus-within { border-color: #3c2a40; box-shadow: 0 0 0 1px #3c2a40; }
+@media (max-width: 600px) { .module-search { margin-left: 0; min-width: 0; width: 100%; } }
