@@ -12,7 +12,7 @@ export default function HomeLayout() {
         <div className="leftnav-inner">
           <div className="leftnav-label" aria-hidden="true">{t("nav.workspace")}</div>
           <ul className="leftnav-menu">
-            {[["/", "home", "topbar.home"], ["/projects", "layers", "home.projects"]].map(([to, icon, label]) => (
+            {[["/", "home", "topbar.home"], ["/projects", "layers", "home.nav"]].map(([to, icon, label]) => (
               <li key={to}>
                 <div className="nav-row">
                   <NavLink to={to} end className={({ isActive }) => (isActive ? "active" : undefined)}>

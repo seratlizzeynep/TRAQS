@@ -79,9 +79,8 @@ describe("login", () => {
     await userEvent.type(screen.getByLabelText("User name"), "elif");
     await userEvent.type(screen.getByLabelText("Password"), "good");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    const menu = await screen.findByRole("navigation", { name: "Main menu" });
+    await userEvent.click(await screen.findByRole("link", { name: "See all →" }));
     expect(screen.getByRole("banner")).toBeInTheDocument();
-    await userEvent.click(within(menu).getByRole("link", { name: "Projects" }));
     expect(await screen.findByRole("heading", { name: "Projects" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Alpha" })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Project" })).not.toBeInTheDocument(); // projects are chosen on the list

@@ -1,4 +1,4 @@
-import { Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import AppBanner from "./components/AppBanner.jsx";
 import TopBar from "./components/TopBar.jsx";
@@ -21,10 +21,11 @@ import Projects from "./pages/Projects.jsx";
 import Traceability from "./pages/Traceability.jsx";
 
 function Shell() {
+  const home = useLocation().pathname === "/"; // the start screen brings its own banner and menu
   return (
     <>
       <TopBar />
-      <AppBanner />
+      {!home && <AppBanner />}
       <main className="main">
         <Outlet />
       </main>
@@ -41,8 +42,8 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Shell />}>
+        <Route path="/" element={<Home />} />
         <Route element={<HomeLayout />}>
-          <Route path="/" element={<Home />} />
           <Route path="/projects" element={<Projects />} />
         </Route>
         <Route path="/projects/:projectId" element={<ProjectLayout />}>

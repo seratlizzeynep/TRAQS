@@ -395,6 +395,66 @@ export function createApp(db, options = {}) {
     res.json({ level: of("level"), test_type: of("test_type") });
   });
 
+  // ------------------------------------------------ start screen
+  // Everything the start screen shows, over the projects the user can see.
+  api.get("/home", (req, res) => {
+    const me = req.auth.user.id;
+    const weekAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+    const activity = [];
+    const approvals = [];
+    const levels = { UR: 0, SR: 0, SW: 0 };
+    const projects = db.prepare("SELECT * FROM projects ORDER BY id").all().filter((p) => visibleProject(req, p.id)).map((p) => {
+      const modules = db.prepare("SELECT id FROM modules WHERE project_id = ?").all(p.id);
+      let requirements = 0;
+      let validated = 0;
+      let updated = null;
+      for (const m of modules) {
+        const values = attrs.valuesForModule(m.id);
+        for (const o of db.prepare("SELECT * FROM objects WHERE module_id = ? AND deleted_at IS NULL").all(m.id)) {
+          const { level, test_type: testType } = values.get(o.id) ?? {};
+          if (o.updated_at && (!updated || o.updated_at > updated)) updated = o.updated_at;
+          if ((level in levels || testType) && o.updated_at >= weekAgo) activity.push(o.updated_at);
+          if (!(level in levels)) continue;
+          levels[level] += 1;
+          requirements += 1;
+          if (o.validation_status === "validated") validated += 1;
+        }
+      }
+      approvals.push(...db.prepare(
+        `SELECT o.id AS object_id, o.display_id, o.heading, m.project_id FROM object_approvals a
+         JOIN objects o ON o.id = a.object_id JOIN modules m ON m.id = o.module_id
+         WHERE m.project_id = ? AND a.user_id = ? AND a.vote = 'not_reviewed' AND o.deleted_at IS NULL ORDER BY o.display_id`
+      ).all(p.id, me));
+      return { id: p.id, name: p.name, modules: modules.length, requirements, validated, updated_at: updated };
+    });
+    res.json({ projects, levels, activity, approvals });
+  });
+
+  // A user's own to-do list; nobody else sees or changes it.
+  const todosOf = (userId) =>
+    db.prepare("SELECT id, title, done FROM todos WHERE user_id = ? ORDER BY done, id").all(userId).map((x) => ({ ...x, done: !!x.done }));
+  const ownTodo = (req) => {
+    const todo = db.prepare("SELECT * FROM todos WHERE id = ? AND user_id = ?").get(id(req), req.auth.user.id);
+    if (!todo) throw new HttpError(404, "To-do not found");
+    return todo;
+  };
+  api.get("/todos", (req, res) => res.json(todosOf(req.auth.user.id)));
+  api.post("/todos", (req, res) => {
+    const title = str(req.body, "title", { required: true, max: 200 });
+    db.prepare("INSERT INTO todos (user_id, title) VALUES (?, ?)").run(req.auth.user.id, title);
+    res.status(201).json(todosOf(req.auth.user.id));
+  });
+  api.patch("/todos/:id", (req, res) => {
+    const todo = ownTodo(req);
+    if (typeof req.body?.done !== "boolean") throw new HttpError(422, "done must be true or false");
+    db.prepare("UPDATE todos SET done = ? WHERE id = ?").run(req.body.done ? 1 : 0, todo.id);
+    res.json(todosOf(req.auth.user.id));
+  });
+  api.delete("/todos/:id", (req, res) => {
+    db.prepare("DELETE FROM todos WHERE id = ?").run(ownTodo(req).id);
+    res.json(todosOf(req.auth.user.id));
+  });
+
   // Blacklist of deleted IDs of a project (read-only).
   api.get("/projects/:id/id-blacklist", (req, res) => {
     const p = find("projects", "Project", id(req));

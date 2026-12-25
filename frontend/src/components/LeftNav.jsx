@@ -41,6 +41,14 @@ export default function LeftNav({ projectId }) {
       </button>
       <div className="leftnav-label" aria-hidden="true">{t("nav.workspace")}</div>
       <ul className="leftnav-menu">
+        <li>
+          <div className="nav-row">
+            <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : undefined)}>
+              <Icon name="home" size={18} />
+              <span>{t("topbar.home")}</span>
+            </NavLink>
+          </div>
+        </li>
         {items.map((i) => {
           const branches = i.branches?.filter((b) => kinds[i.kindKey]?.includes(b)) ?? [];
           const open = !closed[i.key];

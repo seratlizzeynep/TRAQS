@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
@@ -8,6 +8,7 @@ import AdminPanel, { adminSections } from "./AdminPanel.jsx";
 import Icon from "./Icon.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
 import Notifications from "./Notifications.jsx";
+import { lastProject } from "../nav.js";
 
 export default function TopBar({ projects: given }) {
   const { t } = useI18n();
@@ -23,7 +24,11 @@ export default function TopBar({ projects: given }) {
   }, [given, projectId]); // reload when another project is opened, so new projects show up
 
   const [adminOpen, setAdminOpen] = useState(false);
-  const current = projectId && projects.find((p) => String(p.id) === projectId);
+  const { pathname } = useLocation();
+  // the start screen stays with the project opened last
+  const current = projectId
+    ? projects.find((p) => String(p.id) === projectId)
+    : pathname === "/" && (projects.find((p) => String(p.id) === lastProject()) ?? projects[0]);
   const canAdminister = adminSections(user, projectId).length > 0;
   return (
     <header className="topbar" role="banner">
