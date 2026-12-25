@@ -233,14 +233,8 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
 
 // S3: the modules of a project as cards; an opened module shows its ordered object tree.
 // A module on the overview: its number and name, what is in it and who is responsible.
-function ModuleCard({ module: m, number, tree, to, manages, onView, onAdd }) {
+function ModuleCard({ module: m, number, to, manages, onView, onAdd }) {
   const { t } = useI18n();
-  const all = flatten(tree);
-  const stats = [
-    [countAll(partsOnly(tree)), "modules.objectsHead"],
-    [all.filter(isRequirement).length, "modules.reqHead"],
-    [all.filter((o) => !isRequirement(o) && o.attributes?.test_type).length, "modules.testHead"],
-  ];
   const people = m.assignees ?? [];
   return (
     <li className="module-card">
@@ -248,9 +242,6 @@ function ModuleCard({ module: m, number, tree, to, manages, onView, onAdd }) {
         <span className="module-no" aria-hidden="true">{String(number).padStart(2, "0")}</span>
         <Link to={to}>{m.name}</Link>
       </header>
-      <dl className="module-stats">
-        {stats.map(([n, label]) => <div key={label}><dt>{t(label)}</dt><dd>{n}</dd></div>)}
-      </dl>
       <footer>
         <span className="module-people">
           {people.length === 0 && <span className="module-nobody">{t("modules.nobody")}</span>}
@@ -357,7 +348,7 @@ export default function ModuleTree() {
       ) : (
         <ul className="module-cards">
           {cards.map(([m, number]) => (
-            <ModuleCard key={m.id} module={m} number={number} tree={trees[m.id] ?? []} to={`/projects/${projectId}/modules/${m.id}`}
+            <ModuleCard key={m.id} module={m} number={number} to={`/projects/${projectId}/modules/${m.id}`}
               manages={manages} onView={() => setViewing(m)} onAdd={() => setPeopleFor(m)} />
           ))}
         </ul>
