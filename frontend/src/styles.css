@@ -1061,3 +1061,21 @@ body { font-size: 14.5px; }
 .module-card:hover { transform: none; box-shadow: 0 6px 16px -12px rgba(31, 26, 33, .6); }
 .module-card header button { border-radius: 4px; }
 .module-no { font: 600 1.2rem var(--sans); }
+/* restrained gold: thin lines and small accents only */
+.leftnav, .app-banner, .module-card { --frame: #b99a55; }
+.topbar.topbar { border-bottom: 2px solid #b99a55; }
+.app-banner { border-bottom: 3px solid var(--frame); }
+.app-banner strong { color: #e6d3a3; }
+.app-banner img { border: 1.5px solid var(--frame); }
+.leftnav { border-top: 2px solid var(--frame); border-right: 2px solid var(--frame); }
+.leftnav-user { border-bottom-color: rgba(185, 154, 85, .55); }
+.leftnav-avatar { color: #f1e3bb; box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px var(--frame); }
+.leftnav-label { color: #92763a; }
+.leftnav-rule { background: rgba(185, 154, 85, .5); }
+.leftnav a .icon, .leftnav a.active .icon, .leftnav .leftnav-logout .icon, .leftnav .nav-toggle { color: #a5884a; }
+.leftnav .nav-row:has(a.active), .leftnav .nav-branches a.active { border-left-color: var(--frame); background: #faf5e8; }
+.leftnav .leftnav-toggle { border-color: var(--frame); color: #92763a; }
+.leftnav .leftnav-logout { border-top-color: rgba(185, 154, 85, .55); }
+.module-card { border-color: rgba(185, 154, 85, .55); }
+.module-card header { border-bottom: 2px solid var(--frame); }
+.content .page-head h1, .content .page-head h2 { padding-bottom: .35rem; background: linear-gradient(#b99a55, #b99a55) left bottom / 3rem 2px no-repeat; }
