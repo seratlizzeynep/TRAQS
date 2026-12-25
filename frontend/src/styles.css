@@ -1235,3 +1235,7 @@ button.new-project:hover:not(:disabled) { color: #3c2a40; background: #f3eef5; b
 .project-preview .project-mark { width: 4.5rem; }
 .project-preview .project-name { font-size: 1.1rem; }
 .project-preview .project-open { padding-inline: 1.1rem; }
+/* the symbol side is framed thick in the chosen colour, the rest thin in gold */
+.project-tile { background: none; border: 0; border-radius: 0; }
+.project-mark { border: 3px solid currentColor; border-radius: 10px 0 0 10px; }
+.project-body { background: #fff; border: 1px solid #baa576; border-left: 0; border-radius: 0 10px 10px 0; }
