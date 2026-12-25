@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
@@ -24,9 +24,16 @@ export default function TopBar({ projects: given }) {
 
   const [adminOpen, setAdminOpen] = useState(false);
   const current = projectId && projects.find((p) => String(p.id) === projectId);
+  const onList = useLocation().pathname === "/projects";
   const canAdminister = adminSections(user, projectId).length > 0;
   return (
     <header className="topbar" role="banner">
+      {onList && (
+        <div className="topbar-brand">
+          <span className="emblem"><img src="/brand.jpg" alt="" draggable="false" /></span>
+          <strong>TRAQS</strong>
+        </div>
+      )}
       {/* inside a project: the way back and where one is; another project is chosen on the project list */}
       {current && (
         <div className="topbar-project">
