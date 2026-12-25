@@ -1085,16 +1085,3 @@ body { font-size: 14.5px; }
 .topbar.topbar::after { height: 2px; bottom: -2px; background: #baa576; }
 /* the emblem picture keeps its drawing and takes the same pearl tone */
 .app-banner img { filter: saturate(.72) brightness(1.08); }
-/* levels told apart by a line on the left: dark heading, medium line for pages, light line for branches */
-.leftnav-head, .leftnav.narrow .leftnav-head { border-bottom: 2px solid #b9a57a; background: #2d2030; color: #fff; }
-.leftnav .leftnav-toggle { border-color: rgba(255, 255, 255, .3); background: transparent; color: #fff; }
-.leftnav-menu > li > .nav-row a, .leftnav-menu > li:last-child > .nav-row a { border-left: 3px solid #8a6a92; border-radius: 0 8px 8px 0; }
-.leftnav-menu > li + li { margin-top: .3rem; }
-.leftnav a:hover { background: #f7f3f8; }
-.leftnav-menu > li > .nav-row a.active, .leftnav-menu > li > .nav-row a.active:hover { border-left-color: #2d2030; background: #efe8f1; box-shadow: none; color: #2c2230; }
-.leftnav .nav-branches { margin: .2rem 0 .1rem 1.6rem; }
-.leftnav .nav-branches li { padding-left: 0; }
-.leftnav .nav-branches li::before, .leftnav .nav-branches li:last-child::before, .leftnav .nav-branches li::after { content: none; }
-.leftnav .nav-branches a { padding-left: .7rem; border-left: 2px solid #d3c3d8; border-radius: 0 8px 8px 0; }
-.leftnav .nav-branches a.active { border-left-color: #5a4060; background: #f4eff5; }
-.leftnav.narrow .leftnav-menu > li > .nav-row a { border-radius: 0 8px 8px 0; }
