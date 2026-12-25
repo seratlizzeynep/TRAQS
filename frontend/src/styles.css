@@ -1082,3 +1082,4 @@ body { font-size: 14.5px; }
 /* the name in the banner in the gold of the emblem; it shrinks to its letters so the shades run across them */
 .app-banner strong { justify-self: start; background: linear-gradient(100deg, #dcc077, #fdf2cc 40%, #ead494 70%, #d3b566); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .topbar.topbar { border-bottom: 2px solid #c2a35c; }
+.topbar.topbar::after { height: 2px; bottom: -2px; background: #c2a35c; }
