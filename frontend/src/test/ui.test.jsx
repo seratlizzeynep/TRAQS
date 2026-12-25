@@ -642,7 +642,8 @@ describe("project tile actions", () => {
   });
 
   it("offers a few symbols and colours, and the rest under more options, for a new project", async () => {
-    signedIn(me({ is_admin: true }), { "GET /projects": json(200, projects), "POST /projects": json(201, projects[0]) });
+    sessionStorage.setItem("traqs.token", "t");
+    fakeApi({ "GET /auth/me": json(200, me({ is_admin: true })), "GET /projects": json(200, projects), "POST /projects": json(201, projects[0]) });
     mount("/projects");
     await userEvent.click(await screen.findByRole("button", { name: "+ New project" }));
     expect(screen.getAllByRole("button", { name: /^Symbol \d+$/ })).toHaveLength(12);
@@ -656,6 +657,19 @@ describe("project tile actions", () => {
     await userEvent.type(screen.getByLabelText("Project name"), "Gamma");
     await userEvent.click(screen.getByRole("button", { name: "Create" }));
     expect(JSON.parse(sent("POST")[1].body)).toEqual({ name: "Gamma", description: "", icon: "rocket", color: "rose" });
+  });
+
+  it("shows the people of a project and their roles", async () => {
+    sessionStorage.setItem("traqs.token", "t");
+    fakeApi({
+      "GET /auth/me": json(200, me({ is_admin: true })),
+      "GET /projects": json(200, projects),
+      "GET /projects/1/members": json(200, [{ user_id: 2, username: "ada", full_name: "Ada Kaya", role: "viewer" }]),
+    });
+    mount("/projects");
+    await userEvent.click(await screen.findByRole("button", { name: "Project members: Alpha" }));
+    expect(await screen.findByText("Ada Kaya")).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toHaveTextContent("Viewer");
   });
 
   it("deletes a project only after confirmation", async () => {

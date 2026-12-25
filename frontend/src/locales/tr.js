@@ -140,6 +140,8 @@ export default {
   "filter.title": "Filtrele",
   "filter.columns": "Sütunlar",
   "filter.clear": "Filtreyi kaldır",
+  "people.members": "Projedeki kişiler",
+  "people.noMembers": "Bu projeye henüz kimse eklenmedi.",
   "people.add": "Kişi ekle",
   "people.addProject": "Projeye kişi ekle",
   "people.inProject": "Projede",

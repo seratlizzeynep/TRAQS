@@ -140,6 +140,8 @@ export default {
   "filter.title": "Filter",
   "filter.columns": "Columns",
   "filter.clear": "Remove filter",
+  "people.members": "Project members",
+  "people.noMembers": "No one has been added to this project yet.",
   "people.add": "Add people",
   "people.addProject": "Add people to the project",
   "people.inProject": "In the project",

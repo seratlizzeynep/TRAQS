@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { get, put } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
+import { roleLabel } from "../permissions.js";
 import Modal from "./Modal.jsx";
 import PersonName from "./PersonName.jsx";
 
@@ -152,6 +153,37 @@ export function ModuleAssignees({ module, onClose }) {
             ))}
           </ul>
         )}
+      </div>
+    </Modal>
+  );
+}
+
+// Who is in a project, with the role of each; only to look at (project administrators).
+export function ProjectMembers({ project, onClose }) {
+  const { t } = useI18n();
+  const [members, setMembers] = useState(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    get(`/projects/${project.id}/members`).then(setMembers).catch(() => setFailed(true));
+  }, [project.id]);
+  return (
+    <Modal title={`${t("people.members")} · ${project.name}`} closeLabel={t("common.close")} onClose={onClose}>
+      <div className="assignee-list">
+        {failed ? <p role="alert" className="error">{t("common.error")}</p>
+          : members === null ? <p className="muted">{t("common.loading")}</p>
+          : !members.length ? <p className="muted">{t("people.noMembers")}</p> : (
+            <ul>
+              {members.map((u) => (
+                <li key={u.user_id} className="person">
+                  <span className="avatar" aria-hidden="true">{(u.full_name || u.username).slice(0, 2).toLocaleUpperCase()}</span>
+                  <span>
+                    <strong>{u.full_name || u.username}</strong>{u.title && <span className="muted"> — {u.title}</span>}
+                  </span>
+                  <span className="member-role">{u.role_name ?? roleLabel(u.role, t)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
       </div>
     </Modal>
   );
