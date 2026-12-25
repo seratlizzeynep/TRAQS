@@ -306,6 +306,7 @@ export default {
   "password.wrong": "Mevcut parola yanlış.",
   "password.same": "Yeni parola eskisinden farklı olmalı.",
   "password.locked": "Çok fazla hatalı deneme: hesap bir süre kilitlendi.",
+  "password.rule": "Yeni parola en az 8 karakter olmalı ve mevcut paroladan farklı olmalı.",
   "password.firstTitle": "Parolanı belirle",
   "password.firstHint": "Bu parola sana başkası tarafından verildi. Devam etmek için kendi parolanı belirlemelisin.",
   "sessions.title": "Açık oturumlar",

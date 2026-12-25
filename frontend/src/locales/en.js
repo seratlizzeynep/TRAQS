@@ -306,6 +306,7 @@ export default {
   "password.wrong": "The current password is wrong.",
   "password.same": "The new password must differ from the old one.",
   "password.locked": "Too many wrong attempts: the account is locked for a while.",
+  "password.rule": "The new password needs at least 8 characters and must differ from the current one.",
   "password.firstTitle": "Set your password",
   "password.firstHint": "This password was given to you by someone else. Set your own to continue.",
   "sessions.title": "Open sessions",
