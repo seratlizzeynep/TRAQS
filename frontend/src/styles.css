@@ -1088,3 +1088,21 @@ body { font-size: 14.5px; }
 .project-area { margin-top: 1rem; min-height: calc(100vh - 6.5rem); }
 .leftnav { min-height: calc(100vh - 7.5rem); }
 @media (max-width: 900px) { .topbar.topbar { padding: .6rem 1rem; } .topbar-crumbs { display: none; } }
+/* the side bar in the colours of the top bar: dark plum, gold lines, cream on the current page */
+.leftnav { background: #2a212c; border-color: #b99a55; }
+.leftnav-user { border-bottom-color: rgba(185, 154, 85, .55); }
+.leftnav-avatar { background: #e6d3a3; color: #2a212c; box-shadow: 0 0 0 1.5px #2a212c, 0 0 0 3px #b99a55; }
+.leftnav-who b { color: #f4eedf; }
+.leftnav-who small { color: #c3b394; }
+.leftnav .leftnav-toggle { background: #2a212c; border-color: #b99a55; color: #e6d3a3; }
+.leftnav-label { color: #c9ae6b; }
+.leftnav-rule { background: rgba(185, 154, 85, .45); }
+.leftnav a, .leftnav a.active, .leftnav .leftnav-logout { color: #f4eedf; }
+.leftnav .nav-branches a { color: #d8cdd9; }
+.leftnav a .icon, .leftnav .leftnav-logout .icon, .leftnav .nav-toggle { color: #c9ae6b; }
+.leftnav .nav-row:hover, .leftnav .nav-branches a:hover, .leftnav .leftnav-logout:hover { background: rgba(255, 255, 255, .07); }
+.leftnav .nav-row:has(a.active), .leftnav .nav-branches a.active { border-left-color: #b99a55; background: #f8f1df; }
+.leftnav .nav-row:has(a.active) a, .leftnav .nav-branches a.active { color: #2a212c; }
+.leftnav .nav-row:has(a.active) a .icon, .leftnav .nav-row:has(a.active) .nav-toggle { color: #8a6f3a; }
+.leftnav .leftnav-logout { border-top-color: rgba(185, 154, 85, .55); }
+.leftnav.narrow .nav-branches { background: #2a212c; border-color: #b99a55; }
