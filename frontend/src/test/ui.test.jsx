@@ -85,6 +85,7 @@ describe("login", () => {
     expect(screen.getByRole("combobox", { name: "Project" })).toBeInTheDocument(); // project switch
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument(); // search is on the requirement pages only
     expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument(); // no left menu on the project list
     expect(sessionStorage.getItem("traqs.token")).toBe("t");
   });
@@ -571,6 +572,7 @@ describe("signed in", () => {
   it("log out returns to the login screen, from the project list and from the bottom of the left menu in a project", async () => {
     signedIn(me());
     mount("/projects");
+    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Log out" }));
     await userEvent.click(screen.getByRole("button", { name: "Yes, log out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();

@@ -3,12 +3,10 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
+import AccountMenu from "./AccountMenu.jsx";
 import AdminPanel, { adminSections } from "./AdminPanel.jsx";
-import Icon from "./Icon.jsx";
 import LanguageSwitch from "./LanguageSwitch.jsx";
-import LogoutButton from "./LogoutButton.jsx";
 import Notifications from "./Notifications.jsx";
-import ProfileDialog from "./ProfileDialog.jsx";
 
 export default function TopBar({ projects: given }) {
   const { t } = useI18n();
@@ -25,13 +23,11 @@ export default function TopBar({ projects: given }) {
   }, [given, projectId]); // reload when another project is opened, so new projects show up
 
   const [adminOpen, setAdminOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const canAdminister = adminSections(user, projectId).length > 0;
   return (
     <header className="topbar" role="banner">
-      <Link to="/projects" className="brand" aria-label={t("app.name")}><img src="/brand.jpg" alt="" aria-hidden="true" draggable="false" /></Link>
-
-      {projectId && <Link to="/projects" className="back-projects">← {t("project.back")}</Link>}
+      <Link to="/projects" className="brand" aria-label={t("app.name")}><img src="/brand.jpg" alt="" aria-hidden="true" draggable="false" /><b aria-hidden="true">TRAQS</b></Link>
+      <span className="topbar-area">{t("nav.workspace")}</span>
 
       <label className="project-switch pill">
         <span aria-hidden="true">{t("topbar.projectLabel")}</span>
@@ -47,27 +43,17 @@ export default function TopBar({ projects: given }) {
         </select>
       </label>
 
-      {/* what is managed on the left of the divider, one's own things on the right */}
-      <div className="topbar-actions">
+      <nav className="topbar-links" aria-label={t("topbar.pages")}>
+        <Link to="/projects">{t("topbar.home")}</Link>
         {canAdminister && (
-          <>
-            <button type="button" className="admin-button" aria-haspopup="dialog" onClick={() => setAdminOpen(true)}>
-              <Icon name="settings" />{t("topbar.admin")}
-            </button>
-            <span className="topbar-divider" aria-hidden="true" />
-          </>
+          <button type="button" className="admin-button" aria-haspopup="dialog" onClick={() => setAdminOpen(true)}>{t("topbar.admin")}</button>
         )}
+      </nav>
+      <div className="topbar-actions">
         <LanguageSwitch />
         <Notifications />
-        {/* inside a project the account is behind the left menu */}
-        {!projectId && (
-          <>
-            <button type="button" className="logout-button" aria-haspopup="dialog" onClick={() => setProfileOpen(true)}><Icon name="gear" />{t("profile.title")}</button>
-            <LogoutButton className="logout-button"><Icon name="logout" />{t("topbar.logout")}</LogoutButton>
-          </>
-        )}
+        <AccountMenu />
       </div>
-      {profileOpen && <ProfileDialog onClose={() => setProfileOpen(false)} />}
       {adminOpen && <AdminPanel projectId={projectId} onClose={() => setAdminOpen(false)} />}
     </header>
   );
