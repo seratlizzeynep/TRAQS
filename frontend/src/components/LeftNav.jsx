@@ -7,6 +7,7 @@ import { navFor } from "../nav.js";
 import { roleIn, roleLabel } from "../permissions.js";
 import Icon from "./Icon.jsx";
 import LogoutButton from "./LogoutButton.jsx";
+import ProfileDialog from "./ProfileDialog.jsx";
 
 export default function LeftNav({ projectId }) {
   const { t } = useI18n();
@@ -24,6 +25,7 @@ export default function LeftNav({ projectId }) {
   };
   const name = user?.full_name || user?.username || "";
   const [closed, setClosed] = useState({});
+  const [profile, setProfile] = useState(false);
   const [kinds, setKinds] = useState({});
 
   // a branch is shown once the project has something of that level or test type
@@ -87,6 +89,11 @@ export default function LeftNav({ projectId }) {
           );
         })}
       </ul>
+      <button type="button" className="leftnav-logout leftnav-profile" aria-haspopup="dialog" title={t("profile.title")} onClick={() => setProfile(true)}>
+        <Icon name="gear" size={18} />
+        <span>{t("profile.title")}</span>
+      </button>
+      {profile && <ProfileDialog onClose={() => setProfile(false)} />}
       <LogoutButton className="leftnav-logout" title={t("topbar.logout")}>
         <Icon name="logout" size={18} />
         <span>{t("topbar.logout")}</span>

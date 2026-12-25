@@ -164,7 +164,7 @@ describe("signed in", () => {
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
   });
 
-  it("module table has the mock-up columns, outline numbers and role label in the top bar", async () => {
+  it("module table has the mock-up columns, outline numbers and role label in the side bar", async () => {
     signedIn(me());
     mount("/projects/1/modules/7");
     await screen.findByText("Battery");
@@ -172,8 +172,9 @@ describe("signed in", () => {
       expect(screen.getByRole("columnheader", { name: h })).toBeInTheDocument();
     }
     expect(screen.getByText("1.1")).toBeInTheDocument();
-    expect(screen.getByRole("banner")).toHaveTextContent("Viewer"); // the role sits with the account in the top bar
-    expect(screen.getByRole("banner")).toHaveTextContent("elif");
+    const nav = screen.getByRole("navigation", { name: "Project navigation" });
+    expect(nav).toHaveTextContent("Viewer"); // the role sits with the account in the side bar
+    expect(nav).toHaveTextContent("elif");
   });
 
   it("objects have no requirement attributes or approval status", async () => {
