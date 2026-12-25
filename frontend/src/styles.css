@@ -912,3 +912,12 @@ body { font-size: 14.5px; }
 
 /* member pop-up: the error line spans both columns */
 .two-col > [role="alert"], .two-col > [role="status"] { grid-column: 1 / -1; }
+
+/* large pop-ups for a member's and a role's permissions */
+.form-grid-flat { display: contents; }
+.modal.wide:has(.large-pop) { width: min(58rem, 100%); }
+.modal-content .large-pop { padding: 1.75rem 2rem 0; column-gap: 2rem; font-size: 1.05rem; }
+.modal-content .large-pop .form-col { min-height: 16rem; gap: 1rem; }
+.modal-content .large-pop .perm-list { padding: .75rem 1.25rem 1.25rem; }
+.modal-content .large-pop .perm-list .check { padding: .35rem 0; }
+.modal-content .large-pop .modal-actions { padding: 1rem 0 1.5rem; }

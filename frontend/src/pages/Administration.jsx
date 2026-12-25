@@ -159,6 +159,9 @@ export default function Administration({ projectId: given, embedded = false, sec
     </>
   );
 
+  const roleEdit = dialog?.type === "role" && !!dialog.ref;
+  const large = memberEdit || roleEdit;
+
   const matches = (...names) => names.some((n) => (n ?? "").toLocaleLowerCase().includes(q.trim().toLocaleLowerCase()));
   const count = (role) => (members ?? []).filter((m) => !role || valueOf(m) === role).length;
   const shownMembers = (members ?? []).filter((m) => (!roleFilter || valueOf(m) === roleFilter) && matches(m.username, account(m.user_id)?.full_name));
@@ -253,8 +256,8 @@ export default function Administration({ projectId: given, embedded = false, sec
       )}
 
       {dialog && (
-        <Modal title={dialogTitle} wide={memberEdit} onClose={() => setDialog(null)}>
-          <form onSubmit={submit} className={memberEdit ? "form-grid two-col" : "form-grid"} aria-label={dialogTitle}>
+        <Modal title={dialogTitle} wide={large} onClose={() => setDialog(null)}>
+          <form onSubmit={submit} className={large ? "form-grid two-col large-pop" : "form-grid"} aria-label={dialogTitle}>
             {notice}
             {dialog.type === "create" && (
               <>
@@ -272,8 +275,10 @@ export default function Administration({ projectId: given, embedded = false, sec
             )}
             {dialog.type === "role" && (
               <>
+                <div className={roleEdit ? "form-col" : "form-grid-flat"}>
                 <label><span>{t("admin.roleName")}</span><input value={dialog.name} required maxLength={50} onChange={(e) => set({ name: e.target.value })} /></label>
                 <label className="check"><input type="checkbox" role="switch" checked={dialog.active} onChange={(e) => set({ active: e.target.checked })} /><span>{t("admin.roleActive")}</span></label>
+                </div>
                 {dialog.ref && (
                   <fieldset className="perm-list">
                     <legend>{t("admin.access")}</legend>
@@ -309,7 +314,7 @@ export default function Administration({ projectId: given, embedded = false, sec
                         <label key={a} className="check">
                           <input type="checkbox" disabled={fromRole} checked={fromRole || dialog.extra.includes(a)}
                             onChange={() => set({ extra: dialog.extra.includes(a) ? dialog.extra.filter((x) => x !== a) : [...dialog.extra, a] })} />
-                          <span>{t(`perm.${a}.long`)}{fromRole && <small className="muted"> · {t("admin.fromRole")}</small>}</span>
+                          <span>{t(`perm.${a}.long`)}</span>
                         </label>
                       );
                     })}
