@@ -134,6 +134,7 @@ describe("signed in", () => {
   it("admin has the admin panel button and can create projects", async () => {
     signedIn(me({ is_admin: true, memberships: [] }));
     mount("/projects/1/modules/7");
+    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
     expect(await screen.findByRole("button", { name: "Admin panel" })).toBeInTheDocument();
   });
 
@@ -164,7 +165,7 @@ describe("signed in", () => {
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
   });
 
-  it("module table has the mock-up columns, outline numbers and role label in the side bar", async () => {
+  it("module table has the mock-up columns, outline numbers and role label in the top bar", async () => {
     signedIn(me());
     mount("/projects/1/modules/7");
     await screen.findByText("Battery");
@@ -172,9 +173,8 @@ describe("signed in", () => {
       expect(screen.getByRole("columnheader", { name: h })).toBeInTheDocument();
     }
     expect(screen.getByText("1.1")).toBeInTheDocument();
-    const nav = screen.getByRole("navigation", { name: "Project navigation" });
-    expect(nav).toHaveTextContent("Viewer"); // the role sits with the account in the side bar
-    expect(nav).toHaveTextContent("elif");
+    expect(screen.getByRole("banner")).toHaveTextContent("Viewer"); // the role sits with the account in the top bar
+    expect(screen.getByRole("banner")).toHaveTextContent("elif");
   });
 
   it("objects have no requirement attributes or approval status", async () => {
@@ -580,8 +580,8 @@ describe("signed in", () => {
     cleanup();
     signedIn(me());
     mount("/projects/1/modules/7");
-    const nav = await screen.findByRole("navigation", { name: "Project navigation" });
-    await userEvent.click(within(nav).getByRole("button", { name: "Log out" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Log out" }));
     await userEvent.click(screen.getByRole("button", { name: "Yes, log out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
   });
@@ -675,6 +675,7 @@ describe("list screens and admin panel", () => {
   it("the admin panel opens as a pop-up with a card per section", async () => {
     signedIn(me({ is_admin: true }));
     mount("/projects/1/modules");
+    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Admin panel" }));
     const dialog = within(screen.getByRole("dialog"));
     await userEvent.click(dialog.getByRole("button", { name: /Attributes/ }));
@@ -687,6 +688,7 @@ describe("list screens and admin panel", () => {
     signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }));
     mount("/projects/1/modules");
     await screen.findByRole("heading", { name: /Modules/ });
+    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
     expect(screen.queryByRole("button", { name: "Admin panel" })).not.toBeInTheDocument();
   });
 
