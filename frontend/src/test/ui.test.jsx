@@ -81,7 +81,7 @@ describe("login", () => {
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("heading", { name: "Projects" })).toBeInTheDocument();
     expect(screen.getByRole("banner")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Alpha" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open: Alpha" })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Project" })).not.toBeInTheDocument(); // projects are chosen on the list
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument(); // search is on the requirement pages only
     expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
@@ -656,7 +656,7 @@ describe("project tile actions", () => {
   it("shows no pencil or bin to a viewer", async () => {
     signedIn(me());
     mount("/projects");
-    await screen.findByRole("link", { name: "Alpha" });
+    await screen.findByRole("link", { name: "Open: Alpha" });
     expect(screen.queryByRole("button", { name: /^(Edit|Delete): / })).not.toBeInTheDocument();
   });
 });

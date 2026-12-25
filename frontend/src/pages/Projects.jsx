@@ -88,11 +88,7 @@ export default function Projects() {
             <li key={p.id} className="card">
               <div className="project-head">
                 <span className="project-mark" aria-hidden="true">{p.name.charAt(0).toLocaleUpperCase()}</span>
-                {editing?.id === p.id ? (
-                  <span className="project-name">{p.name}</span>
-                ) : (
-                  <Link className="project-name" to={`/projects/${p.id}/modules`}>{p.name}</Link>
-                )}
+                <span className="project-name">{p.name}</span>
                 {can(roleIn(user, p.id), "manage") && (
                   <div className="project-actions">
                     {user?.is_admin && (
@@ -125,7 +121,10 @@ export default function Projects() {
               ) : (
                 <p>{p.description}</p>
               )}
-              <span className="badge">{user?.is_admin ? t("role.system") : roleLabel(roleIn(user, p.id), t)}</span>
+              <div className="project-foot">
+                <span className="badge">{user?.is_admin ? t("role.system") : roleLabel(roleIn(user, p.id), t)}</span>
+                <Link className="project-open" to={`/projects/${p.id}/modules`} aria-label={`${t("modules.open")}: ${p.name}`}>{t("modules.open")}</Link>
+              </div>
             </li>
           ))}
         </ul>

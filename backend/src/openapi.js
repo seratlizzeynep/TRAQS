@@ -276,6 +276,17 @@ export const openapi = {
         responses: ok("Created", ref("User"), "201"),
       }),
     },
+    "/me/preferences/{key}": {
+      get: op("A preference of the signed-in user (null when never saved)", "Users", {
+        params: [{ name: "key", in: "path", required: true, schema: { type: "string" } }],
+        responses: ok("Preference", { type: "object" }),
+      }),
+      put: op("Save a preference of the signed-in user", "Users", {
+        params: [{ name: "key", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: body({ type: "object", required: ["value"], properties: { value: { type: "array", items: { type: "string" } } } }),
+        responses: ok("Preference", { type: "object" }),
+      }),
+    },
     "/modules/{id}/assignees": {
       put: op("Set the people responsible for a module", "Modules", {
         params: [idParam],

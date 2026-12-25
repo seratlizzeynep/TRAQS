@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { get, put } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import Icon from "./Icon.jsx";
 
 // What a table shows: the values chosen per column (rows) and the hidden columns.
-// Hidden columns are kept in this browser, for each user separately.
+// Hidden columns are kept on the server for each user; this browser holds a copy to show at once.
 export function useFilters(storageKey) {
   const { user } = useAuth();
   const key = `traqs.hidden.${user?.id}.${storageKey}`;
@@ -13,9 +14,24 @@ export function useFilters(storageKey) {
   const [hidden, setHidden] = useState(() => {
     try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; }
   });
-  const hide = (next) => {
-    setHidden(next);
+  const remember = (next) => {
     try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* storage unavailable */ }
+  };
+  const chosenHere = useRef(false); // a choice made meanwhile is newer than what is being loaded
+  useEffect(() => {
+    let current = true;
+    get(`/me/preferences/hidden.${storageKey}`)
+      .then((saved) => {
+        if (current && !chosenHere.current && Array.isArray(saved?.value)) { setHidden(saved.value); remember(saved.value); }
+      })
+      .catch(() => {}); // the copy in this browser stays
+    return () => { current = false; };
+  }, [key]);
+  const hide = (next) => {
+    chosenHere.current = true;
+    setHidden(next);
+    remember(next);
+    put(`/me/preferences/hidden.${storageKey}`, { value: next }).catch(() => {});
   };
   return {
     values,
