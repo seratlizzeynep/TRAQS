@@ -358,21 +358,6 @@ button.danger:hover:not(:disabled) { background: #f3dde0; border-color: #7d1f31;
 .cols table.grid td:first-child { white-space: nowrap; }
 
 /* project list (S2): large tiles, whole tile is clickable */
-.project-cards { grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1.25rem; }
-.project-cards .card { position: relative; display: flex; flex-direction: column; min-height: 12rem; padding: 0; overflow: hidden; border: 1px solid var(--gold); border-radius: 8px; background: #fff; box-shadow: none; transition: transform .15s, box-shadow .15s; }
-.project-cards .card:hover { transform: translateY(-3px); box-shadow: none; }
-.project-cards .card:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
-.project-head { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.25rem; background: linear-gradient(120deg, #2a212c, var(--burgundy)); border-bottom: 3px solid var(--gold); }
-.project-mark { flex: none; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border: 2px solid var(--gold); border-radius: 50%; color: var(--gold-light); font: 1.6rem var(--serif); }
-.project-name { min-width: 0; overflow-wrap: anywhere; color: var(--gold-light); font: 500 1.6rem/1.25 var(--serif); text-decoration: none; }
-.project-cards .card p { flex: 1; margin: 0; padding: .9rem 1.25rem; font-size: .95rem; }
-.project-cards .card .badge { align-self: flex-start; margin: 0 1.25rem 1.1rem; padding: .15rem .8rem; font-size: .85rem; background: var(--burgundy); color: var(--gold-light); border-color: var(--burgundy); }
-.project-head .project-name { flex: 1; }
-.project-actions { position: relative; z-index: 1; display: flex; gap: .4rem; align-self: flex-start; }
-.project-actions button { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; background: transparent; color: var(--gold-light); border: 1px solid var(--gold); border-radius: 6px; cursor: pointer; }
-.project-actions button:hover { background: var(--gold-light); color: var(--burgundy); }
-.project-edit { position: relative; z-index: 1; flex: 1; display: grid; gap: .5rem; padding: .9rem 1.25rem; }
-.project-edit div { display: flex; gap: .5rem; }
 
 /* in-app confirmation dialog */
 .modal-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1rem; background: rgba(27, 8, 14, .6); }
@@ -725,7 +710,7 @@ button.back-link:hover:not(:disabled):not(.primary) { background: none; text-dec
 /* one sans-serif family for headings and text, with a calmer size scale */
 :root { --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --serif: var(--sans); }
 body { font: 14px/1.5 var(--sans); }
-h1, h2, h3, .screen-title, .card h2, .card .label, .project-name, .modal > h2 { font-family: var(--sans); font-weight: 600; letter-spacing: -.01em; }
+h1, h2, h3, .screen-title, .card h2, .card .label, .modal > h2 { font-family: var(--sans); font-weight: 600; letter-spacing: -.01em; }
 button, input, select, textarea { font-family: var(--sans); }
 button { font-weight: 600; }
 
@@ -863,14 +848,6 @@ body { font-size: 14.5px; }
 .pick-list .person-modules { display: block; font-weight: 400; font-size: .78rem; color: var(--muted, #8a7a74); }
 
 /* project and module tiles: white card with the burgundy part as a spine on the left */
-.project-cards .card { border: 1px solid var(--border); border-left: 8px solid var(--burgundy); border-radius: 10px; box-shadow: none; }
-.project-cards .card:hover { box-shadow: none; }
-.project-cards .project-head { margin: 0 1.25rem; padding: 1.25rem 0 1rem; background: none; border-bottom: 1px solid var(--border); }
-.project-cards .project-mark { border: 0; background: var(--gold); color: #2a212c; }
-.project-cards .project-name { color: #2a212c; font: 700 1.35rem/1.25 var(--sans, inherit); }
-.project-cards .project-actions { align-self: center; }
-.project-cards .project-actions button { border-color: transparent; color: #7a6a62; }
-.project-cards .project-actions button:hover { background: var(--tint); color: var(--burgundy); }
 
 /* own profile and the first-login password screen */
 .profile { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; padding: 1.5rem 2rem; }
@@ -1090,7 +1067,6 @@ body { font-size: 14.5px; }
 .leftnav-head { border-bottom: 2px solid #baa576; }
 /* one flat plum, no shading from left to right */
 .app-banner { background: radial-gradient(circle at calc(100% - 5.5rem) 50%, transparent 0 3.9rem, rgba(244, 238, 223, .12) 4rem 4.1rem, transparent 4.2rem 5.6rem, rgba(244, 238, 223, .08) 5.7rem 5.8rem, transparent 5.9rem) #3c2a40; }
-.project-head, .modal > h2, .assign-tile .assign-open, .first-password-box header, .module-card header, .leftnav a.active { background: #3c2a40; }
 .content button.primary, .content button.primary:hover:not(:disabled) { background: #3c2a40; }
 .module-card .requirement { background: #3c2a40; }
 .content h1, .content h2 { color: #3c2a40; }
@@ -1203,14 +1179,52 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .module-card header .module-no { font-family: "DejaVu Serif", serif; font-weight: 700; }
 /* every main button is the same plum, none near-black */
 button.primary, button.primary:hover:not(:disabled), .modal-actions button.primary { background: #3c2a40; border-color: #3c2a40; }
-.project-foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
-.project-foot a.project-open { position: relative; display: inline-flex; padding: .45rem 1.4rem; background: #3c2a40; border-radius: 6px; color: #fff; font-weight: 700; text-decoration: none; transition: transform .08s, box-shadow .08s, background-color .08s; }
-.project-foot a.project-open:hover, .project-foot a.project-open:focus-visible { background: #241a27; box-shadow: inset 0 3px 6px rgba(0, 0, 0, .55); transform: translateY(1px); }
-.project-cards .card:hover { transform: none; }
 /* a filtered column: the funnel turns white with a plum edge, no box around it or the × */
 .table-wrap table.grid thead th .th-filter button.on { background: transparent; border: 0; }
 .table-wrap table.grid thead th .th-filter button.on .icon { color: #9a7fa0; fill: #fff; }
 .table-wrap table.grid thead th .th-filter .filter-reset { background: transparent; border: 0; color: #fff; font-size: 1.15rem; padding: 0 .2rem; }
-.project-foot { margin-top: auto; align-self: stretch; }
-.project-cards .project-foot .badge { margin: 0; position: static; }
-.project-foot { padding: 0 1.25rem 1rem; }
+
+/* project cards, and the window that makes or changes one */
+.project-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1.25rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.project-tile { display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid #c9bda4; border-radius: 10px; }
+.project-head { display: flex; flex: 1; align-items: center; gap: 1rem; padding: 1.25rem; }
+.project-mark { flex: none; display: grid; place-items: center; width: 3.4rem; height: 3.4rem; color: #e6d7ae; border: 1px solid #baa576; border-radius: 8px; }
+.project-title { flex: 1; min-width: 0; }
+.project-title p { margin: .15rem 0 0; color: #6d6270; font-size: .9rem; }
+.project-name { min-width: 0; overflow-wrap: anywhere; color: #2a212c; font-size: 1.3rem; font-weight: 700; line-height: 1.25; }
+.project-role { color: #8f7640; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.project-foot { display: flex; align-items: center; gap: .6rem; padding: .75rem 1.25rem; background: #faf8f4; border-top: 1px solid #e3dccd; }
+.project-actions { display: flex; gap: .4rem; }
+.project-actions button { display: grid; place-items: center; width: 2.1rem; height: 2rem; padding: 0; color: #3c2a40; background: #fff; border: 1px solid #d8cfbd; border-radius: 8px; cursor: pointer; }
+.project-actions button:hover { background: #f3eef5; }
+.project-actions button.danger { color: #8a1f35; border-color: #e3c3c9; }
+.project-foot .project-open { display: inline-flex; margin-left: auto; padding: .45rem 1.6rem; color: #fff; background: #3c2a40; border-radius: 8px; font-weight: 700; text-decoration: none; }
+.project-foot a.project-open:hover, .project-foot a.project-open:focus-visible { background: #241a27; box-shadow: inset 0 3px 6px rgba(0, 0, 0, .55); transform: translateY(1px); }
+button.new-project { margin-top: .25rem; }
+
+.modal.wide:has(.project-form) { width: min(56rem, 100%); }
+.project-form { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1rem 1.75rem; align-items: start; }
+.project-fields { display: grid; gap: .9rem; }
+.project-fields label { display: grid; gap: .35rem; font-weight: 700; }
+.project-fields fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.project-fields legend { margin-bottom: .45rem; padding: 0; font-weight: 700; }
+.symbol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.1rem, 1fr)); gap: .45rem; }
+.project-form .symbol-grid button { display: grid; place-items: center; height: 2.75rem; padding: 0; color: #3c2a40; background: #fff; border: 1px solid #d8cfbd; border-radius: 8px; cursor: pointer; }
+.project-form .symbol-grid button[aria-pressed="true"] { background: #f3eef5; border: 2px solid #3c2a40; }
+.color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr)); gap: .6rem .25rem; }
+.project-form .color-grid button { display: grid; justify-items: center; align-content: start; gap: .35rem; padding: .2rem 0; color: #6d6270; background: none; border: 0; font-size: .75rem; font-weight: 500; cursor: pointer; }
+.color-grid button span { width: 2rem; height: 2rem; border-radius: 50%; }
+.color-grid button[aria-pressed="true"] { color: #2a212c; font-weight: 700; }
+.color-grid button[aria-pressed="true"] span { outline: 2px solid #baa576; outline-offset: 3px; }
+.project-form .more-options { justify-self: start; padding: .4rem .9rem; color: #3c2a40; background: #fff; border: 1px solid #baa576; border-radius: 8px; font-weight: 700; cursor: pointer; }
+.project-preview { display: grid; gap: .45rem; }
+.project-preview .project-name { font-size: 1.1rem; }
+.project-form .modal-actions { grid-column: 1 / -1; }
+@media (max-width: 46rem) { .project-form { grid-template-columns: 1fr; } }
+.modal.wide:has(.project-form) { max-height: calc(100vh - 2rem); overflow-y: auto; }
+.modal:has(.project-form) .modal-content { padding: 1.1rem 1.5rem 1.25rem; }
+.project-form .modal-actions { margin: 0; padding: 0; }
+.symbol-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .35rem; }
+.project-form .symbol-grid button { height: 2.5rem; }
+.color-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+@media (max-width: 46rem) { .symbol-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .color-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

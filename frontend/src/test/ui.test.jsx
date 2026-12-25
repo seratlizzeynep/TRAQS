@@ -637,7 +637,23 @@ describe("project tile actions", () => {
     await userEvent.clear(screen.getByDisplayValue("Alpha"));
     await userEvent.type(document.activeElement, "Beta");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(JSON.parse(sent("PATCH")[1].body)).toEqual({ name: "Beta", description: "first" });
+    await answer("Save");
+    expect(JSON.parse(sent("PATCH")[1].body)).toEqual({ name: "Beta", description: "first", icon: "layers", color: "plum" });
+  });
+
+  it("offers a few symbols and colours, and the rest under more options, for a new project", async () => {
+    signedIn(me({ is_admin: true }), { "GET /projects": json(200, projects), "POST /projects": json(201, projects[0]) });
+    mount("/projects");
+    await userEvent.click(await screen.findByRole("button", { name: "+ New project" }));
+    expect(screen.getAllByRole("button", { name: /^Symbol \d+$/ })).toHaveLength(12);
+    expect(screen.queryByRole("button", { name: "Dusty rose" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "More options" }));
+    expect(screen.getAllByRole("button", { name: /^Symbol \d+$/ })).toHaveLength(36);
+    await userEvent.click(screen.getByRole("button", { name: "Symbol 17" }));
+    await userEvent.click(screen.getByRole("button", { name: "Dusty rose" }));
+    await userEvent.type(screen.getByLabelText("Project name"), "Gamma");
+    await userEvent.click(screen.getByRole("button", { name: "Create" }));
+    expect(JSON.parse(sent("POST")[1].body)).toEqual({ name: "Gamma", description: "", icon: "rocket", color: "rose" });
   });
 
   it("deletes a project only after confirmation", async () => {

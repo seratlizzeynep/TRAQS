@@ -10,7 +10,7 @@ test("project CRUD", async () => {
     const pid = r.body.id;
     assert.equal((await c.get(`/projects/${pid}`)).body.name, "Alpha");
     assert.deepEqual((await c.get("/projects")).body.map((p) => p.id), [pid]);
-    assert.deepEqual((await c.patch(`/projects/${pid}`, { name: "Beta" })).body, { id: pid, name: "Beta", description: "d" });
+    assert.deepEqual((await c.patch(`/projects/${pid}`, { name: "Beta" })).body, { id: pid, name: "Beta", description: "d", icon: "layers", color: "plum" });
     assert.equal((await c.del(`/projects/${pid}`)).status, 204);
     assert.equal((await c.get(`/projects/${pid}`)).status, 404);
   } finally { c.close(); }
