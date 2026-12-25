@@ -426,6 +426,26 @@ describe("signed in", () => {
     await waitFor(() => expect(posts).toEqual([{ name: "Body" }]));
   });
 
+  it("a module is renamed and deleted from its card, each after a confirmation", async () => {
+    const sent = [];
+    signedIn(me({ memberships: [{ project_id: 1, role: "author" }] }), {
+      "PATCH /modules/7": (o) => { sent.push(JSON.parse(o.body)); return json(200, {}); },
+      "DELETE /modules/7": () => { sent.push("deleted"); return new Response(null, { status: 204 }); },
+    });
+    mount("/projects/1/modules");
+    await userEvent.click(await screen.findByRole("button", { name: "Edit: System" }));
+    const name = within(screen.getByRole("dialog")).getByLabelText("Module name");
+    await userEvent.clear(name);
+    await userEvent.type(name, "Body");
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
+    expect(sent).toEqual([]);
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(sent).toEqual([{ name: "Body" }]));
+    await userEvent.click(screen.getByRole("button", { name: "Delete: System" }));
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(sent).toEqual([{ name: "Body" }, "deleted"]));
+  });
+
   it("a new requirement asks only for its level; a new test case for its type", async () => {
     const sent = [];
     const record = (name) => (o) => { sent.push([name, JSON.parse(o.body)]); return json(201, { id: 9 }); };

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { del, get, post, put } from "../api.js";
+import { patch, del, get, post, put } from "../api.js";
 import { useAttributes } from "../attributes/useAttributes.js";
 import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
@@ -183,7 +183,6 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
                     ) : (
                       <span className="twisty" />
                     )}
-                    <span className="node-icon"><Icon name="cube" /></span>
                     <span className="num">{numbers.get(node.id)}</span>
                     <span>{node.heading}</span>
                   </td>
@@ -233,7 +232,7 @@ function ModuleTable({ module, tree, q, writable, definitions, types, requiremen
 
 // S3: the modules of a project as cards; an opened module shows its ordered object tree.
 // A module on the overview: its number and name, what is in it and who is responsible.
-function ModuleCard({ module: m, number, to, manages, onView, onAdd }) {
+function ModuleCard({ module: m, number, to, writable, manages, onView, onAdd, onEdit, onDelete }) {
   const { t } = useI18n();
   const people = m.assignees ?? [];
   return (
@@ -241,6 +240,10 @@ function ModuleCard({ module: m, number, to, manages, onView, onAdd }) {
       <header>
         <span className="module-no" aria-hidden="true">{String(number).padStart(2, "0")}</span>
         <strong className="module-name">{m.name}</strong>
+        <span className="module-tools">
+          {manages && <button type="button" aria-haspopup="dialog" title={t("people.add")} aria-label={`${t("people.add")}: ${m.name}`} onClick={onAdd}><Icon name="userPlus" /></button>}
+          <button type="button" aria-haspopup="dialog" title={t("people.assigned")} aria-label={`${t("people.assigned")}: ${m.name}`} onClick={onView}><Icon name="users" /></button>
+        </span>
       </header>
       <footer>
         <span className="module-people">
@@ -250,8 +253,8 @@ function ModuleCard({ module: m, number, to, manages, onView, onAdd }) {
         </span>
         <span className="module-tools">
           <Link to={to} className="module-open" aria-label={`${t("modules.open")}: ${m.name}`}>{t("modules.open")}</Link>
-          <button type="button" aria-haspopup="dialog" title={t("people.assigned")} aria-label={`${t("people.assigned")}: ${m.name}`} onClick={onView}><Icon name="users" /></button>
-          {manages && <button type="button" aria-haspopup="dialog" title={t("people.add")} aria-label={`${t("people.add")}: ${m.name}`} onClick={onAdd}><Icon name="userPlus" /></button>}
+          {writable && <button type="button" aria-haspopup="dialog" title={t("common.edit")} aria-label={`${t("common.edit")}: ${m.name}`} onClick={onEdit}><Icon name="edit" /></button>}
+          {writable && <button type="button" className="danger" aria-haspopup="dialog" title={t("modules.delete")} aria-label={`${t("modules.delete")}: ${m.name}`} onClick={onDelete}><Icon name="trash" /></button>}
         </span>
       </footer>
     </li>
@@ -276,6 +279,8 @@ export default function ModuleTree() {
   const [peopleFor, setPeopleFor] = useState(null); // a module
   const [viewing, setViewing] = useState(null); // the module whose people are looked at
   const [find, setFind] = useState(""); // narrows the module cards by name
+  const [renaming, setRenaming] = useState(null); // { id, name } of the module being edited
+  const [confirm, confirmDialog] = useConfirm();
   const manages = can(roleIn(user, projectId), "manage");
   const fail = useCallback(() => setError(true), []);
 
@@ -305,6 +310,20 @@ export default function ModuleTree() {
     setAdding(false);
     await post(`/projects/${projectId}/modules`, { name: moduleName }).catch(fail);
     setModuleName("");
+    load();
+  };
+
+  const saveModule = async (e) => {
+    e.preventDefault();
+    const { id, name } = renaming;
+    if (!(await confirm(name, t("modules.confirmSave"), t("common.save")))) return;
+    setRenaming(null);
+    await patch(`/modules/${id}`, { name }).catch(fail);
+    load();
+  };
+  const removeModule = async (m) => {
+    if (!(await confirm(m.name, t("modules.confirmDeleteModule")))) return;
+    await del(`/modules/${m.id}`).catch(fail);
     load();
   };
 
@@ -349,10 +368,23 @@ export default function ModuleTree() {
         <ul className="module-cards">
           {cards.map(([m, number]) => (
             <ModuleCard key={m.id} module={m} number={number} to={`/projects/${projectId}/modules/${m.id}`}
-              manages={manages} onView={() => setViewing(m)} onAdd={() => setPeopleFor(m)} />
+              writable={writable} manages={manages} onView={() => setViewing(m)} onAdd={() => setPeopleFor(m)}
+              onEdit={() => setRenaming({ id: m.id, name: m.name })} onDelete={() => removeModule(m)} />
           ))}
         </ul>
       )}
+      {renaming && (
+        <Modal title={t("modules.editModule")} onClose={() => setRenaming(null)}>
+          <form onSubmit={saveModule} className="form-grid">
+            <label><span>{t("modules.name")}</span><input value={renaming.name} onChange={(e) => setRenaming({ ...renaming, name: e.target.value })} required maxLength={200} /></label>
+            <div className="modal-actions">
+              <button type="button" onClick={() => setRenaming(null)}>{t("common.cancel")}</button>
+              <button className="primary" type="submit">{t("common.save")}</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+      {confirmDialog}
       {viewing && <ModuleAssignees module={viewing} onClose={() => setViewing(null)} />}
       {peopleFor && (
         <ModulePeople projectId={projectId} module={peopleFor} onClose={(saved) => { setPeopleFor(null); if (saved) load(); }} />
