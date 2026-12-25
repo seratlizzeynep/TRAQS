@@ -31,7 +31,13 @@ export default function TopBar({ projects: given }) {
       {onList && (
         <div className="topbar-brand">
           <span className="emblem"><img src="/brand.jpg" alt="" draggable="false" /></span>
-          <strong>TRAQS</strong>
+          <span className="topbar-name">
+            <strong>TRAQS</strong>
+            {/* a gold rule with a crown in the middle */}
+            <span className="crown-rule" aria-hidden="true">
+              <svg viewBox="0 0 24 18" width="18" height="14"><path d="M3 13 1.5 4.5 7.5 8.5 12 2l4.5 6.5 6-4L21 13zM3.5 15h17v2h-17z" fill="currentColor" /></svg>
+            </span>
+          </span>
         </div>
       )}
       {/* inside a project: the way back and where one is; another project is chosen on the project list */}

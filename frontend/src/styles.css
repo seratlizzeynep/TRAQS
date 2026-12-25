@@ -1260,3 +1260,9 @@ button.primary, button.primary:hover:not(:disabled), .modal-actions button.prima
 .project-foot { padding-top: .7rem; }
 .project-toolbar button.new-project, .project-toolbar .module-search { box-sizing: border-box; height: 2.6rem; margin-top: 0; margin-bottom: 0; }
 .project-toolbar .module-search input { padding: 0; }
+.topbar-name { display: grid; gap: .1rem; }
+.topbar-name strong { line-height: 1.15; }
+/* the last letter's spacing would push the rule off centre */
+.crown-rule { display: flex; align-items: center; gap: .3rem; margin-right: .16em; color: #baa576; }
+.crown-rule::before, .crown-rule::after { content: ""; flex: 1; height: 1.5px; background: #baa576; }
+.crown-rule svg { display: block; }
