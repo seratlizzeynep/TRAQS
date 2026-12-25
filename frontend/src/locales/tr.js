@@ -87,7 +87,6 @@ export default {
   "admin.addRole": "Rol ekle",
   "admin.editRole": "Rolü düzenle",
   "admin.roleName": "Rol adı",
-  "admin.roleFixed": "Rol soldaki rol listesinden değiştirilir, burada değiştirilemez.",
   "admin.ownPermissions": "Kişiye özel yetkiler",
   "admin.ownPermissionsHint": "Roldeki yetkilere eklenir, yalnızca bu projede geçerlidir.",
   "admin.fromRole": "rolden",

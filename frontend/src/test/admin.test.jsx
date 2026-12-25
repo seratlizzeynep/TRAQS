@@ -79,16 +79,18 @@ describe("Administration (S13)", () => {
     expect(called("POST /users")[0][1]).toEqual({ username: "newbie", password: "abc", is_admin: false });
   });
 
-  it("gives a member own permissions only on save, and removes a member after a confirmation", async () => {
+  it("changes a member's role and own permissions only on save, and removes a member after a confirmation", async () => {
     backend(globalAdmin);
     mount();
     await ready();
     await click("Actions ali", within(screen.getByRole("list", { name: "Project members" })));
-    expect(popup().queryByRole("combobox")).not.toBeInTheDocument(); // the role is read only here
+    expect(popup().queryByLabelText("User name")).not.toBeInTheDocument(); // the account is edited under Users
+    await userEvent.selectOptions(popup().getByLabelText("Role"), "reviewer");
     expect(popup().getByRole("checkbox", { name: /Read/ })).toBeDisabled(); // comes from the role
     await userEvent.click(popup().getByRole("checkbox", { name: /Write/ }));
     expect(called("PUT /projects/1/members/3/permissions")).toHaveLength(0);
     await click("Save", popup());
+    await waitFor(() => expect(called("PUT /projects/1/members/3")).toEqual([["PUT /projects/1/members/3", { role: "reviewer" }]]));
     await waitFor(() => expect(called("PUT /projects/1/members/3/permissions")).toEqual([["PUT /projects/1/members/3/permissions", { permissions: ["write"] }]]));
     await click("Delete ali", within(screen.getByRole("list", { name: "Project members" })));
     await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));

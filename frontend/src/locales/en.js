@@ -87,7 +87,6 @@ export default {
   "admin.addRole": "Add role",
   "admin.editRole": "Edit role",
   "admin.roleName": "Role name",
-  "admin.roleFixed": "The role is changed from the role list, not here.",
   "admin.ownPermissions": "Own permissions",
   "admin.ownPermissionsHint": "Added to the role's permissions, in this project only.",
   "admin.fromRole": "from the role",
