@@ -162,6 +162,7 @@ export default {
   "nav.narrow": "Narrow the menu",
   "projects.add": "Create",
   "projects.role": "Role",
+  "role.system": "Admin",
   "role.admin": "Admin",
   "role.author": "Author",
   "role.reviewer": "Reviewer",
