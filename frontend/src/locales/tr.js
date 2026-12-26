@@ -229,6 +229,7 @@ export default {
   "nav.tests": "Test senaryoları",
   "nav.analysis": "Analiz",
   "nav.admin": "Yönetim",
+  "nav.menu": "Menü",
   "nav.label": "Proje gezinmesi",
   "nav.group.quality": "Doğrulama",
   "nav.group.tracking": "Takip",

@@ -229,6 +229,7 @@ export default {
   "nav.tests": "Test cases",
   "nav.analysis": "Analysis",
   "nav.admin": "Administration",
+  "nav.menu": "Menu",
   "nav.label": "Project navigation",
   "nav.group.quality": "Verification",
   "nav.group.tracking": "Tracking",

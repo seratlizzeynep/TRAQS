@@ -173,7 +173,7 @@ export default function ItemList({ kind }) {
                 {filters.shows("relation") && <td>{relation(o)}</td>}
                 {writable && (
                   <td className="actions">
-                    <button type="button" aria-label={`${t("common.edit")} ${o.display_id}`} title={t("common.edit")} onClick={() => setEditing(o)}><Icon name="edit" /></button>
+                    <button type="button" aria-label={`${t("common.edit")} ${o.display_id}`} title={t("common.edit")} onClick={() => setEditing(o)}><Icon name="gear" /></button>
                     <button type="button" className="danger" aria-label={`${t("modules.delete")} ${o.display_id}`} title={t("modules.delete")} onClick={() => remove(o)}><Icon name="trash" /></button>
                   </td>
                 )}
