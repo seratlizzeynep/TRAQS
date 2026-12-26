@@ -1469,3 +1469,4 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .topbar-tagline { font-size: .68rem; font-weight: 600; letter-spacing: .04em; line-height: 1.3; color: #725a77; white-space: nowrap; }
 @media (max-width: 800px) { .topbar-tagline { display: none; } }
 .topbar-tagline { color: #a48749; }
+.topbar-tagline { position: relative; top: .25rem; }
