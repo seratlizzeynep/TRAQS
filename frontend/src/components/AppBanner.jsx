@@ -9,7 +9,7 @@ export default function AppBanner() {
         <strong>TRAQS</strong>
         <span>{t("banner.tagline")}</span>
       </div>
-      <img src="/brand.jpg" alt="" draggable="false" />
+      <span className="emblem"><img src="/brand.jpg" alt="" draggable="false" /></span>
     </div>
   );
 }
