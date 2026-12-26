@@ -22,6 +22,7 @@ const PATHS = {
   chart: "M5 20V10M12 20V4M19 20v-7",
   chevronRight: "M9 6l6 6-6 6",
   chevronLeft: "M15 6l-6 6 6 6",
+  alert: "M12 3l10 18H2zM12 10v5M12 18v.01",
   comment: "M4 5h16v11H9l-5 4z",
   pie: "M12 3a9 9 0 1 0 9 9h-9zM15 2.5a7 7 0 0 1 6.5 6.5H15z",
   checklist: "M3 6l2 2 3-3M3 13l2 2 3-3M3 20l2 2 3-3M12 6h9M12 13h9M12 20h9",

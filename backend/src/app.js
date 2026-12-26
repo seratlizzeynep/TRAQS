@@ -376,6 +376,32 @@ export function createApp(db, options = {}) {
     res.json(objOut(find("objects", "Object", o.id)));
   });
 
+  // The outcome of a test case. When it turns to failed, those who look after it are told: the people
+  // responsible for its module, its approvers and the project's administrators.
+  const TEST_RESULTS = ["not_run", "passed", "failed"];
+  api.post("/objects/:id/test-result", (req, res) => {
+    const o = find("objects", "Object", id(req));
+    const projectId = projectOfObject(o);
+    access(req, projectId, "write");
+    const result = req.body?.result;
+    if (!TEST_RESULTS.includes(result)) throw new HttpError(422, `result must be one of: ${TEST_RESULTS.join(", ")}`);
+    if (attrs.valuesForObject(o.id).level !== "TC") throw new HttpError(422, "only a test case has a test result");
+    db.transaction(() => {
+      db.prepare("UPDATE objects SET test_result = ? WHERE id = ?").run(result, o.id);
+      if (result !== "failed" || o.test_result === "failed") return;
+      const tell = db.prepare("INSERT INTO notifications (user_id, type, project_id, object_id, actor, created_at) VALUES (?, 'test_failed', ?, ?, ?, ?)");
+      const people = db.prepare(
+        `SELECT user_id FROM module_assignees WHERE module_id = ?
+         UNION SELECT user_id FROM object_approvals WHERE object_id = ?
+         UNION SELECT user_id FROM memberships WHERE project_id = ? AND role = 'admin' AND custom_role_id IS NULL`
+      ).all(o.module_id, o.id, projectId);
+      for (const { user_id } of people) {
+        if (user_id !== req.auth.user.id) tell.run(user_id, projectId, o.id, req.auth.user.username, new Date().toISOString());
+      }
+    })();
+    res.json(objOut(find("objects", "Object", o.id)));
+  });
+
   // Re-parent and/or reorder within the module. Omitted position = append.
   api.post("/objects/:id/move", (req, res) => {
     const o = find("objects", "Object", id(req));

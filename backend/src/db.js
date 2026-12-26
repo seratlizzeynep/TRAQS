@@ -91,11 +91,14 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
       created_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_comments_object ON comments(object_id);
+    -- what a user is told about: a mention in a comment, a failed test or being added to a project
     CREATE TABLE IF NOT EXISTS notifications (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      object_id INTEGER NOT NULL REFERENCES objects(id) ON DELETE CASCADE,
-      comment_id INTEGER NOT NULL REFERENCES comments(id) ON DELETE CASCADE,
+      type TEXT NOT NULL DEFAULT 'mention',
+      project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      object_id INTEGER REFERENCES objects(id) ON DELETE CASCADE,
+      comment_id INTEGER REFERENCES comments(id) ON DELETE CASCADE,
       actor TEXT NOT NULL,
       created_at TEXT NOT NULL,
       read_at TEXT
@@ -190,6 +193,30 @@ function migrate(db) {
       ALTER TABLE objects ADD COLUMN validated_by TEXT;
       ALTER TABLE objects ADD COLUMN validated_at TEXT;
     `);
+  }
+  // the last outcome recorded for a test case: not_run, passed or failed
+  if (!has("objects", "test_result")) db.exec("ALTER TABLE objects ADD COLUMN test_result TEXT NOT NULL DEFAULT 'not_run'");
+  // Notifications used to be mentions only; the table is rebuilt so that other kinds fit.
+  if (!has("notifications", "type")) {
+    db.transaction(() => db.exec(`
+      ALTER TABLE notifications RENAME TO notifications_old;
+      CREATE TABLE notifications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        type TEXT NOT NULL DEFAULT 'mention',
+        project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        object_id INTEGER REFERENCES objects(id) ON DELETE CASCADE,
+        comment_id INTEGER REFERENCES comments(id) ON DELETE CASCADE,
+        actor TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        read_at TEXT
+      );
+      INSERT INTO notifications (id, user_id, project_id, object_id, comment_id, actor, created_at, read_at)
+        SELECT n.id, n.user_id, m.project_id, n.object_id, n.comment_id, n.actor, n.created_at, n.read_at
+        FROM notifications_old n JOIN objects o ON o.id = n.object_id JOIN modules m ON m.id = o.module_id;
+      DROP TABLE notifications_old;
+      CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);
+    `))();
   }
   if (!has("objects", "deleted_at")) db.exec("ALTER TABLE objects ADD COLUMN deleted_at TEXT");
   // Links created before link types existed become informative "Refers" links.

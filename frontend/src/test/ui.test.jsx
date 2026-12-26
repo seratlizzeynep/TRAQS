@@ -651,6 +651,43 @@ describe("home page", () => {
   });
 });
 
+describe("test results and notification kinds", () => {
+  const tc = { id: 9, display_id: "TC-0001", heading: "Login test", text: "", module_id: 7, attributes: { level: "TC" }, approvals: [], validation_status: "not_reviewed", test_result: "not_run" };
+
+  it("records the result of a test case", async () => {
+    sessionStorage.setItem("traqs.token", "t");
+    fakeApi({
+      "GET /auth/me": json(200, me({ is_admin: true })),
+      "GET /projects": json(200, projects),
+      "GET /projects/1": json(200, projects[0]),
+      "GET /objects/9": json(200, tc),
+      "GET /attribute-types": json(200, TYPES),
+      "GET /projects/1/attributes": json(200, DEFS),
+      "POST /objects/9/test-result": json(200, { ...tc, test_result: "failed" }),
+    });
+    mount("/projects/1/objects/9");
+    const failed = await screen.findByRole("button", { name: "Failed" });
+    await userEvent.click(failed);
+    await waitFor(() => expect(failed).toHaveAttribute("aria-pressed", "true"));
+  });
+
+  it("shows failed tests and new projects among the notifications on the home page", async () => {
+    sessionStorage.setItem("traqs.token", "t");
+    fakeApi({
+      "GET /auth/me": json(200, me()),
+      "GET /projects": json(200, projects),
+      "GET /me/work": json(200, []),
+      "GET /notifications": json(200, [
+        { id: 2, type: "test_failed", project_id: 1, project_name: "Alpha", object_id: 9, display_id: "TC-0001", actor: "ada", created_at: "2026-01-02T10:00:00Z", read_at: null },
+        { id: 1, type: "project_added", project_id: 1, project_name: "Alpha", object_id: null, actor: "ada", created_at: "2026-01-01T10:00:00Z", read_at: null },
+      ]),
+    });
+    mount("/");
+    expect((await screen.findByRole("link", { name: /TC-0001 test failed/ })).getAttribute("href")).toBe("/projects/1/objects/9");
+    expect(screen.getByRole("link", { name: /You were added to Alpha/ }).getAttribute("href")).toBe("/projects/1/modules");
+  });
+});
+
 describe("project tile actions", () => {
   const signedIn = (user) => {
     sessionStorage.setItem("traqs.token", "t");

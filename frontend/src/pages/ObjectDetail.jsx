@@ -11,6 +11,7 @@ import { useI18n } from "../i18n.jsx";
 import LinksCard, { isPartObject } from "../links/LinksCard.jsx";
 import { can, roleIn } from "../permissions.js";
 import { StatusBadge } from "../validation.jsx";
+import TestResultCard from "../TestResultCard.jsx";
 import ValidationCard from "../ValidationCard.jsx";
 import ImpactCard from "../ImpactCard.jsx";
 
@@ -66,6 +67,10 @@ export default function ObjectDetail() {
           <ImpactCard key={`impact-${obj.id}`} objectId={obj.id} />
         </div>
         <div className="board-col">
+          {obj.attributes?.level === "TC" && (
+            <TestResultCard key={`result-${obj.id}`} obj={obj} writable={can(roleIn(user, projectId), "write")}
+              onChange={(updated) => setState({ ...state, obj: { ...obj, ...updated } })} />
+          )}
           <CommentsCard key={`comments-${obj.id}`} objectId={obj.id} writable={can(roleIn(user, projectId), "write")} />
           {!part && <>
           <Panel id="attributes" title={t("detail.attributes")}>

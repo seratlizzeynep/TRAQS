@@ -478,10 +478,16 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
       if (roleId !== undefined && !row) throw new HttpError(422, "role_id is not a role of this project");
       if (row && (row.deleted || !row.active)) throw new HttpError(422, "this role is not active in this project");
       const role = roleId !== undefined ? "viewer" : req.body.role;
+      const joins = !db.prepare("SELECT 1 FROM memberships WHERE project_id = ? AND user_id = ?").get(p.id, u.id);
       db.prepare(
         `INSERT INTO memberships (user_id, project_id, role, custom_role_id) VALUES (?, ?, ?, ?)
          ON CONFLICT(user_id, project_id) DO UPDATE SET role = excluded.role, custom_role_id = excluded.custom_role_id`
       ).run(u.id, p.id, role, roleId ?? null);
+      // someone new to the project is told so
+      if (joins && u.id !== req.auth.user.id) {
+        db.prepare("INSERT INTO notifications (user_id, type, project_id, actor, created_at) VALUES (?, 'project_added', ?, ?, ?)")
+          .run(u.id, p.id, req.auth.user.username, new Date().toISOString());
+      }
       res.json({ user_id: u.id, project_id: p.id, role, ...(roleId !== undefined && { role_id: roleId }) });
     });
     // Permissions of one member in this project, on top of the role; the list replaces the earlier one.

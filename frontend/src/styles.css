@@ -1312,3 +1312,10 @@ button.primary, button.primary:hover:not(:disabled), .modal-actions button.prima
 @media (max-width: 700px) { .home { padding: 1rem; } .home-hello { flex-direction: column; } .home-greeting { padding: 1.25rem; } .home-greeting h1 { font-size: 2.4rem; } .home-date { width: auto; padding: 1rem; border-left: 0; border-top: 5px solid #baa576; } .home-date b { font-size: 4rem; } }
 #home-todo .icon { color: #1f6f78; }
 #home-notes .icon { color: #9a7426; }
+
+/* test result buttons; notification symbols by kind */
+.test-results button[aria-pressed="true"] { color: #fff; background: #3c2a40; border-color: #3c2a40; }
+.test-results button.result-failed[aria-pressed="true"] { background: #8c2f45; border-color: #8c2f45; }
+.home-list li.mention .icon { color: #2d4f8a; }
+.home-list li.test_failed .icon { color: #8c2f45; }
+.home-list li.project_added .icon { color: #1f6f78; }
