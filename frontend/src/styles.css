@@ -1407,3 +1407,10 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .topbar .bell-count::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid #baa576; pointer-events: none; animation: bell-ring 2s ease-out infinite; }
 @keyframes bell-ring { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(1.9); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .topbar .bell-count, .topbar .bell-count::after { animation: none; } .topbar .bell-count::after { display: none; } }
+
+/* the account box: white inside a gold frame, the name only */
+.topbar .account-menu button.account-button { background: #fff; border: 1.5px solid #baa576; }
+
+/* the unread count: a small pearl-gold mark with a plum number, still beating */
+.topbar .bell-count { top: -.45rem; right: -.45rem; min-width: 1.2rem; height: 1.2rem; background: #e1d2a8 !important; color: #3c2a40 !important; font-size: .7rem; box-shadow: none; }
+.topbar .bell-count::after { border-color: #e1d2a8; }
