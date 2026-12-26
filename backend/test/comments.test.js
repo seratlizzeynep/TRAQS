@@ -22,8 +22,8 @@ test("writers comment; a mentioned member is notified and marks it read", async 
     assert.equal((await zey.post(path, { text: "hi" })).status, 403);
     assert.equal((await out.get(path)).status, 403);
     assert.equal((await ali.post(path, { text: "  " })).status, 422);
-    // "@alice" is not "@ali", one's own name and outsiders are not notified
-    assert.equal((await ali.post(path, { text: "@alice, @out and @ali: see this" })).status, 201);
+    // "@alice" is not "@ali" and outsiders are not notified
+    assert.equal((await ali.post(path, { text: "@alice and @out: see this" })).status, 201);
     const list = (await zey.get(path)).body;
     assert.equal(list.comments[0].username, "ali");
     assert.ok(list.people.some((p) => p.username === "zey"));
@@ -36,6 +36,10 @@ test("writers comment; a mentioned member is notified and marks it read", async 
     assert.equal(n.object_id, o.id);
     assert.equal(n.project_id, mod.project_id);
     assert.equal(n.read_at, null);
+    // one's own name counts too, and "@alice" still does not count for "ali"
+    assert.deepEqual(await mentionsOf(ali), []);
+    await ali.post(path, { text: "note to @ali" });
+    assert.equal((await mentionsOf(ali)).length, 1);
     await zey.post("/notifications/read", { id: n.id }); // not theirs: nothing happens
     assert.equal((await mentionsOf(alice))[0].read_at, null);
     await alice.post("/notifications/read", { id: n.id });
