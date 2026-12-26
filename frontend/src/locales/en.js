@@ -262,6 +262,7 @@ export default {
   "nav.group.tracking": "Tracking",
   "modules.title": "Modules/Objects",
   "modules.empty": "No modules yet.",
+  "modules.searchObjects": "Search objects…",
   "modules.search": "Search modules",
   "modules.noMatch": "No module matches the search.",
   "modules.nobody": "No one assigned",

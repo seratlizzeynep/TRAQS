@@ -262,6 +262,7 @@ export default {
   "nav.group.tracking": "Takip",
   "modules.title": "Modüller/Nesneler",
   "modules.empty": "Henüz modül yok.",
+  "modules.searchObjects": "Nesnelerde ara…",
   "modules.search": "Modül ara",
   "modules.noMatch": "Aramaya uyan modül yok.",
   "modules.nobody": "Kimse atanmadı",
