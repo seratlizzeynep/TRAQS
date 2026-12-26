@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../auth.jsx";
-import { useI18n } from "../i18n.jsx";
+import { LANGUAGES, useI18n } from "../i18n.jsx";
 import Icon from "./Icon.jsx";
-import LanguageSwitch from "./LanguageSwitch.jsx";
+import LanguageDialog from "./LanguageDialog.jsx";
 import LogoutButton from "./LogoutButton.jsx";
 import ProfileDialog from "./ProfileDialog.jsx";
 
 // The signed-in person at the right end of the top bar, with what concerns their own account.
 export default function AccountMenu({ onAdmin }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const box = useRef(null);
   const [open, setOpen] = useState(false);
   const [profile, setProfile] = useState(false);
+  const [language, setLanguage] = useState(false);
   const name = user?.full_name || user?.username || "";
   useEffect(() => {
     if (!open) return;
@@ -33,10 +34,13 @@ export default function AccountMenu({ onAdmin }) {
           {/* only for those who have something to administer */}
           {onAdmin && <button type="button" aria-haspopup="dialog" onClick={() => { setOpen(false); onAdmin(); }}><Icon name="shield" />{t("topbar.admin")}</button>}
           <button type="button" aria-haspopup="dialog" onClick={() => setProfile(true)}><Icon name="edit" />{t("profile.title")}</button>
-          <div className="account-lang"><Icon name="globe" /><span>{t("topbar.language")}</span><LanguageSwitch /></div>
+          <button type="button" className="account-lang" aria-haspopup="dialog" onClick={() => { setOpen(false); setLanguage(true); }}>
+            <Icon name="globe" />{t("topbar.language")}<small>{LANGUAGES.find((l) => l.code === lang)?.label} ›</small>
+          </button>
           <LogoutButton><Icon name="logout" />{t("topbar.logout")}</LogoutButton>
         </div>
       )}
+      {language && <LanguageDialog onClose={() => setLanguage(false)} />}
       {profile && <ProfileDialog onClose={() => setProfile(false)} />}
     </div>
   );
