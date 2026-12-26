@@ -1444,3 +1444,18 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .topbar.topbar .topbar-project strong { position: relative; display: inline-block; padding: .2rem .5rem .8rem; background: none; }
 .topbar.topbar .topbar-project strong::before { content: none; }
 .topbar.topbar .topbar-project strong::after { content: "◆"; position: absolute; left: 0; right: 0; bottom: 0; width: auto; height: auto; transform: none; font-size: .55rem; line-height: .8rem; text-align: center; color: #baa576; background: linear-gradient(90deg, transparent, #baa576 25%, transparent 43%, transparent 57%, #baa576 75%, transparent) center / 100% 1.5px no-repeat; }
+
+/* a calmer pulse on the emblem, in the top bar and on the banner */
+.emblem { animation-duration: 4s; }
+.emblem::before, .emblem::after { animation-duration: 4s; }
+.emblem::after { animation-delay: .7s; }
+
+/* the project's name sits level with the arrow */
+.topbar.topbar .topbar-project strong { top: .35rem; }
+
+/* scrollbars and resize grips in a white-toned, shining pearl */
+.table-wrap::-webkit-scrollbar-track, .role-list::-webkit-scrollbar-track, .person-list::-webkit-scrollbar-track, .pick-list::-webkit-scrollbar-track, .leftnav-menu::-webkit-scrollbar-track { background: #f6f5f2; }
+.table-wrap::-webkit-scrollbar-thumb, .role-list::-webkit-scrollbar-thumb, .person-list::-webkit-scrollbar-thumb, .pick-list::-webkit-scrollbar-thumb, .leftnav-menu::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #cdc9c0, #fff 38%, #e4e1da 62%, #bfbab0); border: 2px solid #f6f5f2; }
+@supports not selector(::-webkit-scrollbar) { .table-wrap, .role-list, .person-list, .pick-list, .leftnav-menu { scrollbar-color: #cdc9c0 #f6f5f2; } }
+.leftnav-resize.across::after, .leftnav-resize.down::after { border: 1px solid #c6c1b6; background: radial-gradient(circle, #a9a398 1.1px, transparent 1.7px) center / 6px 6px, linear-gradient(135deg, #fff, #e9e6df 35%, #cdc8bd 52%, #fff 72%, #dcd8cf); }
+.leftnav-resize:hover::after, .leftnav-resize:focus-visible::after { border-color: #3c2a40; }
