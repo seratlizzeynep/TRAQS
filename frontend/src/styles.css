@@ -1386,3 +1386,8 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
   .leftnav.wide.icons .nav-branches li::before, .leftnav.wide.icons .nav-branches li::after { content: none; }
   .leftnav.wide.icons .nav-branches li:not(:has(.branch-code)) { display: none; }
 }
+
+/* a light passes over the name, then rests; the letters keep their own gold */
+.app-banner strong { background: linear-gradient(105deg, transparent 38%, #fff 50%, transparent 62%) 130% 0 / 300% 100% no-repeat, linear-gradient(100deg, #d2bf8f, #f7f0d6 40%, #e1d2a8 70%, #c8b580); -webkit-background-clip: text; background-clip: text; animation: name-shine 3.3s linear infinite; }
+@keyframes name-shine { 0% { background-position: 130% 0, 0 0; } 70%, 100% { background-position: -30% 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .app-banner strong { animation: none; } }
