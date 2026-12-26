@@ -179,7 +179,7 @@ describe("signed in", () => {
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
   });
 
-  it("module table has the mock-up columns, outline numbers and role label in the top bar", async () => {
+  it("module table has the mock-up columns, outline numbers and only the name in the top bar", async () => {
     signedIn(me());
     mount("/projects/1/modules/7");
     await screen.findByText("Battery");
@@ -187,7 +187,7 @@ describe("signed in", () => {
       expect(screen.getByRole("columnheader", { name: h })).toBeInTheDocument();
     }
     expect(screen.getByText("1.1")).toBeInTheDocument();
-    expect(screen.getByRole("banner")).toHaveTextContent("Viewer"); // the role sits with the account in the top bar
+    expect(screen.getByRole("banner")).not.toHaveTextContent("Viewer"); // the account box holds the name only
     expect(screen.getByRole("banner")).toHaveTextContent("elif");
   });
 
