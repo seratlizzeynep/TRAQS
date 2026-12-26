@@ -27,7 +27,7 @@ describe("side menu", () => {
     const edge = screen.getByRole("separator", { name: "Set the width of the menu" });
     fireEvent.keyDown(edge, { key: "ArrowRight" });
     expect(localStorage.getItem("traqs.navWidth")).toBe("280");
-    for (let i = 0; i < 20; i += 1) fireEvent.keyDown(edge, { key: "ArrowLeft" });
-    expect(localStorage.getItem("traqs.navWidth")).toBe("200");
+    for (let i = 0; i < 30; i += 1) fireEvent.keyDown(edge, { key: "ArrowLeft" });
+    expect(localStorage.getItem("traqs.navWidth")).toBe("76");
   });
 });
