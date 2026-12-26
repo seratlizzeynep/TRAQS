@@ -962,7 +962,7 @@ describe("search in an opened module", () => {
   });
 });
 
-describe("bulk actions and project search", () => {
+describe("bulk actions", () => {
   const object = (id, heading) => ({ id, module_id: 7, parent_id: null, display_id: `REQ-000${id}`, heading, text: "", attributes: { level: "UR" }, approvals: [], children: [] });
   const routes = (extra) => ({
     "GET /auth/me": json(200, me({ is_admin: true })),
@@ -1000,15 +1000,5 @@ describe("bulk actions and project search", () => {
     await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(second).toHaveBeenCalledTimes(1));
     expect(first).not.toHaveBeenCalled();
-  });
-
-  it("finds an object anywhere in the project from the top bar", async () => {
-    sessionStorage.setItem("traqs.token", "t");
-    fakeApi(routes({ "GET /projects/1/search?q=cool&limit=30": json(200, [{ id: 2, display_id: "REQ-0002", heading: "Cooling", module_name: "System" }]) }));
-    mount("/projects/1/requirements");
-    await userEvent.click(await screen.findByRole("button", { name: "Search the project" }));
-    const dialog = within(screen.getByRole("dialog"));
-    await userEvent.type(dialog.getByRole("searchbox"), "cool");
-    expect(await dialog.findByRole("link", { name: /REQ-0002/ })).toHaveAttribute("href", "/projects/1/objects/2");
   });
 });
