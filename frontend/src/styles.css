@@ -1433,3 +1433,8 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 /* the way back is a bare bold plum arrow, not a button box */
 .topbar.topbar .topbar-project .topbar-back { width: auto; height: auto; padding: .2rem; border: 0; background: transparent; box-shadow: none; color: #3c2a40; }
 .topbar.topbar .topbar-project .topbar-back .icon { width: 28px; height: 28px; stroke-width: 3.4; }
+
+/* the project's name: large, between two gold rules, a gold diamond on each side */
+.topbar.topbar .topbar-project strong { display: inline-flex; align-items: center; gap: .65rem; padding: .3rem .1rem; font-size: 1.5rem; line-height: 1.2; color: #3c2a40; background: linear-gradient(90deg, transparent, #baa576 18%, #baa576 82%, transparent) top / 100% 1.5px no-repeat, linear-gradient(90deg, transparent, #baa576 18%, #baa576 82%, transparent) bottom / 100% 1.5px no-repeat; }
+.topbar.topbar .topbar-project strong::before, .topbar.topbar .topbar-project strong::after { content: ""; flex: none; width: .5rem; height: .5rem; transform: rotate(45deg); background: #baa576; }
+@media (max-width: 800px) { .topbar.topbar .topbar-project strong { font-size: 1.1rem; gap: .45rem; } }
