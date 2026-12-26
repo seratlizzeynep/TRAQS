@@ -108,7 +108,7 @@ export default function Attributes({ projectId: given, embedded = false }) {
                   {writable && (
                     <td className="actions">
                       <button key="edit" type="button" aria-label={`${t("common.edit")} ${d.name}`} title={t("common.edit")}
-                        onClick={() => setEditing({ id: d.id, name: d.name, description: d.description, options: initialOptions(tp?.option_fields ?? [], d.options) })}><Icon name="gear" /></button>
+                        onClick={() => setEditing({ id: d.id, name: d.name, description: d.description, options: initialOptions(tp?.option_fields ?? [], d.options) })}><Icon name="edit" /></button>
                       <button key="delete" type="button" className="danger" aria-label={`${t("modules.delete")} ${d.name}`} title={t("modules.delete")} onClick={() => remove(d)}><Icon name="trash" /></button>
                     </td>
                   )}

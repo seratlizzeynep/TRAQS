@@ -29,7 +29,7 @@ export default function AccountMenu() {
       </button>
       {open && (
         <div className="account-list">
-          <button type="button" aria-haspopup="dialog" onClick={() => setProfile(true)}><Icon name="gear" />{t("profile.title")}</button>
+          <button type="button" aria-haspopup="dialog" onClick={() => setProfile(true)}><Icon name="edit" />{t("profile.title")}</button>
           <LogoutButton><Icon name="logout" />{t("topbar.logout")}</LogoutButton>
         </div>
       )}
