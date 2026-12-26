@@ -36,7 +36,7 @@ export function mountCommentRoutes(api, { db, find, id, access, canSeeProject, u
       const r = db.prepare("INSERT INTO comments (object_id, user_id, username, text, created_at) VALUES (?, ?, ?, ?, ?)")
         .run(o.id, author.id, author.username, text, now);
       for (const u of people(projectId)) {
-        if (u.id !== author.id && mentions(text, u.username)) {
+        if (mentions(text, u.username)) {
           db.prepare("INSERT INTO notifications (user_id, project_id, object_id, comment_id, actor, created_at) VALUES (?, ?, ?, ?, ?, ?)")
             .run(u.id, projectId, o.id, r.lastInsertRowid, author.username, now);
         }
