@@ -1359,3 +1359,12 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .modules-toolbar .module-search { box-sizing: border-box; height: 2.7rem; margin: 0; width: 26rem; max-width: 100%; min-width: 0; background: #fff; border: 2px solid #fff; outline: 1.5px solid #baa576; border-radius: 6px; box-shadow: none; color: #6b3f78; }
 .modules-toolbar .module-search .icon { color: #6b3f78; }
 .modules-toolbar .module-search input:focus, .modules-toolbar .module-search input:focus-visible { outline: 0; box-shadow: none; border: 0; }
+
+/* a slim banner: the name and its line side by side, a small pulsing emblem */
+.app-banner { box-sizing: border-box; }
+.app-banner { height: 5rem; min-height: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+.app-banner > div:first-of-type { display: flex; flex-direction: row; align-items: baseline; gap: 1.25rem; }
+.app-banner strong { margin: 0; font-size: 1.6rem; }
+.app-banner .emblem { width: 3.4rem; height: 3.4rem; margin-right: .5rem; }
+.app-banner .emblem img { width: 100%; height: 100%; }
+@media (max-width: 800px) { .app-banner { height: auto; padding-top: .75rem; padding-bottom: .75rem; } .app-banner > div:first-of-type { flex-direction: column; gap: .15rem; } .app-banner strong { font-size: 1.4rem; } }
