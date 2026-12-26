@@ -1391,3 +1391,9 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .app-banner strong { background: linear-gradient(105deg, transparent 38%, #fff 50%, transparent 62%) 130% 0 / 300% 100% no-repeat, linear-gradient(100deg, #d2bf8f, #f7f0d6 40%, #e1d2a8 70%, #c8b580); -webkit-background-clip: text; background-clip: text; animation: name-shine 3.3s linear infinite; }
 @keyframes name-shine { 0% { background-position: 130% 0, 0 0; } 70%, 100% { background-position: -30% 0, 0 0; } }
 @media (prefers-reduced-motion: reduce) { .app-banner strong { animation: none; } }
+
+/* a folded menu is only its head: a small box where the menu was, with the screen below at full width */
+@media (min-width: 801px) {
+  .project-area > .leftnav.narrow { align-self: flex-start; width: max(var(--nav-width), 13rem); }
+  .project-area > .leftnav.narrow .leftnav-head { background: linear-gradient(180deg, #fbf7ee, #fff); }
+}
