@@ -52,14 +52,11 @@ export default function TopBar({ projects: given }) {
       <nav className="topbar-links" aria-label={t("topbar.pages")}>
         <NavLink to="/" end>{t("topbar.home")}</NavLink>
         <NavLink to="/projects">{t("topbar.workspace")}</NavLink>
-        {canAdminister && (
-          <button type="button" className="admin-button" aria-haspopup="dialog" onClick={() => setAdminOpen(true)}>{t("topbar.admin")}</button>
-        )}
       </nav>
       <div className="topbar-actions">
         <LanguageSwitch />
         <Notifications />
-        <AccountMenu />
+        <AccountMenu onAdmin={canAdminister ? () => setAdminOpen(true) : null} />
       </div>
       {adminOpen && <AdminPanel projectId={projectId} choices={managed} onClose={() => setAdminOpen(false)} />}
     </header>
