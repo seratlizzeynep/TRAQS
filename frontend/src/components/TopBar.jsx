@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, NavLink, useLocation, useParams } from "react-router-dom";
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
+import { can, roleIn } from "../permissions.js";
 import AccountMenu from "./AccountMenu.jsx";
 import AdminPanel, { adminSections } from "./AdminPanel.jsx";
 import Icon from "./Icon.jsx";
@@ -24,11 +25,13 @@ export default function TopBar({ projects: given }) {
 
   const [adminOpen, setAdminOpen] = useState(false);
   const current = projectId && projects.find((p) => String(p.id) === projectId);
-  const onList = useLocation().pathname === "/projects";
-  const canAdminister = adminSections(user, projectId).length > 0;
+  const outside = ["/", "/projects"].includes(useLocation().pathname);
+  // only administrators and project managers have an admin panel; outside a project a manager chooses one
+  const managed = projectId ? [] : projects.filter((p) => can(roleIn(user, p.id), "manage"));
+  const canAdminister = adminSections(user, projectId).length > 0 || managed.length > 0;
   return (
     <header className="topbar" role="banner">
-      {onList && (
+      {outside && (
         <div className="topbar-brand">
           <span className="emblem"><img src="/brand.jpg" alt="" draggable="false" /></span>
           <span className="topbar-name">
@@ -47,7 +50,8 @@ export default function TopBar({ projects: given }) {
       )}
 
       <nav className="topbar-links" aria-label={t("topbar.pages")}>
-        <Link to="/projects">{t("topbar.home")}</Link>
+        <NavLink to="/" end>{t("topbar.home")}</NavLink>
+        <NavLink to="/projects">{t("topbar.workspace")}</NavLink>
         {canAdminister && (
           <button type="button" className="admin-button" aria-haspopup="dialog" onClick={() => setAdminOpen(true)}>{t("topbar.admin")}</button>
         )}
@@ -57,7 +61,7 @@ export default function TopBar({ projects: given }) {
         <Notifications />
         <AccountMenu />
       </div>
-      {adminOpen && <AdminPanel projectId={projectId} onClose={() => setAdminOpen(false)} />}
+      {adminOpen && <AdminPanel projectId={projectId} choices={managed} onClose={() => setAdminOpen(false)} />}
     </header>
   );
 }

@@ -69,7 +69,7 @@ describe("login", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/locked/i);
   });
 
-  it("signs in and lands on the project list with a top bar", async () => {
+  it("signs in, lands on the home page and reaches the workspace from the top bar", async () => {
     fakeApi({
       "POST /auth/login": json(200, { token: "t" }),
       "GET /auth/me": json(200, me()),
@@ -79,6 +79,9 @@ describe("login", () => {
     await userEvent.type(screen.getByLabelText("User name"), "elif");
     await userEvent.type(screen.getByLabelText("Password"), "good");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByRole("heading", { name: "Hello, Elif" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Admin panel" })).not.toBeInTheDocument(); // a viewer has none
+    await userEvent.click(screen.getByRole("link", { name: "Workspace" }));
     expect(await screen.findByRole("heading", { name: "Projects" })).toBeInTheDocument();
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open: Alpha" })).toBeInTheDocument();
@@ -615,6 +618,36 @@ describe("signed in", () => {
     await userEvent.click(screen.getByRole("button", { name: "Log out" }));
     await userEvent.click(screen.getByRole("button", { name: "Yes, log out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
+  });
+});
+
+describe("home page", () => {
+  const home = (user, work) => {
+    sessionStorage.setItem("traqs.token", "t");
+    fakeApi({
+      "GET /auth/me": json(200, user),
+      "GET /projects": json(200, projects),
+      "GET /me/work": json(200, work),
+      "GET /notifications": json(200, [{ id: 3, project_id: 1, object_id: 2, actor: "ada", display_id: "REQ-0002", created_at: "2026-01-02T10:00:00Z", read_at: null }]),
+    });
+    mount("/");
+  };
+  const item = (id, status) => ({ id, display_id: `REQ-000${id}`, heading: `Entry ${id}`, project_id: 1, project_name: "Alpha", status });
+
+  it("shows the state of my work, what is to do and the notifications", async () => {
+    home(me(), [item(1, "validated"), item(2, "not_reviewed"), item(3, "rejected")]);
+    const todo = await screen.findByRole("region", { name: "To do" });
+    expect((await within(todo).findAllByRole("link")).map((a) => a.getAttribute("href"))).toEqual(["/projects/1/objects/3", "/projects/1/objects/2", "/projects/1/objects/1"]);
+    const chart = screen.getByRole("region", { name: "My work" });
+    expect(chart).toHaveTextContent("2still open");
+    expect(chart).toHaveTextContent("Approved1");
+    expect(await screen.findByText(/ada .*REQ-0002/)).toBeInTheDocument();
+  });
+
+  it("offers the admin panel to a project manager", async () => {
+    home(me({ memberships: [{ project_id: 1, role: "admin" }] }), []);
+    await userEvent.click(await screen.findByRole("button", { name: "Admin panel" }));
+    expect(screen.getByRole("dialog", { name: "Admin panel" })).toBeInTheDocument();
   });
 });
 

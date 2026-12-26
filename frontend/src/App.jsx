@@ -1,4 +1,4 @@
-import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import AppBanner from "./components/AppBanner.jsx";
 import TopBar from "./components/TopBar.jsx";
@@ -9,6 +9,7 @@ import Attributes from "./pages/Attributes.jsx";
 import Assigned from "./pages/Assigned.jsx";
 import ItemList from "./pages/ItemList.jsx";
 import FirstPassword from "./pages/FirstPassword.jsx";
+import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
 import { AnalysisDashboard, ChangeRequest } from "./pages/Mockups.jsx";
 import ObjectDetail from "./pages/ObjectDetail.jsx";
@@ -19,12 +20,12 @@ import Projects from "./pages/Projects.jsx";
 import Traceability from "./pages/Traceability.jsx";
 
 function Shell() {
-  // the project list carries the emblem in the top bar instead of the banner
-  const onList = useLocation().pathname === "/projects";
+  // the home page and the workspace carry the emblem in the top bar instead of the banner
+  const outside = ["/", "/projects"].includes(useLocation().pathname);
   return (
     <>
       <TopBar />
-      {!onList && <AppBanner />}
+      {!outside && <AppBanner />}
       <main className="main">
         <Outlet />
       </main>
@@ -35,13 +36,15 @@ function Shell() {
 export default function App() {
   const { user, ready } = useAuth();
   const { t } = useI18n();
+  const navigate = useNavigate();
   if (!ready) return <p className="center">{t("common.loading")}</p>;
-  if (!user) return <Login />;
+  // signing in always starts at the home page, wherever the last session ended
+  if (!user) return <Login onSignedIn={() => navigate("/", { replace: true })} />;
   if (user.must_change_password) return <FirstPassword />;
   return (
     <Routes>
       <Route element={<Shell />}>
-        <Route path="/" element={<Navigate to="/projects" replace />} />
+        <Route path="/" element={<Home />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/projects/:projectId" element={<ProjectLayout />}>
           <Route index element={<Navigate to="modules" replace />} />
