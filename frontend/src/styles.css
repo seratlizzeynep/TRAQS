@@ -1661,3 +1661,22 @@ button { padding: .25rem .6rem; }
   .app-banner .banner-crumb em { display: none; }
   .app-banner .banner-crumb h1 { flex: 0 0 100%; min-width: 0; text-align: left; }
 }
+
+/* notifications no longer pulse */
+.topbar .bell-count, .topbar .bell-count::after { animation: none; }
+.topbar .bell-count::after { display: none; }
+
+/* the saved views: the list grows downwards under its search box, "+" adds one */
+.saved-views { align-items: stretch; gap: .3rem; }
+.views-menu ul { max-height: 20rem; }
+.toolbar .saved-views button.view-add { display: inline-grid; place-items: center; min-width: 2.4rem; padding: 0 .5rem; }
+
+/* the heading of an opened module: both in gold, the module's name a paler one, close to white */
+.app-banner .crumb-back { font-size: 2rem; }
+.app-banner .banner-crumb em { font-size: 2rem; line-height: 1; }
+.app-banner .banner-crumb h1 { color: #f6efd9; font-size: 1.15rem; }
+@media (max-width: 800px) { .app-banner .crumb-back { font-size: 1.05rem; } .app-banner .banner-crumb h1 { font-size: .9rem; } }
+/* the banner's older rule for small lines must not shrink the way back */
+.app-banner .banner-crumb .crumb-back span { font-size: inherit; opacity: 1; }
+.app-banner .crumb-back { letter-spacing: .06em; }
+@media (max-width: 800px) { .app-banner .crumb-back { letter-spacing: 0; } }
