@@ -1754,3 +1754,15 @@ label.list-search:focus-within { border-color: #3c2a40; box-shadow: 0 0 0 1px #3
 /* the search of an opened module sits beside the button that adds an object */
 .module .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .module .toolbar label.list-search { flex: 0 1 20rem; min-width: 12rem; height: 2.3rem; margin: 0; }
+
+/* side menu: taller rows, lighter lettering, symbols without boxes */
+.leftnav.leftnav .leftnav-menu a { min-height: 3.3rem !important; font-size: 1rem !important; font-weight: 500 !important; letter-spacing: .015em !important; line-height: 1.5 !important; }
+.leftnav.leftnav .leftnav-menu a span { font-weight: 500 !important; }
+.leftnav.leftnav .nav-icon { border: 0 !important; background: none !important; }
+.leftnav.leftnav ul ul a { min-height: 2.5rem !important; font-size: .92rem !important; }
+
+/* only a narrow gap between the side menu and the screen */
+@media (min-width: 801px) {
+  .project-area { gap: 0; }
+  .project-area > .content { padding-left: .45rem; }
+}
