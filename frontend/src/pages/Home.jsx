@@ -7,7 +7,7 @@ import { kindOf, linkOf } from "../components/notificationKind.js";
 import { useI18n } from "../i18n.jsx";
 
 const SHOWN = 4; // entries in each list
-const PARTS = [["validated", "#3c2a40"], ["not_reviewed", "#c4b28a"], ["rejected", "#8c2f45"]];
+const PARTS = [["validated", "#3c2a40"], ["not_reviewed", "#baa576"], ["rejected", "#8c2f45"]];
 
 // A ring split by status, with what is still open in its middle.
 function Donut({ counts, open, label }) {
