@@ -1414,3 +1414,7 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 /* the unread count: a small pearl-gold mark with a plum number, still beating */
 .topbar .bell-count { top: -.45rem; right: -.45rem; min-width: 1.2rem; height: 1.2rem; background: #e1d2a8 !important; color: #3c2a40 !important; font-size: .7rem; box-shadow: none; }
 .topbar .bell-count::after { border-color: #e1d2a8; }
+/* a plum ring round the number, and a slightly larger bell */
+.topbar .bell-count { border: 1.5px solid #3c2a40; }
+.topbar.topbar .topbar-actions .bell { width: 2.45rem; height: 2.45rem; }
+.topbar.topbar .topbar-actions .bell .icon { width: 22px; height: 22px; }
