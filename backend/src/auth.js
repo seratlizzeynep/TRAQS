@@ -483,8 +483,8 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
         `INSERT INTO memberships (user_id, project_id, role, custom_role_id) VALUES (?, ?, ?, ?)
          ON CONFLICT(user_id, project_id) DO UPDATE SET role = excluded.role, custom_role_id = excluded.custom_role_id`
       ).run(u.id, p.id, role, roleId ?? null);
-      // someone new to the project is told so
-      if (joins && u.id !== req.auth.user.id) {
+      // someone new to the project is told so, also when they added themselves
+      if (joins) {
         db.prepare("INSERT INTO notifications (user_id, type, project_id, actor, created_at) VALUES (?, 'project_added', ?, ?, ?)")
           .run(u.id, p.id, req.auth.user.username, new Date().toISOString());
       }
