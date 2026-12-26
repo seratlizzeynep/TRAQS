@@ -43,6 +43,8 @@ export default function TopBar({ projects: given }) {
       {current && (
         <div className="topbar-project">
           <Link to="/projects" className="topbar-back" aria-label={t("project.back")} title={t("project.back")}><Icon name="chevronLeft" size={18} /></Link>
+          <Link to="/projects" className="topbar-trail">{t("projects.title")}</Link>
+          <span className="topbar-slash" aria-hidden="true">/</span>
           <strong>{current.name}</strong>
         </div>
       )}
