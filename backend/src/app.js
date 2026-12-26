@@ -139,6 +139,41 @@ export function createApp(db, options = {}) {
       .map((r) => ({ id: r.id, display_id: r.display_id, heading: r.heading, project_id: r.project_id, project_name: r.project_name, status: r.vote ?? r.validation_status })));
   });
 
+  // The state of every project the user can see, for the home page: how far its requirements are
+  // approved, which of them no test verifies, how many tests failed and how many links are suspect.
+  api.get("/me/overview", (req, res) => {
+    const levels = links.config.levels ?? [];
+    const statuses = db.prepare(
+      `SELECT o.validation_status AS status, COUNT(*) AS n FROM objects o
+       JOIN modules m ON m.id = o.module_id
+       JOIN attribute_definitions d ON d.project_id = m.project_id AND d.key = ?
+       JOIN attribute_values v ON v.object_id = o.id AND v.definition_id = d.id
+       WHERE m.project_id = ? AND o.deleted_at IS NULL AND v.value_text IN (${levels.map(() => "?").join(",")})
+       GROUP BY o.validation_status`
+    );
+    const failed = db.prepare(
+      "SELECT COUNT(*) AS n FROM objects o JOIN modules m ON m.id = o.module_id WHERE m.project_id = ? AND o.deleted_at IS NULL AND o.test_result = 'failed'"
+    );
+    const suspect = db.prepare(
+      `SELECT COUNT(*) AS n FROM links l
+       JOIN objects s ON s.id = l.source_id JOIN modules m ON m.id = s.module_id JOIN objects t ON t.id = l.target_id
+       WHERE m.project_id = ? AND l.suspect = 1 AND s.deleted_at IS NULL AND t.deleted_at IS NULL`
+    );
+    res.json(db.prepare("SELECT id, name FROM projects ORDER BY id").all()
+      .filter((p) => visibleProject(req, p.id))
+      .map((p) => {
+        const counts = { validated: 0, not_reviewed: 0, rejected: 0 };
+        for (const r of statuses.all(links.config.kind_attribute, p.id, ...levels)) counts[r.status] = r.n;
+        const { tests } = trace.coverage(p.id);
+        return {
+          id: p.id, name: p.name, ...counts,
+          untested: tests.requirements_total - tests.requirements_with_test,
+          failed: failed.get(p.id).n,
+          suspect: suspect.get(p.id).n,
+        };
+      }));
+  });
+
   // ------------------------------------------------ projects & modules
   // Both share the {name, description} shape; a project also has the symbol and colour of its card.
   // They are names the screens know; one they do not know shows as the default.

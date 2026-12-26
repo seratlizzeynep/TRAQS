@@ -255,7 +255,7 @@ function ModuleCard({ module: m, number, to, writable, manages, onView, onAdd, o
         </span>
         <span className="module-tools">
           <Link to={to} className="module-open" aria-label={`${t("modules.open")}: ${m.name}`}>{t("modules.open")}</Link>
-          {writable && <button type="button" aria-haspopup="dialog" title={t("common.edit")} aria-label={`${t("common.edit")}: ${m.name}`} onClick={onEdit}><Icon name="gear" /></button>}
+          {writable && <button type="button" aria-haspopup="dialog" title={t("common.edit")} aria-label={`${t("common.edit")}: ${m.name}`} onClick={onEdit}><Icon name="edit" /></button>}
           {writable && <button type="button" className="danger" aria-haspopup="dialog" title={t("modules.delete")} aria-label={`${t("modules.delete")}: ${m.name}`} onClick={onDelete}><Icon name="trash" /></button>}
         </span>
       </footer>

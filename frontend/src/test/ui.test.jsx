@@ -622,30 +622,44 @@ describe("signed in", () => {
 });
 
 describe("home page", () => {
-  const home = (user, work) => {
+  const project = (id, name, more) => ({ id, name, validated: 0, not_reviewed: 0, rejected: 0, untested: 0, failed: 0, suspect: 0, ...more });
+  const overview = [project(1, "Alpha", { validated: 3, not_reviewed: 1, untested: 2 }), project(2, "Beta", { rejected: 1, failed: 2 })];
+  const home = (user, saved = null) => {
     sessionStorage.setItem("traqs.token", "t");
     fakeApi({
       "GET /auth/me": json(200, user),
       "GET /projects": json(200, projects),
-      "GET /me/work": json(200, work),
-      "GET /notifications": json(200, [{ id: 3, project_id: 1, object_id: 2, actor: "ada", display_id: "REQ-0002", created_at: "2026-01-02T10:00:00Z", read_at: null }]),
+      "GET /me/overview": json(200, overview),
+      "GET /me/preferences/home.view": json(200, { value: saved }),
+      "PUT /me/preferences/home.view": json(200, {}),
+      "GET /notifications": json(200, []),
     });
     mount("/");
   };
-  const item = (id, status) => ({ id, display_id: `REQ-000${id}`, heading: `Entry ${id}`, project_id: 1, project_name: "Alpha", status });
+  const names = () => screen.getAllByRole("link", { name: /^Open: / }).map((a) => a.getAttribute("aria-label").slice(6));
 
-  it("shows the state of my work, what is to do and the notifications", async () => {
-    home(me(), [item(1, "validated"), item(2, "not_reviewed"), item(3, "rejected")]);
-    const todo = await screen.findByRole("region", { name: "To do" });
-    expect((await within(todo).findAllByRole("link")).map((a) => a.getAttribute("href"))).toEqual(["/projects/1/objects/3", "/projects/1/objects/2", "/projects/1/objects/1"]);
-    const chart = screen.getByRole("region", { name: "My work" });
-    expect(chart).toHaveTextContent("2still open");
-    expect(chart).toHaveTextContent("Approved1");
-    expect(await screen.findByText(/ada .*REQ-0002/)).toBeInTheDocument();
+  it("shows every project in a table, narrows it by name and remembers the view chosen", async () => {
+    home(me());
+    const table = await screen.findByRole("table");
+    expect(table).toHaveTextContent("Alpha%75");
+    expect(names()).toEqual(["Alpha", "Beta"]);
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search projects\u2026" }), "bet");
+    expect(names()).toEqual(["Beta"]);
+    await userEvent.clear(screen.getByRole("searchbox", { name: "Search projects\u2026" }));
+    await userEvent.click(screen.getByRole("button", { name: "Status view" }));
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(names()).toEqual(["Beta", "Alpha"]);
+    const put = global.fetch.mock.calls.find(([, o]) => o?.method === "PUT");
+    expect(JSON.parse(put[1].body)).toEqual({ value: ["status"] });
+  });
+
+  it("opens in the view saved before", async () => {
+    home(me(), ["status"]);
+    expect(await screen.findByRole("button", { name: "Status view", pressed: true })).toBeInTheDocument();
   });
 
   it("offers the admin panel to a project manager", async () => {
-    home(me({ memberships: [{ project_id: 1, role: "admin" }] }), []);
+    home(me({ memberships: [{ project_id: 1, role: "admin" }] }));
     await userEvent.click(await screen.findByRole("button", { name: "Admin panel" }));
     expect(screen.getByRole("dialog", { name: "Admin panel" })).toBeInTheDocument();
   });
@@ -671,7 +685,7 @@ describe("test results and notification kinds", () => {
     await waitFor(() => expect(failed).toHaveAttribute("aria-pressed", "true"));
   });
 
-  it("shows failed tests and new projects among the notifications on the home page", async () => {
+  it("shows failed tests and new projects among the notifications, each with a way to it", async () => {
     sessionStorage.setItem("traqs.token", "t");
     fakeApi({
       "GET /auth/me": json(200, me()),
@@ -683,8 +697,9 @@ describe("test results and notification kinds", () => {
       ]),
     });
     mount("/");
-    expect((await screen.findByRole("link", { name: /TC-0001 test failed/ })).getAttribute("href")).toBe("/projects/1/objects/9");
-    expect(screen.getByRole("link", { name: /You were added to Alpha/ }).getAttribute("href")).toBe("/projects/1/modules");
+    await userEvent.click(await screen.findByRole("button", { name: "Notifications (2)" }));
+    expect(screen.getByRole("button", { name: "Go: TC-0001 test failed" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Go: You were added to Alpha" })).toBeInTheDocument();
   });
 });
 
