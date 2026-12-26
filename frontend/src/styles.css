@@ -1440,3 +1440,7 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 @media (max-width: 800px) { .topbar.topbar .topbar-project strong { font-size: 1.1rem; gap: .45rem; } }
 /* the project's name keeps only the rule below it */
 .topbar.topbar .topbar-project strong { background: linear-gradient(90deg, transparent, #baa576 18%, #baa576 82%, transparent) bottom / 100% 1.5px no-repeat; }
+/* under the project's name: the open page's rule and diamond, all in gold; nothing at the sides */
+.topbar.topbar .topbar-project strong { position: relative; display: inline-block; padding: .2rem .5rem .8rem; background: none; }
+.topbar.topbar .topbar-project strong::before { content: none; }
+.topbar.topbar .topbar-project strong::after { content: "◆"; position: absolute; left: 0; right: 0; bottom: 0; width: auto; height: auto; transform: none; font-size: .55rem; line-height: .8rem; text-align: center; color: #baa576; background: linear-gradient(90deg, transparent, #baa576 25%, transparent 43%, transparent 57%, #baa576 75%, transparent) center / 100% 1.5px no-repeat; }
