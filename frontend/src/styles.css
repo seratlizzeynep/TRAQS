@@ -1291,16 +1291,10 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 @media (max-width: 800px) { .app-banner .emblem { width: 4rem; height: 4rem; } }
 
 /* a closed side menu folds up into one white line above the screen, which then takes the full width */
-.project-area:has(> .leftnav.narrow) { flex-direction: column; align-items: stretch; gap: .9rem; padding-right: 1rem; }
-.project-area:has(> .leftnav.narrow) > .content { flex: none; padding-left: 0; }
-.leftnav.narrow { flex: none; align-self: stretch; }
-.leftnav.narrow .leftnav-menu { display: none; }
 /* the arrow points up to fold the menu and down to open it */
-.leftnav-toggle .icon { transform: rotate(90deg); }
 
 /* the menu's title, shown also when it is folded and on small screens */
 .leftnav .leftnav-head { display: flex; justify-content: space-between; padding: .5rem .6rem .5rem 1.15rem; }
-.leftnav.narrow .leftnav-head { border: 0; border-radius: 16px; background: #fff; }
 
 /* larger lettering on the buttons of pop-ups; the gear in their title */
 .modal button, .modal .modal-content .modal-actions button { font-size: 1rem; }
@@ -1310,19 +1304,8 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 /* the side menu: grips on its right and lower edges to size it */
 .leftnav .leftnav-head { gap: .35rem; }
 .leftnav-head > span { flex: 1; }
-.leftnav-resize { display: none; position: absolute; place-items: center; touch-action: none; z-index: 2; }
-.leftnav-resize.across { top: 0; bottom: 1.2rem; right: -.65rem; width: 1.1rem; cursor: col-resize; }
-.leftnav-resize.down { left: 0; right: 1.2rem; bottom: -.65rem; height: 1.1rem; cursor: row-resize; }
-.leftnav-resize.across::after, .leftnav-resize.down::after { content: ""; border-radius: 6px; background: #baa576 radial-gradient(circle, #fff 1.3px, transparent 1.8px) center / 6px 6px; }
-.leftnav-resize.across::after { width: .7rem; height: 3.2rem; }
-.leftnav-resize.down::after { width: 3.2rem; height: .7rem; }
-.leftnav-resize.corner { right: 1px; bottom: 1px; width: 1.3rem; height: 1.3rem; cursor: nwse-resize; border-radius: 0 0 12px 0; background: repeating-linear-gradient(135deg, transparent 0 3px, #3c2a40 3px 5px); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
-.leftnav-resize:hover::after, .leftnav-resize:focus-visible::after { background-color: #3c2a40; }
 @media (min-width: 801px) {
   .leftnav.wide { flex-basis: var(--nav-width); width: var(--nav-width); }
-  .leftnav.wide .leftnav-resize { display: grid; }
-  .leftnav.wide.sized { display: flex; flex-direction: column; height: var(--nav-height); }
-  .leftnav.wide.sized .leftnav-menu { flex: 1; min-height: 0; overflow-y: scroll; margin-bottom: .6rem; }
 }
 .leftnav a > span:last-child { min-width: 0; overflow-wrap: break-word; }
 /* a narrow menu uses smaller lettering and symbols, so that names are not broken */
@@ -1394,8 +1377,6 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 
 /* a folded menu is only its head: a small box where the menu was, with the screen below at full width */
 @media (min-width: 801px) {
-  .project-area > .leftnav.narrow { align-self: flex-start; width: max(var(--nav-width), 13rem); }
-  .project-area > .leftnav.narrow .leftnav-head { background: linear-gradient(180deg, #fbf7ee, #fff); }
 }
 .modules-toolbar .module-search .icon { width: 20px; height: 20px; stroke-width: 3; }
 /* the plus is as bold as the search symbol, and both wear the button's plum */
@@ -1457,8 +1438,6 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .table-wrap::-webkit-scrollbar-track, .role-list::-webkit-scrollbar-track, .person-list::-webkit-scrollbar-track, .pick-list::-webkit-scrollbar-track, .leftnav-menu::-webkit-scrollbar-track { background: #f6f5f2; }
 .table-wrap::-webkit-scrollbar-thumb, .role-list::-webkit-scrollbar-thumb, .person-list::-webkit-scrollbar-thumb, .pick-list::-webkit-scrollbar-thumb, .leftnav-menu::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #cdc9c0, #fff 38%, #e4e1da 62%, #bfbab0); border: 2px solid #f6f5f2; }
 @supports not selector(::-webkit-scrollbar) { .table-wrap, .role-list, .person-list, .pick-list, .leftnav-menu { scrollbar-color: #cdc9c0 #f6f5f2; } }
-.leftnav-resize.across::after, .leftnav-resize.down::after { border: 1px solid #c6c1b6; background: radial-gradient(circle, #a9a398 1.1px, transparent 1.7px) center / 6px 6px, linear-gradient(135deg, #fff, #e9e6df 35%, #cdc8bd 52%, #fff 72%, #dcd8cf); }
-.leftnav-resize:hover::after, .leftnav-resize:focus-visible::after { border-color: #3c2a40; }
 
 /* the name in the top bar: a gold rule with a diamond under it, and what the application is for */
 .topbar .topbar-name { gap: 0; justify-items: center; }
@@ -1521,8 +1500,6 @@ button { padding: .25rem .6rem; }
 .leftnav .leftnav-menu > li.leftnav-group { font-size: .74rem; }
 
 /* resize grips and scrollbar thumbs: one plain pearl colour inside a gold frame */
-.leftnav-resize.across::after, .leftnav-resize.down::after { background: #efede8; border: 1.5px solid #baa576; }
-.leftnav-resize:hover::after, .leftnav-resize:focus-visible::after { background: #fff; border-color: #3c2a40; }
 .table-wrap::-webkit-scrollbar-thumb, .role-list::-webkit-scrollbar-thumb, .person-list::-webkit-scrollbar-thumb, .pick-list::-webkit-scrollbar-thumb, .leftnav-menu::-webkit-scrollbar-thumb { background: #efede8; border: 1.5px solid #baa576; }
 @supports not selector(::-webkit-scrollbar) { .table-wrap, .role-list, .person-list, .pick-list, .leftnav-menu { scrollbar-color: #d9d3c4 #f6f5f2; } }
 /* the branches stay on one line at the menu's usual width */
@@ -1555,3 +1532,11 @@ button { padding: .25rem .6rem; }
 .topbar .topbar-name strong { background-image: linear-gradient(105deg, transparent 42%, #e9ddba 50%, transparent 58%), linear-gradient(100deg, #b29c6b, #c2ad7b 40%, #b8a371 70%, #a89262); }
 /* a shade deeper */
 .topbar .topbar-name strong { background-image: linear-gradient(105deg, transparent 42%, #d6c59a 50%, transparent 58%), linear-gradient(100deg, #8f7a4c, #a08a5a 40%, #968153 70%, #857046); }
+
+/* notifications in the bell's pop-up carry a coloured symbol for their kind */
+.notify-menu li button { grid-template-columns: auto 1fr; column-gap: .65rem; }
+.notify-menu li button > :not(.notify-mark) { grid-column: 2; }
+.notify-mark { grid-row: 1 / span 3; align-self: start; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 8px; color: #2d4f8a; background: #e9eef8; }
+.notify-mark.test_failed { color: #8c2f45; background: #f8e8ec; }
+.notify-mark.project_added { color: #1f6f78; background: #e4f1f2; }
+@media (max-width: 800px) { .leftnav .leftnav-toggle { display: none; } }
