@@ -60,19 +60,19 @@ export default function Projects() {
 
   return (
     <section className="plain">
-      <h1>{t("projects.title")}</h1>
-      {error && <p role="alert" className="error">{t("common.error")}</p>}
       <div className="toolbar project-toolbar">
+        <h1>{t("projects.title")}</h1>
+        <label className="module-search">
+          <SharedIcon name="search" />
+          <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("projects.search")} aria-label={t("projects.search")} />
+        </label>
         {can(roleIn(user, null), "manage") && (
           <button type="button" className="primary new-project" aria-haspopup="dialog" onClick={() => setEditing({})}>
             <SharedIcon name="plus" />{t("projects.create")}
           </button>
         )}
-        <label className="module-search">
-          <SharedIcon name="search" />
-          <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("projects.search")} aria-label={t("projects.search")} />
-        </label>
       </div>
+      {error && <p role="alert" className="error">{t("common.error")}</p>}
       {projects === null ? (
         <p>{t("common.loading")}</p>
       ) : projects.length === 0 ? (
