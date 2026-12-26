@@ -230,7 +230,6 @@ export default {
   "nav.analysis": "Analysis",
   "nav.admin": "Administration",
   "nav.label": "Project navigation",
-  "nav.workspace": "Workspace",
   "nav.group.quality": "Verification",
   "nav.group.tracking": "Tracking",
   "modules.title": "Modules/Objects",

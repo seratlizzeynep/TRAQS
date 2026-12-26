@@ -1287,3 +1287,7 @@ button.primary, button.primary:hover:not(:disabled), .modal-actions button.prima
 .auth form .dot-rule { margin: -.4rem 0 .4rem; }
 .auth .lang button { padding: .45rem .8rem; border: 1px solid #c9bda4; border-radius: 8px; background: #fff; color: #3c2a40; font-weight: 700; }
 .auth .lang button[aria-pressed="true"] { background: #3c2a40; border-color: #3c2a40; color: #fff; }
+
+/* the side menu has no title: its head only holds the button that narrows it */
+.leftnav-head, .leftnav.wide .leftnav-head { justify-content: flex-end; padding: .5rem .6rem; }
+.leftnav.narrow .leftnav-head { justify-content: center; padding: .5rem 0; }
