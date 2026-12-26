@@ -54,9 +54,9 @@ export default function Notifications() {
           {list.length === 0 ? <p className="muted">{t("notify.none")}</p> : (
             <ul>
               {list.map((n) => (
-                <li key={n.id}>
-                  <button type="button" className={n.read_at ? "" : "unread"} onClick={() => show(n)}>
-                    <span className={`notify-mark ${n.type ?? "mention"}`} aria-hidden="true"><Icon name={kindOf(n).icon} size={18} /></span>
+                <li key={n.id} className={n.read_at ? "" : "unread"}>
+                  <span className={`notify-mark ${n.type ?? "mention"}`} aria-hidden="true"><Icon name={kindOf(n).icon} size={18} /></span>
+                  <div className="notify-body">
                     {!n.type || n.type === "mention" ? (
                       <>
                         <span><b>{n.actor}</b> {t("notify.mentioned")} · <code>{n.display_id}</code></span>
@@ -64,7 +64,8 @@ export default function Notifications() {
                       </>
                     ) : <span><b>{kindOf(n).title(n, t)}</b></span>}
                     <time className="muted" dateTime={n.created_at}>{new Date(n.created_at).toLocaleString(lang)}</time>
-                  </button>
+                  </div>
+                  <button type="button" className="notify-go" aria-label={`${t("notify.go")}: ${kindOf(n).title(n, t)}`} onClick={() => show(n)}>{t("notify.go")}</button>
                 </li>
               ))}
             </ul>

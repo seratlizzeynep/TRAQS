@@ -287,6 +287,11 @@ export const openapi = {
         responses: ok("Preference", { type: "object" }),
       }),
     },
+    "/me/overview": {
+      get: op("The state of every project the user can see: requirement approvals, requirements without a test, failed tests and suspect links", "Projects", {
+        responses: { 200: { description: "One entry per project" } },
+      }),
+    },
     "/me/work": {
       get: op("What waits for the signed-in user in every project: approvals asked of them and parts of their modules", "Users", {
         responses: ok("Work items with their status", { type: "array", items: { type: "object" } }),
