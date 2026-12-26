@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useI18n } from "../i18n.jsx";
 import Icon from "./Icon.jsx";
 
-// Import and export are not built yet (SW-24); the share button shows where they will be. The list floats
+// Import and export are not built yet (SW-24); the three dots show where they will be. The list floats
 // above the page so the table cannot clip it.
 export default function ImportExport() {
   const { t } = useI18n();
@@ -27,11 +27,11 @@ export default function ImportExport() {
   const off = { type: "button", "aria-disabled": true, title: t("common.unavailable") };
   return (
     <>
-      <button type="button" ref={button} className="share-button" aria-expanded={!!at} aria-label={t("modules.share")} title={t("modules.share")} onClick={open}><Icon name="share" /></button>
+      <button type="button" ref={button} className="share-button" aria-expanded={!!at} aria-label={t("modules.share")} title={t("modules.share")} onClick={open}><Icon name="more" /></button>
       {at && createPortal(
         <div ref={list} className="share-menu" role="group" aria-label={t("modules.share")} style={at}>
-          <button {...off}><Icon name="import" />{t("modules.import")}</button>
-          <button {...off}><Icon name="export" />{t("modules.export")}</button>
+          <button {...off}><i><Icon name="import" /></i><span><b>{t("modules.import")}</b><small>{t("modules.importHint")}</small></span></button>
+          <button {...off}><i><Icon name="export" /></i><span><b>{t("modules.export")}</b><small>{t("modules.exportHint")}</small></span></button>
         </div>,
         document.body
       )}
