@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { patch, del, get, post, put } from "../api.js";
 import { useAttributes } from "../attributes/useAttributes.js";
@@ -57,6 +58,22 @@ export function zoneOf(clientY, rect) {
   if (!rect || !rect.height) return "child";
   const r = (clientY - rect.top) / rect.height;
   return r < 0.25 ? "before" : r > 0.75 ? "after" : "child";
+}
+
+// The way back from an opened module, and its name, written into the banner above the screen.
+function BannerCrumb({ projectId, name }) {
+  const { t } = useI18n();
+  // the banner is normally on the page already, so the heading is written there once, without moving
+  const [slot, setSlot] = useState(() => document.getElementById("banner-slot"));
+  useEffect(() => setSlot(document.getElementById("banner-slot")), []);
+  const crumb = (
+    <>
+      <Link to={`/projects/${projectId}/modules`} className="crumb-back"><i aria-hidden="true">‹</i><span>{t("nav.modules")}</span></Link>
+      <em aria-hidden="true">/</em>
+      <h1>{name}</h1>
+    </>
+  );
+  return slot ? createPortal(crumb, slot) : crumb;
 }
 
 function ModuleTable({ module, alone, tree, q, writable, definitions, types, requirements, relations, onChanged, onError }) {
@@ -135,7 +152,7 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
       title: <span className="module-title"><Icon name="layers" size={20} />{module.name}</span>,
       badge: <span className="badge">{countAll(parts)} {t("modules.objects")}</span>,
     })}>
-      {alone && <h1 className="module-heading"><Icon name="layers" size={26} />{module.name}</h1>}
+      {alone && <BannerCrumb projectId={module.project_id} name={module.name} />}
       <div className="toolbar">
         {writable && (
           <button type="button" className="primary" aria-haspopup="dialog" aria-label={t("modules.addObjectBtn")} onClick={openAdd}><Icon name="plus" />{t("modules.addObjectBtn").replace("+ ", "")}</button>
@@ -341,7 +358,7 @@ export default function ModuleTree() {
   return (
     <section>
       {error && <p role="alert" className="error">{t("common.error")}</p>}
-      {moduleId && <Link to={`/projects/${projectId}/modules`} className="back-link">← {t("nav.modules")}</Link>}
+      {moduleId && !opened && <Link to={`/projects/${projectId}/modules`} className="back-link">← {t("nav.modules")}</Link>}
       {!opened && (
         <div className="page-head">
           <h1 className="screen-title on-banner">{t("modules.title")}</h1>

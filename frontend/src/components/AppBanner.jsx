@@ -16,6 +16,8 @@ export default function AppBanner() {
     : t(item?.labelKey ?? OTHER[section] ?? "app.name");
   return (
     <div className="app-banner">
+      {/* an opened module writes the way back and its own name here; until then the title below shows */}
+      <span id="banner-slot" className="banner-crumb" />
       <strong>{name}</strong>
       <span className="banner-mark">
         <span className="emblem"><img src="/brand.jpg" alt="" draggable="false" /></span>
