@@ -11,7 +11,7 @@ import Icon from "./Icon.jsx";
 const GROUPS = { tests: "nav.group.quality", baselines: "nav.group.tracking" };
 
 // the size the reader may drag the menu to, in pixels
-const LIMITS = { width: [200, 440], height: [180, 900] };
+const LIMITS = { width: [76, 440], height: [180, 900] };
 const clamp = (side, v) => Math.min(LIMITS[side][1], Math.max(LIMITS[side][0], Math.round(v)));
 const stored = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 const store = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } };
@@ -83,7 +83,7 @@ export default function LeftNav({ projectId }) {
     return () => { current = false; window.removeEventListener("traqs:items-changed", load); };
   }, [projectId, pathname]);
   return (
-    <nav className={`leftnav ${wide ? "wide" : "narrow"}${size.height ? " sized" : ""}${size.width < 250 ? " compact" : ""}`} style={{ "--nav-width": `${size.width}px`, "--nav-height": size.height ? `${size.height}px` : undefined }} aria-label={t("nav.label")}>
+    <nav className={`leftnav ${wide ? "wide" : "narrow"}${size.height ? " sized" : ""}${size.width < 170 ? " icons" : size.width < 250 ? " compact" : ""}`} style={{ "--nav-width": `${size.width}px`, "--nav-height": size.height ? `${size.height}px` : undefined }} aria-label={t("nav.label")}>
       <div className="leftnav-head">
         <span>{t("nav.menu")}</span>
         <button type="button" className="leftnav-toggle" aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>
@@ -100,6 +100,7 @@ export default function LeftNav({ projectId }) {
             <li className={branches.length ? "has-branches" : undefined}>
               <div className="nav-row">
                 <NavLink
+                  title={t(i.labelKey)}
                   to={`/projects/${projectId}/${i.path}`}
                   end={!!i.branches}
                   className={({ isActive }) =>
@@ -119,7 +120,7 @@ export default function LeftNav({ projectId }) {
                 <ul className="nav-branches">
                   {branches.map((b) => (
                     <li key={b}>
-                      <NavLink to={`/projects/${projectId}/${i.path}/${b}`} className={({ isActive }) => (isActive ? "active" : undefined)} aria-label={t(`${i.branchLabel}.${b}`)} onClick={(e) => e.currentTarget.blur()}><Branch label={t(`${i.branchLabel}.${b}`)} /></NavLink>
+                      <NavLink to={`/projects/${projectId}/${i.path}/${b}`} className={({ isActive }) => (isActive ? "active" : undefined)} aria-label={t(`${i.branchLabel}.${b}`)} title={t(`${i.branchLabel}.${b}`)} onClick={(e) => e.currentTarget.blur()}><Branch label={t(`${i.branchLabel}.${b}`)} /></NavLink>
                     </li>
                   ))}
                 </ul>
