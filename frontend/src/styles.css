@@ -1438,3 +1438,5 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .topbar.topbar .topbar-project strong { display: inline-flex; align-items: center; gap: .65rem; padding: .3rem .1rem; font-size: 1.5rem; line-height: 1.2; color: #3c2a40; background: linear-gradient(90deg, transparent, #baa576 18%, #baa576 82%, transparent) top / 100% 1.5px no-repeat, linear-gradient(90deg, transparent, #baa576 18%, #baa576 82%, transparent) bottom / 100% 1.5px no-repeat; }
 .topbar.topbar .topbar-project strong::before, .topbar.topbar .topbar-project strong::after { content: ""; flex: none; width: .5rem; height: .5rem; transform: rotate(45deg); background: #baa576; }
 @media (max-width: 800px) { .topbar.topbar .topbar-project strong { font-size: 1.1rem; gap: .45rem; } }
+/* the project's name keeps only the rule below it */
+.topbar.topbar .topbar-project strong { background: linear-gradient(90deg, transparent, #baa576 18%, #baa576 82%, transparent) bottom / 100% 1.5px no-repeat; }
