@@ -1503,3 +1503,44 @@ button { padding: .25rem .6rem; }
 .on-banner.on-banner { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .page-head > .on-banner ~ .toolbar { margin-left: auto; }
 .page-head:has(> .on-banner:only-child) { margin: 0; padding: 0; min-height: 0; border: 0; }
+
+/* home page rules: fading gold with a diamond in the middle, like the line under the open page */
+.home .dot-rule { gap: 0; height: .8rem; justify-content: center; background: linear-gradient(90deg, transparent, #baa576 25%, transparent 43%, transparent 57%, #baa576 75%, transparent) center / 100% 1.5px no-repeat; }
+.home .dot-rule::before, .home .dot-rule::after { display: none; }
+.home .dot-rule i { width: 7px; height: 7px; border-radius: 0; rotate: 45deg; background: #3c2a40; }
+.home .home-greeting .dot-rule i { background: #e1d2a8; }
+
+/* the name in the top bar stands out: a finer rule and diamond close over a smaller tagline */
+.topbar .topbar-name strong { font-size: 1.75rem; }
+.topbar .topbar-name .dot-rule { height: .5rem; margin-top: .2rem; background-size: 100% 1px; }
+.topbar .topbar-name .dot-rule i { width: 5px; height: 5px; }
+.topbar .topbar-tagline { top: .05rem; font-size: .6rem; }
+
+/* column filters: a white button in a gold frame at the right end of its header cell */
+.table-wrap table.grid thead th:has(.th-filter) { padding-right: 2.9rem; }
+.table-wrap table.grid thead th:has(.filter-reset) { padding-right: 4.6rem; }
+.table-wrap table.grid thead th .th-filter { position: absolute; top: 50%; right: .75rem; translate: 0 -50%; margin: 0; gap: .25rem; }
+.table-wrap table.grid thead th .th-filter button, .table-wrap table.grid thead th .th-filter .filter-reset { box-sizing: border-box; display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; min-height: 0; padding: 0; background: #fff; border: 1.5px solid #baa576; border-radius: 6px; color: #3c2a40; opacity: 1; }
+.table-wrap table.grid thead th .th-filter button .icon { width: 15px; height: 15px; color: #3c2a40; fill: none; }
+.table-wrap table.grid thead th .th-filter button.th-filter-open.on { background: #e9debf; }
+.table-wrap table.grid thead th .th-filter button.th-filter-open.on .icon { color: #3c2a40; fill: #3c2a40; }
+
+/* the menu: larger lettering, spaced like the other headings of the application */
+.leftnav .leftnav-head { font-size: 1.05rem; letter-spacing: .04em; color: #3c2a40; }
+.leftnav .leftnav-menu > li > .nav-row a, .leftnav .leftnav-menu > li:last-child > .nav-row a { font-size: 1.02rem; font-weight: 700; letter-spacing: .02em; color: #3c2a40; }
+.leftnav .leftnav-menu > li > .nav-row a.active { color: #fff; }
+.leftnav .nav-branches a { font-size: .92rem; font-weight: 600; letter-spacing: .02em; }
+.leftnav .leftnav-menu > li.leftnav-group { font-size: .74rem; }
+
+/* resize grips and scrollbar thumbs: one plain pearl colour inside a gold frame */
+.leftnav-resize.across::after, .leftnav-resize.down::after { background: #efede8; border: 1.5px solid #baa576; }
+.leftnav-resize:hover::after, .leftnav-resize:focus-visible::after { background: #fff; border-color: #3c2a40; }
+.table-wrap::-webkit-scrollbar-thumb, .role-list::-webkit-scrollbar-thumb, .person-list::-webkit-scrollbar-thumb, .pick-list::-webkit-scrollbar-thumb, .leftnav-menu::-webkit-scrollbar-thumb { background: #efede8; border: 1.5px solid #baa576; }
+@supports not selector(::-webkit-scrollbar) { .table-wrap, .role-list, .person-list, .pick-list, .leftnav-menu { scrollbar-color: #d9d3c4 #f6f5f2; } }
+/* the branches stay on one line at the menu's usual width */
+.leftnav .nav-branches a { gap: .45rem; font-size: .87rem; letter-spacing: 0; }
+@media (min-width: 801px) {
+  .leftnav.wide:not(.compact):not(.icons) .nav-branches { margin-left: .8rem; }
+  .leftnav.wide:not(.compact):not(.icons) .nav-branches li { padding-left: .75rem; }
+  .leftnav.wide:not(.compact):not(.icons) .nav-branches a { gap: .35rem; padding-left: .3rem; padding-right: .2rem; font-size: .84rem; }
+}
