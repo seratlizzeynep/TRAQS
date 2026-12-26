@@ -10,6 +10,13 @@ import Icon from "./Icon.jsx";
 // the sections that begin with a heading of their own
 const GROUPS = { tests: "nav.group.quality", baselines: "nav.group.tracking" };
 
+// the width the reader may drag the menu to, in pixels
+const MIN_WIDTH = 210;
+const MAX_WIDTH = 440;
+const clampWidth = (w) => Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Math.round(w)));
+const stored = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+const store = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } };
+
 // "UR – User requirement" shows its code as a small tag in front of the name.
 function Branch({ label }) {
   const [code, name] = label.split(" – ");
@@ -23,12 +30,40 @@ export default function LeftNav({ projectId }) {
   const role = roleIn(user, projectId);
   const items = navFor(role);
   // wide by default; the choice is remembered in this browser
-  const [wide, setWide] = useState(() => {
-    try { return localStorage.getItem("traqs.nav") !== "narrow"; } catch { return true; }
-  });
+  const [wide, setWide] = useState(() => stored("traqs.nav") !== "narrow");
   const widen = () => {
     setWide(!wide);
-    try { localStorage.setItem("traqs.nav", wide ? "narrow" : "wide"); } catch { /* storage unavailable */ }
+    store("traqs.nav", wide ? "narrow" : "wide");
+  };
+  // which side of the screen the menu is on, and how wide it is: both the reader's own choice
+  const [right, setRight] = useState(() => stored("traqs.navSide") === "right");
+  const move = () => {
+    setRight(!right);
+    store("traqs.navSide", right ? "left" : "right");
+  };
+  const [width, setWidth] = useState(() => (Number(stored("traqs.navWidth")) ? clampWidth(Number(stored("traqs.navWidth"))) : 264));
+  const resize = (w) => {
+    setWidth(clampWidth(w));
+    store("traqs.navWidth", String(clampWidth(w)));
+  };
+  const drag = (e) => {
+    e.preventDefault();
+    const box = e.currentTarget.parentElement.getBoundingClientRect();
+    const onMove = (ev) => resize(right ? box.right - ev.clientX : ev.clientX - box.left);
+    const stop = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+  };
+  const nudge = (e) => {
+    const step = { ArrowLeft: -16, ArrowRight: 16 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    resize(width + (right ? -step : step));
   };
   const [closed, setClosed] = useState({});
   const [kinds, setKinds] = useState({});
@@ -42,9 +77,12 @@ export default function LeftNav({ projectId }) {
     return () => { current = false; window.removeEventListener("traqs:items-changed", load); };
   }, [projectId, pathname]);
   return (
-    <nav className={wide ? "leftnav wide" : "leftnav narrow"} aria-label={t("nav.label")}>
+    <nav className={`leftnav ${wide ? "wide" : "narrow"}${right ? " right" : ""}`} style={{ "--nav-width": `${width}px` }} aria-label={t("nav.label")}>
       <div className="leftnav-head">
         <span>{t("nav.menu")}</span>
+        <button type="button" className="leftnav-toggle leftnav-side" aria-label={t(right ? "nav.toLeft" : "nav.toRight")} title={t(right ? "nav.toLeft" : "nav.toRight")} onClick={move}>
+          <Icon name="swap" size={14} />
+        </button>
         <button type="button" className="leftnav-toggle" aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>
           <Icon name={wide ? "chevronLeft" : "chevronRight"} size={14} />
         </button>
@@ -88,6 +126,10 @@ export default function LeftNav({ projectId }) {
           );
         })}
       </ul>
+      {wide && (
+        <div className="leftnav-resize" role="separator" tabIndex={0} aria-orientation="vertical" aria-label={t("nav.resize")} title={t("nav.resize")}
+          aria-valuenow={width} aria-valuemin={MIN_WIDTH} aria-valuemax={MAX_WIDTH} onPointerDown={drag} onKeyDown={nudge} />
+      )}
     </nav>
   );
 }

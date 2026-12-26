@@ -1296,7 +1296,7 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .leftnav.narrow { flex: none; align-self: stretch; }
 .leftnav.narrow .leftnav-menu { display: none; }
 /* the arrow points up to fold the menu and down to open it */
-.leftnav-toggle .icon { transform: rotate(90deg); }
+.leftnav-toggle:not(.leftnav-side) .icon { transform: rotate(90deg); }
 
 /* the menu's title, shown also when it is folded and on small screens */
 .leftnav .leftnav-head { display: flex; justify-content: space-between; padding: .5rem .6rem .5rem 1.15rem; }
@@ -1306,3 +1306,29 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .modal button, .modal .modal-content .modal-actions button { font-size: 1rem; }
 .actions-title { display: inline-flex; align-items: center; gap: .55rem; }
 .modal .admin-panel button, .modal .admin-panel .row-actions button, .modal .admin-panel button.admin-back { font-size: 1rem; }
+
+/* the side menu: the reader sets its width by dragging its inner edge, and which side it is on */
+.leftnav .leftnav-head { gap: .35rem; }
+.leftnav-head > span { flex: 1; }
+.leftnav-resize { display: none; position: absolute; top: 0; bottom: 0; right: -.6rem; width: .7rem; cursor: col-resize; touch-action: none; }
+.leftnav.right .leftnav-resize { right: auto; left: -.6rem; }
+.leftnav-resize::after { content: ""; position: absolute; top: 1rem; bottom: 1rem; left: .25rem; width: 3px; border-radius: 2px; background: #d7ccaf; }
+.leftnav-resize:hover::after, .leftnav-resize:focus-visible::after { background: #3c2a40; }
+@media (min-width: 801px) {
+  .leftnav.wide { flex-basis: var(--nav-width); width: var(--nav-width); }
+  .leftnav.wide .leftnav-resize { display: block; }
+  .project-area:has(> .leftnav.wide.right) { flex-direction: row-reverse; padding: 1rem 1rem 1rem 0; }
+}
+.leftnav .nav-branches a { white-space: normal; }
+
+/* long tables and lists scroll inside their own frame, with the bar on the right; headings stay in view */
+.table-wrap { max-height: max(16rem, calc(100vh - 15rem)); overflow: auto; }
+.table-wrap table.grid thead th, .table-wrap table.grid thead td { position: sticky; top: 0; z-index: 3; }
+.admin-panel .person-list { max-height: max(14rem, calc(100vh - 24rem)); overflow-y: auto; align-content: start; grid-auto-rows: max-content; padding: 2px; }
+.table-wrap::-webkit-scrollbar, .role-list::-webkit-scrollbar, .person-list::-webkit-scrollbar { width: 10px; height: 10px; }
+.table-wrap::-webkit-scrollbar-track, .role-list::-webkit-scrollbar-track, .person-list::-webkit-scrollbar-track { background: #f2efe9; border-radius: 6px; }
+.table-wrap::-webkit-scrollbar-thumb, .role-list::-webkit-scrollbar-thumb, .person-list::-webkit-scrollbar-thumb { background: #baa576; border: 2px solid #f2efe9; border-radius: 6px; }
+
+/* the headings in the object tree stand out */
+.table-wrap table.grid tbody td.tree { font-weight: 700; color: #2a212c; }
+.table-wrap table.grid tbody td.tree .num { font-weight: 700; color: #2a212c; }
