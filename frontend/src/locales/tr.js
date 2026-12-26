@@ -109,6 +109,8 @@ export default {
   "theme.graphite": "Antrasit",
   "theme.mahogany": "Kızıl kahve",
   "theme.ink": "Gece mavisi",
+  "theme.cancel": "Vazgeç",
+  "theme.default": "Varsayılan",
   "theme.title": "Renk tercihi",
   "bulk.actions": "Toplu işlem",
   "bulk.selected": "kayıt seçili",
