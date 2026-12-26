@@ -1319,3 +1319,7 @@ button.primary, button.primary:hover:not(:disabled), .modal-actions button.prima
 .home-list li.mention .icon { color: #2d4f8a; }
 .home-list li.test_failed .icon { color: #8c2f45; }
 .home-list li.project_added .icon { color: #1f6f78; }
+
+/* sign-in with a remembered username: the way back to another account */
+.login-form button.login-other { margin-top: 1.1rem; padding: .25rem; background: none; border: 0; color: var(--gold-light); text-decoration: underline; text-transform: none; }
+.login-form button.login-other:hover { color: #fff; background: none; }

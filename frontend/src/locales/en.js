@@ -8,6 +8,8 @@ export default {
   "topbar.language": "Language",
   "topbar.userMenu": "User menu",
   "topbar.logout": "Log out",
+  "login.hello": "Hello, {name}",
+  "login.other": "Sign in with another account",
   "login.title": "Sign in",
   "login.username": "User name",
   "login.password": "Password",
