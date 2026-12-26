@@ -121,6 +121,24 @@ export function createApp(db, options = {}) {
     res.json({ value });
   });
 
+  // What the signed-in user has to do in every project they can see: the entries they were chosen to
+  // approve, and the parts of the modules they are responsible for. An own vote counts before the
+  // object's overall status.
+  api.get("/me/work", (req, res) => {
+    const uid = req.auth.user.id;
+    const rows = db.prepare(
+      `SELECT o.id, o.display_id, o.heading, o.validation_status, m.project_id, p.name AS project_name, a.vote,
+              EXISTS (SELECT 1 FROM module_assignees s WHERE s.module_id = m.id AND s.user_id = ?) AS mine
+       FROM objects o JOIN modules m ON m.id = o.module_id JOIN projects p ON p.id = m.project_id
+       LEFT JOIN object_approvals a ON a.object_id = o.id AND a.user_id = ?
+       WHERE o.deleted_at IS NULL AND (mine OR a.user_id IS NOT NULL) ORDER BY o.id`
+    ).all(uid, uid);
+    const isPart = (id) => { const level = attrs.valuesForObject(id).level; return !level || level === "DI"; };
+    res.json(rows
+      .filter((r) => visibleProject(req, r.project_id) && (r.vote || isPart(r.id)))
+      .map((r) => ({ id: r.id, display_id: r.display_id, heading: r.heading, project_id: r.project_id, project_name: r.project_name, status: r.vote ?? r.validation_status })));
+  });
+
   // ------------------------------------------------ projects & modules
   // Both share the {name, description} shape; a project also has the symbol and colour of its card.
   // They are names the screens know; one they do not know shows as the default.

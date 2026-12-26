@@ -19,9 +19,12 @@ export const adminSections = (user, projectId) => {
 };
 
 // Admin panel pop-up: first the sections as cards, then the chosen one with tabs.
-export default function AdminPanel({ projectId, onClose }) {
+export default function AdminPanel({ projectId: opened, choices = [], onClose }) {
   const { t } = useI18n();
   const { user } = useAuth();
+  // outside a project, members and attributes need one to be picked
+  const [picked, setPicked] = useState(choices[0]?.id);
+  const projectId = opened ?? (picked === undefined ? undefined : String(picked));
   const sections = adminSections(user, projectId);
   // with only one section there is nothing to choose: it is opened right away
   const only = sections.length === 1;
@@ -31,6 +34,13 @@ export default function AdminPanel({ projectId, onClose }) {
   return (
     <Modal title={title} wide closeOnBackdrop closeLabel={t("trace.close")} onClose={onClose}>
       <div className="admin-panel">
+        {!opened && choices.length > 1 && (
+          <label className="admin-project">{t("topbar.project")}
+            <select value={picked} onChange={(e) => setPicked(Number(e.target.value))}>
+              {choices.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </label>
+        )}
         {!open ? (
           <>
             <div className="admin-cards">

@@ -287,6 +287,11 @@ export const openapi = {
         responses: ok("Preference", { type: "object" }),
       }),
     },
+    "/me/work": {
+      get: op("What waits for the signed-in user in every project: approvals asked of them and parts of their modules", "Users", {
+        responses: ok("Work items with their status", { type: "array", items: { type: "object" } }),
+      }),
+    },
     "/modules/{id}/assignees": {
       put: op("Set the people responsible for a module", "Modules", {
         params: [idParam],

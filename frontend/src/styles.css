@@ -1266,3 +1266,49 @@ button.primary, button.primary:hover:not(:disabled), .modal-actions button.prima
 .dot-rule { display: flex; align-items: center; gap: .3rem; margin-right: .16em; color: #baa576; }
 .dot-rule::before, .dot-rule::after { content: ""; flex: 1; height: 1.5px; background: #baa576; }
 .dot-rule i { width: 6px; height: 6px; border-radius: 50%; background: #baa576; }
+
+/* home page: a framed greeting with the date, three rules, then three cards */
+.topbar.topbar .topbar-links a.active { box-shadow: inset 0 -2px 0 #baa576; border-radius: 8px 8px 0 0; }
+.admin-project { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; font-weight: 700; }
+.home { max-width: 80rem; margin: 0 auto; padding: 1.4rem 2rem 2rem; }
+.home-hello { display: flex; min-height: 18rem; overflow: hidden; background: #fff; border: 5px solid #baa576; border-radius: 18px; }
+.home-greeting { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1rem; min-width: 0; padding: 1.5rem 3.2rem; }
+.home-greeting h1 { margin: 0; color: #3c2a40; font-size: 4rem; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+.home-greeting p { margin: 0; color: #5d4f61; font-size: 1.25rem; }
+.home .dot-rule { margin: 0; }
+.home-greeting .dot-rule { width: 19rem; max-width: 100%; }
+.home-date { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 20rem; background: #3c2a40; border-left: 5px solid #baa576; color: #e1d2a8; }
+.home-date span { font-size: 1.15rem; }
+.home-date span:first-child { font-size: .95rem; font-weight: 800; letter-spacing: .24em; }
+.home-date b { color: #fff; font-size: 7.5rem; font-weight: 700; line-height: 1.1; }
+.home-rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding: 1.5rem 0; }
+.home-rules .dot-rule { width: 62%; margin: 0 auto; }
+.home-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.home-card { display: flex; flex-direction: column; min-height: 21rem; min-width: 0; overflow: hidden; background: #fff; border: 1px solid #c9bda4; border-radius: 14px; }
+.home-card h2 { display: flex; align-items: center; gap: .6rem; margin: 0; padding: .8rem 1.1rem; border-bottom: 1px solid #baa576; color: #3c2a40; font-size: .95rem; }
+.home-card > p { margin: 0; padding: 1rem 1.1rem; }
+.home-chart { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.2rem; padding: 1rem; }
+.home-donut { display: grid; place-items: center; flex: none; width: 11rem; height: 11rem; border-radius: 50%; }
+.home-donut div { display: grid; place-content: center; width: 66%; height: 66%; border-radius: 50%; background: #fff; text-align: center; }
+.home-donut b { color: #3c2a40; font-size: 2.1rem; line-height: 1; }
+.home-donut small { color: #7a6f7c; font-size: .75rem; }
+.home-chart ul { min-width: 9.5rem; margin: 0; padding: 0; list-style: none; }
+.home-chart li { display: flex; align-items: center; gap: .55rem; padding: .35rem 0; font-size: .85rem; }
+.home-chart li i { width: .7rem; height: .7rem; border-radius: 3px; }
+.home-chart li b { margin-left: auto; padding-left: 1.2rem; }
+.home-list { margin: 0; padding: 0; list-style: none; }
+.home-list li + li { border-top: 1px solid #eee7da; }
+.home-list a { display: flex; align-items: center; gap: .75rem; padding: .7rem 1.1rem; color: #2a212c; text-decoration: none; }
+.home-list a:hover { background: #f8f4ea; }
+.home-list a > span:last-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.home-list b { font-size: .85rem; }
+.home-list small { color: #7a6f7c; font-size: .75rem; }
+.home-list .icon { flex: none; color: #2d4f8a; }
+.home-box { display: grid; place-items: center; flex: none; width: 1.05rem; height: 1.05rem; border: 1.8px solid #3c2a40; border-radius: 5px; color: #fff; font-size: .7rem; }
+.home-list li.rejected .home-box { border-color: #8c2f45; }
+.home-list li.done .home-box { background: #3c2a40; }
+.home-list li.done b { color: #8a8089; text-decoration: line-through; }
+@media (max-width: 1000px) { .home-cards { grid-template-columns: 1fr; } .home-rules { display: block; } .home-rules .dot-rule:not(:first-child) { display: none; } }
+@media (max-width: 700px) { .home { padding: 1rem; } .home-hello { flex-direction: column; } .home-greeting { padding: 1.25rem; } .home-greeting h1 { font-size: 2.4rem; } .home-date { width: auto; padding: 1rem; border-left: 0; border-top: 5px solid #baa576; } .home-date b { font-size: 4rem; } }
+#home-todo .icon { color: #1f6f78; }
+#home-notes .icon { color: #9a7426; }

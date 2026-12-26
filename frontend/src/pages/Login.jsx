@@ -3,7 +3,7 @@ import { useAuth } from "../auth.jsx";
 import LanguageSwitch from "../components/LanguageSwitch.jsx";
 import { useI18n } from "../i18n.jsx";
 
-export default function Login() {
+export default function Login({ onSignedIn }) {
   const { t } = useI18n();
   const { login } = useAuth();
   const [username, setUsername] = useState("");
@@ -17,6 +17,7 @@ export default function Login() {
     setError(null);
     try {
       await login(username, password);
+      onSignedIn?.();
     } catch (err) {
       setError(err.status === 401 ? "login.failed" : err.status === 423 ? "login.locked" : "login.error");
     } finally {
