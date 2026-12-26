@@ -8,6 +8,8 @@ export default {
   "topbar.language": "Dil",
   "topbar.userMenu": "Kullanıcı menüsü",
   "topbar.logout": "Çıkış yap",
+  "login.hello": "Merhaba, {name}",
+  "login.other": "Başka hesapla giriş",
   "login.title": "Giriş yap",
   "login.username": "Kullanıcı adı",
   "login.password": "Parola",
