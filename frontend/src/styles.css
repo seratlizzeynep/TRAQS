@@ -1476,3 +1476,17 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .topbar .topbar-name .dot-rule { background: linear-gradient(90deg, transparent, #3c2a40 25%, transparent 43%, transparent 57%, #3c2a40 75%, transparent) center / 100% 1.5px no-repeat; }
 .topbar .topbar-name .dot-rule i { background: #3c2a40; }
 @media (prefers-reduced-motion: reduce) { .topbar .topbar-name strong { animation: none; } }
+
+/* narrower buttons everywhere: less room round the lettering, which keeps its size */
+button { padding: .25rem .6rem; }
+.modal-actions button, .logout-ask button, .forum-form .modal-actions button { padding: .4rem .8rem; }
+.page-head .toolbar button, .list-bar button, .list-bar .col-picker > summary { padding: .25rem .45rem; }
+.tabs button { padding: .45rem .9rem; }
+.project-toolbar button.new-project { padding: .3rem .7rem; }
+.project-toolbar button.new-project, .project-toolbar .module-search { height: 2.3rem; }
+.modules-toolbar button.primary.framed { padding: .2rem .65rem; }
+.modules-toolbar button.primary.framed, .modules-toolbar .module-search { height: 2.35rem; }
+.module-card a.module-open { padding: 0 .7rem; }
+.module-card footer button, .module-card footer a.module-open { min-height: 0; height: 2.1rem; }
+.project-foot .project-open { padding: .3rem .95rem; }
+.auth form button.primary { padding: .7rem 1.1rem; min-width: 11rem; }
