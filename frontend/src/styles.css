@@ -1810,3 +1810,9 @@ input.tick { width: 1rem; height: 1rem; margin: 0 .55rem 0 0; vertical-align: -.
 .topbar.topbar .topbar-actions .theme-list button.swatch.is-default { position: relative; }
 .swatch.is-default::after { content: "★"; position: absolute; right: -.35rem; top: -.35rem; width: 1.1rem; height: 1.1rem; border: 1px solid #baa576; border-radius: 50%; background: #fff; color: #baa576; font-size: .7rem; line-height: 1.05rem; text-align: center; }
 .theme-name small { color: #8a7a4f; font-weight: 600; }
+/* the language sits in the account menu, above "log out" */
+.account-lang { display: flex; align-items: center; gap: .55rem; padding: .45rem .7rem; color: var(--p-2a212c, #2a212c); font-weight: 600; white-space: nowrap; }
+.account-lang .lang { margin-left: auto; display: flex; align-items: center; gap: .3rem; }
+.account-lang .lang .sep { display: none; }
+.topbar .account-list .account-lang .lang button { width: auto; justify-content: center; padding: .3rem .55rem; border: 1px solid #c9bda4; border-radius: 6px; background: #fff; font-weight: 700; font-size: .8rem; }
+.topbar .account-list .account-lang .lang button[aria-pressed="true"] { background: var(--p-3c2a40, #3c2a40); border-color: var(--p-3c2a40, #3c2a40); color: #fff; }

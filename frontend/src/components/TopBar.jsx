@@ -8,7 +8,6 @@ import AccountMenu from "./AccountMenu.jsx";
 import ThemePicker from "./ThemePicker.jsx";
 import AdminPanel, { adminSections } from "./AdminPanel.jsx";
 import Icon from "./Icon.jsx";
-import LanguageSwitch from "./LanguageSwitch.jsx";
 import Notifications from "./Notifications.jsx";
 
 export default function TopBar({ projects: given }) {
@@ -56,7 +55,6 @@ export default function TopBar({ projects: given }) {
       </nav>
       <div className="topbar-actions">
         <ThemePicker />
-        <LanguageSwitch />
         <Notifications />
         <AccountMenu onAdmin={canAdminister ? () => setAdminOpen(true) : null} />
       </div>
