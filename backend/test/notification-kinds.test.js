@@ -27,6 +27,12 @@ test("being added to a project and a failed test are notified", async (t) => {
   assert.deepEqual(list.map((n) => n.type), ["test_failed", "project_added"]);
   assert.equal(list[0].display_id, tc.display_id);
 
+  // the one who did it is told too
+  assert.deepEqual((await c.get("/notifications")).body.map((n) => n.type), ["test_failed"]);
+  const admin = (await c.get("/auth/me")).body;
+  await c.put(`/projects/${mod.project_id}/members/${admin.id}`, { role: "admin" });
+  assert.deepEqual((await c.get("/notifications")).body.map((n) => n.type), ["project_added", "test_failed"]);
+
   const plain = await c.add(mod, "Not a test");
   assert.equal((await c.post(`/objects/${plain.id}/test-result`, { result: "failed" })).status, 422);
   assert.equal((await c.post(`/objects/${tc.id}/test-result`, { result: "maybe" })).status, 422);

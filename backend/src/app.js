@@ -377,7 +377,7 @@ export function createApp(db, options = {}) {
   });
 
   // The outcome of a test case. When it turns to failed, those who look after it are told: the people
-  // responsible for its module, its approvers and the project's administrators.
+  // responsible for its module, its approvers, the project's administrators and whoever recorded it.
   const TEST_RESULTS = ["not_run", "passed", "failed"];
   api.post("/objects/:id/test-result", (req, res) => {
     const o = find("objects", "Object", id(req));
@@ -395,8 +395,8 @@ export function createApp(db, options = {}) {
          UNION SELECT user_id FROM object_approvals WHERE object_id = ?
          UNION SELECT user_id FROM memberships WHERE project_id = ? AND role = 'admin' AND custom_role_id IS NULL`
       ).all(o.module_id, o.id, projectId);
-      for (const { user_id } of people) {
-        if (user_id !== req.auth.user.id) tell.run(user_id, projectId, o.id, req.auth.user.username, new Date().toISOString());
+      for (const user_id of new Set([...people.map((p) => p.user_id), req.auth.user.id])) {
+        tell.run(user_id, projectId, o.id, req.auth.user.username, new Date().toISOString());
       }
     })();
     res.json(objOut(find("objects", "Object", o.id)));
