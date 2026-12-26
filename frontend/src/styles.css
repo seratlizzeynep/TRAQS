@@ -1766,3 +1766,12 @@ label.list-search:focus-within { border-color: #3c2a40; box-shadow: 0 0 0 1px #3
   .project-area { gap: 0; }
   .project-area > .content { padding-left: .45rem; }
 }
+
+/* where one is, as a trail in gold: PROJELER / project name */
+.topbar.topbar .topbar-project { gap: .65rem; }
+.topbar.topbar .topbar-project .topbar-trail { font-size: 1.35rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #968053; text-decoration: none; }
+.topbar.topbar .topbar-project .topbar-trail:hover { color: #7d6a42; }
+.topbar.topbar .topbar-project .topbar-slash { color: #baa576; font-size: 1.3rem; }
+.topbar.topbar .topbar-project strong { top: 0; padding: 0; font-size: 1.15rem; font-weight: 700; color: #968053; background: none; }
+.topbar.topbar .topbar-project strong::before, .topbar.topbar .topbar-project strong::after { content: none; }
+@media (max-width: 800px) { .topbar.topbar .topbar-project { flex-wrap: wrap; gap: .4rem; } .topbar.topbar .topbar-project .topbar-trail { font-size: 1rem; } .topbar.topbar .topbar-project strong { font-size: .95rem; } }
