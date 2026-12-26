@@ -10,10 +10,9 @@ import Icon from "./Icon.jsx";
 // the sections that begin with a heading of their own
 const GROUPS = { tests: "nav.group.quality", baselines: "nav.group.tracking" };
 
-// the width the reader may drag the menu to, in pixels
-const MIN_WIDTH = 210;
-const MAX_WIDTH = 440;
-const clampWidth = (w) => Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Math.round(w)));
+// the size the reader may drag the menu to, in pixels
+const LIMITS = { width: [200, 440], height: [180, 900] };
+const clamp = (side, v) => Math.min(LIMITS[side][1], Math.max(LIMITS[side][0], Math.round(v)));
 const stored = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 const store = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } };
 
@@ -35,21 +34,27 @@ export default function LeftNav({ projectId }) {
     setWide(!wide);
     store("traqs.nav", wide ? "narrow" : "wide");
   };
-  // which side of the screen the menu is on, and how wide it is: both the reader's own choice
-  const [right, setRight] = useState(() => stored("traqs.navSide") === "right");
-  const move = () => {
-    setRight(!right);
-    store("traqs.navSide", right ? "left" : "right");
-  };
-  const [width, setWidth] = useState(() => (Number(stored("traqs.navWidth")) ? clampWidth(Number(stored("traqs.navWidth"))) : 264));
-  const resize = (w) => {
-    setWidth(clampWidth(w));
-    store("traqs.navWidth", String(clampWidth(w)));
-  };
-  const drag = (e) => {
+  // how wide and how tall the menu is: the reader's own choice (no height: as tall as its entries)
+  const [size, setSize] = useState(() => ({
+    width: Number(stored("traqs.navWidth")) ? clamp("width", Number(stored("traqs.navWidth"))) : 264,
+    height: Number(stored("traqs.navHeight")) ? clamp("height", Number(stored("traqs.navHeight"))) : null,
+  }));
+  const resize = (next) => setSize((now) => {
+    const all = { ...now };
+    for (const [side, v] of Object.entries(next)) {
+      all[side] = v === null ? null : clamp(side, v);
+      store(side === "width" ? "traqs.navWidth" : "traqs.navHeight", all[side] === null ? "" : String(all[side]));
+    }
+    return all;
+  });
+  // dragging the right edge, the bottom edge or the corner between them
+  const drag = (sides) => (e) => {
     e.preventDefault();
     const box = e.currentTarget.parentElement.getBoundingClientRect();
-    const onMove = (ev) => resize(right ? box.right - ev.clientX : ev.clientX - box.left);
+    const onMove = (ev) => resize({
+      ...(sides.includes("width") && { width: ev.clientX - box.left }),
+      ...(sides.includes("height") && { height: ev.clientY - box.top }),
+    });
     const stop = () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", stop);
@@ -59,11 +64,12 @@ export default function LeftNav({ projectId }) {
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);
   };
-  const nudge = (e) => {
-    const step = { ArrowLeft: -16, ArrowRight: 16 }[e.key];
+  const nudge = (side) => (e) => {
+    const step = (side === "width" ? { ArrowLeft: -16, ArrowRight: 16 } : { ArrowUp: -16, ArrowDown: 16 })[e.key];
     if (!step) return;
     e.preventDefault();
-    resize(width + (right ? -step : step));
+    const now = size[side] ?? e.currentTarget.parentElement.offsetHeight;
+    resize({ [side]: now + step });
   };
   const [closed, setClosed] = useState({});
   const [kinds, setKinds] = useState({});
@@ -77,12 +83,9 @@ export default function LeftNav({ projectId }) {
     return () => { current = false; window.removeEventListener("traqs:items-changed", load); };
   }, [projectId, pathname]);
   return (
-    <nav className={`leftnav ${wide ? "wide" : "narrow"}${right ? " right" : ""}`} style={{ "--nav-width": `${width}px` }} aria-label={t("nav.label")}>
+    <nav className={`leftnav ${wide ? "wide" : "narrow"}${size.height ? " sized" : ""}${size.width < 250 ? " compact" : ""}`} style={{ "--nav-width": `${size.width}px`, "--nav-height": size.height ? `${size.height}px` : undefined }} aria-label={t("nav.label")}>
       <div className="leftnav-head">
         <span>{t("nav.menu")}</span>
-        <button type="button" className="leftnav-toggle leftnav-side" aria-label={t(right ? "nav.toLeft" : "nav.toRight")} title={t(right ? "nav.toLeft" : "nav.toRight")} onClick={move}>
-          <Icon name="swap" size={14} />
-        </button>
         <button type="button" className="leftnav-toggle" aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>
           <Icon name={wide ? "chevronLeft" : "chevronRight"} size={14} />
         </button>
@@ -127,8 +130,14 @@ export default function LeftNav({ projectId }) {
         })}
       </ul>
       {wide && (
-        <div className="leftnav-resize" role="separator" tabIndex={0} aria-orientation="vertical" aria-label={t("nav.resize")} title={t("nav.resize")}
-          aria-valuenow={width} aria-valuemin={MIN_WIDTH} aria-valuemax={MAX_WIDTH} onPointerDown={drag} onKeyDown={nudge} />
+        <>
+          <div className="leftnav-resize across" role="separator" tabIndex={0} aria-orientation="vertical" aria-label={t("nav.resize")} title={t("nav.resize")}
+            aria-valuenow={size.width} aria-valuemin={LIMITS.width[0]} aria-valuemax={LIMITS.width[1]} onPointerDown={drag(["width"])} onKeyDown={nudge("width")} />
+          <div className="leftnav-resize down" role="separator" tabIndex={0} aria-orientation="horizontal" aria-label={t("nav.resizeHeight")} title={t("nav.resizeHeight")}
+            aria-valuenow={size.height ?? undefined} aria-valuemin={LIMITS.height[0]} aria-valuemax={LIMITS.height[1]} onPointerDown={drag(["height"])} onKeyDown={nudge("height")}
+            onDoubleClick={() => resize({ height: null })} />
+          <div className="leftnav-resize corner" aria-hidden="true" title={t("nav.resizeBoth")} onPointerDown={drag(["width", "height"])} />
+        </>
       )}
     </nav>
   );

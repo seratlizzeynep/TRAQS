@@ -347,8 +347,8 @@ export default function ModuleTree() {
         </div>
       )}
       {!moduleId && (
-        <div className="toolbar">
-          {writable && <button type="button" className="primary" aria-haspopup="dialog" onClick={() => setAdding(true)}><Icon name="plus" />{t("modules.add")}</button>}
+        <div className="toolbar modules-toolbar">
+          {writable && <button type="button" className="primary framed" aria-haspopup="dialog" onClick={() => setAdding(true)}><Icon name="plus" />{t("modules.add")}</button>}
           <label className="module-search">
             <Icon name="search" />
             <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("modules.search")} aria-label={t("modules.search")} />

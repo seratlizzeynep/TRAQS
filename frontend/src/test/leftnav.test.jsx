@@ -13,13 +13,13 @@ const menu = () => screen.getByRole("navigation", { name: "Project navigation" }
 describe("side menu", () => {
   beforeEach(() => { localStorage.clear(); localStorage.setItem("traqs.lang", "en"); });
 
-  it("moves to the right and remembers it", () => {
-    const { unmount } = show();
-    fireEvent.click(screen.getByRole("button", { name: "Put the menu on the right" }));
-    expect(menu()).toHaveClass("right");
-    unmount();
+  it("is made shorter and taller again from the keyboard or a double click", () => {
     show();
-    expect(menu()).toHaveClass("right");
+    const edge = screen.getByRole("separator", { name: "Set the height of the menu (double-click: full)" });
+    fireEvent.keyDown(edge, { key: "ArrowDown" });
+    expect(menu()).toHaveClass("sized");
+    fireEvent.doubleClick(edge);
+    expect(menu()).not.toHaveClass("sized");
   });
 
   it("is widened from the keyboard, within its limits", () => {
@@ -28,6 +28,6 @@ describe("side menu", () => {
     fireEvent.keyDown(edge, { key: "ArrowRight" });
     expect(localStorage.getItem("traqs.navWidth")).toBe("280");
     for (let i = 0; i < 20; i += 1) fireEvent.keyDown(edge, { key: "ArrowLeft" });
-    expect(localStorage.getItem("traqs.navWidth")).toBe("210");
+    expect(localStorage.getItem("traqs.navWidth")).toBe("200");
   });
 });

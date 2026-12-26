@@ -1069,7 +1069,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 /* opened module: its symbol and name are the page title; view filter on the right; framed add button */
 .module-heading { display: flex; align-items: center; gap: .7rem; margin: .3rem 0 1rem; color: #3c2a40; font-size: 1.9rem; font-weight: 700; overflow-wrap: anywhere; }
 .module .toolbar .view-filter { margin-left: auto; }
-.module .toolbar button.primary { color: #fff !important; border: 2px solid #fff !important; outline: 1px solid #baa576; }
+.module .toolbar button.primary { color: #fff !important; border: 2px solid #fff !important; outline: 3px solid #baa576; }
 .module .toolbar button.primary .icon { color: #fff !important; }
 /* module cards: the roomier type of the earlier design */
 .module-cards { grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); }
@@ -1162,7 +1162,7 @@ button.primary, button.primary:hover:not(:disabled), .modal-actions button.prima
 .member-role { margin-left: auto; color: #8f7640; font-size: .8rem; font-weight: 700; }
 /* like the add object button: plum, a white gap and a thin gold line */
 .project-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: .5rem 0 0; }
-.project-toolbar button.new-project { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1.2rem; color: #fff; background: #3c2a40; border: 2px solid #fff; border-radius: 8px; outline: 1.5px solid #baa576; font-weight: 700; cursor: pointer; }
+.project-toolbar button.new-project { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1.2rem; color: #fff; background: #3c2a40; border: 2px solid #fff; border-radius: 8px; outline: 3px solid #baa576; font-weight: 700; cursor: pointer; }
 .project-toolbar button.new-project .icon { color: #fff; }
 
 /* project list: emblem and name at the top left, with a pulse of thin plum rings */
@@ -1256,7 +1256,7 @@ button.primary, button.primary:hover:not(:disabled), .modal-actions button.prima
 .auth form label:not(.check) { display: grid; gap: .4rem; width: 100%; margin: 0; font-size: .875rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: #3c2a40; }
 .auth form label:not(.check) input { width: 100%; box-sizing: border-box; padding: .5rem 0; font-size: 1.15rem; letter-spacing: 0; text-transform: none; background: transparent; border: 0; border-bottom: 2px solid #baa576; border-radius: 0; }
 .auth form label:not(.check) input:focus { outline: none; border-bottom-color: #3c2a40; }
-.auth form button.primary { min-width: 13.75rem; padding: 1rem 1.5rem; font-size: 1rem; font-weight: 700; text-transform: none; letter-spacing: 0; color: #fff; background: #3c2a40; border: 2px solid #fff; outline: 1.5px solid #baa576; border-radius: 10px; }
+.auth form button.primary { min-width: 13.75rem; padding: 1rem 1.5rem; font-size: 1rem; font-weight: 700; text-transform: none; letter-spacing: 0; color: #fff; background: #3c2a40; border: 2px solid #fff; outline: 3px solid #baa576; border-radius: 10px; }
 .auth form button.primary:hover:not(:disabled) { background: #54405a; }
 .auth form .error { margin: 0; color: #8c2f45; }
 .auth button.login-other { padding: .25rem 0; background: none; border: 0; font-weight: 700; text-transform: none; text-decoration: underline; color: #3c2a40; }
@@ -1296,7 +1296,7 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .leftnav.narrow { flex: none; align-self: stretch; }
 .leftnav.narrow .leftnav-menu { display: none; }
 /* the arrow points up to fold the menu and down to open it */
-.leftnav-toggle:not(.leftnav-side) .icon { transform: rotate(90deg); }
+.leftnav-toggle .icon { transform: rotate(90deg); }
 
 /* the menu's title, shown also when it is folded and on small screens */
 .leftnav .leftnav-head { display: flex; justify-content: space-between; padding: .5rem .6rem .5rem 1.15rem; }
@@ -1307,28 +1307,56 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .actions-title { display: inline-flex; align-items: center; gap: .55rem; }
 .modal .admin-panel button, .modal .admin-panel .row-actions button, .modal .admin-panel button.admin-back { font-size: 1rem; }
 
-/* the side menu: the reader sets its width by dragging its inner edge, and which side it is on */
+/* the side menu: a thick gold frame, and grips on its right and lower edges to size it */
+.leftnav, .leftnav.narrow { border: 3px solid #baa576; }
 .leftnav .leftnav-head { gap: .35rem; }
 .leftnav-head > span { flex: 1; }
-.leftnav-resize { display: none; position: absolute; top: 0; bottom: 0; right: -.6rem; width: .7rem; cursor: col-resize; touch-action: none; }
-.leftnav.right .leftnav-resize { right: auto; left: -.6rem; }
-.leftnav-resize::after { content: ""; position: absolute; top: 1rem; bottom: 1rem; left: .25rem; width: 3px; border-radius: 2px; background: #d7ccaf; }
-.leftnav-resize:hover::after, .leftnav-resize:focus-visible::after { background: #3c2a40; }
+.leftnav-resize { display: none; position: absolute; place-items: center; touch-action: none; z-index: 2; }
+.leftnav-resize.across { top: 0; bottom: 1.2rem; right: -.65rem; width: 1.1rem; cursor: col-resize; }
+.leftnav-resize.down { left: 0; right: 1.2rem; bottom: -.65rem; height: 1.1rem; cursor: row-resize; }
+.leftnav-resize.across::after, .leftnav-resize.down::after { content: ""; border-radius: 6px; background: #baa576 radial-gradient(circle, #fff 1.3px, transparent 1.8px) center / 6px 6px; }
+.leftnav-resize.across::after { width: .7rem; height: 3.2rem; }
+.leftnav-resize.down::after { width: 3.2rem; height: .7rem; }
+.leftnav-resize.corner { right: 1px; bottom: 1px; width: 1.3rem; height: 1.3rem; cursor: nwse-resize; border-radius: 0 0 12px 0; background: repeating-linear-gradient(135deg, transparent 0 3px, #3c2a40 3px 5px); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.leftnav-resize:hover::after, .leftnav-resize:focus-visible::after { background-color: #3c2a40; }
 @media (min-width: 801px) {
   .leftnav.wide { flex-basis: var(--nav-width); width: var(--nav-width); }
-  .leftnav.wide .leftnav-resize { display: block; }
-  .project-area:has(> .leftnav.wide.right) { flex-direction: row-reverse; padding: 1rem 1rem 1rem 0; }
+  .leftnav.wide .leftnav-resize { display: grid; }
+  .leftnav.wide.sized { display: flex; flex-direction: column; height: var(--nav-height); }
+  .leftnav.wide.sized .leftnav-menu { flex: 1; min-height: 0; overflow-y: scroll; margin-bottom: .6rem; }
+}
+.leftnav a > span:last-child { min-width: 0; overflow-wrap: break-word; }
+/* a narrow menu uses smaller lettering and symbols, so that names are not broken */
+@media (min-width: 801px) {
+  .leftnav.wide.compact .leftnav-menu { padding-left: .35rem !important; padding-right: .35rem !important; }
+  .leftnav.wide.compact a, .leftnav.wide.compact .leftnav-menu > li:last-child > .nav-row a { gap: .4rem; padding: .35rem .3rem; font-size: .78rem; }
+  .leftnav.wide.compact .nav-icon { width: 1.5rem; height: 1.5rem; }
+  .leftnav.wide.compact .nav-toggle { margin: 0; padding: 0 .3rem; }
+  .leftnav.wide.compact .nav-branches { margin-left: .6rem; }
+  .leftnav.wide.compact .nav-branches li { padding-left: .6rem; }
+  .leftnav.wide.compact .nav-branches a { font-size: .74rem; }
 }
 .leftnav .nav-branches a { white-space: normal; }
 
 /* long tables and lists scroll inside their own frame, with the bar on the right; headings stay in view */
-.table-wrap { max-height: max(16rem, calc(100vh - 15rem)); overflow: auto; }
+.table-wrap { max-height: max(16rem, calc(100vh - 15rem)); overflow-x: auto; overflow-y: scroll; }
 .table-wrap table.grid thead th, .table-wrap table.grid thead td { position: sticky; top: 0; z-index: 3; }
-.admin-panel .person-list { max-height: max(14rem, calc(100vh - 24rem)); overflow-y: auto; align-content: start; grid-auto-rows: max-content; padding: 2px; }
-.table-wrap::-webkit-scrollbar, .role-list::-webkit-scrollbar, .person-list::-webkit-scrollbar { width: 10px; height: 10px; }
-.table-wrap::-webkit-scrollbar-track, .role-list::-webkit-scrollbar-track, .person-list::-webkit-scrollbar-track { background: #f2efe9; border-radius: 6px; }
-.table-wrap::-webkit-scrollbar-thumb, .role-list::-webkit-scrollbar-thumb, .person-list::-webkit-scrollbar-thumb { background: #baa576; border: 2px solid #f2efe9; border-radius: 6px; }
+.admin-panel .role-list, .pick-list { overflow-y: scroll; }
+.admin-panel .person-list { max-height: max(14rem, calc(100vh - 24rem)); overflow-y: scroll; align-content: start; grid-auto-rows: max-content; padding: 2px; }
+/* the bar is always drawn, so it is seen that the frame scrolls */
+.table-wrap::-webkit-scrollbar, .role-list::-webkit-scrollbar, .person-list::-webkit-scrollbar, .pick-list::-webkit-scrollbar, .leftnav-menu::-webkit-scrollbar { -webkit-appearance: none; width: 14px; height: 14px; }
+.table-wrap::-webkit-scrollbar-track, .role-list::-webkit-scrollbar-track, .person-list::-webkit-scrollbar-track, .pick-list::-webkit-scrollbar-track, .leftnav-menu::-webkit-scrollbar-track { background: #e9e2d2; }
+.table-wrap::-webkit-scrollbar-thumb, .role-list::-webkit-scrollbar-thumb, .person-list::-webkit-scrollbar-thumb, .pick-list::-webkit-scrollbar-thumb, .leftnav-menu::-webkit-scrollbar-thumb { background: #8f7640; border: 3px solid #e9e2d2; border-radius: 8px; }
+@supports not selector(::-webkit-scrollbar) { .table-wrap, .role-list, .person-list, .pick-list, .leftnav-menu { scrollbar-color: #8f7640 #e9e2d2; } }
 
 /* the headings in the object tree stand out */
 .table-wrap table.grid tbody td.tree { font-weight: 700; color: #2a212c; }
 .table-wrap table.grid tbody td.tree .num { font-weight: 700; color: #2a212c; }
+
+/* modules: the add button in the gold frame, and the search beside it */
+.modules-toolbar { gap: 1rem; padding: 3px; }
+.modules-toolbar button.primary.framed { box-sizing: border-box; height: 2.7rem; border: 2px solid #fff; outline: 3px solid #baa576; border-radius: 6px; }
+.modules-toolbar button.primary.framed:focus-visible { outline: 3px solid #baa576; box-shadow: 0 0 0 6px rgba(60, 42, 64, .35); }
+.modules-toolbar .module-search { box-sizing: border-box; height: 2.7rem; margin: 0; width: 26rem; max-width: 100%; min-width: 0; background: #fff; border: 2px solid #fff; outline: 3px solid #baa576; border-radius: 6px; box-shadow: none; color: #6b3f78; }
+.modules-toolbar .module-search .icon { color: #6b3f78; }
+.modules-toolbar .module-search input:focus, .modules-toolbar .module-search input:focus-visible { outline: 0; box-shadow: none; border: 0; }
