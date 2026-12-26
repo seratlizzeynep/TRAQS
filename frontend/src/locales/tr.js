@@ -68,7 +68,6 @@ export default {
   "modules.level.SR": "SR – Sistem gereksinimi",
   "modules.level.SW": "SW – Yazılım gereksinimi",
   "nav.requirements": "Gereksinimler",
-  "banner.tagline": "Gereksinim yönetimi ve izlenebilirlik",
   "topbar.workspace": "Çalışma alanı",
   "home.hello": "Merhaba, {name}",
   "home.wish": "İyi çalışmalar.",
