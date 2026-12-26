@@ -1002,3 +1002,28 @@ describe("bulk actions", () => {
     expect(first).not.toHaveBeenCalled();
   });
 });
+
+describe("colour preference", () => {
+  const colour = () => document.documentElement.style.getPropertyValue("--p-3c2a40");
+
+  it("previews a colour, drops it on cancel and keeps it with the account on save", async () => {
+    sessionStorage.setItem("traqs.token", "t");
+    const save = vi.fn(() => json(200, {}));
+    fakeApi({ "GET /auth/me": json(200, me()), "GET /projects": json(200, projects), "GET /me/preferences/theme": json(200, { value: null }), "PUT /me/preferences/theme": save });
+    mount("/projects");
+    const opener = await screen.findByRole("button", { name: "Colour theme" });
+    await userEvent.click(opener);
+    await userEvent.click(screen.getByRole("button", { name: "Petrol" }));
+    expect(colour()).toBe("#042c35");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(colour()).toBe("");
+    expect(save).not.toHaveBeenCalled();
+    await userEvent.click(opener);
+    await userEvent.click(screen.getByRole("button", { name: "Petrol" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(JSON.parse(save.mock.calls[0][0].body)).toEqual({ value: ["petrol"] });
+    expect(colour()).toBe("#042c35");
+    localStorage.removeItem("traqs.theme");
+    document.documentElement.removeAttribute("style");
+  });
+});

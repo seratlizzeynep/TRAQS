@@ -13,6 +13,9 @@ import "@fontsource/fraunces/400.css";
 import "@fontsource/fraunces/500.css";
 import "@fontsource/fraunces/600.css";
 import "./styles.css";
+import { applyTheme, rememberedTheme } from "./theme.js";
+
+applyTheme(rememberedTheme());
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

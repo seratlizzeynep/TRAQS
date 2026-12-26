@@ -1,32 +1,78 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { get, put } from "../api.js";
 import { useI18n } from "../i18n.jsx";
+import { applyTheme, rememberedTheme, rememberTheme, THEMES } from "../theme.js";
 import Icon from "./Icon.jsx";
 
-// Where the colours of the interface are chosen. There is one set so far; others will be listed here.
+// The colour of the interface, kept with the account. A click shows the colour at once; it stays
+// only when it is saved.
 export default function ThemePicker() {
   const { t } = useI18n();
   const box = useRef(null);
   const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState(rememberedTheme);
+  const [picked, setPicked] = useState(saved);
+  const kept = useRef(saved);
+  const [failed, setFailed] = useState(false);
+
+  const keep = useCallback((id) => {
+    kept.current = id;
+    setSaved(id);
+    setPicked(id);
+    rememberTheme(id);
+    applyTheme(id);
+  }, []);
+  useEffect(() => {
+    let current = true;
+    // an account without a choice of its own gets the classic colour, whoever sat here before
+    get("/me/preferences/theme").then((r) => current && keep(r?.value?.[0] ?? "plum")).catch(() => {});
+    return () => { current = false; applyTheme(kept.current); }; // a preview does not outlive the picker
+  }, [keep]);
+
+  const choose = (id) => { setPicked(id); applyTheme(id); };
+  const cancel = useCallback(() => {
+    setOpen(false);
+    setFailed(false);
+    setPicked(kept.current);
+    applyTheme(kept.current);
+  }, []);
+  const save = async () => {
+    try {
+      await put("/me/preferences/theme", { value: [picked] });
+      keep(picked);
+      setOpen(false);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  };
   useEffect(() => {
     if (!open) return;
-    const away = (e) => !box.current?.contains(e.target) && setOpen(false);
+    const away = (e) => !box.current?.contains(e.target) && cancel();
     document.addEventListener("mousedown", away);
     return () => document.removeEventListener("mousedown", away);
-  }, [open]);
+  }, [open, cancel]);
+
   return (
-    <div className="theme-picker" ref={box} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
-      <button type="button" className="top-icon" aria-expanded={open} aria-label={t("theme.title")} title={t("theme.title")} onClick={() => setOpen(!open)}>
+    <div className="theme-picker" ref={box} onKeyDown={(e) => e.key === "Escape" && cancel()}>
+      <button type="button" className="top-icon" aria-expanded={open} aria-label={t("theme.title")} title={t("theme.title")} onClick={() => (open ? cancel() : setOpen(true))}>
         <Icon name="palette" />
       </button>
       {open && (
-        <div className="theme-list">
+        <div className="theme-list" role="group" aria-label={t("theme.title")}>
           <strong>{t("theme.title")}</strong>
-          <button type="button" aria-pressed="true" onClick={() => setOpen(false)}>
-            <span className="theme-dots" aria-hidden="true"><i style={{ background: "#3c2a40" }} /><i style={{ background: "#baa576" }} /><i style={{ background: "#f6f1ea" }} /></span>
-            {t("theme.plum")}
-            <Icon name="check" />
-          </button>
-          <small>{t("theme.more")}</small>
+          <div className="theme-swatches">
+            {THEMES.map((x) => (
+              <button type="button" key={x.id} className="swatch" style={{ "--swatch": x.color }} aria-pressed={picked === x.id}
+                aria-label={t(`theme.${x.id}`)} title={t(`theme.${x.id}`)} onClick={() => choose(x.id)} />
+            ))}
+          </div>
+          <span className="theme-name">{t(`theme.${picked}`)}</span>
+          {failed && <p role="alert" className="error">{t("common.error")}</p>}
+          <div className="theme-actions">
+            <button type="button" onClick={cancel}>{t("common.cancel")}</button>
+            <button type="button" className="theme-save" disabled={picked === saved} onClick={save}>{t("common.save")}</button>
+          </div>
         </div>
       )}
     </div>

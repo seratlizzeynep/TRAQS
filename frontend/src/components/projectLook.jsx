@@ -39,7 +39,7 @@ export const ICONS = {
   bolt: "M13 2 4 14h6l-1 8 9-12h-6z",
 };
 export const COLORS = {
-  plum: "#3c2a40",
+  plum: "var(--p-3c2a40, #3c2a40)", // the default follows the colour theme
   burgundy: "#5e1f30",
   teal: "#1f4a4f",
   navy: "#24365a",
