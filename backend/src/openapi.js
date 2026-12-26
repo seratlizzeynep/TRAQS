@@ -528,6 +528,13 @@ export const openapi = {
         responses: { ...ok("The object", ref("Object")), 403: { description: "Only a Reviewer may set the status" }, 422: { description: "Unknown status" } },
       }),
     },
+    "/objects/{id}/test-result": {
+      post: op("Record the outcome of a test case; a failure notifies those who look after it", "Objects", {
+        params: [idParam],
+        requestBody: body({ type: "object", required: ["result"], properties: { result: { type: "string", enum: ["not_run", "passed", "failed"] } } }),
+        responses: { ...ok("The object", ref("Object")), 422: { description: "Unknown result, or not a test case" } },
+      }),
+    },
     "/objects/{id}/comments": {
       get: op("The comments of an object and the people who can be mentioned", "Comments", { params: [idParam], responses: ok("{comments, people}") }),
       post: op("Comment on an object (needs write permission); each @username mentioned gets a notification", "Comments", {

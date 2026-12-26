@@ -3,10 +3,11 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { get, post } from "../api.js";
 import { useI18n } from "../i18n.jsx";
 import Icon from "./Icon.jsx";
+import { kindOf, linkOf } from "./notificationKind.js";
 
 const EVERY = 30000; // how often new notifications are looked for
 
-// The bell in the top bar: the comments that mention the signed-in user.
+// The bell in the top bar: mentions in comments, failed tests and new projects of the signed-in user.
 export default function Notifications() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
@@ -34,7 +35,7 @@ export default function Notifications() {
   const show = (n) => {
     setOpen(false);
     if (!n.read_at) read(n.id);
-    navigate(`/projects/${n.project_id}/objects/${n.object_id}`);
+    navigate(linkOf(n));
   };
 
   return (
@@ -55,8 +56,12 @@ export default function Notifications() {
               {list.map((n) => (
                 <li key={n.id}>
                   <button type="button" className={n.read_at ? "" : "unread"} onClick={() => show(n)}>
-                    <span><b>{n.actor}</b> {t("notify.mentioned")} · <code>{n.display_id}</code></span>
-                    <span className="notify-text">{n.text}</span>
+                    {!n.type || n.type === "mention" ? (
+                      <>
+                        <span><b>{n.actor}</b> {t("notify.mentioned")} · <code>{n.display_id}</code></span>
+                        <span className="notify-text">{n.text}</span>
+                      </>
+                    ) : <span><b>{kindOf(n).title(n, t)}</b></span>}
                     <time className="muted" dateTime={n.created_at}>{new Date(n.created_at).toLocaleString(lang)}</time>
                   </button>
                 </li>

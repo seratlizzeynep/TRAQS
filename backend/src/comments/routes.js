@@ -1,4 +1,4 @@
-// Comments on an object, and the notifications their @mentions create.
+// Comments on an object, the notifications their @mentions create, and reading notifications of any kind.
 import { HttpError } from "../errors.js";
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -37,8 +37,8 @@ export function mountCommentRoutes(api, { db, find, id, access, canSeeProject, u
         .run(o.id, author.id, author.username, text, now);
       for (const u of people(projectId)) {
         if (u.id !== author.id && mentions(text, u.username)) {
-          db.prepare("INSERT INTO notifications (user_id, object_id, comment_id, actor, created_at) VALUES (?, ?, ?, ?, ?)")
-            .run(u.id, o.id, r.lastInsertRowid, author.username, now);
+          db.prepare("INSERT INTO notifications (user_id, project_id, object_id, comment_id, actor, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+            .run(u.id, projectId, o.id, r.lastInsertRowid, author.username, now);
         }
       }
       return { id: r.lastInsertRowid, user_id: author.id, username: author.username, text, created_at: now };
@@ -50,9 +50,9 @@ export function mountCommentRoutes(api, { db, find, id, access, canSeeProject, u
   api.get("/notifications", (req, res) => {
     const rows = db
       .prepare(
-        `SELECT n.id, n.object_id, n.actor, n.created_at, n.read_at, c.text, o.display_id, m.project_id
-         FROM notifications n JOIN comments c ON c.id = n.comment_id
-         JOIN objects o ON o.id = n.object_id JOIN modules m ON m.id = o.module_id
+        `SELECT n.id, n.type, n.project_id, p.name AS project_name, n.object_id, n.actor, n.created_at, n.read_at, c.text, o.display_id
+         FROM notifications n JOIN projects p ON p.id = n.project_id
+         LEFT JOIN comments c ON c.id = n.comment_id LEFT JOIN objects o ON o.id = n.object_id
          WHERE n.user_id = ? AND o.deleted_at IS NULL ORDER BY n.id DESC LIMIT 50`
       )
       .all(req.auth.user.id);
