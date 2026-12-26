@@ -1398,3 +1398,6 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
   .project-area > .leftnav.narrow .leftnav-head { background: linear-gradient(180deg, #fbf7ee, #fff); }
 }
 .modules-toolbar .module-search .icon { width: 20px; height: 20px; stroke-width: 3; }
+/* the plus is as bold as the search symbol, and both wear the button's plum */
+.modules-toolbar button.primary.framed .icon { width: 20px; height: 20px; stroke-width: 3; }
+.modules-toolbar .module-search, .modules-toolbar .module-search .icon { color: #3c2a40; }
