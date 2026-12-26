@@ -3,7 +3,6 @@ import { Link, useParams } from "react-router-dom";
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
-import Panel from "../components/Panel.jsx";
 import { useI18n } from "../i18n.jsx";
 import { isPart } from "../nav.js";
 
@@ -31,43 +30,54 @@ export default function Assigned() {
     const vote = o.approvals?.find((a) => a.user_id === user?.id)?.vote;
     return vote ? [{ ...o, vote }] : [];
   }).sort((a, b) => (a.vote === "not_reviewed" ? 0 : 1) - (b.vote === "not_reviewed" ? 0 : 1) || a.display_id.localeCompare(b.display_id));
-  const link = (o) => (
-    <><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link> <strong>{o.heading}</strong></>
-  );
+  const open = (to, label) => <Link className="module-open" to={`/projects/${projectId}/${to}`} aria-label={`${t("modules.open")}: ${label}`}>{t("modules.open")}</Link>;
+  const object = (o) => <><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link> <strong>{o.heading}</strong></>;
+  const title = (text) => <div className="ov-title"><h2>{text}</h2><span aria-hidden="true" /></div>;
 
   return (
-    <section>
+    <section className="assigned">
       <h1 className="screen-title on-banner">{t("nav.assigned")}</h1>
       {failed && <p role="alert" className="error">{t("common.error")}</p>}
       {data === null ? (!failed && <p>{t("common.loading")}</p>) : (
-        <div className="board">
-          <div className="board-col">
-            <Panel id="my-modules" title={t("assigned.modules")}>
-              {mine.length === 0 ? <span className="muted">{t("assigned.noModules")}</span> : mine.map((m) => (
-                <div key={m.id} className="assigned-module">
-                  <h3><Icon name="layers" /><Link to={`/projects/${projectId}/modules/${m.id}`}>{m.name}</Link></h3>
-                  <ul>
-                    {m.objects.filter(isPart).map((o) => <li key={o.id}><Icon name="cube" />{link(o)}</li>)}
+        <>
+          {title(t("assigned.modules"))}
+          {mine.length === 0 ? <p className="muted">{t("assigned.noModules")}</p> : (
+            <ul className="module-cards">
+              {mine.map((m) => (
+                <li key={m.id} className="module-card">
+                  <header>
+                    <span className="module-no" aria-hidden="true">{String(data.indexOf(m) + 1).padStart(2, "0")}</span>
+                    <strong className="module-name"><Link to={`/projects/${projectId}/modules/${m.id}`}>{m.name}</Link></strong>
+                  </header>
+                  <ul className="card-parts">
+                    {m.objects.filter(isPart).map((o) => <li key={o.id}><Icon name="cube" /><span>{object(o)}</span></li>)}
                   </ul>
-                </div>
+                  <footer>
+                    <span className="module-nobody">{m.objects.filter(isPart).length} {t("assigned.parts")}</span>
+                    {open(`modules/${m.id}`, m.name)}
+                  </footer>
+                </li>
               ))}
-            </Panel>
-          </div>
-          <div className="board-col">
-            <Panel id="my-approvals" title={t("assigned.approvals")}>
-              {approvals.length === 0 ? <span className="muted">{t("assigned.noApprovals")}</span> : (
-                <ul className="assigned-votes">
-                  {approvals.map((o) => (
-                    <li key={o.id}>
-                      <span>{link(o)}</span>
-                      <span className={o.vote === "not_reviewed" ? "badge yellow" : o.vote === "rejected" ? "badge red" : "badge purple"}>{t(`assigned.vote.${o.vote}`)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Panel>
-          </div>
-        </div>
+            </ul>
+          )}
+          {title(t("assigned.approvals"))}
+          {approvals.length === 0 ? <p className="muted">{t("assigned.noApprovals")}</p> : (
+            <ul className="module-cards">
+              {approvals.map((o) => (
+                <li key={o.id} className="module-card">
+                  <header>
+                    <Link className="module-no" to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link>
+                    <strong className="module-name">{o.heading}</strong>
+                  </header>
+                  <footer>
+                    <span className={o.vote === "not_reviewed" ? "badge yellow" : o.vote === "rejected" ? "badge red" : "badge purple"}>{t(`assigned.vote.${o.vote}`)}</span>
+                    {open(`objects/${o.id}`, o.display_id)}
+                  </footer>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </section>
   );

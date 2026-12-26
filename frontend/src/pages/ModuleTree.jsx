@@ -5,7 +5,7 @@ import { useAttributes } from "../attributes/useAttributes.js";
 import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
-import ViewMenu, { ColumnFilter, useFilters, valuesOf } from "../components/FilterMenu.jsx";
+import ViewMenu, { ColumnFilter, SavedViews, useFilters, valuesOf } from "../components/FilterMenu.jsx";
 import { ModuleAssignees, ModulePeople } from "../components/PeopleDialogs.jsx";
 import Panel from "../components/Panel.jsx";
 import EditObjectModal from "../components/EditObjectModal.jsx";
@@ -140,6 +140,7 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
         {writable && (
           <button type="button" className="primary" aria-haspopup="dialog" aria-label={t("modules.addObjectBtn")} onClick={openAdd}><Icon name="plus" />{t("modules.addObjectBtn").replace("+ ", "")}</button>
         )}
+        <SavedViews filters={filters} />
         <ViewMenu filters={filters} columns={columns.filter(([id]) => id !== "col.tree")} clearsFilters />
       </div>
       <div className="table-wrap">
@@ -181,7 +182,7 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
                     {has ? (
                       <button type="button" className="twisty" aria-expanded={open}
                         aria-label={`${open ? t("modules.collapse") : t("modules.expand")} ${node.display_id}`}
-                        onClick={() => toggle(node.id)}>{open ? "▾" : "▸"}</button>
+                        onClick={() => toggle(node.id)}><Icon name="chevronRight" size={20} /></button>
                     ) : (
                       <span className="twisty" />
                     )}

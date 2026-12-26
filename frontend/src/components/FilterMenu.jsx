@@ -4,6 +4,7 @@ import { get, put } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import Icon from "./Icon.jsx";
+import { useConfirm } from "./useConfirm.jsx";
 
 // What a table shows: the values chosen per column (rows) and the hidden columns.
 // Hidden columns are kept on the server for each user; this browser holds a copy to show at once.
@@ -33,9 +34,33 @@ export function useFilters(storageKey) {
     remember(next);
     put(`/me/preferences/hidden.${storageKey}`, { value: next }).catch(() => {});
   };
+  // views the user named and saved: the hidden columns and the values chosen per column
+  const [views, setViews] = useState([]);
+  useEffect(() => {
+    let current = true;
+    get(`/me/preferences/views.${storageKey}`)
+      .then((saved) => {
+        if (!current || !Array.isArray(saved?.value)) return;
+        setViews(saved.value.flatMap((text) => { try { return [JSON.parse(text)]; } catch { return []; } }));
+      })
+      .catch(() => {});
+    return () => { current = false; };
+  }, [key]);
+  const keep = (next) => {
+    setViews(next);
+    put(`/me/preferences/views.${storageKey}`, { value: next.map((v) => JSON.stringify(v)) }).catch(() => {});
+  };
+  const chosen = Object.fromEntries(Object.entries(values).filter(([, v]) => v.length));
+  const same = (a, b) => JSON.stringify(Object.entries(a).map(([k, v]) => [k, [...v].sort()]).sort()) === JSON.stringify(Object.entries(b).map(([k, v]) => [k, [...v].sort()]).sort());
   return {
     values,
     hidden,
+    views,
+    // the saved view the table looks like now, if any
+    current: views.find((v) => same({ ...v.values, "": v.hidden }, { ...chosen, "": hidden }))?.name,
+    saveView: (name) => keep([...views.filter((v) => v.name !== name), { name, hidden, values: chosen }]),
+    removeView: (name) => keep(views.filter((v) => v.name !== name)),
+    applyView: (view) => { setValues(view.values ?? {}); hide(view.hidden ?? []); },
     shows: (column) => !hidden.includes(column),
     // does a row pass? `textOf` gives what the row shows in a column: a text or a list of texts
     passes: (textOf) => Object.entries(values).every(([column, chosen]) => !chosen.length || [textOf(column)].flat().some((x) => chosen.includes(x))),
@@ -92,6 +117,51 @@ export default function ViewMenu({ filters, columns, clearsFilters = false }) {
       </details>
       <Reset label={t("filter.resetView")} onClick={() => { filters.showAll(); if (clearsFilters) filters.clear(); }}
         disabled={!filters.hidden.length && !(clearsFilters && filters.active)} />
+    </span>
+  );
+}
+
+// The reader's own views of a table: what is shown now is saved under a name and brought back later.
+export function SavedViews({ filters }) {
+  const { t } = useI18n();
+  const [name, setName] = useState("");
+  const [open, setOpen] = useState(false); // the list is built only while the menu is open
+  const [confirm, confirmDialog] = useConfirm();
+  const picker = useRef(null);
+  const save = async (e) => {
+    e.preventDefault();
+    const wanted = name.trim();
+    if (!wanted) return;
+    const known = filters.views.some((v) => v.name === wanted);
+    if (!(await confirm(wanted, t(known ? "views.confirmReplace" : "views.confirmSave"), t("common.save")))) return;
+    filters.saveView(wanted);
+    setName("");
+  };
+  const remove = async (view) => {
+    if (await confirm(view.name, t("views.confirmDelete"))) filters.removeView(view.name);
+  };
+  return (
+    <span className="saved-views">
+      <details className="col-picker" ref={picker}>
+        <summary onClick={() => setOpen(!picker.current.open)}><Icon name="checklist" />{filters.current ?? t("views.title")} ▾</summary>
+        {open && <div className="col-picker-menu filter-menu views-menu" role="group" aria-label={t("views.title")}>
+          {filters.views.length === 0 ? <p className="muted">{t("views.none")}</p> : (
+            <ul>
+              {filters.views.map((v) => (
+                <li key={v.name}>
+                  <button type="button" className="view-apply" aria-pressed={filters.current === v.name} onClick={() => { filters.applyView(v); picker.current.open = false; setOpen(false); }}>{v.name}</button>
+                  <Reset label={`${t("views.delete")}: ${v.name}`} onClick={() => remove(v)} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <form onSubmit={save}>
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("views.name")} aria-label={t("views.name")} maxLength={60} />
+            <button type="submit" className="ok" disabled={!name.trim()}>{t("common.save")}</button>
+          </form>
+        </div>}
+      </details>
+      {confirmDialog}
     </span>
   );
 }

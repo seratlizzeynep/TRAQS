@@ -902,3 +902,33 @@ describe("list screens and admin panel", () => {
     await waitFor(() => expect(put).toEqual([{ user_ids: [3] }]));
   });
 });
+
+describe("saved views", () => {
+  it("saves what a table shows under a name, brings it back and deletes it", async () => {
+    sessionStorage.setItem("traqs.token", "t");
+    let saved = [JSON.stringify({ name: "Short", hidden: ["col.text"], values: {} })];
+    fakeApi({
+      "GET /auth/me": json(200, me({ is_admin: true })),
+      "GET /projects": json(200, projects),
+      "GET /projects/1": json(200, projects[0]),
+      "GET /projects/1/modules": json(200, [{ id: 7, name: "System", assignees: [] }]),
+      "GET /modules/7/objects": json(200, [{ id: 1, module_id: 7, parent_id: null, display_id: "REQ-0001", heading: "Power", text: "Long text", attributes: {}, approvals: [], children: [] }]),
+      "GET /me/preferences/views.objects": () => json(200, { value: saved }),
+      "PUT /me/preferences/views.objects": (o) => { saved = JSON.parse(o.body).value; return json(200, {}); },
+      "PUT /me/preferences/hidden.objects": json(200, {}),
+    });
+    mount("/projects/1/modules/7");
+    await screen.findByText("Long text");
+    await userEvent.click(screen.getByText(/My views/));
+    await userEvent.click(await screen.findByRole("button", { name: "Short" }));
+    expect(screen.queryByText("Long text")).toBeNull();
+    await userEvent.click(screen.getByText(/Short \u25be/));
+    await userEvent.type(screen.getByRole("textbox", { name: "View name" }), "Mine");
+    await userEvent.click(within(screen.getByRole("group", { name: "My views" })).getByRole("button", { name: "Save" }));
+    await answer("Save");
+    await waitFor(() => expect(saved.map((v) => JSON.parse(v).name)).toEqual(["Short", "Mine"]));
+    await userEvent.click(screen.getByRole("button", { name: "Delete view: Short" }));
+    await answer("Delete");
+    await waitFor(() => expect(saved.map((v) => JSON.parse(v).name)).toEqual(["Mine"]));
+  });
+});

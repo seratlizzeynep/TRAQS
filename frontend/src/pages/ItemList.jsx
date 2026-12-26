@@ -7,7 +7,7 @@ import { useAttributes } from "../attributes/useAttributes.js";
 import { useAuth } from "../auth.jsx";
 import EditObjectModal from "../components/EditObjectModal.jsx";
 import Icon from "../components/Icon.jsx";
-import ViewMenu, { ClearFilters, ColumnFilter, useFilters, valuesOf } from "../components/FilterMenu.jsx";
+import ViewMenu, { ClearFilters, ColumnFilter, SavedViews, useFilters, valuesOf } from "../components/FilterMenu.jsx";
 import ImportExport from "../components/ImportExport.jsx";
 import PickEntries from "../components/PickEntries.jsx";
 import Modal from "../components/Modal.jsx";
@@ -141,6 +141,7 @@ export default function ItemList({ kind }) {
           <input type="search" className="list-search" aria-label={t("topbar.search")} placeholder={t("topbar.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} />
         )}
         <div className="toolbar list-filters">
+          <SavedViews filters={filters} />
           <ViewMenu filters={filters} columns={columns.filter(([id]) => !["id", "actions"].includes(id))} />
           <ClearFilters filters={filters} />
         </div>
