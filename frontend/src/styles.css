@@ -1429,3 +1429,7 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .topbar.topbar .topbar-links > a.active { border: 0; box-shadow: none; color: #3c2a40; }
 .topbar.topbar .topbar-links > a.active::after { content: "◆"; display: block; position: absolute; left: 0; right: 0; top: auto; bottom: 0; width: auto; height: auto; font-size: .55rem; line-height: .8rem; letter-spacing: 0; text-align: center; color: #3c2a40; background: linear-gradient(90deg, transparent, #baa576 25%, transparent 43%, transparent 57%, #baa576 75%, transparent) center / 100% 1.5px no-repeat; }
 @media (max-width: 800px) { .topbar.topbar .topbar-links { gap: 1rem; } .topbar.topbar .topbar-links > a, .topbar.topbar .topbar-links > button.admin-button { letter-spacing: .06em; font-size: .72rem; } }
+
+/* the way back is a bare bold plum arrow, not a button box */
+.topbar.topbar .topbar-project .topbar-back { width: auto; height: auto; padding: .2rem; border: 0; background: transparent; box-shadow: none; color: #3c2a40; }
+.topbar.topbar .topbar-project .topbar-back .icon { width: 28px; height: 28px; stroke-width: 3.4; }
