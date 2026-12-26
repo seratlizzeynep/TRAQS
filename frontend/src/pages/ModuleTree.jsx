@@ -69,7 +69,7 @@ function BannerCrumb({ projectId, name }) {
   const crumb = (
     <>
       <Link to={`/projects/${projectId}/modules`} className="crumb-back"><i aria-hidden="true">‹</i><span>{t("nav.modules")}</span></Link>
-      <em aria-hidden="true">/</em>
+      <em aria-hidden="true">·</em>
       <h1>{name}</h1>
     </>
   );
