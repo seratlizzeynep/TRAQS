@@ -5,6 +5,7 @@ import { ValueDisplay } from "../attributes/inputs.jsx";
 import { attrName } from "../attributes/labels.js";
 import { useAttributes } from "../attributes/useAttributes.js";
 import { useAuth } from "../auth.jsx";
+import BulkBar from "../components/BulkBar.jsx";
 import EditObjectModal from "../components/EditObjectModal.jsx";
 import Icon from "../components/Icon.jsx";
 import { ClearFilters, ColumnFilter, SavedViews, useFilters, valuesOf } from "../components/FilterMenu.jsx";
@@ -30,6 +31,12 @@ export default function ItemList({ kind }) {
   const [search, setSearch] = useState("");
   const query = search.trim().toLocaleLowerCase();
   const writable = can(roleIn(user, projectId), "write");
+  const reviews = can(roleIn(user, projectId), "review");
+  const selectable = writable || reviews; // rows are ticked to act on several at once
+  const [ticked, setTicked] = useState(new Set());
+  const [busy, setBusy] = useState(false);
+  const [refused, setRefused] = useState(0); // how many of the last bulk action did not happen
+  useEffect(() => { setTicked(new Set()); setRefused(0); }, [projectId, level, kind]);
   const { types, definitions, loading } = useAttributes(projectId);
   const filters = useFilters(`items-${kind}`);
   const [data, setData] = useState(null); // { modules, items, relations }
@@ -97,6 +104,36 @@ export default function ItemList({ kind }) {
   };
   const rows = all.filter((o) => `${o.display_id} ${o.heading} ${o.text}`.toLocaleLowerCase().includes(query) && filters.passes((column) => textOf(o, column)));
 
+  // only what is on the screen is acted on: a row a filter or the search hides is not
+  const chosen = rows.filter((o) => ticked.has(o.id));
+  const allTicked = rows.length > 0 && chosen.length === rows.length;
+  const tick = (id) => setTicked((old) => { const next = new Set(old); if (!next.delete(id)) next.add(id); return next; });
+  const tickAll = () => setTicked(allTicked ? new Set() : new Set(rows.map((o) => o.id)));
+  const inBulk = async (act) => {
+    setBusy(true);
+    let failed = 0;
+    for (const o of chosen) {
+      try {
+        await act(o);
+      } catch (e) {
+        if (e?.status !== 404) failed += 1; // already gone with the object above it
+      }
+    }
+    setRefused(failed);
+    setTicked(new Set());
+    setBusy(false);
+    load();
+  };
+  const setStatus = async (status) => {
+    const word = t({ validated: "bulk.validate", rejected: "bulk.reject", not_reviewed: "bulk.reset" }[status]);
+    if (!(await confirm(word, `${chosen.length} ${t("bulk.confirmStatus")}`, t("common.save")))) return;
+    await inBulk((o) => post(`/objects/${o.id}/validation`, { status }));
+  };
+  const removeChosen = async () => {
+    if (!(await confirm(`${chosen.length} ${t("bulk.selected")}`, t("bulk.confirmDelete")))) return;
+    await inBulk((o) => del(`/objects/${o.id}`));
+  };
+
   const add = async (e) => {
     e.preventDefault();
     const newLevel = kind === "tests" ? "TC" : adding.level;
@@ -151,13 +188,19 @@ export default function ItemList({ kind }) {
       {data && !data.modules.length && <p className="muted">{t("items.needModule")}</p>}
       {!loading && !levelDef && <p className="muted">{t("items.needLevel")}</p>}
 
+      {refused > 0 && <p role="alert" className="error">{refused} {t("bulk.failed")}</p>}
+      {chosen.length > 0 && (
+        <BulkBar count={chosen.length} canReview={reviews} canWrite={writable} busy={busy}
+          onStatus={setStatus} onDelete={removeChosen} onClear={() => setTicked(new Set())} />
+      )}
+
       <div className="table-wrap">
         <table className="grid module-table" aria-label={title} {...cols.table}>
           {cols.colgroup}
           <thead>
             <tr>
               {visible.map(([id, label]) => (
-                <th key={id} {...cols.th(id, label)}>{id === "actions" ? <><span className="sr-only">{label}</span><ImportExport /></> : <>{label}<ColumnFilter filters={filters} id={id} label={label} values={valuesOf(all, (o) => textOf(o, id))} />{cols.handle(id, label)}</>}</th>
+                <th key={id} {...cols.th(id, label)}>{id === "actions" ? <><span className="sr-only">{label}</span><ImportExport /></> : <>{id === "id" && selectable && <input type="checkbox" className="tick" aria-label={t("bulk.all")} checked={allTicked} onChange={tickAll} />}{label}<ColumnFilter filters={filters} id={id} label={label} values={valuesOf(all, (o) => textOf(o, id))} />{cols.handle(id, label)}</>}</th>
               ))}
             </tr>
           </thead>
@@ -165,7 +208,7 @@ export default function ItemList({ kind }) {
             {rows.length === 0 && <tr className="empty-row"><td colSpan={visible.length}>{data ? t("items.empty") : t("common.loading")}</td></tr>}
             {rows.map((o) => (
               <tr key={o.id}>
-                <td className="id"><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link></td>
+                <td className="id">{selectable && <input type="checkbox" className="tick" aria-label={`${t("bulk.pick")} ${o.display_id}`} checked={ticked.has(o.id)} onChange={() => tick(o.id)} />}<Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link></td>
                 {filters.shows("heading") && <td>{o.heading}</td>}
                 {kind === "tests" && filters.shows("testType") && <td>{o.attributes?.test_type ? t(`testtype.${o.attributes.test_type}`) : <span className="muted">—</span>}</td>}
                 {kind === "requirements" && filters.shows("level") && <td><span className="badge purple">{levelOf(o)}</span></td>}

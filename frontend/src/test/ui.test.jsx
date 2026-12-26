@@ -961,3 +961,54 @@ describe("search in an opened module", () => {
     expect(screen.queryByText("Cooling")).toBeNull();
   });
 });
+
+describe("bulk actions and project search", () => {
+  const object = (id, heading) => ({ id, module_id: 7, parent_id: null, display_id: `REQ-000${id}`, heading, text: "", attributes: { level: "UR" }, approvals: [], children: [] });
+  const routes = (extra) => ({
+    "GET /auth/me": json(200, me({ is_admin: true })),
+    "GET /projects": json(200, projects),
+    "GET /projects/1": json(200, projects[0]),
+    "GET /projects/1/modules": json(200, [{ id: 7, name: "System", assignees: [] }]),
+    "GET /modules/7/objects?flat=true": json(200, [object(1, "Power supply"), object(2, "Cooling")]),
+    "GET /projects/1/relations": json(200, {}),
+    "GET /projects/1/attributes": json(200, DEFS),
+    "GET /attribute-types": json(200, TYPES),
+    ...extra,
+  });
+
+  it("validates every ticked requirement after asking", async () => {
+    sessionStorage.setItem("traqs.token", "t");
+    const done = vi.fn(() => json(200, {}));
+    fakeApi(routes({ "POST /objects/1/validation": done, "POST /objects/2/validation": done }));
+    mount("/projects/1/requirements");
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Select all" }));
+    expect(screen.getByText("2 selected")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Validate" }));
+    expect(done).not.toHaveBeenCalled();
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(done).toHaveBeenCalledTimes(2));
+  });
+
+  it("deletes only the ticked requirement, after asking", async () => {
+    sessionStorage.setItem("traqs.token", "t");
+    const first = vi.fn(() => json(200, {}));
+    const second = vi.fn(() => json(200, {}));
+    fakeApi(routes({ "DELETE /objects/1": first, "DELETE /objects/2": second }));
+    mount("/projects/1/requirements");
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Select REQ-0002" }));
+    await userEvent.click(within(screen.getByRole("group", { name: "Bulk actions" })).getByRole("button", { name: "Delete" }));
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(second).toHaveBeenCalledTimes(1));
+    expect(first).not.toHaveBeenCalled();
+  });
+
+  it("finds an object anywhere in the project from the top bar", async () => {
+    sessionStorage.setItem("traqs.token", "t");
+    fakeApi(routes({ "GET /projects/1/search?q=cool&limit=30": json(200, [{ id: 2, display_id: "REQ-0002", heading: "Cooling", module_name: "System" }]) }));
+    mount("/projects/1/requirements");
+    await userEvent.click(await screen.findByRole("button", { name: "Search the project" }));
+    const dialog = within(screen.getByRole("dialog"));
+    await userEvent.type(dialog.getByRole("searchbox"), "cool");
+    expect(await dialog.findByRole("link", { name: /REQ-0002/ })).toHaveAttribute("href", "/projects/1/objects/2");
+  });
+});
