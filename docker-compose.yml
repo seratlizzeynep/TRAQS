@@ -7,7 +7,7 @@ services:
       TRAQS_ADMIN_USER: ${TRAQS_ADMIN_USER:-admin}
       TRAQS_ADMIN_PASSWORD: ${TRAQS_ADMIN_PASSWORD:-12345}
     ports:
-      - "8000:8000" # API + docs: http://localhost:8000/api/v1/docs
+      - "127.0.0.1:8000:8000" # plain HTTP, so reachable from this computer only
     volumes:
       - traqs-data:/data
 
@@ -16,7 +16,10 @@ services:
     depends_on:
       - api
     ports:
-      - "8080:80" # the application: http://localhost:8080
+      - "8443:443" # the application: https://localhost:8443
+      - "8080:80" # sends browsers on to HTTPS
+    volumes:
+      - ./certs:/etc/nginx/certs # your own certificate, or the self-signed one made on first start
 
   # AI service and local model server; started only with: docker compose --profile ai up
   ai:

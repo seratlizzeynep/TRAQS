@@ -40,8 +40,8 @@ Requires Docker Desktop (or Docker Engine with Compose).
 docker compose up --build
 ```
 
-- App: <http://localhost:8080>
-- API documentation: <http://localhost:8000/api/v1/docs>
+- App: <https://localhost:8443> (<http://localhost:8080> redirects there)
+- API documentation: <https://localhost:8443/api/v1/docs>
 - First login: user `admin`, password `12345` (change it, see below)
 
 The administrator is created only while the database is empty. To start over with new
@@ -50,6 +50,13 @@ credentials, delete the data volume:
 ```bash
 docker compose down -v
 ```
+
+### HTTPS
+
+The app is served over TLS 1.2 or 1.3 only. On the first start a self-signed certificate for
+`localhost` is written to `certs/`, so the browser warns once; choose to continue. For a real
+server put your certificate and key there as `certs/traqs.crt` and `certs/traqs.key` and restart.
+The API port 8000 is plain HTTP and is bound to this computer only.
 
 Set your own values in a `.env` file next to `docker-compose.yml`:
 
@@ -202,5 +209,5 @@ Only a global administrator can create projects. The matrix is defined in
 
 ## Known limitations
 
-- HTTPS is not set up; put a TLS-terminating reverse proxy in front for real use.
+- HTTPS is set up for Docker only; the one-click and no-Docker ways run over plain HTTP on this computer.
 - The default password in `docker-compose.yml` is for local trials only.
