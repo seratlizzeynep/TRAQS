@@ -1680,3 +1680,6 @@ button { padding: .25rem .6rem; }
 .app-banner .banner-crumb .crumb-back span { font-size: inherit; opacity: 1; }
 .app-banner .crumb-back { letter-spacing: .06em; }
 @media (max-width: 800px) { .app-banner .crumb-back { letter-spacing: 0; } }
+/* the module's name is just one point smaller than the way back */
+.app-banner .banner-crumb h1 { font-size: calc(2rem - 1pt); }
+@media (max-width: 800px) { .app-banner .banner-crumb h1 { font-size: calc(1.05rem - 1pt); } }
