@@ -113,7 +113,7 @@ export function createApp(db, options = {}) {
   api.put("/me/preferences/:key", (req, res) => {
     const key = preferenceKey(req);
     const value = req.body?.value;
-    if (!Array.isArray(value) || value.length > 100 || !value.every((x) => typeof x === "string" && x.length <= 200)) {
+    if (!Array.isArray(value) || value.length > 100 || !value.every((x) => typeof x === "string" && x.length <= 4000)) {
       throw new HttpError(422, "value must be a list of texts");
     }
     db.prepare("INSERT INTO user_preferences (user_id, key, value) VALUES (?, ?, ?) ON CONFLICT (user_id, key) DO UPDATE SET value = excluded.value")
