@@ -1401,3 +1401,9 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 /* the plus is as bold as the search symbol, and both wear the button's plum */
 .modules-toolbar button.primary.framed .icon { width: 20px; height: 20px; stroke-width: 3; }
 .modules-toolbar .module-search, .modules-toolbar .module-search .icon { color: #3c2a40; }
+
+/* unread notifications: the number shines and beats on the bell, with a ring spreading from it */
+.topbar .bell-count { position: absolute; top: -.55rem; right: -.55rem; z-index: 1; box-sizing: border-box; display: grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .3rem; border-radius: 999px; border: 2px solid #fff; background: linear-gradient(135deg, #8c2f45, #6b1f33) !important; color: #fff !important; font-size: .74rem; font-weight: 800; line-height: 1; animation: heartbeat 2s ease-in-out infinite; box-shadow: 0 0 0 1.5px #baa576; }
+.topbar .bell-count::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid #baa576; pointer-events: none; animation: bell-ring 2s ease-out infinite; }
+@keyframes bell-ring { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .topbar .bell-count, .topbar .bell-count::after { animation: none; } .topbar .bell-count::after { display: none; } }
