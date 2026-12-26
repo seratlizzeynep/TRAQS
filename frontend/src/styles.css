@@ -1397,3 +1397,4 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
   .project-area > .leftnav.narrow { align-self: flex-start; width: max(var(--nav-width), 13rem); }
   .project-area > .leftnav.narrow .leftnav-head { background: linear-gradient(180deg, #fbf7ee, #fff); }
 }
+.modules-toolbar .module-search .icon { width: 20px; height: 20px; stroke-width: 3; }
