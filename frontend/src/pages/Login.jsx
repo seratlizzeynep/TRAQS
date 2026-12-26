@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../auth.jsx";
-import LanguageSwitch from "../components/LanguageSwitch.jsx";
+import AuthScreen from "../components/AuthScreen.jsx";
 import { useI18n } from "../i18n.jsx";
 
 // The username last used on this device; with it, only the password is asked for.
@@ -39,11 +39,10 @@ export default function Login({ onSignedIn }) {
   };
 
   return (
-    <main className="login">
-      <h1 className="sr-only">{t("app.name")}</h1>
+    <AuthScreen className="login">
       <form onSubmit={submit} className="login-form">
-        <LanguageSwitch />
-        <h2>{remembered ? t("login.hello").replace("{name}", remembered) : t("login.title")}</h2>
+        <h2 className={remembered ? "greeting" : undefined}>{remembered ? t("login.hello").replace("{name}", remembered) : t("login.title")}</h2>
+        <span className="dot-rule" aria-hidden="true"><i /></span>
         {remembered ? (
           // kept in the form so that a password manager still knows whose password this is
           <input type="text" value={username} autoComplete="username" readOnly hidden />
@@ -67,6 +66,6 @@ export default function Login({ onSignedIn }) {
         <button className="primary" type="submit" disabled={busy}>{t("login.submit")}</button>
         {remembered && <button type="button" className="login-other" onClick={forget}>{t("login.other")}</button>}
       </form>
-    </main>
+    </AuthScreen>
   );
 }
