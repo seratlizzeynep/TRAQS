@@ -6,6 +6,9 @@ import { useAttributes } from "../attributes/useAttributes.js";
 import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
+import { AssignApprovers } from "../components/BulkAssign.jsx";
+import BulkBar from "../components/BulkBar.jsx";
+import { useBulk } from "../components/useBulk.js";
 import { ClearFilters, ColumnFilter, SavedViews, useFilters, valuesOf } from "../components/FilterMenu.jsx";
 import { ModuleAssignees, ModulePeople } from "../components/PeopleDialogs.jsx";
 import Panel from "../components/Panel.jsx";
@@ -110,6 +113,8 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
   const visible = columns.filter(([id]) => filters.shows(id));
   const ids = [...visible.map(([id]) => id), ...(writable ? ["actions"] : [])];
   const cols = useColumnResize("objects", ids);
+  const bulk = useBulk(rows.map((r) => r.node), onChanged);
+  const [assigning, setAssigning] = useState(false);
   const toggle = (id) => {
     const next = new Set(collapsed);
     next.has(id) ? next.delete(id) : next.add(id);
@@ -138,16 +143,19 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
     await post(`/objects/${id}/move`, move).catch(onError);
     onChanged();
   };
+  // deleting an object deletes what is under it; requirements and test cases are moved out first
+  const deletePart = async (node) => {
+    for (const n of flatten([flatten(tree).find((x) => x.id === node.id)])) if (!isPart(n)) await toRoot(n.id);
+    await del(`/objects/${node.id}`);
+  };
   const remove = async (node) => {
     if (!(await confirm(`${node.display_id} ${node.heading}`, t("modules.confirmDelete")))) return;
-    try {
-      // deleting an object deletes what is under it; requirements and test cases are moved out first
-      for (const n of flatten([flatten(tree).find((x) => x.id === node.id)])) if (!isPart(n)) await toRoot(n.id);
-      await del(`/objects/${node.id}`);
-    } catch (err) {
-      onError(err);
-    }
+    await deletePart(node).catch(onError);
     onChanged();
+  };
+  const removeChosen = async () => {
+    if (!(await confirm(`${bulk.chosen.length} ${t("bulk.selected")}`, t("bulk.confirmDelete")))) return;
+    await bulk.run(deletePart);
   };
   return (
     <Frame id={`module-${module.id}`} className="module" {...(alone ? {} : {
@@ -166,12 +174,17 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
         <SavedViews filters={filters} columns={columns.filter(([id]) => id !== "col.tree")} />
         {filters.active && <ClearFilters filters={filters} />}
       </div>
+      {bulk.refused > 0 && <p role="alert" className="error">{bulk.refused} {t("bulk.failed")}</p>}
+      {bulk.chosen.length > 0 && (
+        <BulkBar count={bulk.chosen.length} canWrite={writable} busy={bulk.busy} onAssign={() => setAssigning(true)} onDelete={removeChosen} onClear={bulk.clear} />
+      )}
       <div className="table-wrap">
         <table className="grid module-table" {...cols.table}>
           {cols.colgroup}
           <thead>
             <tr>
               {visible.map(([id, label]) => <th key={id} {...cols.th(id, label)}>
+                {id === "col.tree" && writable && <input type="checkbox" className="tick" aria-label={t("bulk.all")} checked={bulk.all} onChange={bulk.tickAll} />}
                 {label}
                 {id !== "col.flags" && <ColumnFilter filters={filters} id={id} label={label} values={valuesOf(flatten(parts), (n) => textOf(n, id))} />}
                 {cols.handle(id, label)}
@@ -202,6 +215,7 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
                   onDrop={(e) => onDrop(e, node.id)}
                 >
                   <td className="tree" style={{ paddingLeft: `${0.6 + depth * 1.4}rem` }}>
+                    {writable && <input type="checkbox" className="tick" aria-label={`${t("bulk.pick")} ${node.display_id}`} checked={bulk.has(node.id)} onChange={() => bulk.tick(node.id)} />}
                     {has ? (
                       <button type="button" className="twisty" aria-expanded={open}
                         aria-label={`${open ? t("modules.collapse") : t("modules.expand")} ${node.display_id}`}
@@ -251,6 +265,8 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
         <EditObjectModal node={editing} definitions={[]} types={types} onError={onError}
           onClose={() => setEditing(null)} onSaved={() => { setEditing(null); onChanged(); }} />
       )}
+      {assigning && <AssignApprovers projectId={module.project_id} count={bulk.chosen.length} onClose={() => setAssigning(false)}
+        onSave={(ids) => { setAssigning(false); bulk.assign(ids); }} />}
       {confirmDialog}
     </Frame>
   );

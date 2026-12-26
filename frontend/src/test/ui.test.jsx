@@ -1001,6 +1001,46 @@ describe("bulk actions", () => {
     await waitFor(() => expect(second).toHaveBeenCalledTimes(1));
     expect(first).not.toHaveBeenCalled();
   });
+
+  const people = [{ id: 3, username: "ayse", full_name: "Ayse K", title: "", email: "" }];
+
+  it("adds the chosen approvers to every ticked requirement", async () => {
+    sessionStorage.setItem("traqs.token", "t");
+    const first = vi.fn(() => json(200, {}));
+    fakeApi(routes({ "GET /projects/1/reviewers": json(200, people), "PUT /objects/1/approvers": first }));
+    mount("/projects/1/requirements");
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Select REQ-0001" }));
+    await userEvent.click(screen.getByRole("button", { name: "Assign people" }));
+    await userEvent.click(await screen.findByRole("checkbox", { name: /Ayse K/ }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(first).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(first.mock.calls[0][0].body)).toEqual({ user_ids: [3] });
+  });
+
+  it("links the chosen test case to every ticked requirement", async () => {
+    sessionStorage.setItem("traqs.token", "t");
+    const link = vi.fn(() => json(201, {}));
+    const test = { ...object(9, "Load test"), display_id: "TC-0009", attributes: { level: "TC" } };
+    fakeApi(routes({ "GET /modules/7/objects?flat=true": json(200, [object(1, "Power supply"), test]), "POST /objects/9/links": link }));
+    mount("/projects/1/requirements");
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Select REQ-0001" }));
+    await userEvent.click(screen.getByRole("button", { name: "Link tests" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /TC-0009/ }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(link).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(link.mock.calls[0][0].body)).toEqual({ target_id: 1, type: "Verifies" });
+  });
+
+  it("offers ticking in an opened module too", async () => {
+    sessionStorage.setItem("traqs.token", "t");
+    const part = { ...object(5, "Pump"), attributes: {} };
+    fakeApi(routes({ "GET /modules/7/objects": json(200, [part]) }));
+    mount("/projects/1/modules/7");
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Select REQ-0005" }));
+    const bar = screen.getByRole("group", { name: "Bulk actions" });
+    expect(within(bar).getByRole("button", { name: "Assign people" })).toBeInTheDocument();
+    expect(within(bar).getByRole("button", { name: "Delete" })).toBeInTheDocument();
+  });
 });
 
 describe("colour preference", () => {
