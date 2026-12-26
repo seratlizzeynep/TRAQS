@@ -1459,3 +1459,12 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 @supports not selector(::-webkit-scrollbar) { .table-wrap, .role-list, .person-list, .pick-list, .leftnav-menu { scrollbar-color: #cdc9c0 #f6f5f2; } }
 .leftnav-resize.across::after, .leftnav-resize.down::after { border: 1px solid #c6c1b6; background: radial-gradient(circle, #a9a398 1.1px, transparent 1.7px) center / 6px 6px, linear-gradient(135deg, #fff, #e9e6df 35%, #cdc8bd 52%, #fff 72%, #dcd8cf); }
 .leftnav-resize:hover::after, .leftnav-resize:focus-visible::after { border-color: #3c2a40; }
+
+/* the name in the top bar: a gold rule with a diamond under it, and what the application is for */
+.topbar .topbar-name { gap: 0; justify-items: center; }
+.topbar .topbar-name strong { font-size: 1.55rem; letter-spacing: .22em; margin-right: -.22em; color: #3c2a40; }
+.topbar .topbar-name .dot-rule { align-self: stretch; justify-self: stretch; justify-content: center; gap: 0; height: .8rem; margin: 0; background: linear-gradient(90deg, transparent, #baa576 25%, transparent 43%, transparent 57%, #baa576 75%, transparent) center / 100% 1.5px no-repeat; }
+.topbar .topbar-name .dot-rule::before, .topbar .topbar-name .dot-rule::after { display: none; }
+.topbar .topbar-name .dot-rule i { width: 7px; height: 7px; border-radius: 0; rotate: 45deg; }
+.topbar-tagline { font-size: .68rem; font-weight: 600; letter-spacing: .04em; line-height: 1.3; color: #725a77; white-space: nowrap; }
+@media (max-width: 800px) { .topbar-tagline { display: none; } }

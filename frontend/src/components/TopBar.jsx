@@ -36,8 +36,9 @@ export default function TopBar({ projects: given }) {
           <span className="emblem"><img src="/brand.jpg" alt="" draggable="false" /></span>
           <span className="topbar-name">
             <strong>TRAQS</strong>
-            {/* a gold rule with a dot in the middle */}
+            {/* a gold rule with a diamond in the middle */}
             <span className="dot-rule" aria-hidden="true"><i /></span>
+            <span className="topbar-tagline">{t("banner.tagline")}</span>
           </span>
         </div>
       )}
