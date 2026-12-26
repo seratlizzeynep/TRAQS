@@ -210,6 +210,7 @@ export function ColumnFilter({ filters, id, label, values }) {
       <button type="button" ref={button} className={chosen.length ? "th-filter-open on" : "th-filter-open"} aria-expanded={!!at}
         aria-label={`${t("filter.title")}: ${label}`} title={`${t("filter.title")}: ${label}`} onClick={open}>
         <Icon name="filter" size={13} />
+        {chosen.length > 0 && <b className="th-filter-count" aria-hidden="true">{chosen.length}</b>}
       </button>
       {chosen.length > 0 && <Reset label={`${t("filter.clear")}: ${label}`} onClick={() => filters.clearColumn(id)} />}
       {at && createPortal(

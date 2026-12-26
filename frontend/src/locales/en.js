@@ -191,6 +191,8 @@ export default {
   "views.all": "All columns",
   "views.columns": "Columns to show",
   "modules.share": "Import / export",
+  "modules.importHint": "Load from a file",
+  "modules.exportHint": "Save to a file",
   "views.add": "Add view",
   "views.search": "Search views…",
   "views.noMatch": "No matching view.",

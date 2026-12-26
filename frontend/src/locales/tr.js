@@ -191,6 +191,8 @@ export default {
   "views.all": "Tüm sütunlar",
   "views.columns": "Gösterilecek sütunlar",
   "modules.share": "İçe / dışa aktar",
+  "modules.importHint": "Dosyadan yükle",
+  "modules.exportHint": "Dosyaya kaydet",
   "views.add": "Görünüm ekle",
   "views.search": "Görünüm ara…",
   "views.noMatch": "Eşleşen görünüm yok.",
