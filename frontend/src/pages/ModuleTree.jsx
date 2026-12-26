@@ -81,6 +81,8 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
   const Frame = alone ? "div" : Panel; // an opened module needs no box that folds
   const { t } = useI18n();
   const [collapsed, setCollapsed] = useState(new Set());
+  const [find, setFind] = useState("");
+  const wanted = find.trim() || q; // what is typed here, or what the address already asks for
   const [form, setForm] = useState({ heading: "", text: "" });
   const hasDesignLevel = !!definitions.find((d) => d.key === "level")?.options?.values?.includes("DI");
   const [adding, setAdding] = useState(false);
@@ -100,7 +102,7 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
     if (column === "col.reqs") { const ids = requirementsOf(node).map((r) => r.display_id); return ids.length ? ids : "—"; }
     return "—";
   };
-  const rows = visibleRows(filterTree(parts, q, filters.active ? (n) => filters.passes((column) => textOf(n, column)) : null), collapsed);
+  const rows = visibleRows(filterTree(parts, wanted, filters.active ? (n) => filters.passes((column) => textOf(n, column)) : null), collapsed);
   const columns = [
     ["col.tree", t("col.tree")], ["col.id", t("col.id")], ["col.text", t("col.text")],
     ["col.reqs", t("col.reqs")], ["col.flags", t("col.flags")],
@@ -157,6 +159,10 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
         {writable && (
           <button type="button" className="primary" aria-haspopup="dialog" aria-label={t("modules.addObjectBtn")} onClick={openAdd}><Icon name="plus" />{t("modules.addObjectBtn").replace("+ ", "")}</button>
         )}
+        <label className="list-search">
+          <Icon name="search" />
+          <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("modules.searchObjects")} aria-label={t("modules.searchObjects")} />
+        </label>
         <SavedViews filters={filters} columns={columns.filter(([id]) => id !== "col.tree")} />
         {filters.active && <ClearFilters filters={filters} />}
       </div>

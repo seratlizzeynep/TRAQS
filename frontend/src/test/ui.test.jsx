@@ -172,11 +172,11 @@ describe("signed in", () => {
     expect(screen.getByText("Screen")).toBeInTheDocument();
   });
 
-  it("there is no search box outside the requirement pages", async () => {
+  it("an opened module has one search box, for its objects", async () => {
     signedIn(me());
     mount("/projects/1/modules/7");
     await screen.findByText("Battery");
-    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("searchbox")).toEqual([screen.getByRole("searchbox", { name: "Search objects…" })]);
   });
 
   it("module table has the mock-up columns, outline numbers and only the name in the top bar", async () => {
@@ -934,5 +934,24 @@ describe("saved views", () => {
     await userEvent.click(screen.getByRole("button", { name: "Delete view: Short" }));
     await answer("Delete");
     await waitFor(() => expect(saved.map((v) => JSON.parse(v).name)).toEqual(["Mine"]));
+  });
+});
+
+describe("search in an opened module", () => {
+  it("keeps only the objects that match what is typed", async () => {
+    sessionStorage.setItem("traqs.token", "t");
+    const object = (id, heading) => ({ id, module_id: 7, parent_id: null, display_id: `REQ-000${id}`, heading, text: "", attributes: {}, approvals: [], children: [] });
+    fakeApi({
+      "GET /auth/me": json(200, me({ is_admin: true })),
+      "GET /projects": json(200, projects),
+      "GET /projects/1": json(200, projects[0]),
+      "GET /projects/1/modules": json(200, [{ id: 7, name: "System", assignees: [] }]),
+      "GET /modules/7/objects": json(200, [object(1, "Power supply"), object(2, "Cooling")]),
+    });
+    mount("/projects/1/modules/7");
+    await screen.findByText("Cooling");
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search objects…" }), "power");
+    expect(screen.getByText("Power supply")).toBeInTheDocument();
+    expect(screen.queryByText("Cooling")).toBeNull();
   });
 });

@@ -1750,3 +1750,7 @@ label.list-search:focus-within { border-color: #3c2a40; box-shadow: 0 0 0 1px #3
 .share-menu button[aria-disabled="true"] .icon { color: #3c2a40; opacity: 1; }
 /* views and "clear filters" stay together at the right of the object tree's toolbar */
 .module .toolbar .clear-filters { margin-left: 0; }
+
+/* the search of an opened module sits beside the button that adds an object */
+.module .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.module .toolbar label.list-search { flex: 0 1 20rem; min-width: 12rem; height: 2.3rem; margin: 0; }
