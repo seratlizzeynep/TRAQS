@@ -13,21 +13,15 @@ const menu = () => screen.getByRole("navigation", { name: "Project navigation" }
 describe("side menu", () => {
   beforeEach(() => { localStorage.clear(); localStorage.setItem("traqs.lang", "en"); });
 
-  it("is made shorter and taller again from the keyboard or a double click", () => {
+  it("folds to its symbols with one button and remembers the choice", () => {
     show();
-    const edge = screen.getByRole("separator", { name: "Set the height of the menu (double-click: full)" });
-    fireEvent.keyDown(edge, { key: "ArrowDown" });
-    expect(menu()).toHaveClass("sized");
-    fireEvent.doubleClick(edge);
-    expect(menu()).not.toHaveClass("sized");
-  });
-
-  it("is widened from the keyboard, within its limits", () => {
-    show();
-    const edge = screen.getByRole("separator", { name: "Set the width of the menu" });
-    fireEvent.keyDown(edge, { key: "ArrowRight" });
-    expect(localStorage.getItem("traqs.navWidth")).toBe("280");
-    for (let i = 0; i < 30; i += 1) fireEvent.keyDown(edge, { key: "ArrowLeft" });
-    expect(localStorage.getItem("traqs.navWidth")).toBe("76");
+    const menu = screen.getByRole("navigation", { name: "Project navigation" });
+    expect(screen.queryByRole("separator")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Narrow the menu" }));
+    expect(menu.className).toContain("icons");
+    expect(localStorage.getItem("traqs.nav")).toBe("narrow");
+    fireEvent.click(screen.getByRole("button", { name: "Widen the menu" }));
+    expect(menu.className).not.toContain("icons");
+    expect(localStorage.getItem("traqs.nav")).toBe("wide");
   });
 });

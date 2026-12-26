@@ -56,6 +56,7 @@ export default function Notifications() {
               {list.map((n) => (
                 <li key={n.id}>
                   <button type="button" className={n.read_at ? "" : "unread"} onClick={() => show(n)}>
+                    <span className={`notify-mark ${n.type ?? "mention"}`} aria-hidden="true"><Icon name={kindOf(n).icon} size={18} /></span>
                     {!n.type || n.type === "mention" ? (
                       <>
                         <span><b>{n.actor}</b> {t("notify.mentioned")} · <code>{n.display_id}</code></span>

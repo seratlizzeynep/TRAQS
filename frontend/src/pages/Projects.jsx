@@ -101,7 +101,7 @@ export default function Projects() {
                     </button>
                     <button type="button" title={t("common.edit")} aria-label={`${t("common.edit")}: ${p.name}`}
                       onClick={() => setEditing(p)}>
-                      <SharedIcon name="gear" size={18} />
+                      <SharedIcon name="edit" size={18} />
                     </button>
                     <button type="button" className="danger" title={t("common.delete")} aria-label={`${t("common.delete")}: ${p.name}`}
                       onClick={() => remove(p)}>
