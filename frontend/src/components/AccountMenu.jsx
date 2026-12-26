@@ -6,7 +6,7 @@ import LogoutButton from "./LogoutButton.jsx";
 import ProfileDialog from "./ProfileDialog.jsx";
 
 // The signed-in person at the right end of the top bar, with what concerns their own account.
-export default function AccountMenu() {
+export default function AccountMenu({ onAdmin }) {
   const { t } = useI18n();
   const { user } = useAuth();
   const box = useRef(null);
@@ -29,6 +29,8 @@ export default function AccountMenu() {
       </button>
       {open && (
         <div className="account-list">
+          {/* only for those who have something to administer */}
+          {onAdmin && <button type="button" aria-haspopup="dialog" onClick={() => { setOpen(false); onAdmin(); }}><Icon name="shield" />{t("topbar.admin")}</button>}
           <button type="button" aria-haspopup="dialog" onClick={() => setProfile(true)}><Icon name="edit" />{t("profile.title")}</button>
           <LogoutButton><Icon name="logout" />{t("topbar.logout")}</LogoutButton>
         </div>
