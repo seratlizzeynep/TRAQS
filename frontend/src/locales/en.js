@@ -68,7 +68,6 @@ export default {
   "modules.level.SR": "SR – System requirement",
   "modules.level.SW": "SW – Software requirement",
   "nav.requirements": "Requirements",
-  "banner.tagline": "Requirement management and traceability",
   "topbar.workspace": "Workspace",
   "home.hello": "Hello, {name}",
   "home.wish": "Have a good day.",
