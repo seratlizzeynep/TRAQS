@@ -4,6 +4,8 @@ import { useI18n } from "../i18n.jsx";
 import { applyTheme, rememberedTheme, rememberTheme, THEMES } from "../theme.js";
 import Icon from "./Icon.jsx";
 
+const DEFAULT = THEMES[0].id; // marked with a star in the palette
+
 // The colour of the interface, kept with the account. A click shows the colour at once; it stays
 // only when it is saved.
 export default function ThemePicker() {
@@ -63,14 +65,14 @@ export default function ThemePicker() {
           <strong>{t("theme.title")}</strong>
           <div className="theme-swatches">
             {THEMES.map((x) => (
-              <button type="button" key={x.id} className="swatch" style={{ "--swatch": x.color }} aria-pressed={picked === x.id}
-                aria-label={t(`theme.${x.id}`)} title={t(`theme.${x.id}`)} onClick={() => choose(x.id)} />
+              <button type="button" key={x.id} className={x.id === DEFAULT ? "swatch is-default" : "swatch"} style={{ "--swatch": x.color }} aria-pressed={picked === x.id}
+                aria-label={t(`theme.${x.id}`)} title={x.id === DEFAULT ? `${t(`theme.${x.id}`)} (${t("theme.default")})` : t(`theme.${x.id}`)} onClick={() => choose(x.id)} />
             ))}
           </div>
-          <span className="theme-name">{t(`theme.${picked}`)}</span>
+          <span className="theme-name">{t(`theme.${picked}`)}{picked === DEFAULT && <small> · ★ {t("theme.default")}</small>}</span>
           {failed && <p role="alert" className="error">{t("common.error")}</p>}
           <div className="theme-actions">
-            <button type="button" onClick={cancel}>{t("common.cancel")}</button>
+            <button type="button" onClick={cancel}>{t("theme.cancel")}</button>
             <button type="button" className="theme-save" disabled={picked === saved} onClick={save}>{t("common.save")}</button>
           </div>
         </div>

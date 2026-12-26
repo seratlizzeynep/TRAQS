@@ -109,6 +109,8 @@ export default {
   "theme.graphite": "Graphite",
   "theme.mahogany": "Mahogany",
   "theme.ink": "Midnight blue",
+  "theme.cancel": "Cancel",
+  "theme.default": "Default",
   "theme.title": "Colour theme",
   "bulk.actions": "Bulk actions",
   "bulk.selected": "selected",
