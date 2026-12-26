@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import Icon from "./Icon.jsx";
+import LanguageSwitch from "./LanguageSwitch.jsx";
 import LogoutButton from "./LogoutButton.jsx";
 import ProfileDialog from "./ProfileDialog.jsx";
 
@@ -32,6 +33,7 @@ export default function AccountMenu({ onAdmin }) {
           {/* only for those who have something to administer */}
           {onAdmin && <button type="button" aria-haspopup="dialog" onClick={() => { setOpen(false); onAdmin(); }}><Icon name="shield" />{t("topbar.admin")}</button>}
           <button type="button" aria-haspopup="dialog" onClick={() => setProfile(true)}><Icon name="edit" />{t("profile.title")}</button>
+          <div className="account-lang"><Icon name="globe" /><span>{t("topbar.language")}</span><LanguageSwitch /></div>
           <LogoutButton><Icon name="logout" />{t("topbar.logout")}</LogoutButton>
         </div>
       )}

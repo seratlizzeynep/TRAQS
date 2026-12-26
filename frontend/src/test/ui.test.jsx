@@ -88,8 +88,9 @@ describe("login", () => {
     expect(screen.getByRole("link", { name: "Open: Alpha" })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Project" })).not.toBeInTheDocument(); // projects are chosen on the list
     expect(screen.getByRole("searchbox", { name: "Search projects" })).toBeInTheDocument(); // the list has its own search
-    expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Language" })).not.toBeInTheDocument(); // it is in the account menu
     await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
+    expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument(); // no left menu on the project list
     expect(sessionStorage.getItem("traqs.token")).toBe("t");
   });
