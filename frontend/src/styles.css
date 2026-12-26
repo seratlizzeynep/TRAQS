@@ -1823,3 +1823,8 @@ input.tick { width: 1rem; height: 1rem; margin: 0 .55rem 0 0; vertical-align: -.
 .lang-cards b { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--p-3c2a40, #3c2a40); color: #fff; font-size: .75rem; }
 .modal .lang-pick .modal-actions { margin: 0; padding: 0; }
 .modal .lang-pick .modal-actions button { font-size: .85rem; }
+/* projects page: a large title with the search beside it, "new project" at the far end */
+.project-toolbar h1 { margin: 0 1.25rem 0 0; font-size: 2.2rem; line-height: 1.2; }
+.project-toolbar .module-search { margin: 0; width: 24rem; max-width: 100%; }
+.project-toolbar .module-search .icon { width: 20px; height: 20px; stroke-width: 2.8; color: var(--p-6b3f78, #6b3f78); }
+.project-toolbar button.new-project { margin-left: auto; }
