@@ -85,7 +85,7 @@ export default function Projects() {
             <li key={p.id} className="project-tile">
               <ProjectMark icon={p.icon} color={p.color} />
               <div className="project-body">
-                <span className="project-role" lang={user?.is_admin ? "en" : undefined}>{user?.is_admin ? t("role.system") : roleLabel(roleIn(user, p.id), t)}</span>
+                {!user?.is_admin && <span className="project-role">{roleLabel(roleIn(user, p.id), t)}</span>}
                 <span className="project-name">{p.name}</span>
                 {p.description && <p>{p.description}</p>}
               <div className="project-foot">
