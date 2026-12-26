@@ -1490,3 +1490,16 @@ button { padding: .25rem .6rem; }
 .module-card footer button, .module-card footer a.module-open { min-height: 0; height: 2.1rem; }
 .project-foot .project-open { padding: .3rem .95rem; }
 .auth form button.primary { padding: .7rem 1.1rem; min-width: 11rem; }
+
+/* the banner names the chosen part of the menu; TRAQS shines under the beating emblem, rings round it */
+.app-banner.app-banner { height: 6.2rem; padding-top: 0; padding-bottom: 0; --ring-x: calc(100% - 4.7rem); --ring-y: calc(2.625rem - 1px); background: radial-gradient(circle at var(--ring-x) var(--ring-y), transparent 0 2.25rem, rgba(244, 238, 223, .14) 2.3rem 2.4rem, transparent 2.45rem 3.3rem, rgba(244, 238, 223, .1) 3.35rem 3.45rem, transparent 3.5rem) #3c2a40; }
+.app-banner .banner-mark { position: relative; top: .4rem; flex: none; display: grid; justify-items: center; gap: .5rem; width: 5.4rem; }
+.app-banner .banner-mark .emblem { width: 3.2rem; height: 3.2rem; margin: 0; }
+.app-banner .banner-mark b { position: relative; z-index: 2; padding: 0 .35rem 0 calc(.35rem + .3em); background: #3c2a40; font-size: .82rem; line-height: 1.25rem; letter-spacing: .3em; }
+.app-banner .banner-mark i { display: inline-block; font-style: normal; color: transparent; background-image: linear-gradient(105deg, transparent 38%, #fff 50%, transparent 62%), linear-gradient(100deg, #d2bf8f, #f7f0d6 40%, #e1d2a8 70%, #c8b580); background-size: 300% 100%, 100% 100%; background-repeat: no-repeat; -webkit-background-clip: text; background-clip: text; animation: name-shine 3.3s linear infinite; }
+@media (max-width: 800px) { .app-banner.app-banner { --ring-x: calc(100% - 3.95rem); } .app-banner.app-banner strong { min-width: 0; font-size: 1.15rem; letter-spacing: .04em; } }
+@media (prefers-reduced-motion: reduce) { .app-banner .banner-mark i { animation: none; } }
+/* a screen's title is not written a second time under the banner; it stays for screen readers */
+.on-banner.on-banner { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.page-head > .on-banner ~ .toolbar { margin-left: auto; }
+.page-head:has(> .on-banner:only-child) { margin: 0; padding: 0; min-height: 0; border: 0; }

@@ -343,7 +343,7 @@ export default function ModuleTree() {
       {moduleId && <Link to={`/projects/${projectId}/modules`} className="back-link">← {t("nav.modules")}</Link>}
       {!opened && (
         <div className="page-head">
-          <h1 className="screen-title">{t("modules.title")}</h1>
+          <h1 className="screen-title on-banner">{t("modules.title")}</h1>
         </div>
       )}
       {!moduleId && (

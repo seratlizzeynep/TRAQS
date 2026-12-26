@@ -127,7 +127,7 @@ export default function ItemList({ kind }) {
   return (
     <section>
       <div className="page-head">
-        <h1 className="screen-title">{title}</h1>
+        <h1 className="screen-title on-banner">{title}</h1>
         {writable && <div className="toolbar"><ImportExport /></div>}
       </div>
       <div className="list-bar">

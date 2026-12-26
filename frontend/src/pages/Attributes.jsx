@@ -79,7 +79,7 @@ export default function Attributes({ projectId: given, embedded = false }) {
   if (!can(roleIn(user, projectId), "read")) return null;
   return (
     <section>
-      {!embedded && <h1 className="screen-title">{t("attr.title")}</h1>}
+      {!embedded && <h1 className="screen-title on-banner">{t("attr.title")}</h1>}
       {!adding && !editing && error}
 
       <div className="toolbar">

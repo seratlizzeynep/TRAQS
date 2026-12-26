@@ -37,7 +37,7 @@ export default function Assigned() {
 
   return (
     <section>
-      <h1 className="screen-title">{t("nav.assigned")}</h1>
+      <h1 className="screen-title on-banner">{t("nav.assigned")}</h1>
       {failed && <p role="alert" className="error">{t("common.error")}</p>}
       {data === null ? (!failed && <p>{t("common.loading")}</p>) : (
         <div className="board">
