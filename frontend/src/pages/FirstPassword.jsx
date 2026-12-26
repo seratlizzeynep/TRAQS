@@ -1,5 +1,5 @@
 import { useAuth } from "../auth.jsx";
-import LanguageSwitch from "../components/LanguageSwitch.jsx";
+import AuthScreen from "../components/AuthScreen.jsx";
 import LogoutButton from "../components/LogoutButton.jsx";
 import PasswordForm from "../components/PasswordForm.jsx";
 import { useI18n } from "../i18n.jsx";
@@ -9,22 +9,13 @@ export default function FirstPassword() {
   const { t } = useI18n();
   const { refresh } = useAuth();
   return (
-    <main className="first-password">
-      <div className="first-password-box">
-        <header>
-          <img src="/brand.jpg" alt="" aria-hidden="true" />
-          <h1>{t("password.firstTitle")}</h1>
-          <LanguageSwitch />
-        </header>
-        <div className="first-password-body">
-          <section>
-            <p>{t("password.firstHint")}</p>
-            <p className="muted">{t("password.rule")}</p>
-            <LogoutButton />
-          </section>
-          <PasswordForm onDone={refresh} />
-        </div>
-      </div>
-    </main>
+    <AuthScreen className="first-password">
+      <h2>{t("password.firstTitle")}</h2>
+      <span className="dot-rule" aria-hidden="true"><i /></span>
+      <p>{t("password.firstHint")}</p>
+      <p className="muted">{t("password.rule")}</p>
+      <PasswordForm onDone={refresh} />
+      <LogoutButton />
+    </AuthScreen>
   );
 }
