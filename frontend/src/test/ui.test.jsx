@@ -867,12 +867,14 @@ describe("list screens and admin panel", () => {
     await userEvent.click(screen.getByRole("button", { name: "OK" }));
     await userEvent.click(screen.getByRole("button", { name: "Clear all filters" }));
     expect(screen.getByRole("cell", { name: "Behaviour" })).toBeInTheDocument();
-    await userEvent.click(screen.getByText(/^Filter view/));
-    await userEvent.click(within(screen.getByRole("group", { name: "Columns" })).getByRole("checkbox", { name: "Heading" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add view" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "View name" }), "Narrow");
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("checkbox", { name: "Heading" }));
     expect(screen.getByRole("cell", { name: "Behaviour" })).toBeInTheDocument();
-    await userEvent.click(within(screen.getByRole("group", { name: "Columns" })).getByRole("button", { name: "OK" }));
-    expect(screen.queryByRole("cell", { name: "Behaviour" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Reset the view" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.queryByRole("cell", { name: "Behaviour" })).not.toBeInTheDocument());
+    await userEvent.click(screen.getByText(/^Narrow/));
+    await userEvent.click(screen.getByRole("button", { name: "All columns" }));
     expect(screen.getByRole("cell", { name: "Behaviour" })).toBeInTheDocument();
     localStorage.clear();
   });
@@ -926,7 +928,7 @@ describe("saved views", () => {
     await userEvent.type(screen.getByRole("textbox", { name: "View name" }), "Mine");
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(saved.map((v) => JSON.parse(v).name)).toEqual(["Short", "Mine"]));
-    await userEvent.click(screen.getByText(/^Views/));
+    await userEvent.click(screen.getByText(/^(Views|Mine) /));
     await userEvent.type(screen.getByRole("searchbox", { name: "Search views…" }), "sho");
     expect(screen.queryByRole("button", { name: "Mine" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Delete view: Short" }));

@@ -7,7 +7,7 @@ import { useAttributes } from "../attributes/useAttributes.js";
 import { useAuth } from "../auth.jsx";
 import EditObjectModal from "../components/EditObjectModal.jsx";
 import Icon from "../components/Icon.jsx";
-import ViewMenu, { ClearFilters, ColumnFilter, SavedViews, useFilters, valuesOf } from "../components/FilterMenu.jsx";
+import { ClearFilters, ColumnFilter, SavedViews, useFilters, valuesOf } from "../components/FilterMenu.jsx";
 import ImportExport from "../components/ImportExport.jsx";
 import PickEntries from "../components/PickEntries.jsx";
 import Modal from "../components/Modal.jsx";
@@ -128,7 +128,6 @@ export default function ItemList({ kind }) {
     <section>
       <div className="page-head">
         <h1 className="screen-title on-banner">{title}</h1>
-        {writable && <div className="toolbar"><ImportExport /></div>}
       </div>
       <div className="list-bar">
         {writable && (
@@ -138,11 +137,13 @@ export default function ItemList({ kind }) {
           </button>
         )}
         {kind === "requirements" && (
-          <input type="search" className="list-search" aria-label={t("topbar.search")} placeholder={t("topbar.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <label className="list-search">
+            <Icon name="search" />
+            <input type="search" aria-label={t("topbar.search")} placeholder={t("topbar.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} />
+          </label>
         )}
         <div className="toolbar list-filters">
-          <SavedViews filters={filters} />
-          <ViewMenu filters={filters} columns={columns.filter(([id]) => !["id", "actions"].includes(id))} />
+          <SavedViews filters={filters} columns={columns.filter(([id]) => !["id", "actions"].includes(id))} />
           <ClearFilters filters={filters} />
         </div>
       </div>
@@ -156,7 +157,7 @@ export default function ItemList({ kind }) {
           <thead>
             <tr>
               {visible.map(([id, label]) => (
-                <th key={id} {...cols.th(id, label)}>{id === "actions" ? <span className="sr-only">{label}</span> : <>{label}<ColumnFilter filters={filters} id={id} label={label} values={valuesOf(all, (o) => textOf(o, id))} />{cols.handle(id, label)}</>}</th>
+                <th key={id} {...cols.th(id, label)}>{id === "actions" ? <><span className="sr-only">{label}</span><ImportExport /></> : <>{label}<ColumnFilter filters={filters} id={id} label={label} values={valuesOf(all, (o) => textOf(o, id))} />{cols.handle(id, label)}</>}</th>
               ))}
             </tr>
           </thead>
@@ -174,7 +175,7 @@ export default function ItemList({ kind }) {
                 {filters.shows("relation") && <td>{relation(o)}</td>}
                 {writable && (
                   <td className="actions">
-                    <button type="button" aria-label={`${t("common.edit")} ${o.display_id}`} title={t("common.edit")} onClick={() => setEditing(o)}><Icon name="gear" /></button>
+                    <button type="button" aria-label={`${t("common.edit")} ${o.display_id}`} title={t("common.edit")} onClick={() => setEditing(o)}><Icon name="edit" /></button>
                     <button type="button" className="danger" aria-label={`${t("modules.delete")} ${o.display_id}`} title={t("modules.delete")} onClick={() => remove(o)}><Icon name="trash" /></button>
                   </td>
                 )}

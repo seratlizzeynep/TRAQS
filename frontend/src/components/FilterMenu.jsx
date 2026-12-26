@@ -37,6 +37,7 @@ export function useFilters(storageKey) {
   };
   // views the user named and saved: the hidden columns and the values chosen per column
   const [views, setViews] = useState([]);
+  const [picked, setPicked] = useState(null); // the view chosen last, told apart from others with the same columns
   useEffect(() => {
     let current = true;
     get(`/me/preferences/views.${storageKey}`)
@@ -51,17 +52,21 @@ export function useFilters(storageKey) {
     setViews(next);
     put(`/me/preferences/views.${storageKey}`, { value: next.map((v) => JSON.stringify(v)) }).catch(() => {});
   };
-  const chosen = Object.fromEntries(Object.entries(values).filter(([, v]) => v.length));
-  const same = (a, b) => JSON.stringify(Object.entries(a).map(([k, v]) => [k, [...v].sort()]).sort()) === JSON.stringify(Object.entries(b).map(([k, v]) => [k, [...v].sort()]).sort());
+  const same = (a, b) => [...a].sort().join() === [...b].sort().join();
   return {
     values,
     hidden,
     views,
-    // the saved view the table looks like now, if any
-    current: views.find((v) => same({ ...v.values, "": v.hidden }, { ...chosen, "": hidden }))?.name,
-    saveView: (name) => keep([...views.filter((v) => v.name !== name), { name, hidden, values: chosen }]),
+    // the saved view whose columns the table shows now, if any
+    current: [...views.filter((v) => v.name === picked), ...views].find((v) => same(v.hidden ?? [], hidden))?.name,
+    saveView: (name, columns) => keep([...views.filter((v) => v.name !== name), { name, hidden: columns }]),
     removeView: (name) => keep(views.filter((v) => v.name !== name)),
-    applyView: (view) => { setValues(view.values ?? {}); hide(view.hidden ?? []); },
+    // shows the columns of a view; a filter on a column that goes out of sight is dropped with it
+    applyView: (columns, name = null) => {
+      setPicked(name);
+      setValues((now) => Object.fromEntries(Object.entries(now).filter(([column]) => !columns.includes(column))));
+      hide(columns);
+    },
     shows: (column) => !hidden.includes(column),
     // does a row pass? `textOf` gives what the row shows in a column: a text or a list of texts
     passes: (textOf) => Object.entries(values).every(([column, chosen]) => !chosen.length || [textOf(column)].flat().some((x) => chosen.includes(x))),
@@ -98,49 +103,28 @@ const Reset = ({ label, onClick, disabled }) => (
   <button type="button" className="filter-reset" aria-label={label} title={label} onClick={onClick} disabled={disabled}>×</button>
 );
 
-// Which columns are shown; the × shows them all again.
-// `clearsFilters`: the × also drops the column filters, where there is no separate button for that
-export default function ViewMenu({ filters, columns, clearsFilters = false }) {
-  const { t } = useI18n();
-  const [draft, setDraft] = useState(null); // the hidden columns as ticked, before OK; null while closed
-  const picker = useRef(null);
-  const close = () => { picker.current.open = false; setDraft(null); };
-  return (
-    <span className="view-filter">
-      <details className="col-picker" ref={picker}>
-        <summary onClick={() => setDraft(picker.current.open ? null : filters.hidden)}><Icon name="columns" />{t("filter.view")} ▾</summary>
-        {draft && (
-          <div className="col-picker-menu filter-menu" role="group" aria-label={t("filter.columns")}>
-            {columns.map(([id, label]) => <Box key={id} checked={!draft.includes(id)} onChange={() => setDraft(flip(draft, id))} label={label} />)}
-            <Answer onCancel={close} onOk={() => { filters.setHidden(draft); close(); }} />
-          </div>
-        )}
-      </details>
-      <Reset label={t("filter.resetView")} onClick={() => { filters.showAll(); if (clearsFilters) filters.clear(); }}
-        disabled={!filters.hidden.length && !(clearsFilters && filters.active)} />
-    </span>
-  );
-}
-
-// The reader's own views of a table: a list to search and choose from, and a "+" that saves what is shown
-// now under a name of the reader's choosing.
-export function SavedViews({ filters }) {
+// The reader's own views of a table. A view is the set of columns they want to see: "+" asks for a name and
+// the columns, and the list beside it switches between them.
+export function SavedViews({ filters, columns }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false); // the list is built only while the menu is open
   const [find, setFind] = useState("");
-  const [name, setName] = useState(null); // the name being typed for a new view; null while not adding
+  const [draft, setDraft] = useState(null); // { name, hidden } of the view being added; null while not adding
   const [confirm, confirmDialog] = useConfirm();
   const picker = useRef(null);
   const close = () => { picker.current.open = false; setOpen(false); };
   const wanted = find.trim().toLocaleLowerCase();
   const found = filters.views.filter((v) => v.name.toLocaleLowerCase().includes(wanted));
+  const choose = (hidden, name) => { filters.applyView(hidden, name); close(); };
   const save = async (e) => {
     e.preventDefault();
-    const typed = name.trim();
-    if (!typed) return;
-    setName(null);
-    if (filters.views.some((v) => v.name === typed) && !(await confirm(typed, t("views.confirmReplace"), t("common.save")))) return;
-    filters.saveView(typed);
+    const name = draft.name.trim();
+    if (!name) return;
+    const { hidden } = draft;
+    setDraft(null);
+    if (filters.views.some((v) => v.name === name) && !(await confirm(name, t("views.confirmReplace"), t("common.save")))) return;
+    filters.saveView(name, hidden);
+    filters.applyView(hidden, name);
   };
   const remove = async (view) => {
     if (await confirm(view.name, t("views.confirmDelete"))) filters.removeView(view.name);
@@ -148,28 +132,32 @@ export function SavedViews({ filters }) {
   return (
     <span className="saved-views">
       <details className="col-picker" ref={picker}>
-        <summary onClick={() => { setFind(""); setOpen(!picker.current.open); }}><Icon name="checklist" />{t("views.title")} ▾</summary>
+        <summary onClick={() => { setFind(""); setOpen(!picker.current.open); }}><Icon name="columns" />{filters.current ?? t("views.title")} ▾</summary>
         {open && <div className="col-picker-menu filter-menu views-menu" role="group" aria-label={t("views.title")}>
           <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("views.search")} aria-label={t("views.search")} />
-          {found.length === 0 ? <p className="muted">{t(filters.views.length ? "views.noMatch" : "views.none")}</p> : (
-            <ul>
-              {found.map((v) => (
-                <li key={v.name}>
-                  <button type="button" className="view-apply" aria-pressed={filters.current === v.name} onClick={() => { filters.applyView(v); close(); }}>{v.name}</button>
-                  <Reset label={`${t("views.delete")}: ${v.name}`} onClick={() => remove(v)} />
-                </li>
-              ))}
-            </ul>
-          )}
+          <ul>
+            {!wanted && <li><button type="button" className="view-apply" aria-pressed={!filters.hidden.length} onClick={() => choose([])}>{t("views.all")}</button></li>}
+            {found.map((v) => (
+              <li key={v.name}>
+                <button type="button" className="view-apply" aria-pressed={filters.current === v.name} onClick={() => choose(v.hidden ?? [], v.name)}>{v.name}</button>
+                <Reset label={`${t("views.delete")}: ${v.name}`} onClick={() => remove(v)} />
+              </li>
+            ))}
+          </ul>
+          {wanted && found.length === 0 && <p className="muted">{t("views.noMatch")}</p>}
         </div>}
       </details>
-      <button type="button" className="view-add" aria-haspopup="dialog" aria-label={t("views.add")} title={t("views.add")} onClick={() => { close(); setName(""); }}><Icon name="plus" /></button>
-      {name !== null && (
-        <Modal title={t("views.add")} onClose={() => setName(null)}>
+      <button type="button" className="view-add" aria-haspopup="dialog" aria-label={t("views.add")} title={t("views.add")} onClick={() => { close(); setDraft({ name: "", hidden: filters.hidden }); }}><Icon name="plus" /></button>
+      {draft && (
+        <Modal title={t("views.add")} onClose={() => setDraft(null)}>
           <form onSubmit={save} className="form-grid">
-            <label><span>{t("views.name")}</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required /></label>
+            <label><span>{t("views.name")}</span><input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} maxLength={60} required /></label>
+            <fieldset className="view-columns">
+              <legend>{t("views.columns")}</legend>
+              {columns.map(([id, label]) => <Box key={id} checked={!draft.hidden.includes(id)} onChange={() => setDraft({ ...draft, hidden: flip(draft.hidden, id) })} label={label} />)}
+            </fieldset>
             <div className="modal-actions">
-              <button type="button" onClick={() => setName(null)}>{t("common.cancel")}</button>
+              <button type="button" onClick={() => setDraft(null)}>{t("common.cancel")}</button>
               <button className="primary" type="submit">{t("common.save")}</button>
             </div>
           </form>

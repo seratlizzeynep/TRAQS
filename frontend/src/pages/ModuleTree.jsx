@@ -6,7 +6,7 @@ import { useAttributes } from "../attributes/useAttributes.js";
 import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
-import ViewMenu, { ColumnFilter, SavedViews, useFilters, valuesOf } from "../components/FilterMenu.jsx";
+import { ClearFilters, ColumnFilter, SavedViews, useFilters, valuesOf } from "../components/FilterMenu.jsx";
 import { ModuleAssignees, ModulePeople } from "../components/PeopleDialogs.jsx";
 import Panel from "../components/Panel.jsx";
 import EditObjectModal from "../components/EditObjectModal.jsx";
@@ -157,8 +157,8 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
         {writable && (
           <button type="button" className="primary" aria-haspopup="dialog" aria-label={t("modules.addObjectBtn")} onClick={openAdd}><Icon name="plus" />{t("modules.addObjectBtn").replace("+ ", "")}</button>
         )}
-        <SavedViews filters={filters} />
-        <ViewMenu filters={filters} columns={columns.filter(([id]) => id !== "col.tree")} clearsFilters />
+        <SavedViews filters={filters} columns={columns.filter(([id]) => id !== "col.tree")} />
+        {filters.active && <ClearFilters filters={filters} />}
       </div>
       <div className="table-wrap">
         <table className="grid module-table" {...cols.table}>
@@ -219,7 +219,7 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
                   {filters.shows("col.flags") && <td className="muted">—</td>}
                   {writable && (
                     <td className="actions">
-                      <button type="button" aria-label={`${t("common.edit")} ${node.display_id}`} title={t("common.edit")} onClick={() => setEditing(node)}><Icon name="gear" /></button>
+                      <button type="button" aria-label={`${t("common.edit")} ${node.display_id}`} title={t("common.edit")} onClick={() => setEditing(node)}><Icon name="edit" /></button>
                       <button type="button" className="danger" aria-label={`${t("modules.delete")} ${node.display_id}`} title={t("modules.delete")} onClick={() => remove(node)}><Icon name="trash" /></button>
                     </td>
                   )}

@@ -1,3 +1,4 @@
+import Icon from "../components/Icon.jsx";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { get, put } from "../api.js";
@@ -94,7 +95,10 @@ export default function Home() {
       </ul>
       <div className="ov-title">
         <h2>{t("home.projects")}</h2>
-        <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("home.search")} aria-label={t("home.search")} />
+        <label className="list-search">
+          <Icon name="search" />
+          <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("home.search")} aria-label={t("home.search")} />
+        </label>
         <span aria-hidden="true" />
         <div className="ov-views" role="group" aria-label={t("home.view")}>
           {VIEWS.map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => choose(v)}>{t(`home.view.${v}`)}</button>)}
