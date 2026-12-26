@@ -1069,7 +1069,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 /* opened module: its symbol and name are the page title; view filter on the right; framed add button */
 .module-heading { display: flex; align-items: center; gap: .7rem; margin: .3rem 0 1rem; color: #3c2a40; font-size: 1.9rem; font-weight: 700; overflow-wrap: anywhere; }
 .module .toolbar .view-filter { margin-left: auto; }
-.module .toolbar button.primary { color: #fff !important; border: 2px solid #fff !important; outline: 3px solid #baa576; }
+.module .toolbar button.primary { color: #fff !important; border: 2px solid #fff !important; outline: 1px solid #baa576; }
 .module .toolbar button.primary .icon { color: #fff !important; }
 /* module cards: the roomier type of the earlier design */
 .module-cards { grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); }
@@ -1162,7 +1162,7 @@ button.primary, button.primary:hover:not(:disabled), .modal-actions button.prima
 .member-role { margin-left: auto; color: #8f7640; font-size: .8rem; font-weight: 700; }
 /* like the add object button: plum, a white gap and a thin gold line */
 .project-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: .5rem 0 0; }
-.project-toolbar button.new-project { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1.2rem; color: #fff; background: #3c2a40; border: 2px solid #fff; border-radius: 8px; outline: 3px solid #baa576; font-weight: 700; cursor: pointer; }
+.project-toolbar button.new-project { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1.2rem; color: #fff; background: #3c2a40; border: 2px solid #fff; border-radius: 8px; outline: 1.5px solid #baa576; font-weight: 700; cursor: pointer; }
 .project-toolbar button.new-project .icon { color: #fff; }
 
 /* project list: emblem and name at the top left, with a pulse of thin plum rings */
@@ -1256,7 +1256,7 @@ button.primary, button.primary:hover:not(:disabled), .modal-actions button.prima
 .auth form label:not(.check) { display: grid; gap: .4rem; width: 100%; margin: 0; font-size: .875rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: #3c2a40; }
 .auth form label:not(.check) input { width: 100%; box-sizing: border-box; padding: .5rem 0; font-size: 1.15rem; letter-spacing: 0; text-transform: none; background: transparent; border: 0; border-bottom: 2px solid #baa576; border-radius: 0; }
 .auth form label:not(.check) input:focus { outline: none; border-bottom-color: #3c2a40; }
-.auth form button.primary { min-width: 13.75rem; padding: 1rem 1.5rem; font-size: 1rem; font-weight: 700; text-transform: none; letter-spacing: 0; color: #fff; background: #3c2a40; border: 2px solid #fff; outline: 3px solid #baa576; border-radius: 10px; }
+.auth form button.primary { min-width: 13.75rem; padding: 1rem 1.5rem; font-size: 1rem; font-weight: 700; text-transform: none; letter-spacing: 0; color: #fff; background: #3c2a40; border: 2px solid #fff; outline: 1.5px solid #baa576; border-radius: 10px; }
 .auth form button.primary:hover:not(:disabled) { background: #54405a; }
 .auth form .error { margin: 0; color: #8c2f45; }
 .auth button.login-other { padding: .25rem 0; background: none; border: 0; font-weight: 700; text-transform: none; text-decoration: underline; color: #3c2a40; }
@@ -1307,8 +1307,7 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .actions-title { display: inline-flex; align-items: center; gap: .55rem; }
 .modal .admin-panel button, .modal .admin-panel .row-actions button, .modal .admin-panel button.admin-back { font-size: 1rem; }
 
-/* the side menu: a thick gold frame, and grips on its right and lower edges to size it */
-.leftnav, .leftnav.narrow { border: 3px solid #baa576; }
+/* the side menu: grips on its right and lower edges to size it */
 .leftnav .leftnav-head { gap: .35rem; }
 .leftnav-head > span { flex: 1; }
 .leftnav-resize { display: none; position: absolute; place-items: center; touch-action: none; z-index: 2; }
@@ -1355,8 +1354,8 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 
 /* modules: the add button in the gold frame, and the search beside it */
 .modules-toolbar { gap: 1rem; padding: 3px; }
-.modules-toolbar button.primary.framed { box-sizing: border-box; height: 2.7rem; border: 2px solid #fff; outline: 3px solid #baa576; border-radius: 6px; }
-.modules-toolbar button.primary.framed:focus-visible { outline: 3px solid #baa576; box-shadow: 0 0 0 6px rgba(60, 42, 64, .35); }
-.modules-toolbar .module-search { box-sizing: border-box; height: 2.7rem; margin: 0; width: 26rem; max-width: 100%; min-width: 0; background: #fff; border: 2px solid #fff; outline: 3px solid #baa576; border-radius: 6px; box-shadow: none; color: #6b3f78; }
+.modules-toolbar button.primary.framed { box-sizing: border-box; height: 2.7rem; border: 2px solid #fff; outline: 1.5px solid #baa576; border-radius: 6px; }
+.modules-toolbar button.primary.framed:focus-visible { outline: 1.5px solid #baa576; box-shadow: 0 0 0 6px rgba(60, 42, 64, .35); }
+.modules-toolbar .module-search { box-sizing: border-box; height: 2.7rem; margin: 0; width: 26rem; max-width: 100%; min-width: 0; background: #fff; border: 2px solid #fff; outline: 1.5px solid #baa576; border-radius: 6px; box-shadow: none; color: #6b3f78; }
 .modules-toolbar .module-search .icon { color: #6b3f78; }
 .modules-toolbar .module-search input:focus, .modules-toolbar .module-search input:focus-visible { outline: 0; box-shadow: none; border: 0; }
