@@ -90,7 +90,7 @@ describe("login", () => {
     expect(screen.getByRole("searchbox", { name: "Search projects" })).toBeInTheDocument(); // the list has its own search
     expect(screen.queryByRole("group", { name: "Language" })).not.toBeInTheDocument(); // it is in the account menu
     await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
-    expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Language/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument(); // no left menu on the project list
     expect(sessionStorage.getItem("traqs.token")).toBe("t");
   });
@@ -1066,5 +1066,25 @@ describe("colour preference", () => {
     expect(colour()).toBe("#042c35");
     localStorage.removeItem("traqs.theme");
     document.documentElement.removeAttribute("style");
+  });
+});
+
+describe("language pop-up", () => {
+  it("changes the language only when it is saved", async () => {
+    sessionStorage.setItem("traqs.token", "t");
+    fakeApi({ "GET /auth/me": json(200, me()), "GET /projects": json(200, projects) });
+    mount("/projects");
+    const open = async () => {
+      await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
+      await userEvent.click(screen.getByRole("button", { name: /^Language/ }));
+      await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Türkçe" }));
+    };
+    await open();
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("link", { name: "Workspace" })).toBeInTheDocument();
+    await open();
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
+    expect(screen.getByRole("link", { name: "Çalışma alanı" })).toBeInTheDocument();
+    localStorage.removeItem("traqs.lang");
   });
 });

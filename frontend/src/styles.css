@@ -1810,9 +1810,16 @@ input.tick { width: 1rem; height: 1rem; margin: 0 .55rem 0 0; vertical-align: -.
 .topbar.topbar .topbar-actions .theme-list button.swatch.is-default { position: relative; }
 .swatch.is-default::after { content: "★"; position: absolute; right: -.35rem; top: -.35rem; width: 1.1rem; height: 1.1rem; border: 1px solid #baa576; border-radius: 50%; background: #fff; color: #baa576; font-size: .7rem; line-height: 1.05rem; text-align: center; }
 .theme-name small { color: #8a7a4f; font-weight: 600; }
-/* the language sits in the account menu, above "log out" */
-.account-lang { display: flex; align-items: center; gap: .55rem; padding: .45rem .7rem; color: var(--p-2a212c, #2a212c); font-weight: 600; white-space: nowrap; }
-.account-lang .lang { margin-left: auto; display: flex; align-items: center; gap: .3rem; }
-.account-lang .lang .sep { display: none; }
-.topbar .account-list .account-lang .lang button { width: auto; justify-content: center; padding: .3rem .55rem; border: 1px solid #c9bda4; border-radius: 6px; background: #fff; font-weight: 700; font-size: .8rem; }
-.topbar .account-list .account-lang .lang button[aria-pressed="true"] { background: var(--p-3c2a40, #3c2a40); border-color: var(--p-3c2a40, #3c2a40); color: #fff; }
+/* the language: a row of the account menu that opens a small pop-up */
+.account-lang small { margin-left: auto; padding-left: 1.5rem; color: #8a7a4f; font-size: .85rem; font-weight: 600; }
+.modal:has(.lang-pick) { width: min(24rem, 100%); }
+.modal .lang-pick { display: grid; gap: .9rem; padding: .9rem 1rem; }
+.modal:has(.lang-pick) .modal-content { padding: 0; }
+.modal:has(.lang-pick) > h2 { padding-top: .7rem; padding-bottom: .7rem; padding-left: 1rem; font-size: 1.05rem; }
+.lang-cards { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.modal .lang-pick .lang-cards button { display: flex; align-items: center; justify-content: flex-start; gap: .55rem; padding: .55rem .7rem; border: 1.5px solid #d9cfb8; border-radius: 12px; background: #fff; color: #2a212c; font-weight: 700; font-size: .9rem; text-transform: none; }
+.modal .lang-pick .lang-cards button[aria-pressed="true"] { border: 2px solid #baa576; background: #fbf8f0; }
+.lang-cards button[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: #baa576; }
+.lang-cards b { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--p-3c2a40, #3c2a40); color: #fff; font-size: .75rem; }
+.modal .lang-pick .modal-actions { margin: 0; padding: 0; }
+.modal .lang-pick .modal-actions button { font-size: .85rem; }
