@@ -1783,7 +1783,7 @@ label.list-search:focus-within { border-color: #3c2a40; box-shadow: 0 0 0 1px #3
 .topbar.topbar .topbar-project strong { color: #45424a; font-size: 1.32rem; font-weight: 800; }
 @media (max-width: 800px) { .topbar.topbar .topbar-project .topbar-trail { font-size: 1.1rem; } .topbar.topbar .topbar-project strong { font-size: 1rem; } }
 
-/* search and colour buttons of the top bar, sized like the bell */
+/* the colour button of the top bar, sized like the bell */
 .topbar.topbar .topbar-actions button.top-icon { display: grid; place-items: center; width: 2.45rem; height: 2.5rem; margin: 0; padding: 0; border: 1px solid #ded6c6; border-radius: 8px; background: #fff; color: #3c2a40; box-shadow: none; }
 .topbar.topbar .topbar-actions button.top-icon:hover { background: #f6ecd9; }
 .topbar.topbar .topbar-actions button.top-icon .icon { width: 19px; height: 19px; }
@@ -1796,19 +1796,10 @@ label.list-search:focus-within { border-color: #3c2a40; box-shadow: 0 0 0 1px #3
 .theme-dots i { width: 1rem; height: 1rem; border-radius: 50%; border: 1.5px solid #fff; outline: 1px solid #c9bda4; margin-right: -.3rem; }
 .theme-list small { color: #7a6a80; font-size: .75rem; }
 
-.project-search-box { display: flex; width: 100%; margin: 0 0 .8rem; }
-.project-search-box input { flex: 1; min-width: 0; }
-.project-search-results { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
-.project-search-results a { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto; gap: .8rem; align-items: center; padding: .65rem .8rem; border: 1px solid #e3dac8; border-radius: 10px; color: #2a212c; text-decoration: none; }
-.project-search-results a:hover, .project-search-results a:focus-visible { border-color: #baa576; background: #fbf8f1; }
-.project-search-results b { color: #3c2a40; }
-.project-search-results span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.project-search-results small { color: #7a6a80; }
-
 /* several rows at once */
 input.tick { width: 1rem; height: 1rem; margin: 0 .55rem 0 0; vertical-align: -.15rem; accent-color: #baa576; cursor: pointer; }
 .bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 .6rem; padding: .5rem .7rem; background: #fff; border: 1.5px solid #baa576; border-radius: 10px; }
 .bulk-bar b { margin-right: .4rem; color: #3c2a40; }
 .bulk-bar button { margin: 0; }
 .bulk-bar .bulk-clear { margin-left: auto; }
-.modal .modal-content:has(> .project-search-box) { padding: 1.1rem 1.25rem 1.25rem; }
+.table-wrap table.grid thead th:has(> input.tick) { white-space: nowrap; min-width: 9rem; }

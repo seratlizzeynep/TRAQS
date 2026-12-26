@@ -5,7 +5,6 @@ import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import { can, roleIn } from "../permissions.js";
 import AccountMenu from "./AccountMenu.jsx";
-import ProjectSearch from "./ProjectSearch.jsx";
 import ThemePicker from "./ThemePicker.jsx";
 import AdminPanel, { adminSections } from "./AdminPanel.jsx";
 import Icon from "./Icon.jsx";
@@ -56,7 +55,6 @@ export default function TopBar({ projects: given }) {
         <NavLink to="/projects">{t("topbar.workspace")}</NavLink>
       </nav>
       <div className="topbar-actions">
-        {current && <ProjectSearch projectId={projectId} />}
         <ThemePicker />
         <LanguageSwitch />
         <Notifications />
