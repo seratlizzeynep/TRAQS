@@ -1270,8 +1270,7 @@ button.primary, button.primary:hover:not(:disabled), .modal-actions button.prima
 .auth .lang button { padding: .45rem .8rem; border: 1px solid #c9bda4; border-radius: 8px; background: #fff; color: #3c2a40; font-weight: 700; }
 .auth .lang button[aria-pressed="true"] { background: #3c2a40; border-color: #3c2a40; color: #fff; }
 
-/* the side menu has no title: its head only holds the button that narrows it */
-.leftnav-head { justify-content: flex-end; padding: .5rem .6rem; }
+
 
 /* larger lettering on the buttons */
 button { font-size: .9rem; }
@@ -1291,28 +1290,19 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .app-banner .emblem::before, .app-banner .emblem::after { border-color: #e1d2a8; }
 @media (max-width: 800px) { .app-banner .emblem { width: 4rem; height: 4rem; } }
 
-/* a closed side menu folds up into a bar above the screen, which then takes the full width */
-.project-area:has(> .leftnav.narrow) { flex-direction: column; align-items: stretch; }
-.leftnav.narrow { display: flex; flex: none; align-self: stretch; align-items: center; gap: .5rem; padding: .35rem .5rem; }
-.leftnav.narrow .leftnav-head { order: 2; margin-left: auto; padding: 0; border: 0; background: none; }
-.leftnav.narrow .leftnav-menu { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem; min-width: 0; padding: 0 !important; }
-.leftnav.narrow .leftnav-menu > li { margin: 0; }
-.leftnav.narrow .leftnav-menu > li.leftnav-group { width: 1px; height: 1.5rem; margin: 0 .35rem; font-size: 0; background: #d7ccaf; }
-.leftnav.narrow .leftnav-group::after { content: none; }
-.leftnav.narrow li.has-branches { position: relative; }
-.leftnav.narrow .nav-toggle { display: none; }
-.leftnav.narrow .nav-branches { display: none; position: absolute; top: 100%; left: 0; z-index: 30; width: max-content; margin: 0; padding: .4rem; background: #fff; border: 1px solid #c9bda4; border-radius: 10px; }
-.leftnav.narrow li:hover > .nav-branches, .leftnav.narrow li:focus-within > .nav-branches { display: block; }
-.leftnav.narrow .nav-branches li { padding-left: 0; }
-.leftnav.narrow .nav-branches li::before, .leftnav.narrow .nav-branches li::after { content: none; }
+/* a closed side menu folds up into one white line above the screen, which then takes the full width */
+.project-area:has(> .leftnav.narrow) { flex-direction: column; align-items: stretch; gap: .9rem; padding-right: 1rem; }
+.project-area:has(> .leftnav.narrow) > .content { flex: none; padding-left: 0; }
+.leftnav.narrow { flex: none; align-self: stretch; }
+.leftnav.narrow .leftnav-menu { display: none; }
 /* the arrow points up to fold the menu and down to open it */
 .leftnav-toggle .icon { transform: rotate(90deg); }
-@media (max-width: 800px) { .leftnav.narrow { display: block; } }
-/* one line for the folded menu, clear of the edge and of the screen below */
-.project-area:has(> .leftnav.narrow) { gap: .9rem; padding-right: 1rem; }
-.project-area:has(> .leftnav.narrow) > .content { flex: none; padding-left: 0; }
-.leftnav.narrow .leftnav-menu { flex-wrap: nowrap; gap: .1rem; }
-.leftnav.narrow a, .leftnav.narrow .leftnav-menu > li:last-child > .nav-row a { gap: .4rem; padding: .3rem .4rem; font-size: .8rem; white-space: nowrap; }
-.leftnav.narrow .nav-icon { width: 1.6rem; height: 1.6rem; }
-.leftnav.narrow .leftnav-menu > li.leftnav-group { margin: 0 .2rem; }
-@media (max-width: 1150px) { .leftnav.narrow .leftnav-menu { flex-wrap: wrap; } }
+
+/* the menu's title, shown also when it is folded and on small screens */
+.leftnav .leftnav-head { display: flex; justify-content: space-between; padding: .5rem .6rem .5rem 1.15rem; }
+.leftnav.narrow .leftnav-head { border: 0; border-radius: 16px; background: #fff; }
+
+/* larger lettering on the buttons of pop-ups; the gear in their title */
+.modal button, .modal .modal-content .modal-actions button { font-size: 1rem; }
+.actions-title { display: inline-flex; align-items: center; gap: .55rem; }
+.modal .admin-panel button, .modal .admin-panel .row-actions button, .modal .admin-panel button.admin-back { font-size: 1rem; }

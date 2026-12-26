@@ -44,6 +44,7 @@ export default function LeftNav({ projectId }) {
   return (
     <nav className={wide ? "leftnav wide" : "leftnav narrow"} aria-label={t("nav.label")}>
       <div className="leftnav-head">
+        <span>{t("nav.menu")}</span>
         <button type="button" className="leftnav-toggle" aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>
           <Icon name={wide ? "chevronLeft" : "chevronRight"} size={14} />
         </button>

@@ -126,7 +126,7 @@ export default function Administration({ projectId: given, embedded = false, sec
 
   const rowButtons = (name, onEdit, onDelete) => (
     <div className="row-actions">
-      <button type="button" aria-label={`${t("admin.actions")} ${name}`} onClick={onEdit}><Icon name="edit" />{t("admin.actions")}</button>
+      <button type="button" aria-label={`${t("admin.actions")} ${name}`} onClick={onEdit}><Icon name="gear" />{t("admin.actions")}</button>
       {onDelete && <button type="button" className="danger" aria-label={`${t("modules.delete")} ${name}`} onClick={onDelete}><Icon name="trash" />{t("modules.delete")}</button>}
     </div>
   );
@@ -134,7 +134,7 @@ export default function Administration({ projectId: given, embedded = false, sec
     <p role={message.kind === "error" ? "alert" : "status"} className={message.kind === "error" ? "error" : "muted"}>{t(message.key)}</p>
   );
   const dialogTitle = dialog && (dialog.type === "create" ? t("admin.createUser") : dialog.type === "member" ? t("admin.addMember")
-    : dialog.type === "role" ? t(dialog.ref ? "admin.editRole" : "admin.addRole") : `${t("admin.actions")} · ${dialog.title_}`);
+    : dialog.type === "role" ? t(dialog.ref ? "admin.editRole" : "admin.addRole") : <span className="actions-title"><Icon name="gear" size={22} /><span className="sr-only">{t("admin.actions")} </span>{dialog.title_}</span>);
   // everyone who does not have the chosen role yet
   const candidates = dialog?.type === "member"
     ? users.filter((u) => !memberOf(u.id) || valueOf(memberOf(u.id)) !== dialog.role)
