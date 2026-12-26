@@ -208,7 +208,7 @@ export default function Administration({ projectId: given, embedded = false, sec
 
   return (
     <section>
-      {!embedded && <h1 className="screen-title">{t("admin.title")}</h1>}
+      {!embedded && <h1 className="screen-title on-banner">{t("admin.title")}</h1>}
       {!dialog && notice}
 
       {projectId && section !== "users" && (

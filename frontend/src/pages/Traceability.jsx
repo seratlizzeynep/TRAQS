@@ -86,7 +86,7 @@ export default function Traceability() {
 
   return (
     <section>
-      <h1 className="screen-title">{t("nav.traceability")}</h1>
+      <h1 className="screen-title on-banner">{t("nav.traceability")}</h1>
 
       <div className="tabs" role="tablist" aria-label={t("nav.traceability")}>
         {["overview", "tree"].map((k) => (

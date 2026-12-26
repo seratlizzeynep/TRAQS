@@ -21,7 +21,7 @@ export function ChangeRequest() {
       <div className="cols">
         <div>
           <h1 className="screen-title">
-            <span>{t("cr.title")}</span> <span className="badge purple">{t("cr.step.In Review")}</span>
+            <span className="on-banner">{t("cr.title")}</span> <span className="badge purple">{t("cr.step.In Review")}</span>
           </h1>
           <div className="card">
             <div><strong>{t("cr.titleLabel")}</strong> {t("cr.s.title")}</div>
@@ -72,7 +72,7 @@ export function AnalysisDashboard() {
     <section>
       <Note />
       <h1 className="screen-title">
-        <span>{t("an.title")}</span>
+        <span className="on-banner">{t("an.title")}</span>
         <button type="button" disabled>{t("an.run")}</button>
         <button type="button" disabled>{t("an.export")}</button>
       </h1>
