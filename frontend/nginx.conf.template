@@ -1,0 +1,25 @@
+# Plain HTTP is only there to send the browser on to HTTPS (SW-56, NFR-08).
+server {
+  listen 80;
+  return 301 https://$host:${TRAQS_HTTPS_PORT}$request_uri;
+}
+
+server {
+  listen 443 ssl;
+  ssl_certificate     /etc/nginx/certs/traqs.crt;
+  ssl_certificate_key /etc/nginx/certs/traqs.key;
+  ssl_protocols TLSv1.2 TLSv1.3; # nothing older is accepted
+  root /usr/share/nginx/html;
+
+  # REST API is served by the api container
+  location /api/ {
+    proxy_pass http://api:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+
+  # single-page app: unknown paths fall back to index.html
+  location / {
+    try_files $uri /index.html;
+  }
+}
