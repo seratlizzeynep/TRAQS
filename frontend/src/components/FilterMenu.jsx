@@ -136,7 +136,7 @@ export function SavedViews({ filters, columns }) {
         {open && <div className="col-picker-menu filter-menu views-menu" role="group" aria-label={t("views.title")}>
           <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("views.search")} aria-label={t("views.search")} />
           <ul>
-            {!wanted && <li><button type="button" className="view-apply" aria-pressed={!filters.hidden.length} onClick={() => choose([])}>{t("views.all")}</button></li>}
+            {!wanted && <li><button type="button" className="view-apply" aria-pressed={!filters.current && !filters.hidden.length} onClick={() => choose([])}>{t("views.all")}</button></li>}
             {found.map((v) => (
               <li key={v.name}>
                 <button type="button" className="view-apply" aria-pressed={filters.current === v.name} onClick={() => choose(v.hidden ?? [], v.name)}>{v.name}</button>
