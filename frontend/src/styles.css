@@ -1885,3 +1885,20 @@ section.plain.projects-page { padding-left: 0; padding-right: 0; }
 #root .views-menu li button:focus-visible { outline: 2px solid #baa576; outline-offset: -2px; border-radius: 7px; }
 #root .views-menu p { padding: .4rem .6rem; font-size: .85rem; }
 @media (hover: none) { #root .views-menu li button.filter-reset { opacity: 1; } }
+
+/* between "Projects" and the project's name: the purple and gold double rule */
+.topbar .trail-rule { box-shadow: 4px 0 0 -.5px #fff, 5px 0 0 -.5px #baa576; margin-right: calc(1.1rem + 4px); }
+
+/* saved views: two-tone rows, darker search text behind a purple magnifier */
+#root .views-menu input[type="search"] { padding-left: 2rem; color: #000; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233c2a40' stroke-width='2.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") .55rem 50% / 1rem 1rem no-repeat; }
+#root .views-menu input[type="search"]::placeholder { color: #2a212c; opacity: 1; }
+#root .views-menu li { border-radius: 0; }
+#root .views-menu li:nth-child(even) { background: #f2efe8; }
+#root .views-menu li:hover, #root .views-menu li:focus-within { background: #ebe4ec; }
+
+/* opened module: the way back a shade lighter, smaller and higher; the module's name shines like the other titles */
+.app-banner .banner-crumb .crumb-back { position: relative; top: -.3rem; font-size: calc(.92rem - 1pt); color: #fdfaf0; }
+.app-banner .banner-crumb h1 { background: linear-gradient(105deg, transparent 38%, #fff 50%, transparent 62%) 130% 0 / 300% 100% no-repeat, linear-gradient(100deg, #d2bf8f, #f7f0d6 40%, #e1d2a8 70%, #c8b580); -webkit-background-clip: text; background-clip: text; animation: name-shine 3.3s linear infinite; }
+.app-banner.projects-banner h1 { color: transparent; background: linear-gradient(105deg, transparent 38%, #c9a9d1 50%, transparent 62%) 130% 0 / 300% 100% no-repeat, linear-gradient(var(--p-3c2a40, #3c2a40), var(--p-3c2a40, #3c2a40)); -webkit-background-clip: text; background-clip: text; animation: name-shine 3.3s linear infinite; }
+@media (max-width: 800px) { .app-banner .banner-crumb .crumb-back { top: 0; font-size: .75rem; } }
+@media (prefers-reduced-motion: reduce) { .app-banner .banner-crumb h1, .app-banner.projects-banner h1 { animation: none; } }
