@@ -1827,7 +1827,7 @@ section.plain.projects-page { padding-left: 0; padding-right: 0; }
 @media (max-width: 800px) { .projects-banner h1 { font-size: 1.15rem; letter-spacing: .08em; text-indent: .08em; } }
 
 /* double lines (purple over thin gold) only on the Home / Workspace choice and the menu head; everything else is one line */
-.topbar.topbar { border-bottom: 3px solid var(--p-3c2a40, #3c2a40); }
+.topbar.topbar { border-bottom: 1.5px solid var(--p-3c2a40, #3c2a40); }
 .topbar.topbar::after { display: none; }
 .topbar.topbar .topbar-links > a::before { display: none; }
 .topbar.topbar .topbar-links > a.active::after { content: ""; box-sizing: content-box; height: 3px; padding: 0 0 3px; left: 1rem; right: 1rem; bottom: 0;
@@ -1851,3 +1851,9 @@ section.plain.projects-page { padding-left: 0; padding-right: 0; }
 #root button.primary.add-button .icon { width: 18px; height: 18px; margin: 0; stroke-width: 3; color: #fff !important; }
 #root button.primary.add-button:focus-visible { outline: 2px solid #baa576; outline-offset: 2px; }
 #root button.primary.add-button:disabled { opacity: .55; }
+
+/* Projects: the title, emblem and height sit exactly where they do on the banners inside a project */
+.app-banner.app-banner.projects-banner { justify-content: space-between; border-width: 1.5px; }
+.app-banner.app-banner.projects-banner { margin-top: 0; }
+.app-banner.projects-banner h1 { position: static; transform: none; margin: 0; font-size: 1.6rem; font-weight: 700; line-height: normal; letter-spacing: .14em; text-indent: 0; text-transform: none; }
+@media (max-width: 800px) { .app-banner.projects-banner h1 { font-size: 1.15rem; letter-spacing: .04em; } }
