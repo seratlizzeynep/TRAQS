@@ -59,18 +59,24 @@ export default function Projects() {
   const shown = (projects ?? []).filter((p) => `${p.name} ${p.description ?? ""}`.toLocaleLowerCase().includes(needle));
 
   return (
-    <section className="plain">
-      <div className="toolbar project-toolbar">
+    <section className="plain projects-page">
+      <div className="app-banner projects-banner">
         <h1>{t("projects.title")}</h1>
+        <span className="banner-mark">
+          <span className="emblem"><img src="/brand.jpg" alt="" draggable="false" /></span>
+          <b>TRAQS</b>
+        </span>
+      </div>
+      <div className="toolbar modules-toolbar projects-tools">
+        {can(roleIn(user, null), "manage") && (
+          <button type="button" className="primary framed" aria-haspopup="dialog" onClick={() => setEditing({})}>
+            <SharedIcon name="plus" />{t("projects.create")}
+          </button>
+        )}
         <label className="module-search">
           <SharedIcon name="search" />
           <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("projects.search")} aria-label={t("projects.search")} />
         </label>
-        {can(roleIn(user, null), "manage") && (
-          <button type="button" className="primary new-project" aria-haspopup="dialog" onClick={() => setEditing({})}>
-            <SharedIcon name="plus" />{t("projects.create")}
-          </button>
-        )}
       </div>
       {error && <p role="alert" className="error">{t("common.error")}</p>}
       {projects === null ? (
