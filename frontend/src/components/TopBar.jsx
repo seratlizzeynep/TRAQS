@@ -38,12 +38,12 @@ export default function TopBar({ projects: given }) {
   return (
     <header className="topbar" role="banner">
       {outside && (
-        <div className="topbar-brand">
+        <Link to="/" className="topbar-brand">
           <span className="emblem"><img src="/brand.jpg" alt="" draggable="false" /></span>
           <span className="topbar-name">
             <strong>TRAQS</strong>
           </span>
-        </div>
+        </Link>
       )}
       {/* inside a project: the way back and where one is; another project is chosen on the project list */}
       {current && (

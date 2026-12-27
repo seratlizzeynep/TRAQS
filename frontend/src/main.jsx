@@ -13,9 +13,11 @@ import "@fontsource/fraunces/400.css";
 import "@fontsource/fraunces/500.css";
 import "@fontsource/fraunces/600.css";
 import "./styles.css";
+import { pickRow } from "./rowPick.js";
 import { applyTheme, rememberedTheme } from "./theme.js";
 
 applyTheme(rememberedTheme());
+document.addEventListener("click", pickRow);
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
