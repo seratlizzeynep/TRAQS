@@ -1928,3 +1928,4 @@ table.grid td.actions > a.open-detail .icon { width: 15px; height: 15px; stroke-
 table tbody tr[data-picked] > * { background: #e4d8e7 !important; }
 table tbody tr[data-picked] > :first-child { box-shadow: inset 5px 0 0 var(--p-3c2a40, #3c2a40); }
 
+table.grid td.actions, table.module-table td.actions:last-child { white-space: nowrap; }
