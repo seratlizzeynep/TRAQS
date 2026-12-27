@@ -1835,3 +1835,10 @@ section.plain.projects-page { padding-left: 0; padding-right: 0; }
 .leftnav .leftnav-head { border-bottom: 2px solid var(--p-3c2a40, #3c2a40); box-shadow: 0 3px 0 #fff, 0 4px 0 #baa576; }
 .topbar.topbar .account-menu .account-button { border-color: var(--p-3c2a40, #3c2a40); }
 .modules-toolbar.modules-toolbar button.primary.framed, .modules-toolbar.modules-toolbar .module-search { outline-color: var(--p-3c2a40, #3c2a40); }
+
+/* Home: the greeting wears the same purple frame with a thin gold line inside, and a double rule under the name */
+.home .home-hello { position: relative; border: 3px solid var(--p-3c2a40, #3c2a40); }
+.home .home-hello::after { content: ""; position: absolute; inset: 3px; border: 1px solid #baa576; border-radius: 12px; pointer-events: none; }
+.home .home-date { border: 0; box-shadow: -3px 0 0 #fff, -4px 0 0 #baa576; }
+.home .home-greeting .dot-rule { width: 9rem; height: 7px; margin: 0; background: linear-gradient(var(--p-3c2a40, #3c2a40), var(--p-3c2a40, #3c2a40)) top / 100% 3px no-repeat, linear-gradient(#baa576, #baa576) bottom / 100% 1px no-repeat; }
+.home .home-greeting .dot-rule > *, .home .home-greeting .dot-rule::before, .home .home-greeting .dot-rule::after { display: none; }
