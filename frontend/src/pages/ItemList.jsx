@@ -160,7 +160,7 @@ export default function ItemList({ kind }) {
       </div>
       <div className="list-bar">
         {writable && (
-          <button type="button" className="primary" disabled={!data?.modules.length || !levelDef}
+          <button type="button" className="primary add-button" disabled={!data?.modules.length || !levelDef}
             onClick={() => setAdding({ ...EMPTY, level: kind === "requirements" ? level ?? "" : "", testType: kind === "tests" ? level ?? "" : "" })}>
             <Icon name="plus" />{t(`items.add.${kind}`)}
           </button>

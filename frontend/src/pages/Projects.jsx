@@ -69,7 +69,7 @@ export default function Projects() {
       </div>
       <div className="toolbar modules-toolbar projects-tools">
         {can(roleIn(user, null), "manage") && (
-          <button type="button" className="primary framed" aria-haspopup="dialog" onClick={() => setEditing({})}>
+          <button type="button" className="primary framed add-button" aria-haspopup="dialog" onClick={() => setEditing({})}>
             <SharedIcon name="plus" />{t("projects.create")}
           </button>
         )}

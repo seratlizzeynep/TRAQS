@@ -1796,17 +1796,18 @@ input.tick { width: 1rem; height: 1rem; margin: 0 .55rem 0 0; vertical-align: -.
 
 /* inside a project: the arrow and "Projects" in one purple frame, a rule, then the project's name */
 .topbar.topbar .topbar-project { display: flex; align-items: center; gap: 0; min-width: 0; }
-.topbar .trail-back { display: flex; flex: none; box-sizing: border-box; height: 3rem; overflow: hidden; background: #fff; border: 2px solid var(--p-3c2a40, #3c2a40); border-radius: 11px; text-decoration: none; }
+.topbar .trail-back { display: flex; flex: none; box-sizing: border-box; height: 2.4rem; overflow: hidden; background: #fff; border: 2px solid var(--p-3c2a40, #3c2a40); border-radius: 9px; text-decoration: none; }
 .topbar .trail-back:hover .trail-label { background: #f6f2ec; }
 .topbar .trail-back:focus-visible { outline: 2px solid #baa576; outline-offset: 2px; }
-.topbar .trail-arrow { display: grid; place-items: center; width: 3rem; background: var(--p-3c2a40, #3c2a40); }
+.topbar .trail-arrow { display: grid; place-items: center; width: 2.3rem; background: var(--p-3c2a40, #3c2a40); }
+.topbar .trail-arrow svg { width: 16px; height: 21px; }
 .topbar .trail-arrow path { fill: #fff; stroke: #baa576; stroke-width: 2.2; }
-.topbar .trail-label { display: flex; align-items: center; padding: 0 1.4rem; color: var(--p-3c2a40, #3c2a40); font-size: 1rem; font-weight: 600; }
+.topbar .trail-label { display: flex; align-items: center; padding: 0 .9rem; color: var(--p-3c2a40, #3c2a40); font-size: .88rem; font-weight: 600; }
 .topbar .trail-rule { flex: none; width: 2px; height: 2rem; margin: 0 1.1rem; background: var(--p-3c2a40, #3c2a40); }
 .topbar .trail-here { overflow: hidden; min-width: 0; max-width: 14rem; white-space: nowrap; text-overflow: ellipsis; font-size: 1.15rem; font-weight: 700; color: var(--p-2a212c, #2a212c); }
 @media (max-width: 800px) {
-  .topbar .trail-back { height: 2.6rem; }
-  .topbar .trail-arrow { width: 2.4rem; }
+  .topbar .trail-back { height: 2.2rem; }
+  .topbar .trail-arrow { width: 2rem; }
   .topbar .trail-label { padding: 0 .7rem; font-size: .85rem; }
   .topbar .trail-rule { height: 1.5rem; margin: 0 .6rem; }
   .topbar .trail-here { max-width: 8rem; font-size: .9rem; }
@@ -1835,8 +1836,8 @@ section.plain.projects-page { padding-left: 0; padding-right: 0; }
 .topbar.topbar .account-menu .account-button { border-color: var(--p-3c2a40, #3c2a40); }
 .modules-toolbar.modules-toolbar button.primary.framed, .modules-toolbar.modules-toolbar .module-search { outline-color: var(--p-3c2a40, #3c2a40); }
 
-/* Home: the greeting wears the same purple frame, and a purple rule under the name */
-.home .home-hello { border: 3px solid var(--p-3c2a40, #3c2a40); }
+/* Home: the greeting in a thin gold frame, with a purple rule under the name */
+.home .home-hello { border: 1.5px solid #baa576; }
 .home .home-date { border: 0; }
 .home .home-greeting .dot-rule { width: 9rem; height: 3px; margin: 0; background: var(--p-3c2a40, #3c2a40); }
 .home .home-greeting .dot-rule > *, .home .home-greeting .dot-rule::before, .home .home-greeting .dot-rule::after { display: none; }
@@ -1844,3 +1845,9 @@ section.plain.projects-page { padding-left: 0; padding-right: 0; }
 /* the add buttons (project, module, object, requirement): one plain purple frame */
 .modules-toolbar.modules-toolbar button.primary.framed, .module .toolbar button.primary, .list-bar.list-bar button.primary { border: 1.5px solid var(--p-3c2a40, #3c2a40) !important; outline: 0; }
 .modules-toolbar.modules-toolbar button.primary.framed:focus-visible, .module .toolbar button.primary:focus-visible, .list-bar.list-bar button.primary:focus-visible { outline: 2px solid #baa576; outline-offset: 2px; box-shadow: none; }
+
+/* every "add" button: the same size, type and colours */
+#root button.primary.add-button { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; height: 2.4rem; margin: 0; padding: 0 .95rem; font-family: inherit; font-size: .92rem; font-weight: 700; line-height: 1; letter-spacing: 0; text-transform: none; color: #fff !important; background: var(--p-3c2a40, #3c2a40); border: 1.5px solid var(--p-3c2a40, #3c2a40) !important; border-radius: 6px; outline: 0; }
+#root button.primary.add-button .icon { width: 18px; height: 18px; margin: 0; stroke-width: 3; color: #fff !important; }
+#root button.primary.add-button:focus-visible { outline: 2px solid #baa576; outline-offset: 2px; }
+#root button.primary.add-button:disabled { opacity: .55; }
