@@ -83,7 +83,7 @@ export default function Attributes({ projectId: given, embedded = false }) {
       {!adding && !editing && error}
 
       <div className="toolbar">
-        {writable && type && <button type="button" className="primary" onClick={() => { setMessage(null); setAdding(true); }}>{t("attr.addNew")}</button>}
+        {writable && type && <button type="button" className="primary add-button" aria-label={t("attr.addNew")} onClick={() => { setMessage(null); setAdding(true); }}><Icon name="plus" />{t("attr.addNew").replace("+ ", "")}</button>}
       </div>
 
       <div className="table-wrap">
