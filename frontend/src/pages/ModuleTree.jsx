@@ -96,7 +96,7 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
     ["col.reqs", t("col.reqs")], ["col.flags", t("col.flags")],
   ];
   const visible = columns.filter(([id]) => filters.shows(id));
-  const ids = [...visible.map(([id]) => id), ...(writable ? ["actions"] : [])];
+  const ids = [...visible.map(([id]) => id), "actions"];
   const cols = useColumnResize("objects", ids);
   const bulk = useBulk(rows.map((r) => r.node), onChanged);
   const [assigning, setAssigning] = useState(false);
@@ -174,7 +174,7 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
                 {id !== "col.flags" && <ColumnFilter filters={filters} id={id} label={label} values={valuesOf(flatten(parts), (n) => textOf(n, id))} />}
                 {cols.handle(id, label)}
               </th>)}
-              {writable && <th {...cols.th("actions", t("admin.actions"))}><span className="sr-only">{t("admin.actions")}</span></th>}
+              <th {...cols.th("actions", t("admin.actions"))}><span className="sr-only">{t("admin.actions")}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -211,7 +211,7 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
                     <span className="num">{numbers.get(node.id)}</span>
                     <span>{node.heading}</span>
                   </td>
-                  {filters.shows("col.id") && <td className="id"><Link to={`/projects/${module.project_id}/objects/${node.id}`}>{node.display_id}</Link><OpenDetail to={`/projects/${module.project_id}/objects/${node.id}`} id={node.display_id} /></td>}
+                  {filters.shows("col.id") && <td className="id"><Link to={`/projects/${module.project_id}/objects/${node.id}`}>{node.display_id}</Link></td>}
                   {filters.shows("col.text") && <td>{node.text}</td>}
                   {filters.shows("col.reqs") && (
                     <td>
@@ -222,12 +222,15 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
                     </td>
                   )}
                   {filters.shows("col.flags") && <td className="muted">—</td>}
-                  {writable && (
-                    <td className="actions">
-                      <button type="button" aria-label={`${t("common.edit")} ${node.display_id}`} title={t("common.edit")} onClick={() => setEditing(node)}><Icon name="edit" /></button>
-                      <button type="button" className="danger" aria-label={`${t("modules.delete")} ${node.display_id}`} title={t("modules.delete")} onClick={() => remove(node)}><Icon name="trash" /></button>
-                    </td>
-                  )}
+                  <td className="actions">
+                    <OpenDetail to={`/projects/${module.project_id}/objects/${node.id}`} id={node.display_id} />
+                    {writable && (
+                      <>
+                        <button type="button" aria-label={`${t("common.edit")} ${node.display_id}`} title={t("common.edit")} onClick={() => setEditing(node)}><Icon name="edit" /></button>
+                        <button type="button" className="danger" aria-label={`${t("modules.delete")} ${node.display_id}`} title={t("modules.delete")} onClick={() => remove(node)}><Icon name="trash" /></button>
+                      </>
+                    )}
+                  </td>
                 </tr>
               );
             })}
