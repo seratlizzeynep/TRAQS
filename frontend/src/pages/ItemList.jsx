@@ -8,6 +8,8 @@ import { useAuth } from "../auth.jsx";
 import { AssignApprovers, LinkTests } from "../components/BulkAssign.jsx";
 import BulkBar from "../components/BulkBar.jsx";
 import EditObjectModal from "../components/EditObjectModal.jsx";
+import BannerCrumb from "../components/BannerCrumb.jsx";
+import OpenDetail from "../components/OpenDetail.jsx";
 import Icon from "../components/Icon.jsx";
 import { ClearFilters, ColumnFilter, SavedViews, useFilters, valuesOf } from "../components/FilterMenu.jsx";
 import ImportExport from "../components/ImportExport.jsx";
@@ -155,6 +157,7 @@ export default function ItemList({ kind }) {
 
   return (
     <section>
+      {kind === "requirements" && level && <BannerCrumb to={`/projects/${projectId}/requirements`} back={t("nav.requirements")} name={t(`modules.level.${level}`).split(" – ").pop()} titled />}
       <div className="page-head">
         <h1 className="screen-title on-banner">{title}</h1>
       </div>
@@ -201,7 +204,7 @@ export default function ItemList({ kind }) {
             {rows.length === 0 && <tr className="empty-row"><td colSpan={visible.length}>{data ? t("items.empty") : t("common.loading")}</td></tr>}
             {rows.map((o) => (
               <tr key={o.id}>
-                <td className="id">{selectable && <input type="checkbox" className="tick" aria-label={`${t("bulk.pick")} ${o.display_id}`} checked={bulk.has(o.id)} onChange={() => bulk.tick(o.id)} />}<Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link></td>
+                <td className="id">{selectable && <input type="checkbox" className="tick" aria-label={`${t("bulk.pick")} ${o.display_id}`} checked={bulk.has(o.id)} onChange={() => bulk.tick(o.id)} />}<Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link><OpenDetail to={`/projects/${projectId}/objects/${o.id}`} id={o.display_id} /></td>
                 {filters.shows("heading") && <td>{o.heading}</td>}
                 {kind === "tests" && filters.shows("testType") && <td>{o.attributes?.test_type ? t(`testtype.${o.attributes.test_type}`) : <span className="muted">—</span>}</td>}
                 {kind === "requirements" && filters.shows("level") && <td><span className="badge purple">{levelOf(o)}</span></td>}

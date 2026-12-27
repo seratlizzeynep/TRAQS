@@ -132,6 +132,7 @@ export default {
   "topbar.admin": "Admin panel",
   "items.requirements": "Requirements",
   "items.tests": "Test cases",
+  "items.openDetail": "Open details",
   "items.add.requirements": "Add requirement",
   "items.add.tests": "Add test",
   "items.relation.requirements": "Tests",
