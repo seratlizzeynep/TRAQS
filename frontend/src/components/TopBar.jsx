@@ -7,8 +7,14 @@ import { can, roleIn } from "../permissions.js";
 import AccountMenu from "./AccountMenu.jsx";
 import ThemePicker from "./ThemePicker.jsx";
 import AdminPanel, { adminSections } from "./AdminPanel.jsx";
-import Icon from "./Icon.jsx";
 import Notifications from "./Notifications.jsx";
+
+// a closed chevron, so the purple line runs all the way round its white inside
+const TrailChevron = () => (
+  <svg viewBox="0 0 24 32" width="22" height="29" aria-hidden="true">
+    <path d="M15.5 3 L20 7.5 L11.5 16 L20 24.5 L15.5 29 L2.5 16 Z" strokeWidth="1.6" strokeLinejoin="round" />
+  </svg>
+);
 
 export default function TopBar({ projects: given }) {
   const { t } = useI18n();
@@ -42,10 +48,13 @@ export default function TopBar({ projects: given }) {
       {/* inside a project: the way back and where one is; another project is chosen on the project list */}
       {current && (
         <div className="topbar-project">
-          <Link to="/projects" className="topbar-back" aria-label={t("project.back")} title={t("project.back")}><Icon name="chevronLeft" size={18} /></Link>
-          <Link to="/projects" className="topbar-trail">{t("projects.title")}</Link>
-          <span className="topbar-slash" aria-hidden="true">/</span>
-          <strong>{current.name}</strong>
+          {/* one framed link for the arrow and the word, so it is plain where going back leads */}
+          <Link to="/projects" className="trail-back" aria-label={t("project.back")} title={t("project.back")}>
+            <span className="trail-arrow"><TrailChevron /></span>
+            <span className="trail-label">{t("projects.title")}</span>
+          </Link>
+          <span className="trail-rule" aria-hidden="true" />
+          <strong className="trail-here" title={current.name}>{current.name}</strong>
         </div>
       )}
 
