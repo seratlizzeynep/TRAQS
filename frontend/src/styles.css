@@ -1794,7 +1794,7 @@ input.tick { width: 1rem; height: 1rem; margin: 0 .55rem 0 0; vertical-align: -.
 .modal .lang-pick .modal-actions button { font-size: .85rem; }
 /* projects page: a large title with the search beside it, "new project" at the far end */
 
-/* inside a project: the arrow and "Projects" in one purple frame, a purple and gold rule, then the project's name */
+/* inside a project: the arrow and "Projects" in one purple frame, a rule, then the project's name */
 .topbar.topbar .topbar-project { display: flex; align-items: center; gap: 0; min-width: 0; }
 .topbar .trail-back { display: flex; flex: none; box-sizing: border-box; height: 3rem; overflow: hidden; background: #fff; border: 2px solid var(--p-3c2a40, #3c2a40); border-radius: 11px; text-decoration: none; }
 .topbar .trail-back:hover .trail-label { background: #f6f2ec; }
@@ -1802,7 +1802,7 @@ input.tick { width: 1rem; height: 1rem; margin: 0 .55rem 0 0; vertical-align: -.
 .topbar .trail-arrow { display: grid; place-items: center; width: 3rem; background: var(--p-3c2a40, #3c2a40); }
 .topbar .trail-arrow path { fill: #fff; stroke: #baa576; stroke-width: 2.2; }
 .topbar .trail-label { display: flex; align-items: center; padding: 0 1.4rem; color: var(--p-3c2a40, #3c2a40); font-size: 1rem; font-weight: 600; }
-.topbar .trail-rule { flex: none; width: 2px; height: 2rem; margin: 0 1.1rem; background: var(--p-3c2a40, #3c2a40); box-shadow: 4px 0 0 -.5px #fff, 5px 0 0 -.5px #baa576; }
+.topbar .trail-rule { flex: none; width: 2px; height: 2rem; margin: 0 1.1rem; background: var(--p-3c2a40, #3c2a40); }
 .topbar .trail-here { overflow: hidden; min-width: 0; max-width: 14rem; white-space: nowrap; text-overflow: ellipsis; font-size: 1.15rem; font-weight: 700; color: var(--p-2a212c, #2a212c); }
 @media (max-width: 800px) {
   .topbar .trail-back { height: 2.6rem; }
@@ -1812,23 +1812,22 @@ input.tick { width: 1rem; height: 1rem; margin: 0 .55rem 0 0; vertical-align: -.
   .topbar .trail-here { max-width: 8rem; font-size: .9rem; }
 }
 
-/* Projects: a white banner in a purple and gold frame, the title in the middle, then the same tools as on Modules */
+/* Projects: a white banner in a purple frame, the title in the middle, then the same tools as on Modules */
 section.plain.projects-page { padding-left: 0; padding-right: 0; }
 .projects-page > :not(.app-banner) { margin-left: 1rem; margin-right: 1rem; }
 .app-banner.app-banner.projects-banner { position: relative; justify-content: flex-end; border: 3px solid var(--p-3c2a40, #3c2a40); color: var(--p-3c2a40, #3c2a40);
   background:
     radial-gradient(circle at var(--ring-x) var(--ring-y), transparent 0 2.6rem, rgba(var(--pr-3c2a40, 60, 42, 64), .2) 2.66rem 2.78rem, transparent 2.84rem 3.82rem, rgba(var(--pr-3c2a40, 60, 42, 64), .11) 3.88rem 4rem, transparent 4.06rem),
-    #fff;
-  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4px #baa576; }
+    #fff; }
 .projects-banner h1 { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; font-size: 2.1rem; font-weight: 800; letter-spacing: .24em; text-indent: .24em; text-transform: uppercase; white-space: nowrap; }
 .app-banner.projects-banner .banner-mark b { background: #fff; color: var(--p-3c2a40, #3c2a40); }
 .app-banner.projects-banner .emblem::before, .app-banner.projects-banner .emblem::after { border-color: rgba(150, 128, 83, .6); }
 .projects-tools { margin-top: 1rem; }
 @media (max-width: 800px) { .projects-banner h1 { font-size: 1.15rem; letter-spacing: .08em; text-indent: .08em; } }
 
-/* double lines: a thicker purple one with a thinner gold one under it; the small boxes stay one purple line */
+/* double lines (purple over thin gold) only on the Home / Workspace choice and the menu head; everything else is one line */
 .topbar.topbar { border-bottom: 3px solid var(--p-3c2a40, #3c2a40); }
-.topbar.topbar::after { height: 1px; bottom: -7px; background: #baa576; }
+.topbar.topbar::after { display: none; }
 .topbar.topbar .topbar-links > a::before { display: none; }
 .topbar.topbar .topbar-links > a.active::after { content: ""; box-sizing: content-box; height: 3px; padding: 0 0 3px; left: 1rem; right: 1rem; bottom: 0;
   background: linear-gradient(var(--p-3c2a40, #3c2a40), var(--p-3c2a40, #3c2a40)) top / 100% 3px no-repeat, linear-gradient(#baa576, #baa576) bottom / 100% 1px no-repeat; }
@@ -1836,9 +1835,12 @@ section.plain.projects-page { padding-left: 0; padding-right: 0; }
 .topbar.topbar .account-menu .account-button { border-color: var(--p-3c2a40, #3c2a40); }
 .modules-toolbar.modules-toolbar button.primary.framed, .modules-toolbar.modules-toolbar .module-search { outline-color: var(--p-3c2a40, #3c2a40); }
 
-/* Home: the greeting wears the same purple frame with a thin gold line inside, and a double rule under the name */
-.home .home-hello { position: relative; border: 3px solid var(--p-3c2a40, #3c2a40); }
-.home .home-hello::after { content: ""; position: absolute; inset: 3px; border: 1px solid #baa576; border-radius: 12px; pointer-events: none; }
-.home .home-date { border: 0; box-shadow: -3px 0 0 #fff, -4px 0 0 #baa576; }
-.home .home-greeting .dot-rule { width: 9rem; height: 7px; margin: 0; background: linear-gradient(var(--p-3c2a40, #3c2a40), var(--p-3c2a40, #3c2a40)) top / 100% 3px no-repeat, linear-gradient(#baa576, #baa576) bottom / 100% 1px no-repeat; }
+/* Home: the greeting wears the same purple frame, and a purple rule under the name */
+.home .home-hello { border: 3px solid var(--p-3c2a40, #3c2a40); }
+.home .home-date { border: 0; }
+.home .home-greeting .dot-rule { width: 9rem; height: 3px; margin: 0; background: var(--p-3c2a40, #3c2a40); }
 .home .home-greeting .dot-rule > *, .home .home-greeting .dot-rule::before, .home .home-greeting .dot-rule::after { display: none; }
+
+/* the add buttons (project, module, object, requirement): one plain purple frame */
+.modules-toolbar.modules-toolbar button.primary.framed, .module .toolbar button.primary, .list-bar.list-bar button.primary { border: 1.5px solid var(--p-3c2a40, #3c2a40) !important; outline: 0; }
+.modules-toolbar.modules-toolbar button.primary.framed:focus-visible, .module .toolbar button.primary:focus-visible, .list-bar.list-bar button.primary:focus-visible { outline: 2px solid #baa576; outline-offset: 2px; box-shadow: none; }
