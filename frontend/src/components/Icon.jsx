@@ -25,6 +25,7 @@ const PATHS = {
   swap: "M4 8h13l-3-3M20 16H7l3 3",
   flag: "M5 21V4h12l-2 4 2 4H5",
   chart: "M5 20V10M12 20V4M19 20v-7",
+  open: "M14 4h6v6M20 4l-9 9M11 5H5v14h14v-6",
   chevronRight: "M9 6l6 6-6 6",
   chevronLeft: "M15 6l-6 6 6 6",
   alert: "M12 3l10 18H2zM12 10v5M12 18v.01",

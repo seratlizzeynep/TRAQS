@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { patch, del, get, post, put } from "../api.js";
 import { useAttributes } from "../attributes/useAttributes.js";
 import { dropTarget } from "../dnd.js";
 import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
+import BannerCrumb from "../components/BannerCrumb.jsx";
+import OpenDetail from "../components/OpenDetail.jsx";
 import { AssignApprovers } from "../components/BulkAssign.jsx";
 import BulkBar from "../components/BulkBar.jsx";
 import { useBulk } from "../components/useBulk.js";
@@ -61,22 +62,6 @@ export function zoneOf(clientY, rect) {
   if (!rect || !rect.height) return "child";
   const r = (clientY - rect.top) / rect.height;
   return r < 0.25 ? "before" : r > 0.75 ? "after" : "child";
-}
-
-// The way back from an opened module, and its name, written into the banner above the screen.
-function BannerCrumb({ projectId, name }) {
-  const { t } = useI18n();
-  // the banner is normally on the page already, so the heading is written there once, without moving
-  const [slot, setSlot] = useState(() => document.getElementById("banner-slot"));
-  useEffect(() => setSlot(document.getElementById("banner-slot")), []);
-  const crumb = (
-    <>
-      <Link to={`/projects/${projectId}/modules`} className="crumb-back"><i aria-hidden="true">‹</i><span>{t("nav.modules")}</span></Link>
-      <em aria-hidden="true">·</em>
-      <h1>{name}</h1>
-    </>
-  );
-  return slot ? createPortal(crumb, slot) : crumb;
 }
 
 function ModuleTable({ module, alone, tree, q, writable, definitions, types, requirements, relations, onChanged, onError }) {
@@ -162,7 +147,7 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
       title: <span className="module-title"><Icon name="layers" size={20} />{module.name}</span>,
       badge: <span className="badge">{countAll(parts)} {t("modules.objects")}</span>,
     })}>
-      {alone && <BannerCrumb projectId={module.project_id} name={module.name} />}
+      {alone && <BannerCrumb to={`/projects/${module.project_id}/modules`} back={t("nav.modules")} name={module.name} />}
       <div className="toolbar">
         {writable && (
           <button type="button" className="primary add-button" aria-haspopup="dialog" aria-label={t("modules.addObjectBtn")} onClick={openAdd}><Icon name="plus" />{t("modules.addObjectBtn").replace("+ ", "")}</button>
@@ -226,7 +211,7 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
                     <span className="num">{numbers.get(node.id)}</span>
                     <span>{node.heading}</span>
                   </td>
-                  {filters.shows("col.id") && <td className="id"><Link to={`/projects/${module.project_id}/objects/${node.id}`}>{node.display_id}</Link></td>}
+                  {filters.shows("col.id") && <td className="id"><Link to={`/projects/${module.project_id}/objects/${node.id}`}>{node.display_id}</Link><OpenDetail to={`/projects/${module.project_id}/objects/${node.id}`} id={node.display_id} /></td>}
                   {filters.shows("col.text") && <td>{node.text}</td>}
                   {filters.shows("col.reqs") && (
                     <td>

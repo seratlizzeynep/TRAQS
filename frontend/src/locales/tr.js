@@ -132,6 +132,7 @@ export default {
   "topbar.admin": "Yönetim paneli",
   "items.requirements": "Gereksinimler",
   "items.tests": "Test senaryoları",
+  "items.openDetail": "Detayı aç",
   "items.add.requirements": "Gereksinim ekle",
   "items.add.tests": "Test ekle",
   "items.relation.requirements": "Test",
