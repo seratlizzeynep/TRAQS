@@ -10,6 +10,14 @@ import AdminPanel, { adminSections } from "./AdminPanel.jsx";
 import Icon from "./Icon.jsx";
 import Notifications from "./Notifications.jsx";
 
+// the pointed end of a step in the project trail
+const TrailTip = () => (
+  <svg className="trail-tip" viewBox="0 0 20 56" preserveAspectRatio="none" aria-hidden="true">
+    <path className="trail-tip-fill" d="M0 0 L20 28 L0 56 Z" />
+    <path className="trail-tip-edge" d="M0 .5 L19.5 28 L0 55.5" vectorEffect="non-scaling-stroke" />
+  </svg>
+);
+
 export default function TopBar({ projects: given }) {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -42,10 +50,15 @@ export default function TopBar({ projects: given }) {
       {/* inside a project: the way back and where one is; another project is chosen on the project list */}
       {current && (
         <div className="topbar-project">
-          <Link to="/projects" className="topbar-back" aria-label={t("project.back")} title={t("project.back")}><Icon name="chevronLeft" size={18} /></Link>
-          <Link to="/projects" className="topbar-trail">{t("projects.title")}</Link>
-          <span className="topbar-slash" aria-hidden="true">/</span>
-          <strong>{current.name}</strong>
+          {/* one link for the arrow and the word, so it is plain where going back leads */}
+          <Link to="/projects" className="trail-back" aria-label={t("project.back")} title={t("project.back")}>
+            <span className="trail-arrow"><Icon name="chevronLeft" size={22} /></span>
+            <span className="trail-step">{t("projects.title")}<TrailTip /></span>
+          </Link>
+          <span className="trail-step trail-here">
+            <strong title={current.name}>{current.name}</strong>
+            <TrailTip />
+          </span>
         </div>
       )}
 

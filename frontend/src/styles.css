@@ -907,9 +907,6 @@ body { font-size: 14.5px; }
 .plain { padding: 1rem; }
 @media (max-width: 800px) { .project-area { padding: 1rem; } .app-banner { padding: 1rem 1.25rem; } .app-banner img { width: 4rem; height: 4rem; } .app-banner strong { font-size: 1.4rem; } }
 .topbar-project { display: flex; align-items: center; gap: .75rem; min-width: 0; }
-.topbar-back { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 1px solid var(--border); border-radius: 8px; color: var(--p-2a212c, #2a212c); }
-.topbar-back:hover { background: #f2edf3; }
-.topbar-project strong { color: var(--p-2a212c, #2a212c); font-size: 1.05rem; overflow-wrap: anywhere; }
 
 /* side menu as a light panel: a grey heading, flat rows with thin rules, the chosen one a plum bar */
 .leftnav { position: relative; z-index: 5; flex: 0 0 15rem; align-self: flex-start; background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: none; }
@@ -1410,19 +1407,10 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 @media (max-width: 800px) { .topbar.topbar .topbar-links { gap: 1rem; } .topbar.topbar .topbar-links > a, .topbar.topbar .topbar-links > button.admin-button { letter-spacing: .06em; font-size: .72rem; } }
 
 /* the way back is a bare bold plum arrow, not a button box */
-.topbar.topbar .topbar-project .topbar-back { width: auto; height: auto; padding: .2rem; border: 0; background: transparent; box-shadow: none; color: var(--p-3c2a40, #3c2a40); }
-.topbar.topbar .topbar-project .topbar-back .icon { width: 28px; height: 28px; stroke-width: 3.4; }
 
 /* the project's name: large, between two gold rules, a gold diamond on each side */
-.topbar.topbar .topbar-project strong { display: inline-flex; align-items: center; gap: .65rem; padding: .3rem .1rem; font-size: 1.5rem; line-height: 1.2; color: var(--p-3c2a40, #3c2a40); background: linear-gradient(90deg, transparent, #baa576 18%, #baa576 82%, transparent) top / 100% 1.5px no-repeat, linear-gradient(90deg, transparent, #baa576 18%, #baa576 82%, transparent) bottom / 100% 1.5px no-repeat; }
-.topbar.topbar .topbar-project strong::before, .topbar.topbar .topbar-project strong::after { content: ""; flex: none; width: .5rem; height: .5rem; transform: rotate(45deg); background: #baa576; }
-@media (max-width: 800px) { .topbar.topbar .topbar-project strong { font-size: 1.1rem; gap: .45rem; } }
 /* the project's name keeps only the rule below it */
-.topbar.topbar .topbar-project strong { background: linear-gradient(90deg, transparent, #baa576 18%, #baa576 82%, transparent) bottom / 100% 1.5px no-repeat; }
 /* under the project's name: the open page's rule and diamond, all in gold; nothing at the sides */
-.topbar.topbar .topbar-project strong { position: relative; display: inline-block; padding: .2rem .5rem .8rem; background: none; }
-.topbar.topbar .topbar-project strong::before { content: none; }
-.topbar.topbar .topbar-project strong::after { content: "◆"; position: absolute; left: 0; right: 0; bottom: 0; width: auto; height: auto; transform: none; font-size: .55rem; line-height: .8rem; text-align: center; color: #baa576; background: linear-gradient(90deg, transparent, #baa576 25%, transparent 43%, transparent 57%, #baa576 75%, transparent) center / 100% 1.5px no-repeat; }
 
 /* a calmer pulse on the emblem, in the top bar and on the banner */
 .emblem { animation-duration: 4s; }
@@ -1430,7 +1418,6 @@ table.grid tbody td .badge { padding-top: .05rem; padding-bottom: .05rem; }
 .emblem::after { animation-delay: .7s; }
 
 /* the project's name sits level with the arrow */
-.topbar.topbar .topbar-project strong { top: .35rem; }
 
 /* scrollbars and resize grips in a white-toned, shining pearl */
 .table-wrap::-webkit-scrollbar-track, .role-list::-webkit-scrollbar-track, .person-list::-webkit-scrollbar-track, .pick-list::-webkit-scrollbar-track, .leftnav-menu::-webkit-scrollbar-track { background: #f6f5f2; }
@@ -1769,19 +1756,8 @@ label.list-search:focus-within { border-color: var(--p-3c2a40, #3c2a40); box-sha
 
 /* where one is, as a trail in gold: PROJELER / project name */
 .topbar.topbar .topbar-project { gap: .65rem; }
-.topbar.topbar .topbar-project .topbar-trail { font-size: 1.35rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #968053; text-decoration: none; }
-.topbar.topbar .topbar-project .topbar-trail:hover { color: #7d6a42; }
-.topbar.topbar .topbar-project .topbar-slash { color: #baa576; font-size: 1.3rem; }
-.topbar.topbar .topbar-project strong { top: 0; padding: 0; font-size: 1.15rem; font-weight: 700; color: #968053; background: none; }
-.topbar.topbar .topbar-project strong::before, .topbar.topbar .topbar-project strong::after { content: none; }
-@media (max-width: 800px) { .topbar.topbar .topbar-project { flex-wrap: wrap; gap: .4rem; } .topbar.topbar .topbar-project .topbar-trail { font-size: 1rem; } .topbar.topbar .topbar-project strong { font-size: .95rem; } }
 
 /* a stronger trail: black PROJELER, the project name a shade lighter, a gold slash, the arrow stays plum */
-.topbar.topbar .topbar-project .topbar-trail { color: var(--p-111013, #111013); font-size: 1.55rem; font-weight: 900; }
-.topbar.topbar .topbar-project .topbar-trail:hover { color: var(--p-3c2a40, #3c2a40); }
-.topbar.topbar .topbar-project .topbar-slash { font-size: 1.5rem; }
-.topbar.topbar .topbar-project strong { color: #45424a; font-size: 1.32rem; font-weight: 800; }
-@media (max-width: 800px) { .topbar.topbar .topbar-project .topbar-trail { font-size: 1.1rem; } .topbar.topbar .topbar-project strong { font-size: 1rem; } }
 
 /* the colour button of the top bar, sized like the bell */
 .topbar.topbar .topbar-actions button.top-icon { display: grid; place-items: center; width: 2.45rem; height: 2.5rem; margin: 0; padding: 0; border: 1px solid #ded6c6; border-radius: 8px; background: #fff; color: var(--p-3c2a40, #3c2a40); box-shadow: none; }
@@ -1828,3 +1804,23 @@ input.tick { width: 1rem; height: 1rem; margin: 0 .55rem 0 0; vertical-align: -.
 .project-toolbar .module-search { margin: 0; width: 24rem; max-width: 100%; }
 .project-toolbar .module-search .icon { width: 20px; height: 20px; stroke-width: 2.8; color: var(--p-6b3f78, #6b3f78); }
 .project-toolbar button.new-project { margin-left: auto; }
+
+/* inside a project: a purple arrow, "Projects" and the project's name as two pointed steps with a gold edge */
+.topbar.topbar .topbar-project { display: flex; align-items: stretch; gap: 0; min-width: 0; height: 3.5rem; padding-right: 20px; }
+.topbar .trail-back { display: flex; flex: none; text-decoration: none; }
+.topbar .trail-arrow { display: grid; place-items: center; width: 3.25rem; border-radius: 8px 0 0 8px; background: var(--p-3c2a40, #3c2a40); color: #e8dfc6; }
+.topbar .trail-arrow .icon { stroke-width: 2.4; }
+.topbar .trail-step { position: relative; z-index: 1; display: flex; align-items: center; min-width: 0; padding: 0 1rem 0 1.9rem; border-block: 1px solid #baa576; background: #f6f2ec; color: #6d6274; font-size: .95rem; font-weight: 500; --trail-fill: #f6f2ec; }
+.topbar .trail-back:hover .trail-step { color: var(--p-3c2a40, #3c2a40); --trail-fill: #efe9dc; background: #efe9dc; }
+.topbar .trail-here { z-index: 0; padding-left: calc(20px + 1.6rem); padding-right: 1.2rem; background: #fff; --trail-fill: #fff; }
+.topbar .trail-here strong { overflow: hidden; max-width: 14rem; white-space: nowrap; text-overflow: ellipsis; font-size: .95rem; font-weight: 700; color: var(--p-2a212c, #2a212c); }
+.topbar .trail-tip { position: absolute; top: -1px; left: 100%; width: 20px; height: calc(100% + 2px); overflow: visible; }
+.topbar .trail-tip-fill { fill: var(--trail-fill); }
+.topbar .trail-tip-edge { fill: none; stroke: #baa576; stroke-width: 1; }
+@media (max-width: 800px) {
+  .topbar.topbar .topbar-project { height: 2.6rem; }
+  .topbar .trail-arrow { width: 2.4rem; }
+  .topbar .trail-step { padding: 0 .4rem 0 1rem; font-size: .8rem; }
+  .topbar .trail-here { padding-left: 1.6rem; }
+  .topbar .trail-here strong { max-width: 8rem; font-size: .82rem; }
+}
