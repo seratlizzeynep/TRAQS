@@ -5,125 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TRAQS – Requirements Management & Traceability</title>
 <meta name="description" content="TRAQS: a web-based requirements management and traceability application with a local AI agent for safety-critical projects. CMPE 491 Senior Design Project, TED University.">
+<link rel="icon" href="frontend/public/favicon.png">
 <style>
-  :root{
-    --navy:#262a6b; --navy-d:#12143a; --navy-m:#1b1e55; --gold:#f0c93a; --gold-s:#fff6d2;
-    --ink:#171a33; --muted:#5b6078; --bg:#f5f6fb; --card:#ffffff; --line:#e4e6f2;
-    --green:#1f8f4e; --green-s:#dff5e7; --amber-s:#fff3cf; --amber:#8a6a00;
-    --shadow:0 1px 2px rgba(18,20,58,.06),0 8px 24px rgba(18,20,58,.07);
-    --shadow-h:0 2px 4px rgba(18,20,58,.08),0 16px 36px rgba(18,20,58,.13);
-    --r:16px;
-  }
+  :root{--plum:#3c2a40;--plum-d:#2c1e30;--plum-m:#57415b;--gold:#baa576;--pale:#e1d2a8;--ink:#2a212c;--muted:#66596a;--bg:#f6f2ec;--card:#fff;--line:#d9cdb4;--soft:#faf7f1;--r:14px}
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth;scroll-padding-top:76px;background:var(--navy-d)}
+  html{scroll-behavior:smooth;scroll-padding-top:76px;background:var(--plum-d)}
   body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased}
-  a{color:var(--navy)}
+  a{color:var(--plum)}
   .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-
-  /* nav */
-  header.nav{position:sticky;top:0;z-index:20;background:rgba(18,20,58,.88);backdrop-filter:saturate(160%) blur(12px);-webkit-backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid rgba(255,255,255,.08)}
+  header.nav{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--plum)}
   header.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
-  .brand{font-weight:800;letter-spacing:.1em;color:#fff;text-decoration:none;font-size:1.1rem}
-  .brand span{color:var(--gold)}
-  nav{display:flex;gap:4px}
-  nav a{color:#c9cdf0;text-decoration:none;font-size:.9rem;padding:7px 12px;border-radius:999px;transition:.2s}
-  nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
-
-  /* hero */
-  .hero{position:relative;overflow:hidden;color:#fff;padding:96px 0 104px;background:radial-gradient(900px 420px at 85% -10%,rgba(240,201,58,.22),transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(120,130,255,.28),transparent 60%),linear-gradient(135deg,var(--navy-d),var(--navy))}
-  .hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 70% 30%,#000,transparent 70%);-webkit-mask-image:radial-gradient(circle at 70% 30%,#000,transparent 70%);pointer-events:none}
-  .hero .wrap{position:relative;z-index:1}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);border-radius:999px;padding:6px 16px;font-size:.82rem;color:#e6e8fb;margin-bottom:26px}
-  .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(240,201,58,.25)}
-  .hero h1{font-size:clamp(3rem,9vw,5.6rem);line-height:1;margin:0 0 18px;letter-spacing:.06em;font-weight:800}
-  .hero h1 span{color:var(--gold)}
-  .hero p.tagline{font-size:clamp(1.05rem,2vw,1.3rem);color:#dcdffa;max-width:640px;margin:0 0 34px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.22em;color:var(--plum);text-decoration:none}
+  .brand img{width:38px;height:38px;border-radius:50%;border:1px solid var(--gold)}
+  nav{display:flex;gap:2px;flex-wrap:wrap}
+  nav a{color:var(--muted);text-decoration:none;font-size:.88rem;padding:6px 11px;border-bottom:2px solid transparent}
+  nav a:hover{color:var(--plum);border-color:var(--gold)}
+  .hero{padding:34px 0 0}
+  .banner{background:var(--plum);color:#fff;border:1px solid var(--gold);border-radius:22px;padding:8px}
+  .banner>div{border:1px solid rgba(186,165,118,.55);border-radius:16px;padding:52px 40px;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap}
+  .banner .eyebrow{color:var(--pale);font-size:.84rem}
+  .banner h1{font-size:clamp(3rem,9vw,5.2rem);line-height:1.1;margin:10px 0;letter-spacing:.24em;color:var(--pale)}
+  .banner p{max-width:600px;margin:0 0 26px;font-size:1.1rem}
+  .emblem{width:190px;height:190px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 0 16px var(--plum),0 0 0 18px var(--plum-m)}
   .cta{display:flex;gap:12px;flex-wrap:wrap}
-  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;text-decoration:none;border-radius:12px;padding:11px 20px;font-size:.92rem;font-weight:600;border:0;cursor:pointer;font-family:inherit;transition:.2s}
-  .btn:hover{background:var(--navy-d);transform:translateY(-1px)}
-  .btn.gold{background:var(--gold);color:var(--navy-d)}
-  .btn.gold:hover{background:#ffd957}
-  .btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}
-  .btn.ghost:hover{background:rgba(255,255,255,.18)}
-  .btn.alt{background:#eef0fb;color:var(--navy)}
-  .btn.alt:hover{background:#e1e4f8}
-  .btn.sm{padding:7px 14px;font-size:.84rem;border-radius:10px}
-
-  /* sections */
-  section{padding:84px 0}
+  .btn{display:inline-block;background:var(--plum);color:#fff;text-decoration:none;border:1px solid var(--plum);border-radius:10px;padding:10px 18px;font:600 .9rem inherit;font-family:inherit;cursor:pointer}
+  .btn:hover{background:var(--plum-m)}
+  .btn.gold{background:var(--pale);border-color:var(--pale);color:var(--plum-d)}
+  .btn.ghost{background:transparent;border-color:var(--gold)}
+  .btn.alt{background:var(--soft);border-color:var(--gold);color:var(--plum)}
+  .btn.alt:hover{background:#f1eadb}
+  .btn.sm{padding:6px 13px;font-size:.83rem}
+  section{padding:72px 0}
   section.alt{background:#fff}
-  .kicker{color:var(--navy);font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.65}
-  h2{font-size:clamp(1.7rem,3.6vw,2.3rem);line-height:1.2;margin:6px 0 0;color:var(--ink);letter-spacing:-.01em}
-  .lead{color:var(--muted);max-width:720px;margin:14px 0 36px;font-size:1.05rem}
-  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);transition:.25s}
-  .grid .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-h)}
-  .card h3{margin:0 0 6px;font-size:1.05rem;color:var(--ink)}
-  .card p{margin:0;color:var(--muted);font-size:.95rem}
-  .ico{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#eef0ff,#e0e4ff);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:14px}
+  .kicker{color:#8c7744;font-size:.76rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+  h2{font-size:clamp(1.6rem,3.4vw,2.1rem);line-height:1.2;margin:6px 0 0;color:var(--plum)}
+  .lead{color:var(--muted);max-width:740px;margin:14px 0 32px}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+  .card h3{margin:0 0 6px;font-size:1.04rem;color:var(--plum)}
+  .card h3::before{content:"";display:inline-block;width:8px;height:8px;background:var(--gold);transform:rotate(45deg);margin-right:10px;vertical-align:middle}
+  .card p,.card ul{margin:0;color:var(--muted);font-size:.94rem}
+  .card ul{padding-left:18px}
   .person{text-align:center}
-  .avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--navy),#4a50c4);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.25rem;margin:0 auto 14px;box-shadow:0 6px 16px rgba(38,42,107,.3)}
+  .avatar{width:68px;height:68px;border-radius:50%;background:var(--plum);border:2px solid var(--gold);color:var(--pale);display:flex;align-items:center;justify-content:center;font-weight:700;margin:0 auto 12px}
   .role{color:var(--muted);font-size:.88rem}
-  .about-points{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:8px}
-  .stat{background:linear-gradient(135deg,var(--navy),var(--navy-m));color:#fff;border-radius:var(--r);padding:22px}
-  .stat b{display:block;font-size:2rem;color:var(--gold);line-height:1.1}
-  .stat span{font-size:.9rem;color:#d6d9f6}
-
-  /* roadmap */
-  .timeline{position:relative;margin-top:8px}
-  .timeline::before{content:"";position:absolute;left:23px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--navy),var(--line))}
-  .step{display:flex;gap:22px;margin-bottom:22px;position:relative}
-  .step .dot{flex:0 0 48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 0 0 6px var(--bg);z-index:1}
-  section.alt .step .dot{box-shadow:0 0 0 6px #fff}
-  .step.done .dot{background:var(--green)}
-  .step .body{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 22px;box-shadow:var(--shadow)}
-  .step h3{margin:0 0 6px;color:var(--ink);font-size:1.1rem}
+  .about-points{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .stat{background:var(--plum);color:#fff;border:1px solid var(--gold);border-radius:var(--r);padding:20px}
+  .stat b{display:block;font-size:2rem;color:var(--pale);line-height:1.1}
+  .stat span{font-size:.9rem}
+  figure{margin:0 0 26px}
+  figure img{display:block;width:100%;height:auto;border:1px solid var(--gold);border-radius:var(--r)}
+  figcaption{color:var(--muted);font-size:.88rem;margin-top:8px;text-align:center}
+  .shots{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+  .timeline{margin-top:8px}
+  .step{display:flex;gap:18px;margin-bottom:18px}
+  .step .dot{flex:0 0 44px;height:44px;border-radius:50%;background:#fff;border:2px solid var(--gold);color:var(--plum);display:flex;align-items:center;justify-content:center;font-weight:800}
+  .step.done .dot{background:var(--plum);color:var(--pale)}
+  .step .body{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px}
+  .step h3{margin:0 0 4px;color:var(--plum);font-size:1.05rem}
   .step ul{margin:0;padding:0;list-style:none}
-  .step li{padding:9px 0;border-top:1px solid var(--line);font-size:.95rem;display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .step li{padding:9px 0;border-top:1px solid var(--line);font-size:.94rem;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
   .step li:first-child{border-top:none}
   .step li .txt{flex:1;min-width:220px}
-  .tag{display:inline-block;background:#eef0fb;color:var(--navy);font-weight:700;font-size:.72rem;border-radius:6px;padding:2px 8px;margin-right:6px}
+  .tag{display:inline-block;background:var(--soft);border:1px solid var(--line);color:var(--plum);font-weight:700;font-size:.72rem;border-radius:6px;padding:1px 7px;margin-right:6px}
   .pill{display:inline-block;font-size:.74rem;font-weight:600;border-radius:999px;padding:2px 11px;white-space:nowrap}
-  .pill.now{background:var(--amber-s);color:var(--amber)}
-  .pill.next{background:#eceef6;color:var(--muted)}
-  .pill.done{background:var(--green-s);color:#17703d}
-  .note{color:var(--muted);font-size:.92rem;margin-top:10px}
-
-  /* reports */
-  .docs-grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));margin:8px 0 30px}
+  .pill.now{background:#f6edd3;color:#7a5f14}
+  .pill.next{background:#eee9ef;color:var(--muted)}
+  .pill.done{background:#e3eedd;color:#3d6630}
+  .note{color:var(--muted);font-size:.9rem;margin-top:12px}
+  .docs-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));margin:8px 0 28px}
   .doc{display:flex;flex-direction:column;gap:8px;cursor:pointer}
-  .doc.active{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy),var(--shadow-h)}
+  .doc.active{border-color:var(--plum);box-shadow:0 0 0 1px var(--plum)}
   .doc .meta{color:var(--muted);font-size:.82rem}
   .doc .btns{margin-top:auto;padding-top:10px}
   .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-  .tab{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:600;font-size:.88rem;font-family:inherit;color:var(--muted);cursor:pointer;transition:.2s}
-  .tab:hover{color:var(--navy);border-color:var(--navy)}
-  .tab[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
-  .viewer{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;box-shadow:var(--shadow)}
-  .viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:#f1f2fa;border-bottom:1px solid var(--line);font-size:.9rem;font-weight:600;color:var(--navy);flex-wrap:wrap}
-  .viewer-bar span small{color:var(--muted);font-weight:400}
-  .viewer iframe{width:100%;height:82vh;min-height:520px;border:0;display:block;background:#e9eaf3}
-  .viewer .fallback{padding:12px 18px;font-size:.88rem;color:var(--muted);border-top:1px solid var(--line)}
-
-  footer{background:var(--navy-d);color:#b4b8e0;padding:36px 0;text-align:center;font-size:.9rem}
-  footer b{color:#fff;letter-spacing:.1em}
-  footer b span{color:var(--gold)}
-
-  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
-  .reveal.in{opacity:1;transform:none}
-  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
-  @media(max-width:760px){nav{display:none}section{padding:60px 0}.hero{padding:64px 0 72px}.timeline::before{left:19px}.step .dot{flex-basis:40px;height:40px;font-size:.9rem}.step{gap:14px}.viewer iframe{height:70vh}}
+  .tab{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:600;font-size:.87rem;font-family:inherit;color:var(--muted);cursor:pointer}
+  .tab[aria-selected=true]{background:var(--plum);border-color:var(--plum);color:#fff}
+  .viewer{border:1px solid var(--gold);border-radius:var(--r);overflow:hidden;background:#fff}
+  .viewer-bar{padding:12px 18px;background:var(--soft);border-bottom:1px solid var(--line);font-size:.9rem;font-weight:600;color:var(--plum)}
+  .viewer-bar small{color:var(--muted);font-weight:400}
+  .viewer iframe{width:100%;height:82vh;min-height:520px;border:0;display:block;background:#eee9e1}
+  .viewer .fallback{padding:12px 18px;font-size:.87rem;color:var(--muted);border-top:1px solid var(--line)}
+  footer{background:var(--plum-d);color:#cfc4d1;padding:34px 0;text-align:center;font-size:.9rem;border-top:2px solid var(--gold)}
+  footer b{color:var(--pale);letter-spacing:.22em}
+  @media(max-width:760px){header.nav{position:static}header.nav .wrap{height:auto;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}section{padding:52px 0}.banner>div{padding:32px 22px}.emblem{width:120px;height:120px}.shots{grid-template-columns:1fr}.viewer iframe{height:70vh}}
 </style>
 </head>
 <body>
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#top">TRA<span>QS</span></a>
+    <a class="brand" href="#top"><img src="frontend/public/brand.jpg" alt="">TRAQS</a>
     <nav>
       <a href="#about">About</a>
+      <a href="#screens">Interface</a>
       <a href="#features">Features</a>
-      <a href="#ai">AI Agent</a>
+      <a href="#design">Design</a>
+      <a href="#status">Status</a>
       <a href="#team">Team</a>
       <a href="#docs">Roadmap</a>
       <a href="#reports">Reports</a>
@@ -133,13 +111,19 @@
 
 <div class="hero" id="top">
   <div class="wrap">
-    <span class="eyebrow"><i></i>CMPE 491 · Senior Design Project I · TED University · 2026–2027 Fall</span>
-    <h1>TRA<span>QS</span></h1>
-    <p class="tagline">Requirements management and traceability for safety-critical projects, with a local AI agent that helps and never decides on its own.</p>
-    <div class="cta">
-      <a class="btn gold" href="#reports">Read the reports</a>
-      <a class="btn ghost" href="#docs">See the roadmap</a>
-    </div>
+    <div class="banner"><div>
+      <div>
+        <span class="eyebrow">CMPE 491 · Senior Design Project I · TED University · 2026–2027 Fall</span>
+        <h1>TRAQS</h1>
+        <p>Requirements Traceability and Quality System for safety-critical projects.</p>
+        <div class="cta">
+          <a class="btn gold" href="#screens">See the interface</a>
+          <a class="btn ghost" href="#reports">Read the reports</a>
+          <a class="btn ghost" href="https://github.com/seratlizzeynep/TRAQS">Source code</a>
+        </div>
+      </div>
+      <img class="emblem" src="frontend/public/brand.jpg" alt="TRAQS emblem">
+    </div></div>
   </div>
 </div>
 
@@ -150,38 +134,76 @@
     <p class="lead">TRAQS is a web-based application that lets developers manage and trace requirements in projects involving safety-critical products, such as those in the defense, medical and aerospace industries. Requirements are defined hierarchically, linked to test cases and to each other, and kept under controlled change.</p>
     <div class="about-points">
       <div class="stat"><b>17</b><span>user requirements</span></div>
-      <div class="stat"><b>40</b><span>system requirements</span></div>
-      <div class="stat"><b>47</b><span>software requirements</span></div>
-      <div class="stat"><b>8</b><span>non-functional requirements</span></div>
+      <div class="stat"><b>45</b><span>system requirements</span></div>
+      <div class="stat"><b>52</b><span>software requirements</span></div>
+      <div class="stat"><b>13</b><span>non-functional requirements</span></div>
     </div>
   </div>
 </section>
 
-<section id="features" class="alt">
+<section id="screens" class="alt">
+  <div class="wrap">
+    <div class="kicker">Interface</div>
+    <h2>The application today</h2>
+    <p class="lead">A React single-page app in Turkish and English. The screens below show invented sample data of an infusion pump project.</p>
+    <figure><img src="docs/img/traceability-tree.jpg" alt="Traceability tree with coverage per branch, missing tests and suspect links"><figcaption>Traceability tree: coverage per branch, missing tests and links to re-check after a change</figcaption></figure>
+    <div class="shots">
+      <figure><img src="docs/img/traceability-overview.jpg" alt="Coverage between requirement levels and test usage"><figcaption>Coverage between levels and test usage</figcaption></figure>
+      <figure><img src="docs/img/requirements.jpg" alt="Requirement table with level, status and tests"><figcaption>Requirements with level, validation status and tests</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="features">
   <div class="wrap">
     <div class="kicker">What it does</div>
     <h2>Key Features</h2>
-    <div class="grid reveal" style="margin-top:32px">
-      <div class="card"><div class="ico">🗂️</div><h3>Hierarchical requirements</h3><p>Define and organize requirements in a structured, multi-level hierarchy.</p></div>
-      <div class="card"><div class="ico">🔗</div><h3>Traceability links</h3><p>Connect requirements to test cases and to each other for end-to-end traceability.</p></div>
-      <div class="card"><div class="ico">⚠️</div><h3>Impact analysis</h3><p>Identify related requirements automatically when something changes.</p></div>
-      <div class="card"><div class="ico">📌</div><h3>Baselines</h3><p>Freeze and compare the state of requirements at key project milestones.</p></div>
-      <div class="card"><div class="ico">✅</div><h3>Role-based approval</h3><p>Changes go through an approval workflow based on user roles.</p></div>
-      <div class="card"><div class="ico">🔄</div><h3>Excel &amp; ReqIF exchange</h3><p>Import and export data to work with partners and other tools.</p></div>
+    <div class="grid" style="margin-top:28px">
+      <div class="card"><h3>Hierarchical requirements</h3><p>Projects, modules and ordered objects with IDs that are never reused, plus user-defined typed attributes.</p></div>
+      <div class="card"><h3>Traceability links</h3><p>Derives, Satisfies, Verifies and Refers links, checked against rules kept in one configuration file.</p></div>
+      <div class="card"><h3>Impact analysis</h3><p>A changed requirement marks its links as suspect; the traceability tree shows gaps and coverage.</p></div>
+      <div class="card"><h3>Verification</h3><p>Test cases with results, and validation by chosen approvers.</p></div>
+      <div class="card"><h3>Working together</h3><p>Roles per project, extra permissions per person, comments and notifications.</p></div>
+      <div class="card"><h3>Security</h3><p>Salted password hashes, session timeout, account lock and HTTPS in the Docker setup.</p></div>
     </div>
   </div>
 </section>
 
-<section id="ai">
+<section id="design" class="alt">
   <div class="wrap">
-    <div class="kicker">Assistant</div>
-    <h2>AI Agent</h2>
-    <p class="lead">TRAQS integrates an AI agent that supports the requirements engineering process. It runs locally using a language model, and every suggestion requires user approval.</p>
-    <div class="grid reveal">
-      <div class="card"><div class="ico">📄</div><h3>Analyze documents</h3><p>Reads project-related documents and generated requirements.</p></div>
-      <div class="card"><div class="ico">🏷️</div><h3>Classify by domain</h3><p>Categorizes requirements by domain, such as defense or medical.</p></div>
-      <div class="card"><div class="ico">✍️</div><h3>Evaluate &amp; rewrite</h3><p>Assesses quality and rewrites requirements to the standards of the selected domain.</p></div>
-      <div class="card"><div class="ico">🧭</div><h3>Propose links</h3><p>Suggests links between requirements and test cases for the user to review.</p></div>
+    <div class="kicker">How it is built</div>
+    <h2>Design</h2>
+    <p class="lead">A layered client-server system: a React app, a Node.js (Express) REST API under <code>/api/v1</code> with an SQLite database, and a separate AI service that talks to a language model on the organization's own machine. Docker Compose starts it.</p>
+    <div class="grid">
+      <div class="card"><h3>Separation of concerns</h3><p>Interface, API handlers, domain services and data access are separate layers.</p></div>
+      <div class="card"><h3>Configuration over code</h3><p>Link rules and default attributes are JSON files.</p></div>
+      <div class="card"><h3>Plug-in attribute types</h3><p>A new attribute type is one new module.</p></div>
+      <div class="card"><h3>Least privilege</h3><p>Every request is checked against the user's role in the project.</p></div>
+      <div class="card"><h3>Human in the loop</h3><p>The AI agent is designed to suggest only; a person decides.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="status">
+  <div class="wrap">
+    <div class="kicker">Progress</div>
+    <h2>Current Status</h2>
+    <div class="grid" style="margin-top:28px">
+      <div class="card"><h3>Working</h3><ul>
+        <li>Projects, modules, objects and attributes</li>
+        <li>Typed links, suspect links, impact query</li>
+        <li>Traceability tree and coverage</li>
+        <li>Validation, test results, comments, notifications</li>
+        <li>Login, roles and user administration</li>
+        <li>REST API with OpenAPI documentation</li>
+      </ul></div>
+      <div class="card"><h3>Next</h3><ul>
+        <li>Change requests and audit log (screen is a mock-up)</li>
+        <li>Baselines: freeze, compare, restore</li>
+        <li>Excel/CSV and ReqIF exchange</li>
+        <li>AI agent in the interface: classify, quality-check, rewrite, suggest links (the service exists, no screen uses it yet)</li>
+        <li>Chain analysis dashboard and report (screen is a mock-up)</li>
+      </ul></div>
     </div>
   </div>
 </section>
@@ -203,7 +225,7 @@
   </div>
 </section>
 
-<section id="docs">
+<section id="docs" class="alt">
   <div class="wrap">
     <div class="kicker">Plan</div>
     <h2>Roadmap &amp; Documents</h2>
@@ -243,13 +265,13 @@
         </div>
       </div>
 
-      <div class="step">
+      <div class="step now">
         <div class="dot">4</div>
         <div class="body">
           <h3>High-Level Design</h3>
           <ul>
-            <li><div class="txt"><span class="tag">D6</span> High-Level Design Report: architecture, subsystem decomposition, data management, security</div> <span class="pill next">Upcoming</span></li>
-            <li><div class="txt"><span class="tag">D7</span> TODO / Backlog document (updated)</div> <span class="pill next">Upcoming</span></li>
+            <li><div class="txt"><span class="tag">D6</span> High-Level Design Report: architecture, subsystem decomposition, data management, security</div> <span class="pill now">In progress</span></li>
+            <li><div class="txt"><span class="tag">D7</span> TODO / Backlog document (updated)</div> <span class="pill now">In progress</span></li>
           </ul>
         </div>
       </div>
@@ -270,7 +292,7 @@
   </div>
 </section>
 
-<section id="reports" class="alt">
+<section id="reports">
   <div class="wrap">
     <div class="kicker">Documents</div>
     <h2>Project Reports</h2>
@@ -320,7 +342,7 @@
 </section>
 
 <footer>
-  <div class="wrap"><b>TRA<span>QS</span></b><br>CMPE 491 Senior Design Project · Department of Computer Engineering, TED University</div>
+  <div class="wrap"><b>TRAQS</b><br>CMPE 491 Senior Design Project · Department of Computer Engineering, TED University</div>
 </footer>
 
 <script>
@@ -346,12 +368,6 @@
   document.querySelectorAll(".doc").forEach(function (c) { c.addEventListener("click", function () { show(c.dataset.doc, true); }); });
   document.querySelectorAll(".tab").forEach(function (t) { t.addEventListener("click", function () { show(t.dataset.tab, false); }); });
   show("analysis", false);
-
-  // gentle reveal on scroll
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: .12 });
-    document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
-  } else { document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); }); }
 </script>
 </body>
 </html>
