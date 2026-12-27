@@ -1794,17 +1794,15 @@ input.tick { width: 1rem; height: 1rem; margin: 0 .55rem 0 0; vertical-align: -.
 .modal .lang-pick .modal-actions button { font-size: .85rem; }
 /* projects page: a large title with the search beside it, "new project" at the far end */
 
-/* inside a project: the arrow and "Projects" in one gold frame with cut corners, a rule, then the project's name */
+/* inside a project: the arrow and "Projects" in one purple frame, a purple and gold rule, then the project's name */
 .topbar.topbar .topbar-project { display: flex; align-items: center; gap: 0; min-width: 0; }
-.topbar .trail-back { display: flex; flex: none; box-sizing: border-box; height: 3.2rem; padding: 2px; background: #968053; text-decoration: none;
-  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); }
-.topbar .trail-back:hover, .topbar .trail-back:focus-visible { background: var(--p-3c2a40, #3c2a40); }
-.topbar .trail-arrow { display: grid; place-items: center; width: 3.2rem; background: linear-gradient(115deg, #c2b493 0%, #e2d9c0 22%, #f7f4e9 36%, #d0c4a5 62%, #c2b493 80%, #e2d9c0 100%);
-  clip-path: polygon(8.6px 0, 100% 0, 100% 100%, 8.6px 100%, 0 calc(100% - 8.6px), 0 8.6px); }
-.topbar .trail-arrow path { fill: #fff; stroke: var(--p-3c2a40, #3c2a40); }
-.topbar .trail-label { display: flex; align-items: center; padding: 0 1.4rem; background: #fff; color: var(--p-3c2a40, #3c2a40); font-size: 1rem; font-weight: 600;
-  clip-path: polygon(0 0, calc(100% - 8.6px) 0, 100% 8.6px, 100% calc(100% - 8.6px), calc(100% - 8.6px) 100%, 0 100%); }
-.topbar .trail-rule { flex: none; width: 2px; height: 2rem; margin: 0 1.1rem; background: #968053; }
+.topbar .trail-back { display: flex; flex: none; box-sizing: border-box; height: 3rem; overflow: hidden; background: #fff; border: 2px solid var(--p-3c2a40, #3c2a40); border-radius: 11px; text-decoration: none; }
+.topbar .trail-back:hover .trail-label { background: #f6f2ec; }
+.topbar .trail-back:focus-visible { outline: 2px solid #baa576; outline-offset: 2px; }
+.topbar .trail-arrow { display: grid; place-items: center; width: 3rem; background: var(--p-3c2a40, #3c2a40); }
+.topbar .trail-arrow path { fill: #fff; stroke: #fff; }
+.topbar .trail-label { display: flex; align-items: center; padding: 0 1.4rem; color: var(--p-3c2a40, #3c2a40); font-size: 1rem; font-weight: 600; }
+.topbar .trail-rule { flex: none; width: 2px; height: 2rem; margin: 0 1.1rem; background: var(--p-3c2a40, #3c2a40); box-shadow: 4px 0 0 -.5px #fff, 5px 0 0 -.5px #baa576; }
 .topbar .trail-here { overflow: hidden; min-width: 0; max-width: 14rem; white-space: nowrap; text-overflow: ellipsis; font-size: 1.15rem; font-weight: 700; color: var(--p-2a212c, #2a212c); }
 @media (max-width: 800px) {
   .topbar .trail-back { height: 2.6rem; }
@@ -1814,17 +1812,26 @@ input.tick { width: 1rem; height: 1rem; margin: 0 .55rem 0 0; vertical-align: -.
   .topbar .trail-here { max-width: 8rem; font-size: .9rem; }
 }
 
-/* Projects: a white banner in a gold metal frame, the title in the middle, then the same tools as on Modules */
+/* Projects: a white banner in a purple and gold frame, the title in the middle, then the same tools as on Modules */
 section.plain.projects-page { padding-left: 0; padding-right: 0; }
 .projects-page > :not(.app-banner) { margin-left: 1rem; margin-right: 1rem; }
-.app-banner.app-banner.projects-banner { position: relative; justify-content: flex-end; border: 7px solid transparent; color: var(--p-3c2a40, #3c2a40);
+.app-banner.app-banner.projects-banner { position: relative; justify-content: flex-end; border: 3px solid var(--p-3c2a40, #3c2a40); color: var(--p-3c2a40, #3c2a40);
   background:
-    radial-gradient(circle at var(--ring-x) var(--ring-y), transparent 0 2.6rem, rgba(150, 128, 83, .34) 2.66rem 2.78rem, transparent 2.84rem 3.82rem, rgba(150, 128, 83, .2) 3.88rem 4rem, transparent 4.06rem) padding-box,
-    linear-gradient(#fff, #fff) padding-box,
-    linear-gradient(115deg, #7d6a42 0%, #c9b991 14%, #fbf7ea 24%, #968053 40%, #7d6a42 52%, #e6dcc0 68%, #fffdf6 74%, #968053 88%, #c9b991 100%) border-box;
-  box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px #c9b991; }
+    radial-gradient(circle at var(--ring-x) var(--ring-y), transparent 0 2.6rem, rgba(var(--pr-3c2a40, 60, 42, 64), .2) 2.66rem 2.78rem, transparent 2.84rem 3.82rem, rgba(var(--pr-3c2a40, 60, 42, 64), .11) 3.88rem 4rem, transparent 4.06rem),
+    #fff;
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4px #baa576; }
 .projects-banner h1 { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; font-size: 2.1rem; font-weight: 800; letter-spacing: .24em; text-indent: .24em; text-transform: uppercase; white-space: nowrap; }
 .app-banner.projects-banner .banner-mark b { background: #fff; color: var(--p-3c2a40, #3c2a40); }
 .app-banner.projects-banner .emblem::before, .app-banner.projects-banner .emblem::after { border-color: rgba(150, 128, 83, .6); }
 .projects-tools { margin-top: 1rem; }
 @media (max-width: 800px) { .projects-banner h1 { font-size: 1.15rem; letter-spacing: .08em; text-indent: .08em; } }
+
+/* double lines: a thicker purple one with a thinner gold one under it; the small boxes stay one purple line */
+.topbar.topbar { border-bottom: 3px solid var(--p-3c2a40, #3c2a40); }
+.topbar.topbar::after { height: 1px; bottom: -7px; background: #baa576; }
+.topbar.topbar .topbar-links > a::before { display: none; }
+.topbar.topbar .topbar-links > a.active::after { content: ""; box-sizing: content-box; height: 3px; padding: 0 0 3px; left: 1rem; right: 1rem; bottom: 0;
+  background: linear-gradient(var(--p-3c2a40, #3c2a40), var(--p-3c2a40, #3c2a40)) top / 100% 3px no-repeat, linear-gradient(#baa576, #baa576) bottom / 100% 1px no-repeat; }
+.leftnav .leftnav-head { border-bottom: 2px solid var(--p-3c2a40, #3c2a40); box-shadow: 0 3px 0 #fff, 0 4px 0 #baa576; }
+.topbar.topbar .account-menu .account-button { border-color: var(--p-3c2a40, #3c2a40); }
+.modules-toolbar.modules-toolbar button.primary.framed, .modules-toolbar.modules-toolbar .module-search { outline-color: var(--p-3c2a40, #3c2a40); }
