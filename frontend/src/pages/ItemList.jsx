@@ -82,7 +82,7 @@ export default function ItemList({ kind }) {
     ...shownDefs.map((d) => [`attr-${d.id}`, attrName(d, t)]),
     ["status", t("col.status")],
     ["relation", t(`items.relation.${kind}`)],
-    ...(writable ? [["actions", t("admin.actions")]] : []),
+    ["actions", t("admin.actions")],
   ];
   const visible = columns.filter(([id]) => filters.shows(id));
   const cols = useColumnResize(`items-${kind}`, visible.map(([id]) => id));
@@ -196,7 +196,7 @@ export default function ItemList({ kind }) {
           <thead>
             <tr>
               {visible.map(([id, label]) => (
-                <th key={id} {...cols.th(id, label)}>{id === "actions" ? <><span className="sr-only">{label}</span><ImportExport /></> : <>{id === "id" && selectable && <input type="checkbox" className="tick" aria-label={t("bulk.all")} checked={bulk.all} onChange={bulk.tickAll} />}{label}<ColumnFilter filters={filters} id={id} label={label} values={valuesOf(all, (o) => textOf(o, id))} />{cols.handle(id, label)}</>}</th>
+                <th key={id} {...cols.th(id, label)}>{id === "actions" ? <><span className="sr-only">{label}</span>{writable && <ImportExport />}</> : <>{id === "id" && selectable && <input type="checkbox" className="tick" aria-label={t("bulk.all")} checked={bulk.all} onChange={bulk.tickAll} />}{label}<ColumnFilter filters={filters} id={id} label={label} values={valuesOf(all, (o) => textOf(o, id))} />{cols.handle(id, label)}</>}</th>
               ))}
             </tr>
           </thead>
@@ -204,7 +204,7 @@ export default function ItemList({ kind }) {
             {rows.length === 0 && <tr className="empty-row"><td colSpan={visible.length}>{data ? t("items.empty") : t("common.loading")}</td></tr>}
             {rows.map((o) => (
               <tr key={o.id}>
-                <td className="id">{selectable && <input type="checkbox" className="tick" aria-label={`${t("bulk.pick")} ${o.display_id}`} checked={bulk.has(o.id)} onChange={() => bulk.tick(o.id)} />}<Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link><OpenDetail to={`/projects/${projectId}/objects/${o.id}`} id={o.display_id} /></td>
+                <td className="id">{selectable && <input type="checkbox" className="tick" aria-label={`${t("bulk.pick")} ${o.display_id}`} checked={bulk.has(o.id)} onChange={() => bulk.tick(o.id)} />}<Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link></td>
                 {filters.shows("heading") && <td>{o.heading}</td>}
                 {kind === "tests" && filters.shows("testType") && <td>{o.attributes?.test_type ? t(`testtype.${o.attributes.test_type}`) : <span className="muted">—</span>}</td>}
                 {kind === "requirements" && filters.shows("level") && <td><span className="badge purple">{levelOf(o)}</span></td>}
@@ -212,12 +212,15 @@ export default function ItemList({ kind }) {
                 {shownDefs.map((d) => filters.shows(`attr-${d.id}`) && <td key={d.id}><ValueDisplay def={d} types={types} value={o.attributes?.[d.key]} /></td>)}
                 {filters.shows("status") && <td><StatusBadge obj={o} /></td>}
                 {filters.shows("relation") && <td>{relation(o)}</td>}
-                {writable && (
-                  <td className="actions">
-                    <button type="button" aria-label={`${t("common.edit")} ${o.display_id}`} title={t("common.edit")} onClick={() => setEditing(o)}><Icon name="edit" /></button>
-                    <button type="button" className="danger" aria-label={`${t("modules.delete")} ${o.display_id}`} title={t("modules.delete")} onClick={() => remove(o)}><Icon name="trash" /></button>
-                  </td>
-                )}
+                <td className="actions">
+                  <OpenDetail to={`/projects/${projectId}/objects/${o.id}`} id={o.display_id} />
+                  {writable && (
+                    <>
+                      <button type="button" aria-label={`${t("common.edit")} ${o.display_id}`} title={t("common.edit")} onClick={() => setEditing(o)}><Icon name="edit" /></button>
+                      <button type="button" className="danger" aria-label={`${t("modules.delete")} ${o.display_id}`} title={t("modules.delete")} onClick={() => remove(o)}><Icon name="trash" /></button>
+                    </>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

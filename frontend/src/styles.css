@@ -1903,13 +1903,13 @@ section.plain.projects-page { padding-left: 0; padding-right: 0; }
 @media (max-width: 800px) { .app-banner .banner-crumb .crumb-back { top: 0; font-size: .75rem; } }
 @media (prefers-reduced-motion: reduce) { .app-banner .banner-crumb h1, .app-banner.projects-banner h1 { animation: none; } }
 
-/* banner titles inside a project are white, with a pale gold sweep */
-.app-banner.app-banner:not(.projects-banner) strong, .app-banner.app-banner .banner-crumb h1 { background: linear-gradient(105deg, transparent 38%, #e1d2a8 50%, transparent 62%) 130% 0 / 300% 100% no-repeat, linear-gradient(#fff, #fff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* opened module or level: a white way back over the gold name */
 .app-banner .banner-crumb .crumb-back { gap: .25rem; color: #fff; }
 .app-banner .banner-crumb .crumb-back .icon { flex: none; width: 1.05em; height: 1.05em; margin-left: -.25em; stroke-width: 2.6; }
 
-/* the button beside an identifier that opens its details */
-table.grid td.id a.open-detail { display: inline-grid; place-items: center; width: 1.55rem; height: 1.55rem; margin-left: .45rem; vertical-align: middle; color: var(--p-3c2a40, #3c2a40); background: #fff; border: 1px solid #c9bda4; border-radius: 6px; }
-table.grid td.id a.open-detail:hover { color: #fff; background: var(--p-3c2a40, #3c2a40); border-color: var(--p-3c2a40, #3c2a40); }
-table.grid td.id a.open-detail .icon { width: 14px; height: 14px; stroke-width: 2.2; }
-
+/* the button that opens an item's details, first of the row's actions */
+table.grid td.actions > a.open-detail { display: inline-grid; place-items: center; box-sizing: border-box; vertical-align: middle; margin: .1rem .2rem .1rem 0; color: var(--p-3c2a40, #3c2a40); background: #fff; border: 1px solid #c9bda4; border-radius: 6px; }
+table.grid td.actions > a.open-detail:hover { color: #fff; background: var(--p-3c2a40, #3c2a40); border-color: var(--p-3c2a40, #3c2a40); }
+table.grid td.actions > a.open-detail, table.grid td.actions > button { box-sizing: border-box; width: 2.15rem; height: 1.65rem; padding: 0; vertical-align: middle; }
+table.grid td.actions > button { display: inline-grid; place-items: center; }
+table.grid td.actions > a.open-detail .icon { width: 15px; height: 15px; stroke-width: 2.2; }
