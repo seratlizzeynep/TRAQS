@@ -1889,11 +1889,10 @@ section.plain.projects-page { padding-left: 0; padding-right: 0; }
 /* between "Projects" and the project's name: the purple and gold double rule */
 .topbar .trail-rule { box-shadow: 4px 0 0 -.5px #fff, 5px 0 0 -.5px #baa576; margin-right: calc(1.1rem + 4px); }
 
-/* saved views: two-tone rows, darker search text behind a purple magnifier */
+/* saved views: darker search text behind a purple magnifier */
 #root .views-menu input[type="search"] { padding-left: 2rem; color: #000; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233c2a40' stroke-width='2.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") .55rem 50% / 1rem 1rem no-repeat; }
 #root .views-menu input[type="search"]::placeholder { color: #2a212c; opacity: 1; }
 #root .views-menu li { border-radius: 0; }
-#root .views-menu li:nth-child(even) { background: #f2efe8; }
 #root .views-menu li:hover, #root .views-menu li:focus-within { background: #ebe4ec; }
 
 /* opened module: the way back a shade lighter, smaller and higher; the module's name shines like the other titles */
@@ -1913,3 +1912,19 @@ table.grid td.actions > a.open-detail:hover { color: #fff; background: var(--p-3
 table.grid td.actions > a.open-detail, table.grid td.actions > button { box-sizing: border-box; width: 2.15rem; height: 1.65rem; padding: 0; vertical-align: middle; }
 table.grid td.actions > button { display: inline-grid; place-items: center; }
 table.grid td.actions > a.open-detail .icon { width: 15px; height: 15px; stroke-width: 2.2; }
+
+/* the emblem and name at the top left lead home */
+.topbar a.topbar-brand { text-decoration: none; border-radius: 10px; cursor: pointer; }
+.topbar a.topbar-brand:focus-visible { outline: 2px solid #baa576; outline-offset: 3px; }
+
+/* the double line under Home / Workspace draws itself out from the middle */
+.topbar.topbar .topbar-links > a.active::after { transform-origin: 50% 100%; animation: tab-line .45s cubic-bezier(.2, .7, .2, 1) both; }
+.topbar.topbar .topbar-links > a:not(.active)::after { content: ""; display: block; position: absolute; left: 1rem; right: 1rem; bottom: 0; width: auto; height: 3px; background: var(--p-3c2a40, #3c2a40); opacity: .35; transform: scaleX(0); transition: transform .3s ease; }
+.topbar.topbar .topbar-links > a:not(.active):hover::after, .topbar.topbar .topbar-links > a:not(.active):focus-visible::after { transform: scaleX(1); }
+@keyframes tab-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .topbar.topbar .topbar-links > a.active::after { animation: none; } .topbar.topbar .topbar-links > a:not(.active)::after { transition: none; } }
+
+/* the row the reader clicked: coloured right across, with a purple bar at its left */
+table tbody tr[data-picked] > * { background: #e4d8e7 !important; }
+table tbody tr[data-picked] > :first-child { box-shadow: inset 5px 0 0 var(--p-3c2a40, #3c2a40); }
+
