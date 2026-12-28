@@ -8,7 +8,7 @@ The reports are in [`docs/`](docs/) and the project web page is [`index.html`](i
 
 - Projects, modules and hierarchical, ordered objects (parent/child with an explicit position)
 - Sequential object IDs (`REQ-0001`; parts get `NSN-`, test cases `TC-`), soft delete with an ID blacklist (an ID is never reused)
-- Traceability screen: branching tree UR → SR → SW → test with gap rows, suspect and skipped-level marks, per-branch coverage, level-by-level coverage table, test usage (unused / shared / stale tests), test results per branch and level, and filters by module, priority and verification
+- Traceability screen: branching tree UR → SR → SW → test with gap rows, suspect and skipped-level marks, per-branch coverage, level-by-level coverage table, test usage (unused / shared / stale tests), test results per branch and level, and filters by module, priority and verification (a requirement is verified when everything below it has passed; a suspect link withdraws the pass)
 - Typed links between objects (Derives, Satisfies, Verifies, Refers), within and across modules; links to deleted objects become *suspect*
 - User-defined, typed attributes per project (text, enumeration, number, date) shown as columns in the module table
 - Versioned REST API under `/api/v1` with OpenAPI documentation
