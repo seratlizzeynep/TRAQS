@@ -25,6 +25,12 @@ describe("tree helpers", () => {
     const s = filterTrace(tree, { levels: LEVELS, onlySuspect: true });
     expect(s.map((n) => n.id)).toEqual([1]); // the ancestors stay so the branch is readable
   });
+  it("filters by module, priority and verification, keeping the ancestors", () => {
+    const t = [node(1, "UR", [node(2, "SR", [], { module_id: 2, priority: "Must", verification: "passed" })], { module_id: 1 }), node(3, "UR", [], { module_id: 1, verification: "not_run" })];
+    expect(filterTrace(t, { levels: LEVELS, moduleId: 2 }).map((n) => n.id)).toEqual([1]);
+    expect(filterTrace(t, { levels: LEVELS, priority: "Could" })).toEqual([]);
+    expect(filterTrace(t, { levels: LEVELS, onlyUnverified: true }).map((n) => [n.id, n.children.length])).toEqual([[1, 0], [3, 0]]);
+  });
   it("lists rows in order and skips the children of collapsed nodes", () => {
     expect(traceRows(tree, new Set()).map((r) => r.node.id)).toEqual([1, 2, 3, 4, 5]);
     expect(traceRows(tree, new Set(["/1/2"])).map((r) => r.node.id)).toEqual([1, 2, 5]);

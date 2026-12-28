@@ -33,7 +33,7 @@ test("the tree runs UR -> SR -> SW -> test, with Satisfies and Derives giving th
   assert.equal(r.children[0].heading, "sr");
   assert.equal(r.children[0].children[0].heading, "sw");
   assert.equal(r.children[0].children[0].children[0].heading, "tc");
-  assert.deepEqual(r.rollup, { total: 3, covered: 3, percent: 100 });
+  assert.deepEqual(r.rollup, { total: 3, covered: 3, percent: 100, tests: { passed: 0, failed: 0, not_run: 1 } });
 }));
 
 test("a missing level is a gap row; a skipped level is marked on the child", withApp(async (c, p, { obj, link }) => {
@@ -227,4 +227,40 @@ test("kinds lists only the levels that are in use", withApp(async (c, p, { obj }
   const gone = await obj("UR", "b");
   await c.del(`/objects/${gone.id}`);
   assert.deepEqual((await c.get(`/projects/${p.id}/kinds`)).body, { level: ["SR"], test_type: [] });
+}));
+
+test("test results roll up to requirements and branches; tests that need another run are stale", withApp(async (c, p, { obj, link }) => {
+  const ur = await obj("UR", "ur"), sr = await obj("SR", "sr"), sw = await obj("SW", "sw");
+  const ok = await obj("TC", "ok"), bad = await obj("TC", "bad"), fresh = await obj("TC", "fresh");
+  await link(ur, sr, "Derives");
+  await link(sr, sw, "Derives");
+  await link(ok, sw, "Verifies");
+  await link(bad, sr, "Verifies");
+  await link(fresh, sw, "Verifies");
+  for (const [tc, result] of [[ok, "passed"], [bad, "failed"]]) {
+    assert.equal((await c.post(`/objects/${tc.id}/test-result`, { result })).status, 200);
+  }
+
+  const [r] = (await tree(c, p)).roots;
+  assert.deepEqual(r.rollup.tests, { passed: 1, failed: 1, not_run: 1 });
+  assert.equal(r.verification, null); // no test of its own
+  const s = r.children[0];
+  assert.equal(s.verification, "failed");
+  assert.equal(s.children.find((n) => n.level === "SW").verification, "not_run"); // one test has not run
+
+  let t = (await cov(c, p)).tests;
+  assert.deepEqual(t.stale.map((x) => [x.heading, x.reason]), [["fresh", "not_run"]]);
+  const srLevel = t.by_level.find((l) => l.level === "SR");
+  assert.deepEqual([srLevel.passed, srLevel.failed, srLevel.not_run, srLevel.verified_percent], [0, 1, 0, 0]);
+
+  c.db.prepare("UPDATE links SET suspect = 1 WHERE source_id = ?").run(ok.id);
+  t = (await cov(c, p)).tests;
+  assert.deepEqual(t.stale.map((x) => [x.heading, x.reason]).sort(), [["fresh", "not_run"], ["ok", "changed"]]);
+}));
+
+test("tree nodes carry their priority for the filter", withApp(async (c, p, { obj }) => {
+  const ur = await obj("UR", "ur");
+  assert.equal((await tree(c, p)).roots[0].priority, null);
+  await c.put(`/objects/${ur.id}/attributes`, { priority: "Must" });
+  assert.equal((await tree(c, p)).roots[0].priority, "Must");
 }));

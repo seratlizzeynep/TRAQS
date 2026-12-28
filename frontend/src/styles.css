@@ -386,6 +386,7 @@ table.grid[style] td { overflow: hidden; overflow-wrap: anywhere; white-space: n
 .meter.green > span { background: #5d7d4f; }
 .meter.yellow > span { background: var(--gold); }
 .trace-board { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); margin-bottom: 1rem; }
+.level-result { display: inline-block; margin-right: 1rem; }
 .level-bars li { display: grid; grid-template-columns: 5rem 1fr auto; gap: .6rem; align-items: center; padding: .3rem 0; }
 .filters { align-items: center; }
 

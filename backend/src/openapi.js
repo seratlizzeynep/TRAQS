@@ -494,7 +494,7 @@ export const openapi = {
       }),
     },
     "/projects/{id}/trace-tree": {
-      get: op("Traceability tree: branches from every top-level requirement (UR) down to the tests, gaps marked, coverage rolled up per branch", "Traceability", {
+      get: op("Traceability tree: branches from every top-level requirement (UR) down to the tests, gaps marked, coverage and test results rolled up per branch", "Traceability", {
         params: [idParam],
         responses: ok("Tree", { type: "object" }),
       }),
