@@ -27,6 +27,8 @@ export default function LinksCard({ obj, projectId, writable }) {
   const [assigning, setAssigning] = useState(null); // "requirements" | "tests"
   const [listing, setListing] = useState(null); // the assigned entries being looked at
 
+  const [clearing, setClearing] = useState(null); // { link, reason } while the reason is asked for
+
   const load = useCallback(() => get(`/objects/${obj.id}/links`).then(setLinks).catch(() => { setLinks([]); setMessage(t("common.error")); }), [obj.id, t]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { get("/link-types").then(setTypes).catch(() => setTypes([])); }, []);
@@ -62,12 +64,13 @@ export default function LinksCard({ obj, projectId, writable }) {
       rejected(err);
     }
   };
-  const clearSuspect = async (l) => {
-    const reason = window.prompt(t("link.clearPrompt"));
-    if (reason === null) return;
+  const clearSuspect = async (e) => {
+    e.preventDefault();
+    const { link, reason } = clearing;
+    setClearing(null);
     setMessage(null);
     try {
-      await post(`/links/${l.id}/clear-suspect`, { reason });
+      await post(`/links/${link.id}/clear-suspect`, { reason: reason.trim() });
       await load();
     } catch (err) {
       setMessage(err.message);
@@ -107,7 +110,7 @@ export default function LinksCard({ obj, projectId, writable }) {
             {other.module_id !== obj.module_id && <span className="muted"> ({other.module_name})</span>}
           </>
         )}
-        {l.suspect ? <> <span className="badge red">{t("detail.suspect")}</span>{writable && <> <button type="button" onClick={() => clearSuspect(l)}>{t("link.clearSuspect")}</button></>}</> : null}
+        {l.suspect ? <> <span className="badge red">{t("detail.suspect")}</span>{writable && <> <button type="button" onClick={() => setClearing({ link: l, reason: "" })}>{t("link.clearSuspect")}</button></>}</> : null}
         {l.rule?.status === "gap" && <> <span className="badge yellow" title={l.rule.message}>{t("link.gap")}</span></>}
         {l.rule?.status === "violation" && <> <span className="badge red" title={l.rule.message}>{t("link.violation")}</span></>}
         {cfg?.informative && <> <span className="badge gray">{t("link.informative")}</span></>}
@@ -187,6 +190,20 @@ export default function LinksCard({ obj, projectId, writable }) {
           <button className="primary" type="submit" disabled={!target}>{t("link.add")}</button>
           {ruleText && <p className="muted rule-hint">{t("link.rule")}: {ruleText}</p>}
         </form>
+      )}
+      {clearing && (
+        <Modal title={t("link.clearSuspect")} onClose={() => setClearing(null)}>
+          <form onSubmit={clearSuspect} className="form-grid">
+            <label>
+              <span>{t("link.clearPrompt")}</span>
+              <textarea rows={3} required value={clearing.reason} onChange={(e) => setClearing({ ...clearing, reason: e.target.value })} />
+            </label>
+            <div className="modal-actions">
+              <button type="button" onClick={() => setClearing(null)}>{t("link.clearCancel")}</button>
+              <button type="submit" className="primary" disabled={!clearing.reason.trim()}>{t("common.save")}</button>
+            </div>
+          </form>
+        </Modal>
       )}
       {confirmDialog}
     </Panel>

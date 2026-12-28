@@ -686,8 +686,15 @@ describe("test results and notification kinds", () => {
     });
     mount("/projects/1/objects/9");
     const failed = await screen.findByRole("button", { name: "Failed" });
+    // choosing alone records nothing, and cancel takes the choice back
+    const actions = () => within(failed.parentElement.nextElementSibling);
     await userEvent.click(failed);
-    await waitFor(() => expect(failed).toHaveAttribute("aria-pressed", "true"));
+    await userEvent.click(actions().getByRole("button", { name: "Cancel" }));
+    expect(failed).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(failed);
+    await userEvent.click(actions().getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(failed.parentElement.nextElementSibling).toBeNull());
+    expect(failed).toHaveAttribute("aria-pressed", "true");
   });
 
   it("shows failed tests and new projects among the notifications, each with a way to it", async () => {

@@ -65,6 +65,19 @@ const answer = async (name) =>
   userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name }));
 
 describe("Links card (S4)", () => {
+  it("asks for the reason of clearing a suspect link in its own pop-up", async () => {
+    backend(author, [{ id: 1, source_id: 2, target_id: 3, type: "Derives", suspect: 1, source: end(2, "Battery"), target: end(3, "Cell") }]);
+    mount();
+    const c = within(await card());
+    await userEvent.click(c.getByRole("button", { name: "Clear suspect" }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByRole("button", { name: "Save" })).toBeDisabled();
+    await userEvent.type(dialog.getByRole("textbox"), " checked again ");
+    await userEvent.click(dialog.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(sent("POST /links/1/clear-suspect")).toEqual([{ reason: "checked again" }]));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("shows links in both directions with their type and the other end", async () => {
     backend(author, [
       { id: 1, source_id: 2, target_id: 3, type: "Derives", suspect: 0, source: end(2, "Battery"), target: end(3, "Cell") },
