@@ -9,8 +9,10 @@
 //
 // Optional keys in the same file: `test_kind` (default "TC") and `design_kind` (default "DI").
 //
-// Verification of a requirement comes from the results of the tests linked straight to it: failed if
-// one of them failed, passed if all of them passed, otherwise not run. Without a test there is none.
+// Verification of a requirement comes from its own tests and from everything below it: failed if
+// something failed, passed only if every test and every lower requirement passed, otherwise not run.
+// Without a test anywhere below there is none. A pass over a suspect link counts as not run, because
+// one of its two ends changed after the link was made.
 
 const PARENT_IS_SOURCE = new Set(["Derives"]);
 const PARENT_IS_TARGET = new Set(["Satisfies", "Verifies"]);
@@ -95,7 +97,21 @@ export function createTraceabilityService(db, { config }) {
       const next = nextLevel(o.kind);
       return next ? childrenOf(o.id).some((e) => kindOf(e.child) === next) : testsOf(o.id).length > 0;
     };
-    const verification = (o) => verificationOf(testsOf(o.id).map((e) => g.objects.get(e.child).test_result));
+    const verified = new Map(); // id -> result; set to null first, so that a cycle ends
+    const verification = (o) => {
+      if (verified.has(o.id)) return verified.get(o.id);
+      verified.set(o.id, null);
+      const parts = childrenOf(o.id).flatMap((e) => {
+        const child = g.objects.get(e.child);
+        const own = child.kind === testKind ? child.test_result : verification(child);
+        // a design item without a test says nothing; a lower requirement without one is still open
+        if (own === null && !isRequirement(child)) return [];
+        return [e.suspect && own === "passed" ? "not_run" : own];
+      });
+      const result = parts.every((r) => r === null) ? null : verificationOf(parts);
+      verified.set(o.id, result);
+      return result;
+    };
     return { ...g, childrenOf, parentsOf, kindOf, testsOf, covered, verification };
   }
 

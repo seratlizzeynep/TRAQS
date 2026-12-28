@@ -243,7 +243,7 @@ test("test results roll up to requirements and branches; tests that need another
 
   const [r] = (await tree(c, p)).roots;
   assert.deepEqual(r.rollup.tests, { passed: 1, failed: 1, not_run: 1 });
-  assert.equal(r.verification, null); // no test of its own
+  assert.equal(r.verification, "failed"); // no test of its own: it follows what is below
   const s = r.children[0];
   assert.equal(s.verification, "failed");
   assert.equal(s.children.find((n) => n.level === "SW").verification, "not_run"); // one test has not run
@@ -256,6 +256,30 @@ test("test results roll up to requirements and branches; tests that need another
   c.db.prepare("UPDATE links SET suspect = 1 WHERE source_id = ?").run(ok.id);
   t = (await cov(c, p)).tests;
   assert.deepEqual(t.stale.map((x) => [x.heading, x.reason]).sort(), [["fresh", "not_run"], ["ok", "changed"]]);
+}));
+
+test("verification follows the levels below and is lost when something changes", withApp(async (c, p, { obj, link }) => {
+  const ur = await obj("UR", "ur"), sr = await obj("SR", "sr"), sw = await obj("SW", "sw"), tc = await obj("TC", "tc");
+  await link(ur, sr, "Derives");
+  await link(sr, sw, "Derives");
+  await link(tc, sw, "Verifies");
+  const levels = async () => {
+    const [u] = (await tree(c, p)).roots;
+    return [u.verification, u.children[0].verification, u.children[0].children.find((n) => n.heading === "sw").verification];
+  };
+  await c.post(`/objects/${tc.id}/test-result`, { result: "passed" });
+  assert.deepEqual(await levels(), ["passed", "passed", "passed"]);
+
+  // one lower requirement without a test leaves everything above it open
+  const other = await obj("SW", "other");
+  await link(sr, other, "Derives");
+  assert.deepEqual(await levels(), ["not_run", "not_run", "passed"]);
+  await c.del(`/objects/${other.id}`);
+
+  await c.patch(`/objects/${sw.id}`, { text: "changed" });
+  assert.deepEqual(await levels(), ["not_run", "not_run", "not_run"]);
+  const bySw = (await cov(c, p)).tests.by_level.find((l) => l.level === "SW");
+  assert.deepEqual([bySw.passed, bySw.not_run], [0, 1]);
 }));
 
 test("tree nodes carry their priority for the filter", withApp(async (c, p, { obj }) => {
