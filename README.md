@@ -8,7 +8,7 @@ The reports are in [`docs/`](docs/) and the project web page is [`index.html`](i
 
 - Projects, modules and hierarchical, ordered objects (parent/child with an explicit position)
 - Sequential object IDs (`REQ-0001`; parts get `NSN-`, test cases `TC-`), soft delete with an ID blacklist (an ID is never reused)
-- Traceability screen: branching tree UR → SR → SW → test with gap rows, suspect and skipped-level marks, per-branch coverage, level-by-level coverage table and test usage (unused / shared tests)
+- Traceability screen: branching tree UR → SR → SW → test with gap rows, suspect and skipped-level marks, per-branch coverage, level-by-level coverage table, test usage (unused / shared / stale tests), test results per branch and level, and filters by module, priority and verification
 - Typed links between objects (Derives, Satisfies, Verifies, Refers), within and across modules; links to deleted objects become *suspect*
 - User-defined, typed attributes per project (text, enumeration, number, date) shown as columns in the module table
 - Versioned REST API under `/api/v1` with OpenAPI documentation
@@ -20,7 +20,7 @@ The reports are in [`docs/`](docs/) and the project web page is [`index.html`](i
 
 Screens S7 (change request) and S12 (analysis dashboard) are mock-ups with sample data; the
 AI assistant, baselines and import/export are not built yet. The traceability screen does not yet
-show test results or history (needs test cases, audit log and baselines).
+show history (needs the audit log and baselines).
 
 ## Repository layout
 

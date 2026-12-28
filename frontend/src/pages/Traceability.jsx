@@ -8,15 +8,21 @@ import { useColumnResize } from "../components/useColumnResize.jsx";
 import { useI18n } from "../i18n.jsx";
 
 // Prunes the tree for display. `depth` limits how many levels are shown (null = all, tests included);
-// onlyGaps / onlySuspect keep the branches that lead to a gap or a suspect link.
-export function filterTrace(nodes, { levels, depth = null, onlyGaps = false, onlySuspect = false }) {
+// The other filters keep the branches that lead to a match: a gap or a suspect link (either one), and
+// within those the chosen module, priority and requirements that are not verified yet.
+export function filterTrace(nodes, { levels, depth = null, onlyGaps = false, onlySuspect = false, onlyUnverified = false, moduleId = null, priority = null }) {
   const idx = (n) => { const i = levels.indexOf(n.level); return i < 0 ? levels.length : i; };
-  const filtering = onlyGaps || onlySuspect;
+  const flagged = onlyGaps || onlySuspect;
+  const filtering = flagged || onlyUnverified || moduleId !== null || priority !== null;
   const walk = (list) =>
     list.flatMap((n) => {
       if (depth !== null && idx(n) > depth) return [];
       const kids = walk(n.children);
-      const hit = (onlyGaps && n.gaps.length > 0) || (onlySuspect && n.suspect);
+      const hit =
+        (!flagged || (onlyGaps && n.gaps.length > 0) || (onlySuspect && n.suspect)) &&
+        (moduleId === null || n.module_id === moduleId) &&
+        (priority === null || n.priority === priority) &&
+        (!onlyUnverified || (levels.includes(n.level) && n.verification !== "passed"));
       if (filtering && !hit && kids.length === 0) return [];
       return [{ ...n, children: kids }];
     });
@@ -37,6 +43,18 @@ export function traceRows(nodes, collapsed, depth = 0, path = "", out = []) {
 const pctText = (p) => (p === null || p === undefined ? "–" : `${p} %`);
 const tone = (p) => (p === null ? "gray" : p >= 80 ? "green" : p >= 50 ? "yellow" : "red");
 
+// Every value one field takes anywhere in the tree, for the filter lists.
+function valuesIn(nodes, pick, out = new Map()) {
+  for (const n of nodes) {
+    const [value, label] = pick(n);
+    if (value !== null && value !== undefined) out.set(value, label);
+    valuesIn(n.children, pick, out);
+  }
+  return [...out].sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+}
+
+const RESULT_TONE = { passed: "green", failed: "red", not_run: "gray" };
+
 // Traceability tree with level-by-level coverage (UR -> SR -> SW -> test).
 export default function Traceability() {
   const { t } = useI18n();
@@ -47,11 +65,14 @@ export default function Traceability() {
   const [depth, setDepth] = useState("all");
   const [onlyGaps, setOnlyGaps] = useState(false);
   const [onlySuspect, setOnlySuspect] = useState(false);
+  const [onlyUnverified, setOnlyUnverified] = useState(false);
+  const [moduleId, setModuleId] = useState("");
+  const [priority, setPriority] = useState("");
   const [detail, setDetail] = useState(null); // { title, items }
   const [tab, setTab] = useState("overview");
   const PAIR_COLS = ["pair", "downward", "upward", "uncovered", "orphans", "skipped", "suspect"];
   const pairCols = useColumnResize("trace-coverage", PAIR_COLS);
-  const treeCols = useColumnResize("trace-tree", ["object", "level", "branchCoverage", "flags"]);
+  const treeCols = useColumnResize("trace-tree", ["object", "level", "branchCoverage", "results", "flags"]);
   const head = (cols, id) => <th key={id} {...cols.th(id, t(`trace.${id}`))}>{t(`trace.${id}`)}{cols.handle(id, t(`trace.${id}`))}</th>;
 
   useEffect(() => {
@@ -64,8 +85,8 @@ export default function Traceability() {
 
   const levels = data?.tree.levels ?? [];
   const shown = useMemo(
-    () => (data ? filterTrace(data.tree.roots, { levels, depth: depth === "all" ? null : Number(depth), onlyGaps, onlySuspect }) : []),
-    [data, levels, depth, onlyGaps, onlySuspect]
+    () => (data ? filterTrace(data.tree.roots, { levels, depth: depth === "all" ? null : Number(depth), onlyGaps, onlySuspect, onlyUnverified, moduleId: moduleId === "" ? null : Number(moduleId), priority: priority || null }) : []),
+    [data, levels, depth, onlyGaps, onlySuspect, onlyUnverified, moduleId, priority]
   );
   const rows = useMemo(() => traceRows(shown, collapsed), [shown, collapsed]);
 
@@ -82,6 +103,13 @@ export default function Traceability() {
     { key: "shared", label: t("trace.testsShared"), value: cov.tests.shared.length, items: cov.tests.shared },
     { key: "unused", label: t("trace.testsUnused"), value: cov.tests.unused.length, items: cov.tests.unused },
   ];
+  const modules = valuesIn(data.tree.roots, (n) => [n.module_id, n.module_name]);
+  const priorities = valuesIn(data.tree.roots, (n) => [n.priority, n.priority]);
+  const resultName = (r) => t(`trace.result.${r}`);
+  const branchResults = (n) =>
+    Object.entries(n.rollup.tests ?? {}).filter(([, v]) => v > 0).map(([k, v]) => (
+      <span key={k} className={`badge ${RESULT_TONE[k]}`}>{v} {resultName(k)}</span>
+    ));
   const gapText = (g) => (g.type === "missing_test" ? t("trace.gap.test").replace("{kind}", g.expected) : t("trace.gap.child").replace("{kind}", g.expected));
 
   return (
@@ -128,6 +156,9 @@ export default function Traceability() {
               <div className="attr-tile">{t("trace.testsUsed")}: <b>{cov.tests.used}/{cov.tests.total}</b></div>
               <div className="attr-tile">{t("trace.reqWithTest")}: <b>{pctText(cov.tests.requirements_with_test_percent)}</b></div>
             </div>
+            <div className="attr-tiles">
+              <div className="attr-tile">{t("trace.staleTests")}: {count(t("trace.staleTests"), (cov.tests.stale ?? []).map((s) => ({ ...s, note: t(`trace.stale.${s.reason}`) })))}</div>
+            </div>
             <ul className="plain level-bars">
               {cov.tests.by_level.map((l) => (
                 <li key={l.level}>
@@ -140,6 +171,12 @@ export default function Traceability() {
           </div>
         </div>
         {(cov.unclassified > 0) && <p className="muted">{t("trace.unclassified").replace("{n}", cov.unclassified)}</p>}
+        <p className="muted">
+          {t("trace.verifiedByLevel")}:{" "}
+          {cov.tests.by_level.filter((l) => l.passed !== undefined).map((l) => (
+            <span key={l.level} className="level-result">{l.level} <b>{l.passed}/{l.total}</b> ({l.failed} {resultName("failed")}, {l.not_run} {resultName("not_run")})</span>
+          ))}
+        </p>
       </Panel>
       <Panel id="trace-coverage" title={t("trace.coverage")}>
         <div className="table-wrap">
@@ -190,6 +227,23 @@ export default function Traceability() {
             {levels.map((l, i) => <option key={l} value={i}>{l}</option>)}
           </select>
         </label>
+        {modules.length > 1 && (
+          <label>{t("trace.module")}{" "}
+            <select value={moduleId} onChange={(e) => setModuleId(e.target.value)}>
+              <option value="">{t("trace.all")}</option>
+              {modules.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+            </select>
+          </label>
+        )}
+        {priorities.length > 0 && (
+          <label>{t("trace.priority")}{" "}
+            <select value={priority} onChange={(e) => setPriority(e.target.value)}>
+              <option value="">{t("trace.all")}</option>
+              {priorities.map(([v]) => <option key={v} value={v}>{v}</option>)}
+            </select>
+          </label>
+        )}
+        <label><input type="checkbox" checked={onlyUnverified} onChange={(e) => setOnlyUnverified(e.target.checked)} /> {t("trace.onlyUnverified")}</label>
         <label><input type="checkbox" checked={onlyGaps} onChange={(e) => setOnlyGaps(e.target.checked)} /> {t("trace.onlyGaps")}</label>
         <label><input type="checkbox" checked={onlySuspect} onChange={(e) => setOnlySuspect(e.target.checked)} /> {t("trace.onlySuspect")}</label>
         <button type="button" onClick={() => setCollapsed(new Set(traceRows(shown, new Set()).filter((r) => r.node.children.length).map((r) => r.key)))}>{t("trace.collapseAll")}</button>
@@ -203,7 +257,7 @@ export default function Traceability() {
           <table className="grid" aria-label={t("trace.tree")} {...treeCols.table}>
             {treeCols.colgroup}
             <thead>
-              <tr>{["object", "level", "branchCoverage", "flags"].map((c) => head(treeCols, c))}</tr>
+              <tr>{["object", "level", "branchCoverage", "results", "flags"].map((c) => head(treeCols, c))}</tr>
             </thead>
             <tbody>
               {rows.map(({ node: n, depth: d, key }) => (
@@ -217,6 +271,7 @@ export default function Traceability() {
                     </td>
                     <td><span className="badge purple">{n.level ?? "–"}</span></td>
                     <td>{n.level !== data.tree.test_kind && n.rollup.total > 0 ? <span className={`badge ${tone(n.rollup.percent)}`} title={`${n.rollup.covered}/${n.rollup.total}`}>{pctText(n.rollup.percent)}</span> : "–"}</td>
+                    <td>{n.level === data.tree.test_kind ? <span className={`badge ${RESULT_TONE[n.verification] ?? "gray"}`}>{n.verification ? resultName(n.verification) : "–"}</span> : branchResults(n).length ? branchResults(n) : "–"}</td>
                     <td>
                       {n.suspect && <span className="badge red">{t("trace.suspectBadge")}</span>}{" "}
                       {n.skipped && <span className="badge yellow">{t("trace.skippedBadge")}</span>}{" "}
@@ -226,7 +281,7 @@ export default function Traceability() {
                   {n.gaps.map((g) => (
                     <tr key={g.type} className="gap-row">
                       <td className="tree" style={{ paddingLeft: `${0.6 + (d + 1) * 1.4}rem` }}><span className="twisty" /><em>{gapText(g)}</em></td>
-                      <td><span className="badge red">{g.expected}</span></td><td>–</td><td><span className="badge red">{t("trace.gapBadge")}</span></td>
+                      <td><span className="badge red">{g.expected}</span></td><td>–</td><td>–</td><td><span className="badge red">{t("trace.gapBadge")}</span></td>
                     </tr>
                   ))}
                 </Fragment>
@@ -243,7 +298,7 @@ export default function Traceability() {
         <Modal title={detail.title} wide closeOnBackdrop onClose={() => setDetail(null)}>
           <ul className="plain detail-list">
             {detail.items.map((o) => (
-              <li key={o.id}><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link> {o.heading} {o.level && <span className="badge gray">{o.level}</span>}</li>
+              <li key={o.id}><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link> {o.heading} {o.level && <span className="badge gray">{o.level}</span>} {o.note && <span className="muted">{o.note}</span>}</li>
             ))}
           </ul>
           <div className="modal-actions"><button type="button" onClick={() => setDetail(null)}>{t("trace.close")}</button></div>

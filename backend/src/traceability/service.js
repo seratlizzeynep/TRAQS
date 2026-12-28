@@ -8,11 +8,17 @@
 // Informative links (Refers) are not part of the tree.
 //
 // Optional keys in the same file: `test_kind` (default "TC") and `design_kind` (default "DI").
+//
+// Verification of a requirement comes from the results of the tests linked straight to it: failed if
+// one of them failed, passed if all of them passed, otherwise not run. Without a test there is none.
 
 const PARENT_IS_SOURCE = new Set(["Derives"]);
 const PARENT_IS_TARGET = new Set(["Satisfies", "Verifies"]);
 
 const pct = (n, d) => (d === 0 ? null : Math.round((n / d) * 1000) / 10);
+
+const verificationOf = (results) =>
+  results.length === 0 ? null : results.includes("failed") ? "failed" : results.every((r) => r === "passed") ? "passed" : "not_run";
 
 export function createTraceabilityService(db, { config }) {
   const levels = config.levels ?? [];
@@ -25,10 +31,13 @@ export function createTraceabilityService(db, { config }) {
   function load(projectId) {
     const rows = db
       .prepare(
-        `SELECT o.id, o.display_id, o.heading, o.module_id, m.name AS module_name, v.value_text AS kind
+        `SELECT o.id, o.display_id, o.heading, o.module_id, m.name AS module_name, v.value_text AS kind,
+                o.test_result, pv.value_text AS priority
          FROM objects o JOIN modules m ON m.id = o.module_id
          LEFT JOIN attribute_definitions d ON d.project_id = m.project_id AND d.key = ?
          LEFT JOIN attribute_values v ON v.object_id = o.id AND v.definition_id = d.id
+         LEFT JOIN attribute_definitions pd ON pd.project_id = m.project_id AND pd.key = 'priority'
+         LEFT JOIN attribute_values pv ON pv.object_id = o.id AND pv.definition_id = pd.id
          WHERE m.project_id = ? AND o.deleted_at IS NULL
          ORDER BY o.display_id`
       )
@@ -86,7 +95,8 @@ export function createTraceabilityService(db, { config }) {
       const next = nextLevel(o.kind);
       return next ? childrenOf(o.id).some((e) => kindOf(e.child) === next) : testsOf(o.id).length > 0;
     };
-    return { ...g, childrenOf, parentsOf, kindOf, testsOf, covered };
+    const verification = (o) => verificationOf(testsOf(o.id).map((e) => g.objects.get(e.child).test_result));
+    return { ...g, childrenOf, parentsOf, kindOf, testsOf, covered, verification };
   }
 
   // Impact query (SW-12): everything below an object, found with one recursive query over the
@@ -141,6 +151,7 @@ export function createTraceabilityService(db, { config }) {
     tree(projectId) {
       const a = analyse(projectId);
       const memo = new Map(); // id -> Set of requirement ids in the subtree (the node included)
+      const testMemo = new Map(); // id -> Set of test ids in the subtree (the node included)
 
       const build = (o, edge, path) => {
         const next = nextLevel(o.kind);
@@ -166,17 +177,24 @@ export function createTraceabilityService(db, { config }) {
         const subtree = new Set(isRequirement(o) ? [o.id] : []);
         for (const c of children) for (const id of memo.get(c.id) ?? []) subtree.add(id);
         memo.set(o.id, subtree);
+        const tests = new Set(o.kind === testKind ? [o.id] : []);
+        for (const c of children) for (const id of testMemo.get(c.id) ?? []) tests.add(id);
+        testMemo.set(o.id, tests);
+        const results = { passed: 0, failed: 0, not_run: 0 };
+        for (const id of tests) results[a.objects.get(id).test_result] += 1;
         const total = subtree.size;
         const done = [...subtree].filter((id) => a.covered(a.objects.get(id))).length;
 
         const skipped = !!edge && levelIndex(o.kind) - levelIndex(a.kindOf(edge.parent)) > 1 && levelIndex(a.kindOf(edge.parent)) >= 0;
         return {
           ...brief(o),
+          priority: o.priority ?? null,
+          verification: o.kind === testKind ? o.test_result : isRequirement(o) ? a.verification(o) : null,
           suspect: !!edge?.suspect,
           skipped,
           shared: a.parentsOf(o.id).length > 1,
           gaps,
-          rollup: { total, covered: done, percent: pct(done, total) },
+          rollup: { total, covered: done, percent: pct(done, total), tests: results },
           children,
         };
       };
@@ -234,6 +252,13 @@ export function createTraceabilityService(db, { config }) {
       const verifies = new Map(tests.map((t) => [t.id, a.parentsOf(t.id).filter((e) => isRequirement(a.objects.get(e.parent))).length]));
       const unused = tests.filter((t) => verifies.get(t.id) === 0);
       const requirements = all.filter(isRequirement);
+      // stale: a test in use that has no result, or whose requirement changed after it was linked
+      const stale = tests.flatMap((t) => {
+        if (verifies.get(t.id) === 0) return [];
+        const changed = a.parentsOf(t.id).some((e) => e.suspect);
+        const reason = changed ? "changed" : t.test_result === "not_run" ? "not_run" : null;
+        return reason ? [{ ...brief(t), reason }] : [];
+      });
       const withTest = requirements.filter((o) => a.testsOf(o.id).length > 0);
 
       return {
@@ -249,10 +274,13 @@ export function createTraceabilityService(db, { config }) {
           requirements_with_test: withTest.length,
           requirements_total: requirements.length,
           requirements_with_test_percent: pct(withTest.length, requirements.length),
+          stale,
           by_level: levels.map((l) => {
             const ls = requirements.filter((o) => o.kind === l);
             const n = ls.filter((o) => a.testsOf(o.id).length > 0).length;
-            return { level: l, total: ls.length, with_test: n, percent: pct(n, ls.length) };
+            const count = (r) => ls.filter((o) => a.verification(o) === r).length;
+            const passed = count("passed");
+            return { level: l, total: ls.length, with_test: n, percent: pct(n, ls.length), passed, failed: count("failed"), not_run: count("not_run"), verified_percent: pct(passed, ls.length) };
           }),
         },
         unclassified: all.filter((o) => !o.kind).length, // objects without a Level are outside the chain
