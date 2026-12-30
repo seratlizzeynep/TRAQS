@@ -69,7 +69,7 @@ TRAQS_JWT_SECRET=a-long-random-string
 
 `ai-service/` is a separate component (SW-39) with its own tests and container image. It sends prompts to
 a language model on your own machine or network, only when it is asked to, and stores and logs nothing.
-The "Smart import" screen uses it to draft requirements from documents.
+The "Extract requirements" screen uses it to draft requirements from documents.
 
 ```bash
 docker compose --profile ai up --build -d
@@ -156,7 +156,7 @@ Every call is checked against the user's role in the project.
 | Links | `/link-types`, `/objects/{id}/links` (create with `type`), `DELETE /links/{id}`, `/projects/{id}/link-issues` |
 | Traceability | `/projects/{id}/trace-tree`, `/projects/{id}/trace-coverage` |
 | Analysis | `POST /projects/{id}/analysis` (runs in the background), `GET /analysis/{id}` |
-| Document intake | `POST` and `GET /projects/{id}/intake`, `GET /intake/{id}` (needs the AI service); screen "Smart import" |
+| Document intake | `POST` and `GET /projects/{id}/intake`, `GET /intake/{id}` (needs the AI service); screen "Extract requirements" |
 | Attributes | `/attribute-types`, `/projects/{id}/attributes`, `/attributes/{id}`, `PUT /objects/{id}/attributes` |
 | Users | `/users`, `/users/{id}/unlock` |
 
