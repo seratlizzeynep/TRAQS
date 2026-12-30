@@ -11,13 +11,14 @@ export function mountIntakeRoutes(api, { intake, find, id, access }) {
     try {
       const p = find("projects", "Project", id(req));
       access(req, p.id, "write");
-      const { filename, content } = req.body ?? {};
+      const { filename, content, mode = "auto" } = req.body ?? {};
+      if (!["auto", "manual"].includes(mode)) throw new HttpError(422, "mode is invalid");
       if (typeof filename !== "string" || !filename.trim()) throw new HttpError(422, "filename is required");
       if (typeof content !== "string" || !content) throw new HttpError(422, "content (the file in base64) is required");
       const bytes = Buffer.from(content, "base64");
       if (bytes.length > MAX_FILE_BYTES) throw new HttpError(422, "the file is larger than 10 MB");
       const document = await extractDocument(bytes);
-      res.status(202).json(out(intake.start(p.id, filename.trim().slice(0, 200), document, req.auth.user.username)));
+      res.status(202).json(out(intake.start(p.id, filename.trim().slice(0, 200), document, req.auth.user.username, mode)));
     } catch (e) {
       next(e);
     }
