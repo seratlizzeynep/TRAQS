@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { crc32 } from "node:zlib";
 import assert from "node:assert/strict";
 import { chunk } from "../src/intake/extract.js";
 import { parseDrafts } from "../src/intake/service.js";
@@ -99,4 +100,38 @@ test("manual mode gives the text of the document without asking the model", with
   assert.equal(started.body.status, "done");
   assert.deepEqual(started.body.result, { mode: "manual", text: "Pump notes. It must alarm.", drafts: [], cut: false });
   assert.equal((await c.post(`/projects/${p.id}/intake`, { filename: "a.txt", content: "YQ==", mode: "x" })).status, 422);
+}));
+
+// a .docx is a zip; this one holds only the three parts a reader needs, stored without compression
+function docx(line) {
+  const files = {
+    "[Content_Types].xml": '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+    "_rels/.rels": '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+    "word/document.xml": `<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>${line}</w:t></w:r></w:p></w:body></w:document>`,
+  };
+  const local = [], central = [];
+  let offset = 0;
+  for (const [name, body] of Object.entries(files)) {
+    const n = Buffer.from(name), data = Buffer.from(body), crc = crc32(data);
+    const head = Buffer.alloc(30);
+    head.writeUInt32LE(0x04034b50, 0); head.writeUInt16LE(20, 4); head.writeUInt32LE(crc, 14);
+    head.writeUInt32LE(data.length, 18); head.writeUInt32LE(data.length, 22); head.writeUInt16LE(n.length, 26);
+    const entry = Buffer.alloc(46);
+    entry.writeUInt32LE(0x02014b50, 0); entry.writeUInt16LE(20, 4); entry.writeUInt16LE(20, 6); entry.writeUInt32LE(crc, 16);
+    entry.writeUInt32LE(data.length, 20); entry.writeUInt32LE(data.length, 24); entry.writeUInt16LE(n.length, 28); entry.writeUInt32LE(offset, 42);
+    local.push(head, n, data); central.push(entry, n);
+    offset += 30 + n.length + data.length;
+  }
+  const dir = Buffer.concat(central), end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(3, 8); end.writeUInt16LE(3, 10); end.writeUInt32LE(dir.length, 12); end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...local, dir, end]);
+}
+
+test("a Word document is read, another zip is refused, and a run can be deleted", withApp({}, async (c, p) => {
+  const manual = async (bytes) => (await c.post(`/projects/${p.id}/intake`, { filename: "a.docx", content: bytes.toString("base64"), mode: "manual" })).body;
+  const run = await manual(docx("Pompa uyarı vermelidir."));
+  assert.equal(run.result.text, "Pompa uyarı vermelidir.");
+  assert.equal((await manual(Buffer.from("PK\u0003\u0004 not a document"))).result.reason, "unsupported");
+  assert.equal((await c.del(`/intake/${run.id}`)).status, 204);
+  assert.equal((await c.get(`/intake/${run.id}`)).status, 404);
 }));

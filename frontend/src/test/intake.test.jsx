@@ -1,12 +1,12 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../i18n.jsx";
 import Intake, { marked } from "../pages/Intake.jsx";
 
-const state = vi.hoisted(() => ({ user: null, get: null, post: null }));
-vi.mock("../api.js", () => ({ get: (p) => state.get(p), post: (p, b) => state.post(p, b) }));
+const state = vi.hoisted(() => ({ user: null, get: null, post: null, del: null }));
+vi.mock("../api.js", () => ({ get: (p) => state.get(p), post: (p, b) => state.post(p, b), del: (p) => state.del(p) }));
 vi.mock("../auth.jsx", () => ({ useAuth: () => ({ user: state.user }) }));
 
 const show = () =>
@@ -19,7 +19,8 @@ const show = () =>
   );
 const spec = () => new File(["The pump shall alarm."], "spec.txt", { type: "text/plain" });
 const run = (over) => ({ id: 7, filename: "spec.txt", status: "done", progress: 100, error: null, result: { mode: "auto", text: "", drafts: [] }, ...over });
-const modules = (p) => (p === "/projects/1/modules" ? [{ id: 3, name: "Main" }] : null);
+const modules = (p) =>
+  p === "/projects/1/modules" ? [{ id: 3, name: "Main" }] : p === "/modules/3/objects?flat=true" ? [{ text: "The pump shall log doses." }] : null;
 
 describe("document intake screen", () => {
   beforeEach(() => {
@@ -33,7 +34,7 @@ describe("document intake screen", () => {
     const sent = [];
     const drafts = [
       { heading: "Alarm", text: "The pump shall alarm.", level: "SR", confidence: 0.82, source: "It must alarm." },
-      { heading: "Easy", text: "The pump shall be easy.", level: "UR", confidence: 0.3 },
+      { heading: "Log", text: "the pump shall log doses", level: "UR", confidence: 0.3 },
     ];
     state.post = async (path, body) => { sent.push([path, body]); return path.endsWith("intake") ? run({ status: "running", progress: 0, result: null }) : {}; };
     state.get = async (p) => modules(p) ?? (p === "/projects/1/intake" ? [] : run({ result: { mode: "auto", text: "Notes. It must alarm.", model: "m", drafts } }));
@@ -44,7 +45,8 @@ describe("document intake screen", () => {
     expect(await screen.findByText("82 %", {}, { timeout: 3000 })).toBeTruthy();
     expect(document.querySelector("mark").textContent).toBe("It must alarm.");
     expect(screen.getByRole("button", { name: "Add 0 to the project" }).disabled).toBe(true);
-    await userEvent.click(screen.getByRole("checkbox", { name: "Choose: Alarm" }));
+    expect(await screen.findByText("already in project")).toBeTruthy();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select all" })); // leaves out the one the project has
     await userEvent.click(screen.getByRole("button", { name: "Add 1 to the project" }));
     expect(await screen.findByText("Added: 1.")).toBeTruthy();
     expect(sent).toEqual([
@@ -65,9 +67,7 @@ describe("document intake screen", () => {
     await userEvent.click(screen.getByRole("radio", { name: "Choose by hand" }));
     await userEvent.click(screen.getByRole("button", { name: "Open document" }));
     const text = await screen.findByText("It must alarm.");
-    expect(screen.queryByRole("button", { name: "Add selected text" })).toBeNull();
     window.getSelection().selectAllChildren(text);
-    fireEvent.mouseUp(text);
     await userEvent.click(screen.getByRole("button", { name: "Add selected text" }));
     await userEvent.click(await screen.findByRole("button", { name: "Add 1 to the project" }));
     expect(sent).toEqual({ heading: "It must alarm.", text: "It must alarm.", attributes: {} });
@@ -85,6 +85,20 @@ describe("document intake screen", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("scanned");
   });
 
+  it("shows the earlier documents and deletes one after asking", async () => {
+    let deleted;
+    let all = [{ id: 7, filename: "spec.txt", created_at: "2026-12-30T00:00:00Z" }, { id: 6, filename: "old.pdf", created_at: "2026-12-01T00:00:00Z" }];
+    state.get = async (p) => modules(p) ?? (p === "/projects/1/intake" ? all : run({ id: Number(p.split("/")[2]), filename: p.endsWith("7") ? "spec.txt" : "old.pdf" }));
+    state.del = async (p) => { deleted = p; all = all.slice(1); };
+    show();
+    expect((await screen.findByRole("combobox", { name: "Earlier documents" })).options).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Choose file" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
+    expect(await screen.findByText("old.pdf")).toBeTruthy();
+    expect(deleted).toBe("/intake/7");
+  });
+
   it("is closed to a role that may not write", () => {
     state.user = { is_admin: false, memberships: [{ project_id: 1, role: "viewer" }] };
     show();
@@ -94,6 +108,6 @@ describe("document intake screen", () => {
 
   it("marks only the quotes it finds, without overlaps", () => {
     const parts = marked("a bb c", [{ source: "bb", confidence: 0.9 }, { source: "b c", confidence: 0.9 }, { source: "zz", confidence: 1 }]);
-    expect(parts).toEqual([{ text: "a " }, { text: "bb", tone: "green" }, { text: " c" }]);
+    expect(parts).toEqual([{ text: "a " }, { text: "bb", tone: "green", key: 0 }, { text: " c" }]);
   });
 });
