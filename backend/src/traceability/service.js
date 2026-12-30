@@ -152,6 +152,20 @@ export function createTraceabilityService(db, { config }) {
   return {
     impact,
 
+    // The requirements of a project, without tests and objects that have no Level.
+    requirements(projectId) {
+      return [...load(projectId).objects.values()].filter(isRequirement).map(brief);
+    },
+
+    // Items that are not tied into the chain: nothing above them, or, for the top level, nothing below.
+    orphans(projectId) {
+      const a = analyse(projectId);
+      return [...a.objects.values()]
+        .filter((o) => isRequirement(o) || o.kind === testKind || o.kind === designKind)
+        .filter((o) => a.parentsOf(o.id).length === 0 && (o.kind !== levels[0] || a.childrenOf(o.id).length === 0))
+        .map(brief);
+    },
+
     // For the list screens: per object, what it hangs under and how many tests verify it.
     relations(projectId) {
       const a = analyse(projectId);

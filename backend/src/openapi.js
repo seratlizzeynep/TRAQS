@@ -499,6 +499,19 @@ export const openapi = {
         responses: ok("Tree", { type: "object" }),
       }),
     },
+    "/projects/{id}/analysis": {
+      get: op("Runs of the chain analysis of a project, newest first", "Analysis", { params: [idParam], responses: ok("Runs", arr({ type: "object" })) }),
+      post: op("Start the chain analysis; it runs in the background (202). A project has one running analysis at a time", "Analysis", {
+        params: [idParam],
+        responses: { 202: { description: "The started or already running analysis" } },
+      }),
+    },
+    "/analysis/{id}": {
+      get: op("Status, progress (0-100) and, when done, result of an analysis run: coverage, orphans, suspect links, quality and domain compliance", "Analysis", {
+        params: [idParam],
+        responses: ok("Run", { type: "object" }),
+      }),
+    },
     "/projects/{id}/kinds": {
       get: op("The levels and test types in use in a project", "Projects", { params: [idParam], responses: ok("Values", { type: "object" }) }),
     },
