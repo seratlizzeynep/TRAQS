@@ -65,7 +65,9 @@ describe("document intake screen", () => {
     await userEvent.click(screen.getByRole("radio", { name: "Choose by hand" }));
     await userEvent.click(screen.getByRole("button", { name: "Open document" }));
     const text = await screen.findByText("It must alarm.");
+    expect(screen.queryByRole("button", { name: "Add selected text" })).toBeNull();
     window.getSelection().selectAllChildren(text);
+    fireEvent.mouseUp(text);
     await userEvent.click(screen.getByRole("button", { name: "Add selected text" }));
     await userEvent.click(await screen.findByRole("button", { name: "Add 1 to the project" }));
     expect(sent).toEqual({ heading: "It must alarm.", text: "It must alarm.", attributes: {} });

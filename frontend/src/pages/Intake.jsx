@@ -51,6 +51,7 @@ function Review({ projectId, result }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
   const doc = useRef(null);
+  const [plus, setPlus] = useState(null); // where the "+" of the marked passage stands
   const nextKey = useRef(items.length);
 
   useEffect(() => {
@@ -66,10 +67,25 @@ function Review({ projectId, result }) {
   }, [projectId]);
 
   const change = (key, patch) => setItems((all) => all.map((i) => (i.key === key ? { ...i, ...patch } : i)));
-  const addSelection = () => {
+  const markedText = () => {
     const selection = window.getSelection();
     const text = selection?.toString().replace(/\s+/g, " ").trim();
-    if (!text || !doc.current.contains(selection.anchorNode)) return setMessage({ error: true, text: t("intake.selectFirst") });
+    return text && doc.current.contains(selection.anchorNode) ? { selection, text } : null;
+  };
+  // after marking with the mouse or the keyboard, "+" stands at the end of the passage
+  const placePlus = () => {
+    const found = markedText();
+    if (!found) return setPlus(null);
+    const lines = found.selection.getRangeAt(0).getClientRects?.() ?? [];
+    const end = lines[lines.length - 1] ?? { right: 0, bottom: 0 };
+    const card = doc.current.parentElement.getBoundingClientRect();
+    setPlus({ left: Math.max(0, Math.min(end.right - card.left, card.width - 40)), top: end.bottom - card.top + 4 });
+  };
+  const addSelection = () => {
+    const found = markedText();
+    setPlus(null);
+    if (!found) return;
+    const { selection, text } = found;
     setMessage(null);
     setItems((all) => [...all, { key: nextKey.current++, heading: headingOf(text), text, level: "", picked: true, hand: true }]);
     selection.removeAllRanges?.();
@@ -101,13 +117,17 @@ function Review({ projectId, result }) {
       <div className="card intake-doc">
         <div className="intake-head">
           <h2>{t("intake.document")}</h2>
-          {/* the mouse press must not clear the marked passage */}
-          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={addSelection}>{t("intake.addSelection")}</button>
         </div>
         <p className="muted">{t("intake.selectHint")}</p>
-        <div ref={doc} className="intake-text">
+        <div ref={doc} className="intake-text" onMouseUp={placePlus} onKeyUp={placePlus} onScroll={() => setPlus(null)}>
           {marked(result.text ?? "", result.drafts ?? []).map((p, i) => (p.tone ? <mark key={i} className={p.tone}>{p.text}</mark> : p.text))}
         </div>
+        {plus && (
+          // the mouse press must not clear the marked passage
+          <button type="button" className="intake-plus" style={plus} aria-label={t("intake.addSelection")} title={t("intake.addSelection")} onMouseDown={(e) => e.preventDefault()} onClick={addSelection}>
+            <Icon name="plus" size={18} />
+          </button>
+        )}
       </div>
 
       <div>
