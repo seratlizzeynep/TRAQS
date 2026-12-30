@@ -6,6 +6,7 @@ services:
       TRAQS_JWT_SECRET: ${TRAQS_JWT_SECRET:-change-me-in-production}
       TRAQS_ADMIN_USER: ${TRAQS_ADMIN_USER:-admin}
       TRAQS_ADMIN_PASSWORD: ${TRAQS_ADMIN_PASSWORD:-12345}
+      TRAQS_AI_URL: http://ai:8001 # used only while the ai profile runs
     ports:
       - "127.0.0.1:8000:8000" # plain HTTP, so reachable from this computer only
     volumes:
