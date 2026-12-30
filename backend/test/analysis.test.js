@@ -90,3 +90,15 @@ test("the request returns while the job runs; a second start gives the same run;
   assert.equal((await outsider.get(`/analysis/${first.id}`)).status, 403);
   release();
 }));
+
+const onlyUr = async ({ level }) => (level === "UR" ? { score: 40, reasons: [] } : null);
+const nothing = async () => null;
+
+test("a check may skip a requirement; one that applies to none is not available", withApp({ analysisChecks: { quality: onlyUr, domain_compliance: nothing } }, async (c, p, { obj }) => {
+  await obj("UR", "ur");
+  await obj("SR", "sr");
+  const { result } = await analyse(c, p);
+  assert.deepEqual(result.quality.items.map((i) => i.heading), ["ur"]);
+  assert.equal(result.quality.average, 40);
+  assert.deepEqual(result.domain_compliance, { available: false });
+}));

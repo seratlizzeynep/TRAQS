@@ -4,8 +4,9 @@
 // Checks are the plug-in point for quality (SW-34) and domain compliance. A check is
 //   async ({ id, display_id, heading, text, level }) => ({ score, reasons, fallback })
 // with a score from 0 to 100, the reasons as a list of strings, and fallback = true when rules alone
-// were used because the language model was unavailable (C20). While none is connected under a name,
-// the result marks that part as not available.
+// were used because the language model was unavailable (C20). It returns null for a requirement it does
+// not apply to (for example a project without a domain). While no check is connected under a name, or it
+// applies to nothing, the result marks that part as not available.
 
 export const CHECKS = ["quality", "domain_compliance"];
 
@@ -38,14 +39,17 @@ export function createAnalysisService(db, { trace, checks = {} }) {
     try {
       for (const item of items) {
         const r = await check({ id: item.id, display_id: item.display_id, heading: item.heading, text: item.text, level: item.level });
-        fallback ||= !!r.fallback;
-        results.push({ id: item.id, display_id: item.display_id, heading: item.heading, score: r.score, reasons: r.reasons ?? [] });
+        if (r !== null) {
+          fallback ||= !!r.fallback;
+          results.push({ id: item.id, display_id: item.display_id, heading: item.heading, score: r.score, reasons: r.reasons ?? [] });
+        }
         await onItem();
       }
     } catch (e) {
       console.error(`Analysis check failed: ${e.message}`);
       return { available: false, error: "the check failed" };
     }
+    if (items.length && !results.length) return { available: false }; // it applied to none of them
     const average = results.length ? Math.round(results.reduce((sum, r) => sum + r.score, 0) / results.length) : null;
     return { available: true, fallback, average, items: results };
   }
