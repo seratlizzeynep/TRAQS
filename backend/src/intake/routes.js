@@ -30,6 +30,14 @@ export function mountIntakeRoutes(api, { intake, find, id, access }) {
     res.json(intake.list(p.id));
   });
 
+  api.delete("/intake/:id", (req, res) => {
+    const job = find("intake_jobs", "Intake", id(req));
+    access(req, job.project_id, "write");
+    if (job.status === "running") throw new HttpError(409, "the run is still going");
+    intake.remove(job.id);
+    res.status(204).end();
+  });
+
   api.get("/intake/:id", (req, res) => {
     const job = find("intake_jobs", "Intake", id(req));
     access(req, job.project_id, "write");

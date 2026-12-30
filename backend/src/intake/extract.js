@@ -1,7 +1,10 @@
-// Text of an uploaded document (SW-36): text-based PDF or plain UTF-8 text, Turkish or English.
+// Text of an uploaded document (SW-36): text-based PDF, Word (.docx) or plain UTF-8 text, Turkish or English.
+import mammoth from "mammoth";
 import { extractText as pdfText, getDocumentProxy } from "unpdf";
 
 const SCANNED = "No text could be extracted. A scanned or image-only PDF is not supported.";
+
+const UNSUPPORTED = "Only PDF, Word (.docx) and UTF-8 text files are supported.";
 
 // Returns { text } or, for a document nothing can be read from, { reason, note } (C11, C21).
 export async function extractDocument(bytes) {
@@ -15,13 +18,23 @@ export async function extractDocument(bytes) {
     const text = pages.join("\n\n").trim();
     return text ? { text } : { reason: "scanned", note: SCANNED };
   }
+  if (bytes.subarray(0, 4).toString("latin1") === "PK\u0003\u0004") {
+    // a zip file: a Word document, or something else that cannot be read
+    let text;
+    try {
+      text = (await mammoth.extractRawText({ buffer: bytes })).value.trim();
+    } catch {
+      return { reason: "unsupported", note: UNSUPPORTED };
+    }
+    return text ? { text } : { reason: "empty", note: "The document is empty." };
+  }
   let text;
   try {
     text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
-    return { reason: "unsupported", note: "Only PDF and UTF-8 text files are supported." };
+    return { reason: "unsupported", note: UNSUPPORTED };
   }
-  if (text.includes("\0")) return { reason: "unsupported", note: "Only PDF and UTF-8 text files are supported." };
+  if (text.includes("\0")) return { reason: "unsupported", note: UNSUPPORTED };
   return text.trim() ? { text: text.trim() } : { reason: "empty", note: "The document is empty." };
 }
 

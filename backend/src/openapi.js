@@ -514,13 +514,14 @@ export const openapi = {
     },
     "/projects/{id}/intake": {
       get: op("Intake runs of a project, newest first", "AI", { params: [idParam], responses: ok("Runs", arr({ type: "object" })) }),
-      post: op("Draft requirements from a document (text-based PDF or UTF-8 text, at most 10 MB): { filename, content in base64, mode: auto (default, drafted by the AI service) or manual (text only) }. Runs in the background (202) and changes no requirement", "AI", {
+      post: op("Draft requirements from a document (text-based PDF, Word .docx or UTF-8 text, at most 10 MB): { filename, content in base64, mode: auto (default, drafted by the AI service) or manual (text only) }. Runs in the background (202) and changes no requirement", "AI", {
         params: [idParam],
         responses: { 202: { description: "The started run" } },
       }),
     },
     "/intake/{id}": {
       get: op("Status, progress and drafts of an intake run", "AI", { params: [idParam], responses: ok("Run", { type: "object" }) }),
+      delete: op("Delete a finished intake run and the text kept with it", "AI", { params: [idParam], responses: { 204: { description: "Deleted" } } }),
     },
     "/projects/{id}/kinds": {
       get: op("The levels and test types in use in a project", "Projects", { params: [idParam], responses: ok("Values", { type: "object" }) }),

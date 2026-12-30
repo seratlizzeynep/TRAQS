@@ -93,6 +93,8 @@ export function createIntakeService(db, { generate, onDrafts }) {
         .prepare("SELECT id, filename, status, progress, error, created_by, created_at, finished_at FROM intake_jobs WHERE project_id = ? ORDER BY id DESC")
         .all(projectId),
 
+    remove: (jobId) => db.prepare("DELETE FROM intake_jobs WHERE id = ?").run(jobId),
+
     // `document` is what extractDocument returned. A note means nothing to draft: the run is done at once.
     start(projectId, filename, document, username, mode = "auto") {
       const jobId = Number(
