@@ -9,6 +9,8 @@ import { mountLinkRoutes } from "./links/routes.js";
 import { createTraceabilityService } from "./traceability/service.js";
 import { mountTraceabilityRoutes } from "./traceability/routes.js";
 import { mountCommentRoutes } from "./comments/routes.js";
+import { createAnalysisService } from "./analysis/service.js";
+import { mountAnalysisRoutes } from "./analysis/routes.js";
 import { openapi, docsHtml } from "./openapi.js";
 
 const isInt = (v) => Number.isInteger(v);
@@ -47,6 +49,7 @@ export function createApp(db, options = {}) {
   const attrs = createAttributeService(db, { defaults: options.defaultAttributes ?? [] });
   const links = createLinkService(db, { config: options.linkRules ?? {}, attrs });
   const trace = createTraceabilityService(db, { config: links.config });
+  const analysis = createAnalysisService(db, { trace, checks: options.analysisChecks });
   const { access, canSeeProject: visibleProject } = auth;
   // Once: projects made before get the default attributes they are missing, without anyone asking.
   if (options.defaultAttributes?.length && db.pragma("user_version", { simple: true }) < 2) {
@@ -538,6 +541,7 @@ export function createApp(db, options = {}) {
   mountCommentRoutes(api, { db, find, id, access, canSeeProject: visibleProject, usersWhoCan: auth.usersWhoCan, projectOfObject });
   mountLinkRoutes(api, { links, db, find, id, access, projectOfObject });
   mountTraceabilityRoutes(api, { trace, find, id, access, projectOfObject });
+  mountAnalysisRoutes(api, { analysis, find, id, access });
   mountAttributeRoutes(api, { svc: attrs, db, find, id, access, projectOfObject, objOut });
 
   app.use("/api/v1", api);
