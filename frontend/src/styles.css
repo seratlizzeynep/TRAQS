@@ -1934,3 +1934,7 @@ table tbody tr[data-picked] > :first-child { box-shadow: inset 5px 0 0 var(--p-3
 .intake-form .toolbar { align-items: center; margin: 0; }
 .intake-drafts td { vertical-align: top; }
 .intake-drafts td:not(:nth-child(2)), .intake-drafts th:not(:nth-child(2)) { width: 1%; white-space: nowrap; }
+
+/* a header keeps its name on one line and the column widens to hold it beside its filter buttons */
+.table-wrap table.grid thead th, .table-wrap table.grid[style] thead th { white-space: nowrap; overflow-wrap: normal; }
+.table-wrap table.grid thead th:has(.th-filter .filter-reset) { padding-right: 5.25rem; }
