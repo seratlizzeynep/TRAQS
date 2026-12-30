@@ -8,7 +8,7 @@ import { roleIn, roleLabel } from "../permissions.js";
 import Icon from "./Icon.jsx";
 
 // the sections that begin with a heading of their own
-const GROUPS = { tests: "nav.group.quality", baselines: "nav.group.tracking" };
+const GROUPS = { tests: "nav.group.quality", changes: "nav.group.tracking" };
 
 // the two widths of the menu: with names, or only the symbols
 const WIDTH = { wide: 264, narrow: 76 };
