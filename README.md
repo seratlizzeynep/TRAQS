@@ -154,6 +154,7 @@ Every call is checked against the user's role in the project.
 | Objects | `/modules/{id}/objects` (tree or `?flat=true`), `/objects/{id}`, `POST /objects/{id}/move` |
 | Links | `/link-types`, `/objects/{id}/links` (create with `type`), `DELETE /links/{id}`, `/projects/{id}/link-issues` |
 | Traceability | `/projects/{id}/trace-tree`, `/projects/{id}/trace-coverage` |
+| Analysis | `POST /projects/{id}/analysis` (runs in the background), `GET /analysis/{id}` |
 | Attributes | `/attribute-types`, `/projects/{id}/attributes`, `/attributes/{id}`, `PUT /objects/{id}/attributes` |
 | Users | `/users`, `/users/{id}/unlock` |
 

@@ -81,6 +81,18 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
       voted_at TEXT,
       PRIMARY KEY (object_id, user_id)
     );
+    -- runs of the chain analysis; result is the JSON of a finished run
+    CREATE TABLE IF NOT EXISTS analysis_runs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      status TEXT NOT NULL DEFAULT 'running',
+      progress INTEGER NOT NULL DEFAULT 0,
+      result TEXT,
+      error TEXT,
+      created_by TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      finished_at TEXT
+    );
     -- discussion on an object; "@name" in a comment notifies that user
     CREATE TABLE IF NOT EXISTS comments (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
