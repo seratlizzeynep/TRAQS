@@ -513,6 +513,7 @@ export const openapi = {
       }),
     },
     "/projects/{id}/intake": {
+      get: op("Intake runs of a project, newest first", "AI", { params: [idParam], responses: ok("Runs", arr({ type: "object" })) }),
       post: op("Draft requirements from a document (text-based PDF or UTF-8 text, at most 10 MB): { filename, content in base64 }. Runs in the background (202) and changes no requirement", "AI", {
         params: [idParam],
         responses: { 202: { description: "The started run" } },

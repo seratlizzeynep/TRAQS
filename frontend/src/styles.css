@@ -1929,3 +1929,8 @@ table.grid td.actions > a.open-detail .icon { width: 15px; height: 15px; stroke-
 table tbody tr[data-picked] > * { background: #e4d8e7 !important; }
 table tbody tr[data-picked] > :first-child { box-shadow: inset 5px 0 0 var(--p-3c2a40, #3c2a40); }
 
+
+/* document intake */
+.intake-form .toolbar { align-items: center; margin: 0; }
+.intake-drafts td { vertical-align: top; }
+.intake-drafts td:not(:nth-child(2)), .intake-drafts th:not(:nth-child(2)) { width: 1%; white-space: nowrap; }

@@ -10,6 +10,7 @@ import Assigned from "./pages/Assigned.jsx";
 import ItemList from "./pages/ItemList.jsx";
 import FirstPassword from "./pages/FirstPassword.jsx";
 import Home from "./pages/Home.jsx";
+import Intake from "./pages/Intake.jsx";
 import Login from "./pages/Login.jsx";
 import { AnalysisDashboard, ChangeRequest } from "./pages/Mockups.jsx";
 import ObjectDetail from "./pages/ObjectDetail.jsx";
@@ -56,6 +57,7 @@ export default function App() {
           <Route path="tests" element={<ItemList key="tests" kind="tests" />} />
           <Route path="tests/:level" element={<ItemList key="tests" kind="tests" />} />
           <Route path="assigned" element={<Assigned />} />
+          <Route path="intake" element={<Intake />} />
           <Route path="changes" element={<ChangeRequest />} />
           <Route path="analysis" element={<AnalysisDashboard />} />
           <Route path="traceability" element={<Traceability />} />

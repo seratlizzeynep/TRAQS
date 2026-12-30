@@ -23,6 +23,12 @@ export function mountIntakeRoutes(api, { intake, find, id, access }) {
     }
   });
 
+  api.get("/projects/:id/intake", (req, res) => {
+    const p = find("projects", "Project", id(req));
+    access(req, p.id, "write");
+    res.json(intake.list(p.id));
+  });
+
   api.get("/intake/:id", (req, res) => {
     const job = find("intake_jobs", "Intake", id(req));
     access(req, job.project_id, "write");
