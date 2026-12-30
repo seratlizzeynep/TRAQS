@@ -14,6 +14,7 @@ server {
   # REST API is served by the api container
   location /api/ {
     proxy_pass http://api:8000;
+    client_max_body_size 15m; # documents for the intake
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto https;
   }

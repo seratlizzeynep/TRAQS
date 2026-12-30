@@ -93,6 +93,19 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
       created_at TEXT NOT NULL,
       finished_at TEXT
     );
+    -- runs of the document intake; the uploaded file is not kept, result is the JSON of the drafts
+    CREATE TABLE IF NOT EXISTS intake_jobs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      filename TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'running',
+      progress INTEGER NOT NULL DEFAULT 0,
+      result TEXT,
+      error TEXT,
+      created_by TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      finished_at TEXT
+    );
     -- discussion on an object; "@name" in a comment notifies that user
     CREATE TABLE IF NOT EXISTS comments (
       id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -1,0 +1,31 @@
+// REST endpoints of the document intake (SW-36).
+import { HttpError } from "../errors.js";
+import { extractDocument } from "./extract.js";
+
+export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+export function mountIntakeRoutes(api, { intake, find, id, access }) {
+  const out = ({ result, ...job }) => ({ ...job, result: result ? JSON.parse(result) : null });
+
+  api.post("/projects/:id/intake", async (req, res, next) => {
+    try {
+      const p = find("projects", "Project", id(req));
+      access(req, p.id, "write");
+      const { filename, content } = req.body ?? {};
+      if (typeof filename !== "string" || !filename.trim()) throw new HttpError(422, "filename is required");
+      if (typeof content !== "string" || !content) throw new HttpError(422, "content (the file in base64) is required");
+      const bytes = Buffer.from(content, "base64");
+      if (bytes.length > MAX_FILE_BYTES) throw new HttpError(422, "the file is larger than 10 MB");
+      const document = await extractDocument(bytes);
+      res.status(202).json(out(intake.start(p.id, filename.trim().slice(0, 200), document, req.auth.user.username)));
+    } catch (e) {
+      next(e);
+    }
+  });
+
+  api.get("/intake/:id", (req, res) => {
+    const job = find("intake_jobs", "Intake", id(req));
+    access(req, job.project_id, "write");
+    res.json(out(job));
+  });
+}

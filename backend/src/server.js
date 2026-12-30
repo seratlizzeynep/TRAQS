@@ -49,6 +49,7 @@ createApp(db, {
   jwtSecret,
   defaultAttributes,
   linkRules,
+  aiUrl: process.env.TRAQS_AI_URL || undefined,
   sessionTimeoutMs: minutes(num("TRAQS_SESSION_TIMEOUT_MIN")),
   maxFailedLogins: num("TRAQS_MAX_FAILED_LOGINS"),
   lockMs: minutes(num("TRAQS_LOCK_MIN")),
