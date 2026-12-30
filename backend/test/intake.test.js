@@ -60,7 +60,8 @@ test("drafts from a text and from a PDF go to the queue and create no object", w
 
 test("a scanned PDF and a binary file give a note and no drafts", withApp({ generate: model }, async (c, p) => {
   prompts = [];
-  assert.match((await send(c, p, pdf(""), "scan.pdf")).result.note, /scanned/);
+  assert.equal((await send(c, p, pdf(""), "scan.pdf")).result.reason, "scanned");
+  assert.equal((await c.get(`/projects/${p.id}/intake`)).body[0].filename, "scan.pdf");
   assert.match((await send(c, p, Buffer.from([0, 255, 1]), "x.bin")).result.note, /Only PDF/);
   assert.equal(prompts.length, 0);
 }));

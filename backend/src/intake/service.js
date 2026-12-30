@@ -84,6 +84,11 @@ export function createIntakeService(db, { generate, onDrafts }) {
   }
 
   return {
+    list: (projectId) =>
+      db
+        .prepare("SELECT id, filename, status, progress, error, created_by, created_at, finished_at FROM intake_jobs WHERE project_id = ? ORDER BY id DESC")
+        .all(projectId),
+
     // `document` is what extractDocument returned. A note means nothing to draft: the run is done at once.
     start(projectId, filename, document, username) {
       const jobId = Number(
@@ -92,7 +97,7 @@ export function createIntakeService(db, { generate, onDrafts }) {
           .run(projectId, filename, username, new Date().toISOString()).lastInsertRowid
       );
       if (document.note) {
-        finish.run("done", 100, JSON.stringify({ note: document.note, drafts: [] }), null, new Date().toISOString(), jobId);
+        finish.run("done", 100, JSON.stringify({ reason: document.reason, note: document.note, drafts: [] }), null, new Date().toISOString(), jobId);
       } else {
         run(jobId, projectId, document.text, username).catch((e) => {
           console.error(`Intake ${jobId} failed: ${e.message}`);
