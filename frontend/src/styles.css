@@ -1959,3 +1959,5 @@ table tbody tr[data-picked] > :first-child { box-shadow: inset 5px 0 0 var(--p-3
 .intake-meta { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; }
 .intake-item.added { opacity: .65; }
 .intake-add { align-items: center; justify-content: space-between; }
+.intake-doc { position: relative; }
+.intake-plus { position: absolute; z-index: 2; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; color: #fff; background: var(--p-3c2a40, #3c2a40); border: 2px solid #baa576; border-radius: 50%; box-shadow: 0 2px 8px rgba(60, 42, 64, .3); }
