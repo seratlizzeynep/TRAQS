@@ -582,7 +582,7 @@ export default {
   "trace.priority": "Öncelik",
   "trace.all": "Tümü",
   "trace.onlyUnverified": "Sadece doğrulanmamış",
-  "nav.intake": "Belgeden taslak",
+  "nav.intake": "Akıllı aktarım",
   "intake.help": "Metin tabanlı bir PDF ya da metin dosyası yükleyin (Türkçe veya İngilizce, en fazla 10 MB). Yapay zekâ servisi bundan gereksinim taslakları çıkarır.",
   "intake.file": "Belge",
   "intake.start": "Taslak çıkar",

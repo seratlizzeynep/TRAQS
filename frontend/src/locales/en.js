@@ -582,7 +582,7 @@ export default {
   "trace.priority": "Priority",
   "trace.all": "All",
   "trace.onlyUnverified": "Only unverified",
-  "nav.intake": "Document intake",
+  "nav.intake": "Smart import",
   "intake.help": "Upload a text-based PDF or a text file (Turkish or English, at most 10 MB). The AI service drafts requirements from it.",
   "intake.file": "Document",
   "intake.start": "Draft requirements",
