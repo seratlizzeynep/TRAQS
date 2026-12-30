@@ -1930,11 +1930,32 @@ table tbody tr[data-picked] > * { background: #e4d8e7 !important; }
 table tbody tr[data-picked] > :first-child { box-shadow: inset 5px 0 0 var(--p-3c2a40, #3c2a40); }
 
 
-/* document intake */
-.intake-form .toolbar { align-items: center; margin: 0; }
-.intake-drafts td { vertical-align: top; }
-.intake-drafts td:not(:nth-child(2)), .intake-drafts th:not(:nth-child(2)) { width: 1%; white-space: nowrap; }
-
 /* a header keeps its name on one line and the column widens to hold it beside its filter buttons */
 .table-wrap table.grid thead th, .table-wrap table.grid[style] thead th { white-space: nowrap; overflow-wrap: normal; }
 .table-wrap table.grid thead th:has(.th-filter .filter-reset) { padding-right: 5.25rem; }
+
+/* document intake: a drop area, the two ways of working, the document beside the requirements */
+.intake-drop { display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: 1.25rem; margin: 0 0 .75rem; text-align: center; color: var(--p-3c2a40, #3c2a40); background: #fff; border: 2px dashed #baa576; border-radius: 12px; }
+.intake-drop.over { background: #f4efe1; border-style: solid; }
+.intake-mode { align-items: center; justify-content: space-between; }
+.intake-mode fieldset { display: flex; gap: 0; margin: 0; padding: 0; border: 0; }
+.intake-mode label { display: flex; align-items: center; gap: .4rem; padding: .4rem 1rem; background: #fff; border: 1px solid #baa576; cursor: pointer; font-weight: 600; }
+.intake-mode label:first-of-type { border-radius: 8px 0 0 8px; }
+.intake-mode label:last-of-type { border-radius: 0 8px 8px 0; margin-left: -1px; }
+.intake-mode label.on { background: var(--p-3c2a40, #3c2a40); color: #fff; }
+.intake-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 900px) { .intake-split { grid-template-columns: minmax(0, 1fr); } }
+.intake-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: 0 0 .5rem; }
+.intake-head h2 { margin: 0; font-size: 1.1rem; }
+.intake-all, .intake-add label { display: flex; align-items: center; gap: .4rem; }
+.intake-text { max-height: 60vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; }
+.intake-text mark { border-radius: 3px; color: inherit; }
+.intake-text mark.green { background: #dfe9d5; }
+.intake-text mark.yellow { background: #f3ead2; }
+.intake-text mark.red { background: #f3dde0; }
+.intake-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .75rem; align-items: start; }
+.intake-item input:not([type="checkbox"]), .intake-item textarea { box-sizing: border-box; width: 100%; margin: 0 0 .35rem; }
+.intake-item textarea { resize: vertical; }
+.intake-meta { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; }
+.intake-item.added { opacity: .65; }
+.intake-add { align-items: center; justify-content: space-between; }

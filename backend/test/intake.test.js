@@ -93,3 +93,10 @@ test("chunks stay within the size and lose no word; a wrong answer is not a draf
   assert.equal(parseDrafts("I cannot help"), null);
   assert.deepEqual(parseDrafts("[]"), []);
 });
+
+test("manual mode gives the text of the document without asking the model", withApp({ generate: async () => assert.fail("not asked") }, async (c, p) => {
+  const started = await c.post(`/projects/${p.id}/intake`, { filename: "a.txt", content: Buffer.from("Pump notes. It must alarm.").toString("base64"), mode: "manual" });
+  assert.equal(started.body.status, "done");
+  assert.deepEqual(started.body.result, { mode: "manual", text: "Pump notes. It must alarm.", drafts: [], cut: false });
+  assert.equal((await c.post(`/projects/${p.id}/intake`, { filename: "a.txt", content: "YQ==", mode: "x" })).status, 422);
+}));
