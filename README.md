@@ -69,7 +69,7 @@ TRAQS_JWT_SECRET=a-long-random-string
 
 `ai-service/` is a separate component (SW-39) with its own tests and container image. It sends prompts to
 a language model on your own machine or network, only when it is asked to, and stores and logs nothing.
-No TRAQS screen uses it yet.
+The API uses it to draft requirements from documents; no TRAQS screen uses it yet.
 
 ```bash
 docker compose --profile ai up --build -d
@@ -138,6 +138,7 @@ cd ai-service && npm test
 | `TRAQS_LINK_RULES` | `backend/config/link-rules.json` | Link types and link rules (one file) |
 | `TRAQS_DEFAULT_ATTRIBUTES` | `backend/config/default-attributes.json` | Attributes every new project starts with. Empty value = none |
 | `PORT` | `8000` | API port |
+| `TRAQS_AI_URL` | `http://localhost:8001` (Docker: `http://ai:8001`) | AI service used to draft requirements from documents |
 | `TRAQS_SESSION_TIMEOUT_MIN` | `30` | Inactivity timeout of a session |
 | `TRAQS_MAX_FAILED_LOGINS` | `5` | Failed logins before the account is locked |
 | `TRAQS_LOCK_MIN` | `15` | How long a locked account stays locked |
@@ -155,6 +156,7 @@ Every call is checked against the user's role in the project.
 | Links | `/link-types`, `/objects/{id}/links` (create with `type`), `DELETE /links/{id}`, `/projects/{id}/link-issues` |
 | Traceability | `/projects/{id}/trace-tree`, `/projects/{id}/trace-coverage` |
 | Analysis | `POST /projects/{id}/analysis` (runs in the background), `GET /analysis/{id}` |
+| Document intake | `POST /projects/{id}/intake`, `GET /intake/{id}` (needs the AI service) |
 | Attributes | `/attribute-types`, `/projects/{id}/attributes`, `/attributes/{id}`, `PUT /objects/{id}/attributes` |
 | Users | `/users`, `/users/{id}/unlock` |
 

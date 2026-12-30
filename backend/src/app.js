@@ -11,6 +11,8 @@ import { mountTraceabilityRoutes } from "./traceability/routes.js";
 import { mountCommentRoutes } from "./comments/routes.js";
 import { createAnalysisService } from "./analysis/service.js";
 import { mountAnalysisRoutes } from "./analysis/routes.js";
+import { aiClient, createIntakeService } from "./intake/service.js";
+import { mountIntakeRoutes } from "./intake/routes.js";
 import { openapi, docsHtml } from "./openapi.js";
 
 const isInt = (v) => Number.isInteger(v);
@@ -50,6 +52,10 @@ export function createApp(db, options = {}) {
   const links = createLinkService(db, { config: options.linkRules ?? {}, attrs });
   const trace = createTraceabilityService(db, { config: links.config });
   const analysis = createAnalysisService(db, { trace, checks: options.analysisChecks });
+  const intake = createIntakeService(db, {
+    generate: options.generate ?? aiClient(options.aiUrl ?? "http://localhost:8001"),
+    onDrafts: options.onDrafts,
+  });
   const { access, canSeeProject: visibleProject } = auth;
   // Once: projects made before get the default attributes they are missing, without anyone asking.
   if (options.defaultAttributes?.length && db.pragma("user_version", { simple: true }) < 2) {
@@ -59,6 +65,8 @@ export function createApp(db, options = {}) {
     })();
   }
   const app = express();
+  // a document for the intake is larger than any other request body
+  app.use("/api/v1/projects/:id/intake", express.json({ limit: "15mb" }));
   app.use(express.json());
   app.set("json replacer", (k, v) => (k === "next_seq" || k === "deleted_at" ? undefined : v));
   const api = express.Router();
@@ -542,6 +550,7 @@ export function createApp(db, options = {}) {
   mountLinkRoutes(api, { links, db, find, id, access, projectOfObject });
   mountTraceabilityRoutes(api, { trace, find, id, access, projectOfObject });
   mountAnalysisRoutes(api, { analysis, find, id, access });
+  mountIntakeRoutes(api, { intake, find, id, access });
   mountAttributeRoutes(api, { svc: attrs, db, find, id, access, projectOfObject, objOut });
 
   app.use("/api/v1", api);

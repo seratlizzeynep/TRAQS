@@ -512,6 +512,15 @@ export const openapi = {
         responses: ok("Run", { type: "object" }),
       }),
     },
+    "/projects/{id}/intake": {
+      post: op("Draft requirements from a document (text-based PDF or UTF-8 text, at most 10 MB): { filename, content in base64 }. Runs in the background (202) and changes no requirement", "AI", {
+        params: [idParam],
+        responses: { 202: { description: "The started run" } },
+      }),
+    },
+    "/intake/{id}": {
+      get: op("Status, progress and drafts of an intake run", "AI", { params: [idParam], responses: ok("Run", { type: "object" }) }),
+    },
     "/projects/{id}/kinds": {
       get: op("The levels and test types in use in a project", "Projects", { params: [idParam], responses: ok("Values", { type: "object" }) }),
     },
