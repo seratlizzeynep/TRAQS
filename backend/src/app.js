@@ -187,6 +187,70 @@ export function createApp(db, options = {}) {
       }));
   });
 
+  // The rest of the home page: how much there is altogether, what is waiting for this user and what
+  // the team did last. Only projects the user can see are counted or named.
+  api.get("/me/home", (req, res) => {
+    const uid = req.auth.user.id;
+    const projects = db.prepare("SELECT id, name FROM projects ORDER BY id").all().filter((p) => visibleProject(req, p.id));
+    const allowed = (projectId, action) => { try { access(req, projectId, action); return true; } catch { return false; } };
+    const totals = { requirements: 0, tests: 0, links: 0, approved: 0 };
+    const todo = { approve: [], failed: [], suspect: [], untested: [] };
+    const activity = [];
+    const linksOf = db.prepare(
+      `SELECT l.suspect, t.id, t.display_id, t.heading FROM links l
+       JOIN objects s ON s.id = l.source_id JOIN modules m ON m.id = s.module_id JOIN objects t ON t.id = l.target_id
+       WHERE m.project_id = ? AND s.deleted_at IS NULL AND t.deleted_at IS NULL ORDER BY l.id`
+    );
+    const testsOf = db.prepare(
+      `SELECT o.id, o.display_id, o.heading, o.test_result FROM objects o JOIN modules m ON m.id = o.module_id
+       JOIN attribute_definitions d ON d.project_id = m.project_id AND d.key = ?
+       JOIN attribute_values v ON v.object_id = o.id AND v.definition_id = d.id
+       WHERE m.project_id = ? AND o.deleted_at IS NULL AND v.value_text = ? ORDER BY o.id`
+    );
+    const myVotes = db.prepare(
+      `SELECT o.id, o.display_id, o.heading FROM object_approvals a JOIN objects o ON o.id = a.object_id
+       JOIN modules m ON m.id = o.module_id
+       WHERE m.project_id = ? AND a.user_id = ? AND a.vote = 'not_reviewed' AND o.deleted_at IS NULL ORDER BY o.id`
+    );
+    // what happened, from the places that record who did something and when
+    const happened = db.prepare(
+      `SELECT * FROM (
+         SELECT 'comment' AS kind, c.username AS actor, o.display_id AS subject, o.id AS object_id, c.created_at AS at
+           FROM comments c JOIN objects o ON o.id = c.object_id JOIN modules m ON m.id = o.module_id
+           WHERE m.project_id = @p AND o.deleted_at IS NULL
+         UNION ALL
+         SELECT a.vote, a.username, o.display_id, o.id, a.voted_at
+           FROM object_approvals a JOIN objects o ON o.id = a.object_id JOIN modules m ON m.id = o.module_id
+           WHERE m.project_id = @p AND o.deleted_at IS NULL AND a.voted_at IS NOT NULL AND a.vote <> 'not_reviewed'
+         UNION ALL
+         SELECT 'cleared', s.username, o.display_id, o.id, s.cleared_at
+           FROM suspect_clearances s JOIN objects o ON o.id = s.target_id JOIN modules m ON m.id = o.module_id
+           WHERE m.project_id = @p AND o.deleted_at IS NULL
+         UNION ALL
+         SELECT 'intake', j.created_by, j.filename, NULL, j.created_at FROM intake_jobs j WHERE j.project_id = @p
+       ) ORDER BY at DESC LIMIT 5`
+    );
+    for (const p of projects) {
+      const item = (o) => ({ id: o.id, display_id: o.display_id, heading: o.heading, project_id: p.id, project_name: p.name });
+      const requirements = trace.requirements(p.id);
+      const relations = trace.relations(p.id);
+      const tests = testsOf.all(links.config.kind_attribute, p.id, links.config.test_kind ?? "TC");
+      const linked = linksOf.all(p.id);
+      totals.requirements += requirements.length;
+      totals.tests += tests.length;
+      totals.links += linked.length;
+      totals.approved += requirements.filter((r) => db.prepare("SELECT validation_status AS s FROM objects WHERE id = ?").get(r.id).s === "validated").length;
+      if (allowed(p.id, "review")) todo.approve.push(...myVotes.all(p.id, uid).map(item));
+      todo.failed.push(...tests.filter((o) => o.test_result === "failed").map(item));
+      todo.suspect.push(...linked.filter((l) => l.suspect).map(item));
+      if (allowed(p.id, "test")) todo.untested.push(...requirements.filter((r) => relations[r.id].tests === 0).map(item));
+      activity.push(...happened.all({ p: p.id }).map((e) => ({ ...e, project_id: p.id, project_name: p.name })));
+    }
+    // two of each kind, what is chosen for this user first
+    const waiting = Object.entries(todo).flatMap(([kind, list]) => list.slice(0, 2).map((o) => ({ kind, ...o })));
+    res.json({ totals, waiting, activity: activity.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 5) });
+  });
+
   // ------------------------------------------------ projects & modules
   // Both share the {name, description} shape; a project also has the symbol and colour of its card.
   // They are names the screens know; one they do not know shows as the default.
