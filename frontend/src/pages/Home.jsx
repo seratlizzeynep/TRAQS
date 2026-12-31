@@ -1,4 +1,3 @@
-import Icon from "../components/Icon.jsx";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { get } from "../api.js";
@@ -8,19 +7,13 @@ import { useI18n } from "../i18n.jsx";
 const total = (p) => p.validated + p.not_reviewed + p.rejected;
 const percent = (p) => (total(p) === 0 ? 0 : Math.round((p.validated / total(p)) * 100));
 
-// the four parts of the wheel: the figure, its symbol, and the screen where it is dealt with
+// the four figures of what needs attention, and the screen where each is dealt with
 const PARTS = [
-  ["untested", "untested", "check", "requirements", "tl"],
-  ["not_reviewed", "waiting", "clock", "requirements", "tr"],
-  ["suspect", "suspect", "link", "traceability", "bl"],
-  ["failed", "failed", "close", "tests", "br"],
+  ["untested", "untested", "requirements"],
+  ["not_reviewed", "waiting", "requirements"],
+  ["suspect", "suspect", "traceability"],
+  ["failed", "failed", "tests"],
 ];
-const SYMBOLS = {
-  check: "M5 12l4 4 10-10",
-  clock: "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z",
-  link: "M9 15l6-6M8 12l-2 2a3 3 0 0 0 4 4l2-2M16 12l2-2a3 3 0 0 0-4-4l-2 2",
-  close: "M6 6l12 12M18 6L6 18",
-};
 
 const ago = (at, lang) => {
   const minutes = Math.round((Date.parse(at) - Date.now()) / 60000);
@@ -28,13 +21,12 @@ const ago = (at, lang) => {
   return new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" }).format(value, unit);
 };
 
-// the totals under the wheel, each with its symbol
-const FLOW = [["requirements", "check"], ["tests", "close"], ["links", "link"], ["approved", "clock"]];
+const FLOW = ["requirements", "tests", "links", "approved"];
 
 // how many of each part the page shows before "show all"
 const SHORT = 3;
 
-// The first screen after signing in: the emblem in a wheel of what needs attention, how much there is
+// The first screen after signing in: what needs attention, how much there is
 // altogether, the projects, what is waiting for this user and what the team did last.
 export default function Home() {
   const { t, lang } = useI18n();
@@ -46,7 +38,7 @@ export default function Home() {
   const [open, setOpen] = useState({});
   const cut = (key, list) => (open[key] ? list : list.slice(0, SHORT));
   const showAll = (key, list) => list.length > SHORT && (
-    <button type="button" className="wh-more" aria-expanded={!!open[key]} onClick={() => setOpen((o) => ({ ...o, [key]: !o[key] }))}>
+    <button type="button" className="lx-more" aria-expanded={!!open[key]} onClick={() => setOpen((o) => ({ ...o, [key]: !o[key] }))}>
       {open[key] ? t("home.showLess") : `${t("home.showAll")} (${list.length})`}
     </button>
   );
@@ -76,68 +68,71 @@ export default function Home() {
   const urgent = [...shown].sort((a, b) => b.failed - a.failed || b.rejected - a.rejected || b.untested - a.untested);
 
   return (
-    <section className="home wh">
-      <header className="wh-head">
-        <i aria-hidden="true" />
-        <div>
+    <section className="home lx">
+      <header className="lx-hero">
+        <div className="lx-hello">
           <h1>{t("home.hello").replace("{name}", name)}</h1>
-          <p><time dateTime={today.toLocaleDateString("sv")}>{today.toLocaleDateString(lang, { day: "numeric", month: "long", weekday: "long" })}</time> · {t("home.summary").replace("{n}", all.length)}</p>
+          <p className="lx-title">{t("home.headline")}<i>{t("home.headlineAccent")}</i></p>
+          <p className="lx-date"><time dateTime={today.toLocaleDateString("sv")}>{today.toLocaleDateString(lang, { day: "numeric", month: "long", weekday: "long" })}</time></p>
+          {projects !== null && <Link className="lx-cta" to="/projects">{t(empty ? "home.createProject" : "home.openProjects")}</Link>}
         </div>
-        <i aria-hidden="true" />
+        <img className="lx-seal" src="/brand.jpg" alt="" draggable="false" />
+        <svg className="lx-arcs" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M620 240C820 190 900 40 1100 0H1190C1010 60 930 200 760 240Z" />
+          <path d="M880 240C1080 200 1260 160 1440 60V150C1300 210 1150 230 1030 240Z" />
+        </svg>
+        <svg className="lx-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="lx-gold" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stopColor="#8f7a4c" /><stop offset="0.18" stopColor="#cdb98a" /><stop offset="0.34" stopColor="#fffbef" /><stop offset="0.5" stopColor="#c4ae7c" /><stop offset="0.66" stopColor="#f3e9cc" /><stop offset="0.8" stopColor="#fffbef" /><stop offset="1" stopColor="#9a8556" />
+            </linearGradient>
+          </defs>
+          <path className="fill" d="M0 30C140 14 260 8 380 10C640 14 860 62 1100 62C1250 62 1350 44 1440 28V80H0Z" />
+          <path className="line" stroke="url(#lx-gold)" d="M0 30C140 14 260 8 380 10C640 14 860 62 1100 62C1250 62 1350 44 1440 28" />
+        </svg>
       </header>
       {failed && <p role="alert" className="error">{t("common.error")}</p>}
 
-      <div className="wh-stage">
-        {/* each quarter of the wheel leads where its figure is dealt with */}
-        <div className="wh-wheel">
-          <div className={`wh-ring${empty ? " off" : ""}`}>
-            {PARTS.map(([key, label, symbol, screen, place]) => (
-              <Link key={key} className={`wh-quarter ${place}`} to={where(key, screen)} tabIndex={-1} aria-hidden="true" title={t(`home.figure.${label}`)}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={SYMBOLS[symbol]} /></svg>
-              </Link>
-            ))}
-            <img src="/brand.jpg" alt="" draggable="false" />
-          </div>
+      <div className="lx-block">
+        <div className="lx-headrow">
+          <h2 className="lx-heading">{t("home.attention")} <i>{t("home.attentionAccent")}</i></h2>
+          <i className="lx-rule" aria-hidden="true" />
         </div>
-        {PARTS.map(([key, label, , screen, place]) => (
-          <Link key={key} className={`wh-figure ${place}${empty ? " off" : ""}`} aria-disabled={empty || undefined} tabIndex={empty ? -1 : undefined} to={where(key, screen)}>
-            <b>{sum(key)}</b>
-            <span>{t(`home.figure.${label}`)}</span>
-            <small>{across(key)}</small>
-            <em>{empty ? "\u00a0" : `${t(`home.go.${label}`)} →`}</em>
-          </Link>
-        ))}
+        {empty && <p className="lx-note">{t("home.noProjectYet")}</p>}
+        {/* each figure leads where it is dealt with */}
+        <div className="lx-tiles">
+          {PARTS.map(([key, label, screen]) => (
+            <Link key={key} className={`lx-tile${empty ? " off" : ""}`} aria-disabled={empty || undefined} tabIndex={empty ? -1 : undefined} to={where(key, screen)}>
+              <b>{sum(key)}</b>
+              <span>{t(`home.figure.${label}`)}</span>
+              <small>{across(key)}</small>
+              <em>{empty ? "\u00a0" : `${t(`home.go.${label}`)}`}</em>
+            </Link>
+          ))}
+        </div>
       </div>
 
-      {empty && <p className="wh-start">{t("home.noProjectYet")}<Link to="/projects">{t("home.createProject")} →</Link></p>}
-
       {more && (
-        <ol className="wh-flow" aria-label={t("home.flow")}>
-          {FLOW.map(([key, symbol]) => (
-            <li key={key}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={SYMBOLS[symbol]} /></svg>
-              {t(`home.total.${key}`)}<b>{more.totals[key]}</b>
-            </li>
+        <ol className="lx-flow" aria-label={t("home.flow")}>
+          {FLOW.map((key) => (
+            <li key={key}><b>{more.totals[key]}</b>{t(`home.total.${key}`)}</li>
           ))}
         </ol>
       )}
 
-      <div className="wh-lists">
-          <section className="wh-mine">
-            <h2>{t("home.projects")}<Link className="wh-all" to="/projects">{t("home.allProjects")} →</Link></h2>
+      <div className="lx-lists">
+          <section className="lx-mine">
+            <h2>{t("home.projects")}<Link className="lx-all" to="/projects">{t("home.allProjects")}</Link></h2>
             <label className="list-search">
-              <Icon name="search" />
               <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("home.search")} aria-label={t("home.search")} />
             </label>
             {projects === null ? (!failed && <p className="muted">{t("common.loading")}</p>) : shown.length === 0 ? <p className="muted">{t(all.length === 0 ? "home.noOwnProjects" : "home.noProjects")}</p> : (
               <ul>
                 {(find.trim() ? urgent : cut("projects", urgent)).map((p) => (
                   <li key={p.id}>
-                    <Link className="wh-row" to={`/projects/${p.id}/modules`} aria-label={`${t("modules.open")}: ${p.name}`}>
-                      <span>
-                        <b>{p.name}</b>
-                        <span className="wh-bar" aria-hidden="true"><i style={{ width: `${percent(p)}%` }} /></span>
-                      </span>
+                    <Link className="lx-row" to={`/projects/${p.id}/modules`} aria-label={`${t("modules.open")}: ${p.name}`}>
+                      <b>{p.name}</b>
+                      <span className="lx-bar" aria-hidden="true"><i style={{ width: `${percent(p)}%` }} /></span>
                       <small>{total(p) === 0 ? "\u2014" : t("home.approved").replace("{n}", percent(p))}</small>
                     </Link>
                   </li>
@@ -156,7 +151,7 @@ export default function Home() {
                   <li key={`${w.kind}-${w.id}`}>
                     <code>{w.display_id}</code>
                     <span>{w.heading}<small>{t(`home.why.${w.kind}`)} · {w.project_name}</small></span>
-                    <Link to={`/projects/${w.project_id}/objects/${w.id}`} aria-label={`${t("home.open")}: ${w.display_id}`}>{t("home.open")} <span aria-hidden="true">→</span></Link>
+                    <Link to={`/projects/${w.project_id}/objects/${w.id}`} aria-label={`${t("home.open")}: ${w.display_id}`}>{t("home.open")}</Link>
                   </li>
                 ))}
               </ul>
@@ -170,13 +165,12 @@ export default function Home() {
                 {cut("activity", more.activity).map((a) => (
                   <li key={`${a.kind}-${a.at}-${a.subject}`}>
                     {/* the whole row leads to the entry; an uploaded document to the screen it was uploaded on */}
-                    <Link className="wh-row" to={`/projects/${a.project_id}/${a.object_id ? `objects/${a.object_id}` : "intake"}`}>
-                    <i aria-hidden="true">{a.actor.charAt(0).toLocaleUpperCase(lang)}</i>
+                    <Link className="lx-row" to={`/projects/${a.project_id}/${a.object_id ? `objects/${a.object_id}` : "intake"}`}>
+                    <b>{a.actor}</b>
                     <span>
-                      <span><b>{a.actor}</b> {t(`home.did.${a.kind}`).replace("{x}", a.subject)}</span>
-                      <small>{a.project_name}</small>
+                      <span>{t(`home.did.${a.kind}`).replace("{x}", a.subject)}</span>
+                      <small>{a.project_name} · <time dateTime={a.at}>{ago(a.at, lang)}</time></small>
                     </span>
-                    <time dateTime={a.at}>{ago(a.at, lang)}</time>
                     </Link>
                   </li>
                 ))}
