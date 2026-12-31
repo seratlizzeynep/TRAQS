@@ -584,7 +584,7 @@ body { background: var(--paper); }
   #root .leftnav.leftnav.leftnav .leftnav-brand img { width: 46px; height: 46px; margin-top: 5px; border-radius: 50%; box-shadow: 0 0 0 1px #d6c28f, 0 0 0 4px var(--night), 0 0 0 5px rgba(214, 194, 143, .4) !important; }
   #root .leftnav.leftnav.leftnav .leftnav-brand b { margin: 0 -.46em 0 0; font-size: 1.05rem !important; letter-spacing: .46em; }
   #root .leftnav.leftnav.leftnav .leftnav-project { order: -3; display: flex; flex-direction: column; align-items: center; padding: .1rem 1.2rem 0 !important; background: var(--night) !important; }
-  #root .leftnav.leftnav.leftnav a.leftnav-back { order: -2; align-self: stretch; justify-content: flex-start; padding: .2rem 1.2rem 0 !important; font-size: .86rem !important; background: var(--night) !important; }
+  #root .leftnav.leftnav.leftnav a.leftnav-back { order: -2; align-self: stretch; justify-content: flex-start; padding: 1.15rem 1.2rem 0 !important; font-size: .86rem !important; background: var(--night) !important; }
   #root .leftnav.leftnav.leftnav .leftnav-wave { display: block; flex: none; align-self: stretch; height: 30px; margin: -1px -.75rem 0; pointer-events: none; }
   #root .leftnav.leftnav.leftnav .leftnav-wave.top { order: -1; }
   #root .leftnav.leftnav.leftnav .leftnav-wave.bottom { margin-top: auto; margin-bottom: -1px; }
@@ -622,3 +622,35 @@ body { background: var(--paper); }
 #root .wh .wh-flow li { border: 0; background: none; box-shadow: none; }
 #root .wh .wh-flow li b { min-width: 0; padding: 0; background: none; color: var(--deep); font-size: 1rem; }
 #root .wh .wh-flow li svg { width: 19px; height: 19px; color: var(--deep); }
+
+/* ---------- side menu: a little narrower; the way back at the far left, and gone when drawn in ---------- */
+@media (min-width: 901px) {
+  .shell.in-project:not(:has(.leftnav.icons)) { --nav-width: 232px; padding-left: 232px; }
+  .shell.in-project:not(:has(.leftnav.icons)) .leftnav.leftnav.leftnav { width: 232px; }
+  #root .leftnav.leftnav.leftnav a.leftnav-back { padding-left: .55rem !important; }
+  #root .leftnav.leftnav.leftnav.icons a.leftnav-back { display: none; }
+}
+
+/* ---------- side menu, wide: the emblem beside a gold wordmark, a double gold rule above and below ---------- */
+@media (min-width: 901px) {
+  #root .leftnav.leftnav.leftnav:not(.icons) { --night: color-mix(in srgb, var(--banner) 62%, #000); --rule: linear-gradient(90deg, #8c6c2a, #f0d68c 30%, #d9b860 55%, #f6e3a6 75%, #8c6c2a) top / 100% 1.5px no-repeat, linear-gradient(90deg, transparent, #b8913f 30%, #b8913f 70%, transparent) bottom / 100% 1px no-repeat; }
+  #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-head { position: relative; z-index: 1; align-items: flex-start !important; padding: 1.25rem 1rem 0 !important; overflow: visible !important; background: radial-gradient(ellipse 60% 90% at 24% 46%, rgba(201,160,70,.22), transparent 70%), var(--night) !important; }
+  #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-head::before { content: none !important; }
+  #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-head::after { content: "" !important; align-self: stretch !important; width: auto !important; height: 5px !important; margin: 1.15rem -1rem 0 !important; background: var(--rule) !important; }
+  #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-brand { flex-direction: row !important; align-items: center; gap: .95rem !important; }
+  #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-brand img { width: 56px !important; height: 56px !important; margin: 0 !important; filter: brightness(1.14) saturate(1.3) contrast(1.08); box-shadow: 0 0 0 1px #f0d68c, 0 0 0 4px var(--night), 0 0 0 5px #b8913f, 0 0 0 8px var(--night), 0 0 0 9px rgba(201,165,80,.35), 0 0 22px 8px rgba(196,148,48,.38) !important; }
+  #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-brand b { margin: 0 -.42em 0 0 !important; font-weight: 300 !important; font-size: 1.45rem !important; letter-spacing: .42em !important; background: linear-gradient(180deg, #fbeec0 15%, #d9b860 50%, #f3dc9a 62%, #a9843a 90%) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+  #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-project { align-items: flex-start !important; padding: .85rem 0 0 1rem !important; }
+  #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-project small { display: none !important; }
+  #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-project .leftnav-project-name { font-weight: 300 !important; font-size: 1.15rem !important; letter-spacing: .08em; color: #fbf3dc !important; }
+  #root .leftnav.leftnav.leftnav:not(.icons) a.leftnav-back { padding-top: 1.05rem !important; }
+  #root .leftnav.leftnav.leftnav:not(.icons) a.leftnav-back, #root .leftnav.leftnav.leftnav:not(.icons) a.leftnav-back em { color: #dcc078 !important; font-size: .68rem !important; font-weight: 600 !important; letter-spacing: .2em; text-transform: uppercase; }
+  #root .leftnav.leftnav.leftnav .leftnav-wave linearGradient stop:nth-child(1) { stop-color: #8c6c2a; }
+  #root .leftnav.leftnav.leftnav .leftnav-wave linearGradient stop:nth-child(2) { stop-color: #f6e3a6; }
+  #root .leftnav.leftnav.leftnav .leftnav-wave linearGradient stop:nth-child(3) { stop-color: #b8913f; }
+  #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-foot { position: relative; padding-block: .3rem .7rem !important; }
+  #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-foot::after { content: "" !important; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--rule); }
+  #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-foot :is(a, button, span, .icon) { color: #dcc078 !important; font-size: .62rem !important; font-weight: 600 !important; letter-spacing: .1em; text-transform: uppercase; }
+  #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-foot .icon { width: 13px; height: 13px; }
+  #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-foot > * + * { border-left-color: rgba(201,165,80,.55) !important; }
+}
