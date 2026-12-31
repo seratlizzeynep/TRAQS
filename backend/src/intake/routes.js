@@ -5,7 +5,7 @@ import { extractDocument } from "./extract.js";
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 export function mountIntakeRoutes(api, { intake, find, id, access }) {
-  const out = ({ result, ...job }) => ({ ...job, result: result ? JSON.parse(result) : null });
+  const out = ({ result, draft, ...job }) => ({ ...job, result: result ? JSON.parse(result) : null, items: draft ? JSON.parse(draft) : null });
 
   api.post("/projects/:id/intake", async (req, res, next) => {
     try {
@@ -28,6 +28,17 @@ export function mountIntakeRoutes(api, { intake, find, id, access }) {
     const p = find("projects", "Project", id(req));
     access(req, p.id, "write");
     res.json(intake.list(p.id));
+  });
+
+  // rename a document, or save the work on its drafts
+  api.patch("/intake/:id", (req, res) => {
+    const job = find("intake_jobs", "Intake", id(req));
+    access(req, job.project_id, "write");
+    const { name, items } = req.body ?? {};
+    if (name !== undefined && (typeof name !== "string" || !name.trim())) throw new HttpError(422, "name is invalid");
+    if (items !== undefined && (!Array.isArray(items) || items.length > 500)) throw new HttpError(422, "items is invalid");
+    if (items !== undefined && job.status === "running") throw new HttpError(409, "the run is still going");
+    res.json(out(intake.update(job.id, { name: name?.trim().slice(0, 200), items })));
   });
 
   api.delete("/intake/:id", (req, res) => {

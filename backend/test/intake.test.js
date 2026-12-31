@@ -135,3 +135,20 @@ test("a Word document is read, another zip is refused, and a run can be deleted"
   assert.equal((await c.del(`/intake/${run.id}`)).status, 204);
   assert.equal((await c.get(`/intake/${run.id}`)).status, 404);
 }));
+
+test("a document can be renamed and the work on it saved; the list shows how far it is", withApp({}, async (c, p) => {
+  const run = (await c.post(`/projects/${p.id}/intake`, { filename: "spec.v2.txt", content: Buffer.from("It must alarm.").toString("base64"), mode: "manual" })).body;
+  assert.equal(run.name, "spec.v2");
+  assert.equal(run.items, null);
+  const item = { heading: "Alarm", text: "It must alarm.", level: "SR", picked: true, added: true, hand: true, junk: 1 };
+  const saved = (await c.patch(`/intake/${run.id}`, { name: " Alarms ", items: [item, { ...item, added: false, level: "x" }] })).body;
+  assert.equal(saved.name, "Alarms");
+  assert.equal(saved.items[0].junk, undefined);
+  assert.equal(saved.items[1].level, "");
+  const [row] = (await c.get(`/projects/${p.id}/intake`)).body;
+  assert.deepEqual([row.name, row.total, row.added], ["Alarms", 2, 1]);
+  assert.equal((await c.patch(`/intake/${run.id}`, { name: " " })).status, 422);
+  assert.equal((await c.patch(`/intake/${run.id}`, { items: "x" })).status, 422);
+  const viewer = await c.as({ [p.id]: "viewer" });
+  assert.equal((await viewer.patch(`/intake/${run.id}`, { name: "x" })).status, 403);
+}));

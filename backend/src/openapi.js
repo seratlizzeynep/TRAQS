@@ -521,6 +521,7 @@ export const openapi = {
     },
     "/intake/{id}": {
       get: op("Status, progress and drafts of an intake run", "AI", { params: [idParam], responses: ok("Run", { type: "object" }) }),
+      patch: op("Rename a document ({ name }) or save the work on its drafts ({ items })", "AI", { params: [idParam], responses: ok("Run", { type: "object" }) }),
       delete: op("Delete a finished intake run and the text kept with it", "AI", { params: [idParam], responses: { 204: { description: "Deleted" } } }),
     },
     "/projects/{id}/kinds": {

@@ -1958,17 +1958,39 @@ table tbody tr[data-picked] > :first-child { box-shadow: inset 5px 0 0 var(--p-3
 .intake-item textarea { resize: vertical; }
 .intake-meta { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; }
 .intake-item.added { opacity: .65; }
-/* with a document open the drop area is one line */
-.intake-drop.compact { flex-direction: row; flex-wrap: wrap; gap: .75rem; padding: .6rem 1rem; text-align: left; border-style: solid; border-width: 1px; }
-.intake-drop.compact.over { border-style: dashed; border-width: 2px; }
-.intake-name { display: flex; flex: 1; flex-direction: column; min-width: 8rem; overflow-wrap: anywhere; }
-.intake-history { display: flex; align-items: center; gap: .4rem; }
-.intake-remove { display: inline-flex; align-items: center; gap: .3rem; color: #7d1f31; }
+.intake-drop { flex-direction: row; flex-wrap: wrap; gap: .9rem; padding: .9rem 1.1rem; text-align: left; }
+.intake-name { display: flex; flex: 1; flex-direction: column; min-width: 10rem; overflow-wrap: anywhere; }
+/* the list of documents */
+.intake-works { margin-top: 1rem; }
+.intake-table td { vertical-align: middle; }
+.intake-table td.actions { text-align: right; white-space: nowrap; }
+.intake-table .intake-more { margin-left: .4rem; }
+.intake-progress { display: inline-flex; align-items: center; gap: .5rem; }
+.intake-progress .meter { display: inline-block; width: 6rem; margin: 0; }
+.intake-more { position: relative; display: inline-block; }
+.intake-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; display: flex; flex-direction: column; min-width: 11rem; padding: .3rem; background: #fff; border: 1px solid #baa576; border-radius: 9px; box-shadow: 0 8px 22px rgba(60, 42, 64, .22); }
+.intake-menu button { display: flex; align-items: center; justify-content: flex-start; gap: .5rem; background: none; border: 0; text-align: left; white-space: nowrap; }
+.intake-danger { color: #7d1f31; }
+/* an opened document fills the window: the document and the drafts scroll inside it */
+.intake-work { display: flex; flex-direction: column; gap: .6rem; height: calc(100vh - 225px); min-height: 26rem; }
+.intake-title { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .45rem .8rem; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+.intake-title h2 { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.intake-title > .intake-good, .intake-title > .intake-bad { margin-left: auto; font-size: .82rem; }
+.intake-title button { display: inline-flex; align-items: center; gap: .3rem; margin: 0; }
+.intake-work .intake-split { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+.intake-work .intake-doc { display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.intake-work .intake-text { flex: 1; min-height: 0; max-height: none; }
+.intake-list { min-height: 0; overflow: auto; padding: 2px; }
+@media (max-width: 900px) {
+  .intake-work { height: auto; }
+  .intake-work .intake-split { grid-template-rows: none; }
+  .intake-work .intake-text { max-height: 50vh; }
+}
 .intake-item.active { border-color: var(--p-3c2a40, #3c2a40); box-shadow: 0 0 0 2px #baa576; }
 .intake-text mark { cursor: pointer; }
 .intake-text mark.active { outline: 2px solid var(--p-3c2a40, #3c2a40); }
-/* stays at the bottom of the window while the lists scroll */
-.intake-bar { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem 1rem; background: #fff; border: 1px solid #baa576; border-radius: 10px; box-shadow: 0 -2px 10px rgba(60, 42, 64, .12); }
+/* what can be done with the ticked drafts */
+.intake-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem 1rem; background: #fff; border: 1px solid #baa576; border-radius: 10px; box-shadow: 0 -2px 10px rgba(60, 42, 64, .12); }
 .intake-bar button { display: inline-flex; align-items: center; gap: .3rem; }
 .intake-add { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-left: auto; }
 .intake-add label { display: flex; align-items: center; gap: .4rem; }

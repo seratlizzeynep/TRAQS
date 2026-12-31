@@ -40,6 +40,21 @@ export function parseDrafts(answer) {
     }));
 }
 
+// The reader's saved work on the drafts of one document, reduced to the known fields.
+export function cleanItems(list) {
+  const str = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
+  return list.map((i) => ({
+    heading: str(i?.heading, 200),
+    text: str(i?.text, 4000),
+    level: LEVELS.includes(i?.level) ? i.level : "",
+    picked: !!i?.picked,
+    added: !!i?.added,
+    hand: !!i?.hand,
+    ...(Number.isFinite(i?.confidence) ? { confidence: Math.min(1, Math.max(0, i.confidence)) } : {}),
+    ...(typeof i?.source === "string" ? { source: i.source.slice(0, 1000) } : {}),
+  }));
+}
+
 // Asks the AI service once; any failure to get an answer is "model unavailable" (C20).
 export function aiClient(url, timeoutMs = 35000) {
   return async (prompt, system) => {
@@ -88,10 +103,22 @@ export function createIntakeService(db, { generate, onDrafts }) {
   }
 
   return {
+    // the documents of a project, the one last worked on first, with how far each one is
     list: (projectId) =>
       db
-        .prepare("SELECT id, filename, status, progress, error, created_by, created_at, finished_at FROM intake_jobs WHERE project_id = ? ORDER BY id DESC")
-        .all(projectId),
+        .prepare("SELECT * FROM intake_jobs WHERE project_id = ? ORDER BY COALESCE(updated_at, created_at) DESC, id DESC")
+        .all(projectId)
+        .map(({ result, draft, ...job }) => {
+          const items = draft ? JSON.parse(draft) : ((result && JSON.parse(result).drafts) ?? []);
+          return { ...job, total: items.length, added: items.filter((i) => i.added).length };
+        }),
+
+    update(jobId, { name, items }) {
+      const now = new Date().toISOString();
+      if (name !== undefined) db.prepare("UPDATE intake_jobs SET name = ?, updated_at = ? WHERE id = ?").run(name, now, jobId);
+      if (items !== undefined) db.prepare("UPDATE intake_jobs SET draft = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(cleanItems(items)), now, jobId);
+      return get(jobId);
+    },
 
     remove: (jobId) => db.prepare("DELETE FROM intake_jobs WHERE id = ?").run(jobId),
 
@@ -99,8 +126,8 @@ export function createIntakeService(db, { generate, onDrafts }) {
     start(projectId, filename, document, username, mode = "auto") {
       const jobId = Number(
         db
-          .prepare("INSERT INTO intake_jobs (project_id, filename, created_by, created_at) VALUES (?, ?, ?, ?)")
-          .run(projectId, filename, username, new Date().toISOString()).lastInsertRowid
+          .prepare("INSERT INTO intake_jobs (project_id, filename, name, created_by, created_at) VALUES (?, ?, ?, ?, ?)")
+          .run(projectId, filename, filename.replace(/\.[^.]+$/, ""), username, new Date().toISOString()).lastInsertRowid
       );
       if (document.note) {
         finish.run("done", 100, JSON.stringify({ reason: document.reason, note: document.note, drafts: [] }), null, new Date().toISOString(), jobId);

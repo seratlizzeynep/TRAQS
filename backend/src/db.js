@@ -188,6 +188,10 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
 // Bring databases created by an earlier schema version up to date.
 function migrate(db) {
   const has = (table, col) => db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col);
+  // the name the user gave a document of the intake, and their saved work on its drafts
+  if (!has("intake_jobs", "name")) db.exec("ALTER TABLE intake_jobs ADD COLUMN name TEXT NOT NULL DEFAULT ''");
+  if (!has("intake_jobs", "draft")) db.exec("ALTER TABLE intake_jobs ADD COLUMN draft TEXT");
+  if (!has("intake_jobs", "updated_at")) db.exec("ALTER TABLE intake_jobs ADD COLUMN updated_at TEXT");
   if (!has("projects", "next_seq")) db.exec("ALTER TABLE projects ADD COLUMN next_seq INTEGER NOT NULL DEFAULT 1");
   // the symbol and colour of a project's card
   if (!has("projects", "icon")) db.exec("ALTER TABLE projects ADD COLUMN icon TEXT NOT NULL DEFAULT 'layers'");
