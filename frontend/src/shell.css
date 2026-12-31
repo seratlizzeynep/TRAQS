@@ -384,3 +384,12 @@ body { background: var(--paper); }
   .shell.in-project .topbar.topbar.appbar .account-menu button.account-button { padding-block: .15rem; min-height: 2.45rem; }
   .shell.in-project .hero { margin-top: .5rem; }
 }
+
+/* a fine gold line after each group name in the menu */
+.leftnav.leftnav .leftnav-menu > li.leftnav-group { display: flex; align-items: center; gap: .6rem; }
+.leftnav.leftnav .leftnav-menu > li.leftnav-group::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(186, 165, 118, .8), rgba(186, 165, 118, .25)); }
+/* the menu's symbols in a lighter, whiter gold */
+.leftnav.leftnav .nav-icon .icon, .leftnav.leftnav a .icon, .leftnav.leftnav a.active .icon { color: #ddd5c2; }
+/* the project chooser without a frame, marked at its left like the open page */
+.leftnav.leftnav .leftnav-project { border: 0; box-shadow: inset 4px 0 0 #fff; }
+@media (max-width: 900px) { .leftnav.leftnav .leftnav-menu > li.leftnav-group { display: none; } }
