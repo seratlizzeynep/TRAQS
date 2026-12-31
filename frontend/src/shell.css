@@ -257,3 +257,6 @@ body { background: var(--paper); }
 .shell .projects-page .project-tile { border: 1px solid var(--hair); border-radius: 14px; background: #fff; box-shadow: 0 8px 20px rgba(71, 8, 63, .06); overflow: hidden; }
 .shell .projects-page .project-tile .project-mark { border: 0; border-radius: 0; background: var(--deep); color: #cbb07a !important; }
 #root .shell .projects-page button.primary.add-button { background: var(--deep); border-color: var(--deep); }
+
+/* the name beside the emblem in the menu, in the same metal gold as on the home page */
+.leftnav.leftnav .leftnav-brand strong, .leftnav.leftnav .leftnav-brand b, .leftnav.leftnav .leftnav-brand span { font-size: 1.45rem; font-weight: 700; background: linear-gradient(100deg, #b29c6b, #e6d8ae 40%, #c2ad7b 70%, #a89262); -webkit-background-clip: text; background-clip: text; color: transparent; }
