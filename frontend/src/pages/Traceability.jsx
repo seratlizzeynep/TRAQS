@@ -269,11 +269,11 @@ export default function Traceability() {
                       ) : <span className="twisty" />}
                       <Link to={`/projects/${projectId}/objects/${n.id}`}>{n.display_id}</Link> {n.heading}
                     </td>
-                    <td><span className="badge purple">{n.level ?? "–"}</span></td>
+                    <td><span className={`badge purple level lv-${n.level}`}>{n.level ?? "–"}</span></td>
                     <td>{n.level !== data.tree.test_kind && n.rollup.total > 0 ? <span className={`badge ${tone(n.rollup.percent)}`} title={`${n.rollup.covered}/${n.rollup.total}`}>{pctText(n.rollup.percent)}</span> : "–"}</td>
                     <td>{n.level === data.tree.test_kind ? <span className={`badge ${RESULT_TONE[n.verification] ?? "gray"}`}>{n.verification ? resultName(n.verification) : "–"}</span> : branchResults(n).length ? branchResults(n) : "–"}</td>
                     <td>
-                      {n.suspect && <span className="badge red">{t("trace.suspectBadge")}</span>}{" "}
+                      {n.suspect && <span className="badge yellow">{t("trace.suspectBadge")}</span>}{" "}
                       {n.skipped && <span className="badge yellow">{t("trace.skippedBadge")}</span>}{" "}
                       {n.shared && <span className="badge gray">{t("trace.sharedBadge")}</span>}
                     </td>
@@ -281,7 +281,7 @@ export default function Traceability() {
                   {n.gaps.map((g) => (
                     <tr key={g.type} className="gap-row">
                       <td className="tree" style={{ paddingLeft: `${0.6 + (d + 1) * 1.4}rem` }}><span className="twisty" /><em>{gapText(g)}</em></td>
-                      <td><span className="badge red">{g.expected}</span></td><td>–</td><td>–</td><td><span className="badge red">{t("trace.gapBadge")}</span></td>
+                      <td><span className={`badge purple level lv-${g.expected}`}>{g.expected}</span></td><td>–</td><td>–</td><td><span className="badge red gap-flag">{t("trace.gapBadge")}</span></td>
                     </tr>
                   ))}
                 </Fragment>
