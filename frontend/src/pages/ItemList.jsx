@@ -204,7 +204,14 @@ export default function ItemList({ kind }) {
             </tr>
           </thead>
           <tbody>
-            {rows.length === 0 && <tr className="empty-row"><td colSpan={visible.length}>{data ? t("items.empty") : t("common.loading")}</td></tr>}
+            {rows.length === 0 && (
+              <tr className={data ? "empty-row hero-empty" : "empty-row"}>
+                <td colSpan={visible.length}>
+                  {data ? t("items.empty") : t("common.loading")}
+                  {data && !data.modules.length && <Link to={`/projects/${projectId}/modules`}>{t("modules.add")}</Link>}
+                </td>
+              </tr>
+            )}
             {rows.map((o) => (
               <tr key={o.id}>
                 <td className="id">{selectable && <input type="checkbox" className="tick" aria-label={`${t("bulk.pick")} ${o.display_id}`} checked={bulk.has(o.id)} onChange={() => bulk.tick(o.id)} />}<Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link></td>

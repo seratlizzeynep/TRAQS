@@ -309,7 +309,7 @@ body { background: var(--paper); }
 
 /* ---------- home page: everything on one screen ---------- */
 .shell .wh { --w: clamp(12rem, 30vh, 21rem); max-width: none; margin: 0; padding: .7rem 1.1rem 1rem; }
-.wh h1, .wh h2, .wh-figure b { font-family: "Libre Baskerville", Georgia, "Liberation Serif", serif; }
+.wh h1, .wh h2, .wh-figure b { font-family: var(--sans); }
 .wh-head { display: flex; align-items: center; justify-content: center; gap: 1.2rem; padding: .55rem 1rem; border-radius: 14px; text-align: center; background: linear-gradient(105deg, var(--deep-dark), var(--deep) 60%, var(--deep-light)); box-shadow: inset 0 0 0 1px #c2a865; }
 .wh-head > i { flex: 0 1 11rem; height: 1px; background: linear-gradient(90deg, transparent, #c2a865); }
 .wh-head > i:last-child { transform: scaleX(-1); }
@@ -449,7 +449,7 @@ body { background: var(--paper); }
   .leftnav.leftnav.leftnav a.leftnav-back:hover { color: #fff !important; }
   .leftnav.leftnav.leftnav .leftnav-project { position: relative; margin-block: 0 !important; padding: .2rem 1.2rem .8rem !important; background: var(--banner) !important; }
   .leftnav.leftnav.leftnav .leftnav-project small { display: block; color: #d3c090 !important; font-size: .6rem !important; letter-spacing: .2em; text-transform: uppercase; }
-  .leftnav.leftnav.leftnav .leftnav-project .leftnav-project-name { justify-content: flex-start; gap: .4rem; color: #fff !important; font-family: "Playfair Display", Georgia, serif; font-size: 1rem !important; }
+  .leftnav.leftnav.leftnav .leftnav-project .leftnav-project-name { justify-content: flex-start; gap: .4rem; color: #fff !important; font-family: var(--sans); font-size: 1rem !important; }
   .leftnav.leftnav.leftnav .leftnav-project .icon { color: #ebddb9 !important; }
   .leftnav.leftnav.leftnav .leftnav-project:has(select:focus-visible) { outline: 2px solid var(--gold); outline-offset: -4px; }
 
@@ -566,3 +566,12 @@ body { background: var(--paper); }
 .shell .leftnav.leftnav.leftnav a.leftnav-back em,
 .shell .leftnav.leftnav.leftnav .leftnav-foot a,
 .shell .leftnav.leftnav.leftnav .leftnav-foot button { font-weight: 700 !important; }
+
+/* ---------- a button that cannot be used yet: white with a pearl gold edge ---------- */
+#root button.primary:disabled, #root button.add-button:disabled, #root button.primary:disabled span { background: #fff !important; border-color: #d6c28f !important; color: #6d5a66 !important; opacity: 1 !important; }
+#root button.primary:disabled, #root button.add-button:disabled { border: 1.5px solid #d6c28f !important; }
+
+/* ---------- an empty list: the mark, a sentence and, where something is missing, the way to it ---------- */
+#root table.grid tbody tr.empty-row.hero-empty td { padding: 2.6rem 1rem; color: var(--p-3c2a40, #3c2a40); font-size: 1.15rem; font-weight: 700; background: #fff; }
+.hero-empty td::before { content: ""; display: block; width: 84px; height: 84px; margin: 0 auto 1rem; border-radius: 50%; background: url(/brand.jpg) center / cover; opacity: .28; }
+#root table.grid .hero-empty td a { display: block !important; width: 12rem !important; height: auto !important; margin: 1.2rem auto 0 !important; padding: .7rem 0 !important; border: 1.5px solid #c4ae7c !important; border-radius: 10px !important; background: var(--p-3c2a40, #3c2a40) !important; color: #f6ebcb !important; font: 700 .9rem/1.2 var(--sans) !important; overflow: visible !important; text-decoration: none; }
