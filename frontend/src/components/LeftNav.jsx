@@ -76,9 +76,9 @@ export default function LeftNav({ projectId }) {
       {projects.length > 0 && (
         <label className="leftnav-project">
           <small>{t("topbar.project")}</small>
-          {/* the name is written out so that a long one wraps; the chooser lies unseen over the box */}
+          {/* the name is written out so that a long one is cut with dots; the chooser lies unseen over the box */}
           <span className="leftnav-project-name" aria-hidden="true">
-            {projects.find((p) => String(p.id) === String(projectId))?.name}
+            <span>{projects.find((p) => String(p.id) === String(projectId))?.name}</span>
             <Icon name="chevronRight" size={16} />
           </span>
           <select value={String(projectId)} onChange={(e) => choose(e.target.value)}>
