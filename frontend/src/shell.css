@@ -445,7 +445,7 @@ body { background: var(--paper); }
   .leftnav.leftnav.leftnav .leftnav-brand img { display: block; width: 3rem; height: 3rem; padding: 0; background: none; box-shadow: none; outline: 0; }
   .leftnav.leftnav.leftnav .leftnav-brand b { font-family: inherit; font-size: 1.15rem !important; font-weight: 600; letter-spacing: .11em; background: none; color: #f7efe6; -webkit-text-fill-color: #f7efe6; }
 
-  .leftnav.leftnav.leftnav a.leftnav-back { justify-content: flex-start; margin-block: 0 !important; padding: .1rem 1.2rem !important; background: var(--banner) !important; color: #dccbd8 !important; font-size: .8rem; }
+  .leftnav.leftnav.leftnav a.leftnav-back { justify-content: flex-start; margin-block: 0 !important; padding: .1rem 1.2rem !important; background: var(--banner) !important; color: #fff !important; font-size: .8rem; }
   .leftnav.leftnav.leftnav a.leftnav-back:hover { color: #fff !important; }
   .leftnav.leftnav.leftnav .leftnav-project { position: relative; margin-block: 0 !important; padding: .2rem 1.2rem .8rem !important; background: var(--banner) !important; }
   .leftnav.leftnav.leftnav .leftnav-project small { display: block; color: #d8bd7e !important; font-size: .6rem !important; letter-spacing: .2em; text-transform: uppercase; }
@@ -461,7 +461,7 @@ body { background: var(--paper); }
   .leftnav.leftnav.leftnav .leftnav-foot::after { content: none; }
   .leftnav.leftnav.leftnav .leftnav-foot > * { display: flex; flex: 1; align-items: center; justify-content: center; gap: .3rem; width: auto !important; min-width: 0; min-height: 0 !important; margin: 0 !important; padding: .25rem 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; white-space: nowrap; }
   .leftnav.leftnav.leftnav .leftnav-foot > * + * { border-left: 1px solid rgba(236, 210, 148, .6) !important; }
-  .leftnav.leftnav.leftnav .leftnav-foot a, .leftnav.leftnav.leftnav .leftnav-foot button, .leftnav.leftnav.leftnav .leftnav-foot span, .leftnav.leftnav.leftnav .leftnav-foot .icon { color: #fbeec6 !important; font-size: .76rem !important; }
+  .leftnav.leftnav.leftnav .leftnav-foot a, .leftnav.leftnav.leftnav .leftnav-foot button, .leftnav.leftnav.leftnav .leftnav-foot span, .leftnav.leftnav.leftnav .leftnav-foot .icon { color: #fff !important; font-size: .76rem !important; }
   .leftnav.leftnav.leftnav .leftnav-foot .nav-icon { flex: none; width: 1.3rem; background: none !important; }
 
   /* drawn in to symbols only */
