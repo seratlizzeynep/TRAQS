@@ -325,3 +325,5 @@ body { background: var(--paper); }
 .topbar.topbar.appbar .account-menu button.account-button .account-face, .shell .topbar.topbar .account-menu button.account-button .account-face, .wh .wh-lists li > i { background: radial-gradient(circle at 35% 30%, #4a1842, #24060f); color: #e9e0c8; border: 0; box-shadow: 0 0 0 1px #a8946a, inset 0 0 0 2px #24060f, inset 0 0 0 3px rgba(168, 148, 106, .45); }
 .shell .topbar.topbar .account-menu button.account-button { box-shadow: 0 0 0 1.5px #a8946a; }
 .shell .topbar.topbar .account-menu button.account-button .account-face { border-radius: 50%; }
+.wh-title h2 { margin-right: auto; }
+.wh a.wh-all { color: #8f7640; font-size: .85rem; font-weight: 700; text-decoration: none; }

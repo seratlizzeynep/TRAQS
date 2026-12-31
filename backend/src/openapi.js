@@ -289,12 +289,12 @@ export const openapi = {
       }),
     },
     "/me/overview": {
-      get: op("The state of every project the user can see: requirement approvals, requirements without a test, failed tests and suspect links", "Projects", {
+      get: op("The state of each project the user is a member of: requirement approvals, requirements without a test, failed tests and suspect links", "Projects", {
         responses: { 200: { description: "One entry per project" } },
       }),
     },
     "/me/home": {
-      get: op("Totals over the projects the user can see, what is waiting for the user and what the team did last", "Projects", {
+      get: op("Totals over the projects the user is a member of, what is waiting for the user and what the team did last", "Projects", {
         responses: { 200: { description: "totals, waiting and activity" } },
       }),
     },

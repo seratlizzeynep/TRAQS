@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DEFAULT_ATTRIBUTES, setup, tokenFor } from "./helpers.js";
 
-test("the overview counts requirements, missing and failed tests, for the projects one can see", async (t) => {
+test("the overview counts requirements, missing and failed tests, for the projects one is a member of", async (t) => {
   const c = await setup({ defaultAttributes: DEFAULT_ATTRIBUTES });
   t.after(() => c.close());
   const mod = await c.module();
@@ -23,7 +23,7 @@ test("the overview counts requirements, missing and failed tests, for the projec
   assert.deepEqual((await outsider.get("/me/overview")).body, []);
 });
 
-test("the home page names what is waiting and what happened, only in projects one can see", async (t) => {
+test("the home page names what is waiting and what happened, only in one's own projects", async (t) => {
   const c = await setup({ defaultAttributes: DEFAULT_ATTRIBUTES });
   t.after(() => c.close());
   const mod = await c.module();
@@ -33,7 +33,11 @@ test("the home page names what is waiting and what happened, only in projects on
   assert.equal((await c.post(`/objects/${tc.id}/test-result`, { result: "failed" })).status, 200);
   assert.equal((await c.post(`/objects/${sr.id}/comments`, { text: "look" })).status, 201);
 
-  const home = (await c.get("/me/home")).body;
+  // an administrator who is not a member of the project has nothing on their own home page
+  assert.deepEqual((await c.get("/me/overview")).body, []);
+  assert.deepEqual((await c.get("/me/home")).body.waiting, []);
+  const manager = c.withToken(await tokenFor(c.db, { [mod.project_id]: "admin" }));
+  const home = (await manager.get("/me/home")).body;
   assert.deepEqual(home.totals, { requirements: 1, tests: 1, links: 0, approved: 0 });
   assert.deepEqual(home.waiting.map((w) => [w.kind, w.id]), [["failed", tc.id], ["untested", sr.id]]);
   assert.deepEqual(home.activity.map((a) => [a.kind, a.object_id]), [["comment", sr.id]]);
