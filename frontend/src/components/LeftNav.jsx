@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
@@ -38,6 +38,23 @@ export default function LeftNav({ projectId }) {
   const [closed, setClosed] = useState({});
   const [kinds, setKinds] = useState({});
 
+  // the fold button sits on the edge of the menu, level with the line of the "verification" heading.
+  // It is fixed, so the scrolling menu does not cut it off; its height is therefore read from the heading.
+  const navRef = useRef(null);
+  const lineRef = useRef(null);
+  const [toggleTop, setToggleTop] = useState(null);
+  const place = () => {
+    const box = lineRef.current?.getBoundingClientRect();
+    setToggleTop(box?.height ? box.top + box.height / 2 - 14 : null);
+  };
+  useLayoutEffect(place);
+  useEffect(() => {
+    const nav = navRef.current;
+    window.addEventListener("resize", place);
+    nav?.addEventListener("scroll", place);
+    return () => { window.removeEventListener("resize", place); nav?.removeEventListener("scroll", place); };
+  }, []);
+
   // another project is chosen here; the same section of it is opened
   const [projects, setProjects] = useState([]);
   useEffect(() => {
@@ -63,13 +80,13 @@ export default function LeftNav({ projectId }) {
     return () => { current = false; window.removeEventListener("traqs:items-changed", load); };
   }, [projectId, pathname]);
   return (
-    <nav className={`leftnav wide${wide ? "" : " icons"}`} style={{ "--nav-width": `${wide ? WIDTH.wide : WIDTH.narrow}px` }} aria-label={t("nav.label")}>
+    <nav ref={navRef} className={`leftnav wide${wide ? "" : " icons"}`} style={{ "--nav-width": `${wide ? WIDTH.wide : WIDTH.narrow}px` }} aria-label={t("nav.label")}>
       <div className="leftnav-head">
         <Link to="/" className="leftnav-brand">
           <img src="/brand.jpg" alt="" draggable="false" />
           <b>TRAQS</b>
         </Link>
-        <button type="button" className="leftnav-toggle" aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>
+        <button type="button" className="leftnav-toggle" style={toggleTop === null ? undefined : { top: toggleTop }} aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>
           <Icon name={wide ? "chevronLeft" : "chevronRight"} size={14} />
         </button>
       </div>
@@ -95,7 +112,7 @@ export default function LeftNav({ projectId }) {
           const open = !closed[i.key];
           return (
             <Fragment key={i.key}>
-            {GROUPS[i.key] && <li className="leftnav-group" aria-hidden="true">{t(GROUPS[i.key])}</li>}
+            {GROUPS[i.key] && <li ref={i.key === "tests" ? lineRef : undefined} className="leftnav-group" aria-hidden="true">{t(GROUPS[i.key])}</li>}
             <li className={branches.length ? "has-branches" : undefined}>
               <div className="nav-row">
                 <NavLink

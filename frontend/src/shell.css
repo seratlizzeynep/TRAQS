@@ -443,7 +443,7 @@ body { background: var(--paper); }
   .leftnav.leftnav.leftnav .leftnav-head::before, .leftnav.leftnav.leftnav .leftnav-head::after, .leftnav.leftnav.leftnav .leftnav-brand::before, .leftnav.leftnav.leftnav .leftnav-brand::after { content: none !important; }
   .leftnav.leftnav.leftnav .leftnav-brand { display: flex !important; align-items: center; gap: .75rem; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
   .leftnav.leftnav.leftnav .leftnav-brand img { display: block; width: 3rem; height: 3rem; padding: 0; background: none; box-shadow: none; outline: 0; }
-  .leftnav.leftnav.leftnav .leftnav-brand b { font-family: inherit; font-size: 1.15rem !important; font-weight: 600; letter-spacing: .11em; background: none; color: #f7efe6; -webkit-text-fill-color: #f7efe6; }
+  .leftnav.leftnav.leftnav .leftnav-brand b { font-family: inherit; font-size: 2.15rem !important; font-weight: 700; line-height: 1.15; letter-spacing: .22em; margin-right: -.22em; color: transparent; -webkit-text-fill-color: transparent; background: linear-gradient(105deg, transparent 42%, #d6c59a 50%, transparent 58%) 130% 0 / 300% 100% no-repeat, linear-gradient(100deg, #8f7a4c, #a08a5a 40%, #968153 70%, #857046); -webkit-background-clip: text; background-clip: text; animation: name-shine 3.3s linear infinite; }
 
   .leftnav.leftnav.leftnav a.leftnav-back { justify-content: flex-start; margin-block: 0 !important; padding: .1rem 1.2rem !important; background: var(--banner) !important; color: #fff !important; font-size: .8rem; }
   .leftnav.leftnav.leftnav a.leftnav-back:hover { color: #fff !important; }
@@ -488,11 +488,9 @@ body { background: var(--paper); }
 }
 @media (min-width: 901px) and (min-height: 781px) {
 }
-@media (min-width: 901px) {
-}
 /* the list itself: plain symbols, a sand bar on the open page */
 @media (min-width: 901px) {
-  .leftnav.leftnav.leftnav .leftnav-toggle { position: absolute !important; top: 1.9rem; right: .7rem; color: #f3dfa9 !important; background: none !important; border: 1px solid rgba(236, 210, 148, .7) !important; border-radius: 8px !important; }
+  .leftnav.leftnav.leftnav .leftnav-toggle { position: fixed !important; z-index: 6; left: calc(var(--nav-width) - 14px); top: 1.9rem; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; color: var(--banner) !important; background: #fff !important; border: 1.5px solid var(--banner) !important; border-radius: 50% !important; }
   .leftnav.leftnav.leftnav .leftnav-menu { flex: 0 0 auto; margin: 0 !important; }
   .leftnav.leftnav.leftnav .leftnav-menu a, .leftnav.leftnav.leftnav .nav-branches a { height: auto; min-height: 0 !important; padding-block: 0 !important; border: 0 !important; border-radius: 12px !important; line-height: 1.7rem; }
   .leftnav.leftnav.leftnav .leftnav-menu a { gap: .7rem; padding-left: .45rem !important; }
@@ -506,7 +504,6 @@ body { background: var(--paper); }
   .leftnav.leftnav.leftnav .leftnav-menu .nav-icon .icon { color: var(--p-6b2d5c, #6b1f5e) !important; }
   .leftnav.leftnav.leftnav .leftnav-menu a.active, .leftnav.leftnav.leftnav .nav-branches a.active { background: #f3e3c3 !important; box-shadow: none !important; }
   .leftnav.leftnav.leftnav .leftnav-menu a.active span, .leftnav.leftnav.leftnav .nav-branches a.active, .leftnav.leftnav.leftnav .leftnav-menu a.active em { color: var(--ink) !important; font-weight: 700 !important; }
-  .leftnav.leftnav.leftnav.icons .leftnav-toggle { position: static !important; }
   .leftnav.leftnav.leftnav.icons .leftnav-menu a { justify-content: center; padding-inline: 0 !important; }
   .leftnav.leftnav.leftnav.icons .leftnav-menu > li.leftnav-group::before { content: none; }
 }
@@ -537,6 +534,4 @@ body { background: var(--paper); }
   .leftnav.leftnav.leftnav.icons .leftnav-menu > li.leftnav-group { display: block; height: 1px; min-height: 0; margin: .4rem .3rem !important; overflow: hidden; background: #c9a352; font-size: 0 !important; }
   .leftnav.leftnav.leftnav.icons .leftnav-menu > li.leftnav-group::after { content: none; }
 }
-@media (min-width: 901px) {
-  .leftnav.leftnav.leftnav.icons .leftnav-brand { display: none !important; }
-}
+@media (prefers-reduced-motion: reduce) { .leftnav.leftnav.leftnav .leftnav-brand b { animation: none; } }
