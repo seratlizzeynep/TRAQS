@@ -152,7 +152,14 @@ export function createApp(db, options = {}) {
       .map((r) => ({ id: r.id, display_id: r.display_id, heading: r.heading, project_id: r.project_id, project_name: r.project_name, status: r.vote ?? r.validation_status })));
   });
 
-  // The state of every project the user can see, for the home page: how far its requirements are
+  // The home page is about the projects the user was given, not everything they may look into
+  // (an administrator sees every project on the projects page).
+  const ownProjects = (req) => {
+    const own = new Set(db.prepare("SELECT project_id FROM memberships WHERE user_id = ?").all(req.auth.user.id).map((m) => m.project_id));
+    return db.prepare("SELECT id, name FROM projects ORDER BY id").all().filter((p) => own.has(p.id) && visibleProject(req, p.id));
+  };
+
+  // The state of each of the user's projects, for the home page: how far its requirements are
   // approved, which of them no test verifies, how many tests failed and how many links are suspect.
   api.get("/me/overview", (req, res) => {
     const levels = links.config.levels ?? [];
@@ -172,8 +179,7 @@ export function createApp(db, options = {}) {
        JOIN objects s ON s.id = l.source_id JOIN modules m ON m.id = s.module_id JOIN objects t ON t.id = l.target_id
        WHERE m.project_id = ? AND l.suspect = 1 AND s.deleted_at IS NULL AND t.deleted_at IS NULL`
     );
-    res.json(db.prepare("SELECT id, name FROM projects ORDER BY id").all()
-      .filter((p) => visibleProject(req, p.id))
+    res.json(ownProjects(req)
       .map((p) => {
         const counts = { validated: 0, not_reviewed: 0, rejected: 0 };
         for (const r of statuses.all(links.config.kind_attribute, p.id, ...levels)) counts[r.status] = r.n;
@@ -188,10 +194,10 @@ export function createApp(db, options = {}) {
   });
 
   // The rest of the home page: how much there is altogether, what is waiting for this user and what
-  // the team did last. Only projects the user can see are counted or named.
+  // the team did last. Only the user's own projects are counted or named.
   api.get("/me/home", (req, res) => {
     const uid = req.auth.user.id;
-    const projects = db.prepare("SELECT id, name FROM projects ORDER BY id").all().filter((p) => visibleProject(req, p.id));
+    const projects = ownProjects(req);
     const allowed = (projectId, action) => { try { access(req, projectId, action); return true; } catch { return false; } };
     const totals = { requirements: 0, tests: 0, links: 0, approved: 0 };
     const todo = { approve: [], failed: [], suspect: [], untested: [] };

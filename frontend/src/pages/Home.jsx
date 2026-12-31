@@ -97,12 +97,13 @@ export default function Home() {
 
       <div className="wh-title">
         <h2>{t("home.projects")}</h2>
+        <Link className="wh-all" to="/projects">{t("home.allProjects")} →</Link>
         <label className="list-search">
           <Icon name="search" />
           <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("home.search")} aria-label={t("home.search")} />
         </label>
       </div>
-      {projects === null ? (!failed && <p className="muted">{t("common.loading")}</p>) : shown.length === 0 ? <p className="muted">{t("home.noProjects")}</p> : (
+      {projects === null ? (!failed && <p className="muted">{t("common.loading")}</p>) : shown.length === 0 ? <p className="muted">{t(all.length === 0 ? "home.noOwnProjects" : "home.noProjects")}</p> : (
         <ul className="wh-projects">
           {urgent.map((p) => (
             <li key={p.id}>
