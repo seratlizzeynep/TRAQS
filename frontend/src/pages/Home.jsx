@@ -77,6 +77,7 @@ export default function Home() {
           <Rule />
           <p>{t("home.wish")}</p>
         </div>
+        <span className="hero-mark" aria-hidden="true"><img src="/brand.jpg" alt="" draggable="false" /></span>
         <time className="home-date" dateTime={today.toLocaleDateString("sv")}>
           <span>{part({ weekday: "long" }).toLocaleUpperCase(lang)}</span>
           <b>{today.getDate()}</b>

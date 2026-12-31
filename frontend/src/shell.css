@@ -207,3 +207,53 @@ body { background: var(--paper); }
 .leftnav.leftnav .leftnav-project:focus-within { outline: 3px solid var(--gilt); outline-offset: 2px; }
 /* gold with a metal sheen where it fills a surface */
 .topbar.appbar .account-menu button.account-button .account-face { background: linear-gradient(135deg, #9c8250 0%, #e6d8ae 45%, #b79d65 70%, #8f7640 100%); }
+
+/* ---------- the emblem as a medal: a metal ring, a dark gap and fine rings of gold around it ---------- */
+.leftnav-brand img, .hero .hero-mark img, .home-hello .hero-mark img, .shell .topbar .emblem img, .shell .projects-banner .emblem img {
+  box-sizing: border-box; padding: 3px; border: 0; border-radius: 50%; outline: 0;
+  background: linear-gradient(135deg, #7d6433 0%, #f3e6bd 28%, #b0914f 50%, #ecdba8 74%, #846a37 100%);
+}
+.leftnav-brand img { box-shadow: 0 0 0 2px #24060f, 0 0 0 3px #b99a5b, 0 0 0 7px transparent, 0 0 0 8px rgba(186, 165, 118, .4), 0 0 14px 3px rgba(186, 165, 118, .25); }
+.hero .hero-mark img, .home-hello .hero-mark img, .shell .projects-banner .emblem img { padding: 4px; box-shadow: inset 0 0 0 1px #24060f, 0 0 0 3px #24060f, 0 0 0 4px #cbb07a, 0 0 0 10px transparent, 0 0 0 11px rgba(203, 176, 122, .55), 0 0 0 19px transparent, 0 0 0 20px rgba(203, 176, 122, .28), 0 0 34px 10px rgba(203, 176, 122, .35); }
+.hero .hero-mark img, .home-hello .hero-mark img { width: 5rem; height: 5rem; }
+.shell .topbar .emblem img { box-shadow: 0 0 0 2px #24060f, 0 0 0 3.5px #b99a5b, 0 0 0 7px #fff, 0 0 0 8px rgba(169, 141, 81, .45); }
+.shell .topbar .emblem::before, .shell .topbar .emblem::after, .shell .projects-banner .emblem::before, .shell .projects-banner .emblem::after { content: none; }
+
+/* ---------- home page and project list in the same plum ---------- */
+.shell:not(.in-project) .topbar.topbar { min-height: 5.2rem; background: #fff; border-bottom: 1px solid var(--hair); }
+.shell .topbar.topbar .account-menu button.account-button { padding: .4rem .85rem .4rem .5rem; border: 2.5px solid #fff; border-radius: 12px; background: var(--deep-light); box-shadow: 0 0 0 1.5px #baa576; color: #fff; font-weight: 700; }
+.shell .topbar .account-menu button.account-button .account-face { background: linear-gradient(135deg, #9c8250 0%, #e6d8ae 45%, #b79d65 70%, #8f7640 100%); color: var(--deep); }
+
+.shell .home .home-hello { position: relative; height: auto; min-height: 9.5rem; align-items: center; border: 0; border-radius: 16px; color: #fff; background: radial-gradient(circle at 92% 0, var(--p-6b2d5c, #6b2d5c) 0, transparent 34%), linear-gradient(105deg, var(--deep-dark), var(--deep) 60%, var(--deep-light)); }
+.shell .home .home-greeting h1 { color: #fff; }
+.shell .home .home-greeting p { color: #e4d3e1; }
+.shell .home .home-greeting .dot-rule { display: none; }
+.shell .home .home-date { order: 0; align-self: stretch; width: 12rem; background: rgba(255, 255, 255, .07); border: 0; border-right: 1px solid rgba(203, 176, 122, .4); border-left: 1px solid rgba(203, 176, 122, .4); color: #cbb07a; }
+.home-hello .hero-mark { display: grid; flex: none; margin: 0 3rem 0 0; }
+.home-hello .home-date { margin-right: 3rem; }
+.shell .home .ov-figures li { border: 1px solid var(--hair); border-radius: 14px; box-shadow: 0 8px 20px rgba(71, 8, 63, .06); }
+.shell .home .ov-views button[aria-pressed="true"] { background: var(--deep); color: #fff; }
+.shell .home .ov-title h2 { color: var(--deep); }
+.shell .home .ov-table-wrap { border: 1px solid var(--hair); border-radius: 14px; }
+.shell .home .ov-table thead th, .shell .home .ov-table thead td { background: var(--deep); border-bottom: 2px solid #baa576; color: #fff; }
+.shell .home .ov-open, .shell .projects-page .project-open { background: var(--deep); border-color: var(--deep); color: #fff; }
+.shell .projects-page .toolbar button.primary { background: var(--deep); border-color: var(--deep); color: #fff; }
+
+.shell .app-banner.app-banner.projects-banner { height: 8rem; margin: 1.1rem 1.4rem 0; padding: 0 3rem 0 1.9rem; border: 0; border-radius: 16px; background: radial-gradient(circle at 92% 0, var(--p-6b2d5c, #6b2d5c) 0, transparent 34%), linear-gradient(105deg, var(--deep-dark), var(--deep) 60%, var(--deep-light)); }
+.shell .app-banner.projects-banner h1 { animation: none; background: none; color: #fff; font-size: 1.9rem; letter-spacing: 0; -webkit-text-fill-color: #fff; }
+.shell .app-banner.projects-banner .banner-mark { top: 0; width: auto; gap: 0; }
+.shell .app-banner.projects-banner .banner-mark .emblem { width: 5rem; height: 5rem; }
+.shell .app-banner.projects-banner .banner-mark b { display: none; }
+@media (max-width: 800px) { .home-hello .hero-mark { display: none; } .home-hello .home-date { margin-right: 0; } .shell .app-banner.app-banner.projects-banner { margin-inline: 1rem; padding: 0 1.2rem; } }
+
+/* thin rings around the emblem, not a thick band */
+.leftnav-brand img { box-shadow: 0 0 0 2px #24060f, 0 0 0 3px #b99a5b; outline: 1px solid rgba(186, 165, 118, .55); outline-offset: 7px; }
+.hero .hero-mark img, .home-hello .hero-mark img, .shell .projects-banner .emblem img { box-shadow: 0 0 0 3px #24060f, 0 0 0 4px #cbb07a, 0 0 30px 8px rgba(203, 176, 122, .28); outline: 1px solid rgba(203, 176, 122, .6); outline-offset: 11px; }
+.hero .hero-mark, .home-hello .hero-mark, .shell .projects-banner .banner-mark .emblem { position: relative; }
+.hero .hero-mark::after, .home-hello .hero-mark::after, .shell .projects-banner .banner-mark .emblem::after { content: ""; position: absolute; inset: -20px; border: 1px solid rgba(203, 176, 122, .3); border-radius: 50%; animation: none; opacity: 1; pointer-events: none; }
+.shell .topbar .emblem img { box-shadow: 0 0 0 2px #24060f, 0 0 0 3.5px #b99a5b; outline: 1px solid rgba(169, 141, 81, .55); outline-offset: 6px; }
+
+/* project cards and the new-project button */
+.shell .projects-page .project-tile { border: 1px solid var(--hair); border-radius: 14px; background: #fff; box-shadow: 0 8px 20px rgba(71, 8, 63, .06); overflow: hidden; }
+.shell .projects-page .project-tile .project-mark { border: 0; border-radius: 0; background: var(--deep); color: #cbb07a !important; }
+#root .shell .projects-page button.primary.add-button { background: var(--deep); border-color: var(--deep); }
