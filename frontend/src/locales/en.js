@@ -73,6 +73,8 @@ export default {
   "notify.go": "Go",
   "home.inProjects": "in {n} projects",
   "home.figure.waiting": "Waiting approval",
+  "home.noProjectYet": "You have no project yet.",
+  "home.createProject": "Create a project",
   "home.figure.untested": "Without a test",
   "home.figure.suspect": "Suspect links",
   "home.figure.failed": "Failed tests",

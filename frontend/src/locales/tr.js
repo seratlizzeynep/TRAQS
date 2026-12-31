@@ -73,6 +73,8 @@ export default {
   "notify.go": "Git",
   "home.inProjects": "{n} projede",
   "home.figure.waiting": "Onay bekleyen",
+  "home.noProjectYet": "Henüz projen yok.",
+  "home.createProject": "Proje oluştur",
   "home.figure.untested": "Testi olmayan",
   "home.figure.suspect": "Şüpheli bağlantı",
   "home.figure.failed": "Başarısız test",

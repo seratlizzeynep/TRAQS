@@ -69,6 +69,8 @@ export default function Home() {
     const project = most(key) ?? all[0];
     return project ? `/projects/${project.id}/${screen}` : "/projects";
   };
+  // with no project there is nowhere for the wheel and the figures to lead
+  const empty = projects !== null && all.length === 0;
   const shown = all.filter((p) => p.name.toLocaleLowerCase(lang).includes(find.trim().toLocaleLowerCase(lang)));
   // what failed first, then what was rejected, then what has no test
   const urgent = [...shown].sort((a, b) => b.failed - a.failed || b.rejected - a.rejected || b.untested - a.untested);
@@ -88,7 +90,7 @@ export default function Home() {
       <div className="wh-stage">
         {/* each quarter of the wheel leads where its figure is dealt with */}
         <div className="wh-wheel">
-          <div className="wh-ring">
+          <div className={`wh-ring${empty ? " off" : ""}`}>
             {PARTS.map(([key, label, symbol, screen, place]) => (
               <Link key={key} className={`wh-quarter ${place}`} to={where(key, screen)} tabIndex={-1} aria-hidden="true" title={t(`home.figure.${label}`)}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={SYMBOLS[symbol]} /></svg>
@@ -98,14 +100,16 @@ export default function Home() {
           </div>
         </div>
         {PARTS.map(([key, label, , screen, place]) => (
-          <Link key={key} className={`wh-figure ${place}`} to={where(key, screen)}>
+          <Link key={key} className={`wh-figure ${place}${empty ? " off" : ""}`} aria-disabled={empty || undefined} tabIndex={empty ? -1 : undefined} to={where(key, screen)}>
             <b>{sum(key)}</b>
             <span>{t(`home.figure.${label}`)}</span>
             <small>{across(key)}</small>
-            <em>{t(`home.go.${label}`)} →</em>
+            <em>{empty ? "\u00a0" : `${t(`home.go.${label}`)} →`}</em>
           </Link>
         ))}
       </div>
+
+      {empty && <p className="wh-start">{t("home.noProjectYet")}<Link to="/projects">{t("home.createProject")} →</Link></p>}
 
       {more && (
         <ol className="wh-flow" aria-label={t("home.flow")}>

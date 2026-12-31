@@ -654,3 +654,9 @@ body { background: var(--paper); }
   #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-foot .icon { width: 13px; height: 13px; }
   #root .leftnav.leftnav.leftnav:not(.icons) .leftnav-foot > * + * { border-left-color: rgba(201,165,80,.55) !important; }
 }
+
+/* ---------- home with no project: the wheel and figures rest, one button to start ---------- */
+#root#root .wh .wh-ring.off a.wh-quarter, #root#root .wh a.wh-figure.off { pointer-events: none; }
+#root#root .wh a.wh-figure.off { opacity: .5; }
+#root#root .wh .wh-start { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; margin: .2rem 0 1rem; }
+#root#root .wh p.wh-start a { padding: .45rem 1rem !important; border-radius: 8px !important; border: 1px solid #c4ae7c !important; background: var(--deep, #3C2A40) !important; color: #f6ebcb !important; font-weight: 600; text-decoration: none; }
