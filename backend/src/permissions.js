@@ -25,8 +25,8 @@ export const ACTIONS = [
 const MATRIX = {
   admin: ACTIONS,
   author: ["read", "write", "extract", "intake_add", "delete", "comment", "test", "trace", "export"],
-  tester: ["read", "test", "trace", "comment"],
-  reviewer: ["read", "review", "comment", "change"],
+  tester: ["read", "test", "trace", "comment", "export"],
+  reviewer: ["read", "review", "comment", "export"],
   viewer: ["read"],
 };
 

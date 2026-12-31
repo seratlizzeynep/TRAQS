@@ -15,8 +15,8 @@ export const SOON = ["change", "baseline", "export"];
 const MATRIX = {
   admin: ACTIONS,
   author: ["read", "write", "extract", "intake_add", "delete", "comment", "test", "trace", "export"],
-  tester: ["read", "test", "trace", "comment"],
-  reviewer: ["read", "review", "comment", "change"],
+  tester: ["read", "test", "trace", "comment", "export"],
+  reviewer: ["read", "review", "comment", "export"],
   viewer: ["read"],
 };
 // A role is the name of a built-in role, or { name, permissions } for one the project defined.

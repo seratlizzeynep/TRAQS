@@ -12,7 +12,7 @@ body { background: var(--paper); }
 .shell.in-project .project-area { display: block; min-height: 0; padding: 0; }
 .shell.in-project .content { padding: 1rem 1.4rem 1.5rem; }
 
-.leftnav.leftnav.leftnav { position: fixed; z-index: 30; top: 0; bottom: 0; left: 0; width: var(--nav-width); display: flex; flex-direction: column; margin: 0; padding: 0 .75rem .75rem; overflow-y: auto; background: #fff; border: 0; border-right: 1px solid var(--hair); border-radius: 0; box-shadow: none; }
+.leftnav.leftnav.leftnav { position: fixed; z-index: 30; top: 0; bottom: 0; left: 0; width: var(--nav-width); height: 100vh; max-height: none; align-self: auto; display: flex; flex-direction: column; margin: 0; padding: 0 .75rem .75rem; overflow-y: auto; background: #fff; border: 0; border-right: 1px solid var(--hair); border-radius: 0; box-shadow: none; }
 .leftnav.leftnav .leftnav-head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: .4rem; height: 4.6rem; margin: 0; padding: 0 .25rem; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .leftnav-brand { display: flex; align-items: center; gap: .7rem; min-width: 0; text-decoration: none; }
 .leftnav.leftnav .leftnav-brand { flex: none; min-height: 0; padding: 0; background: none; }
