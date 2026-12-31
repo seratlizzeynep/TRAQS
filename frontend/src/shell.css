@@ -199,3 +199,8 @@ body { background: var(--paper); }
 .leftnav.leftnav .leftnav-project small { font-size: .78rem; font-weight: 700; }
 .leftnav.leftnav .leftnav-project select { font-size: 1.15rem; font-weight: 700; }
 .topbar.topbar .account-menu button.account-button .account-name, .topbar.topbar .account-menu button.account-button .account-name small { font-weight: 700; }
+.leftnav.leftnav .leftnav-project { position: relative; cursor: pointer; }
+.leftnav-project-name { display: flex; align-items: center; justify-content: space-between; gap: .4rem; min-width: 0; color: #fff; font-size: 1.15rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.leftnav-project-name .icon { flex: none; transform: rotate(90deg); }
+.leftnav.leftnav .leftnav-project select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 1rem; }
+.leftnav.leftnav .leftnav-project:focus-within { outline: 3px solid var(--gilt); outline-offset: 2px; }
