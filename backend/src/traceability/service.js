@@ -166,13 +166,17 @@ export function createTraceabilityService(db, { config }) {
         .map(brief);
     },
 
-    // For the list screens: per object, what it hangs under and how many tests verify it.
+    // For the list screens: per object, what it hangs under, what hangs under it and how many tests verify it.
     relations(projectId) {
       const a = analyse(projectId);
       return Object.fromEntries(
         [...a.objects.keys()].map((id) => [
           id,
-          { parents: a.parentsOf(id).map((e) => brief(a.objects.get(e.parent))), tests: a.testsOf(id).length },
+          {
+            parents: a.parentsOf(id).map((e) => ({ ...brief(a.objects.get(e.parent)), suspect: e.suspect })),
+            children: a.childrenOf(id).map((e) => ({ ...brief(a.objects.get(e.child)), suspect: e.suspect })),
+            tests: a.testsOf(id).length,
+          },
         ])
       );
     },

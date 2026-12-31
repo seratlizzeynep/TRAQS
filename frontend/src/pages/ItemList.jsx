@@ -10,6 +10,8 @@ import BulkBar from "../components/BulkBar.jsx";
 import EditObjectModal from "../components/EditObjectModal.jsx";
 import BannerCrumb from "../components/BannerCrumb.jsx";
 import OpenDetail from "../components/OpenDetail.jsx";
+import DocumentView from "../details/DocumentView.jsx";
+import SidePanel from "../details/SidePanel.jsx";
 import Icon from "../components/Icon.jsx";
 import { ClearFilters, ColumnFilter, SavedViews, useFilters, valuesOf } from "../components/FilterMenu.jsx";
 import ImportExport from "../components/ImportExport.jsx";
@@ -47,17 +49,20 @@ export default function ItemList({ kind }) {
   const [error, setError] = useState(false);
   const [adding, setAdding] = useState(null);
   const [editing, setEditing] = useState(null);
+  const [beside, setBeside] = useState(null); // id of the entry open next to the list
+  const [asDocument, setAsDocument] = useState(false);
   const [confirm, confirmDialog] = useConfirm();
   const fail = useCallback(() => setError(true), []);
 
   const load = useCallback(async () => {
     try {
       const modules = await get(`/projects/${projectId}/modules`);
-      const [objects, relations] = await Promise.all([
+      const [objects, relations, details] = await Promise.all([
         Promise.all(modules.map(async (m) => ({ id: m.id, name: m.name, objects: await get(`/modules/${m.id}/objects?flat=true`) }))),
         get(`/projects/${projectId}/relations`),
+        get(`/projects/${projectId}/details`).catch(() => ({})),
       ]);
-      setData({ modules, items: flatten(objects), relations });
+      setData({ modules, items: flatten(objects), relations, details });
       window.dispatchEvent(new Event("traqs:items-changed"));
     } catch {
       setError(true);
@@ -79,19 +84,30 @@ export default function ItemList({ kind }) {
   // a branch is named by its level or test type alone, e.g. "User Requirements (UR)"
   const title = level ? t(`items.title.${level}`, level) : t(`items.${kind}`);
 
+  const hasParts = (data?.items ?? []).some(isPart); // an all-empty column is left out
   const columns = [
     ["id", t("col.id")], ["heading", t("modules.objectHeading")],
-    ...(kind === "requirements" ? [["level", levelDef ? attrName(levelDef, t) : t("trace.level")], ["part", t("items.part")]] : [["testType", t("items.testType")]]),
+    ...(kind === "requirements" ? [["level", levelDef ? attrName(levelDef, t) : t("trace.level")], ...(hasParts ? [["part", t("items.part")]] : [])] : [["testType", t("items.testType")]]),
     ...shownDefs.map((d) => [`attr-${d.id}`, attrName(d, t)]),
     ["status", t("col.status")],
+    ["suspect", t("details.suspect")],
     ["relation", t(`items.relation.${kind}`)],
+    ...(kind === "requirements" ? [["upstream", t("details.upstream")], ["downstream", t("details.downstream")]] : []),
     ["actions", t("admin.actions")],
   ];
   const visible = columns.filter(([id]) => filters.shows(id));
   const cols = useColumnResize(`items-${kind}`, visible.map(([id]) => id));
   // what a row shows in a column, as text: the column filters choose among these
   const attrText = (o, d) => String(o.attributes?.[d.key] ?? "—");
+  const tagsOf = (o) => data?.details?.[o.id]?.tags ?? [];
+  const linksOf = (o, side) => data?.relations[o.id]?.[side] ?? [];
+  const suspectOf = (o) => [...linksOf(o, "parents"), ...linksOf(o, "children")].some((n) => n.suspect);
   const textOf = (o, column) => {
+    if (column === "upstream" || column === "downstream") {
+      const list = linksOf(o, column === "upstream" ? "parents" : "children");
+      return list.length ? list.map((n) => n.display_id) : "—";
+    }
+    if (column === "suspect") return suspectOf(o) ? t("details.yes") : "—";
     if (column === "id") return o.display_id;
     if (column === "heading") return o.heading;
     if (column === "testType") return o.attributes?.test_type ? t(`testtype.${o.attributes.test_type}`) : "—";
@@ -106,7 +122,7 @@ export default function ItemList({ kind }) {
     const d = shownDefs.find((x) => `attr-${x.id}` === column);
     return d ? attrText(o, d) : "";
   };
-  const rows = all.filter((o) => `${o.display_id} ${o.heading} ${o.text}`.toLocaleLowerCase().includes(query) && filters.passes((column) => textOf(o, column)));
+  const rows = all.filter((o) => `${o.display_id} ${o.heading} ${o.text} ${(data.details?.[o.id]?.tags ?? []).join(" ")}`.toLocaleLowerCase().includes(query) && filters.passes((column) => textOf(o, column)));
 
   const bulk = useBulk(rows, () => load());
   const { chosen } = bulk;
@@ -158,6 +174,17 @@ export default function ItemList({ kind }) {
     return rel?.parents.length ? rel.parents.map((p) => <Link key={p.id} to={`/projects/${projectId}/objects/${p.id}`}>{p.display_id} </Link>) : <span className="badge yellow">{t("items.noLink")}</span>;
   };
 
+  const linked = (o, side) => {
+    const list = linksOf(o, side);
+    if (!list.length) return <span className="muted">—</span>;
+    return list.map((n) => <Link key={n.id} className="linked-id" to={`/projects/${projectId}/objects/${n.id}`} title={n.heading}>{n.display_id}</Link>);
+  };
+  // a click on a free spot of a row also opens that entry beside the list
+  const openBeside = (e, o) => {
+    if (!e.target.closest("a, button, input, select, textarea, label") && !window.getSelection()?.toString()) setBeside(o.id);
+  };
+  const shown = all.find((o) => o.id === beside);
+
   return (
     <section>
       {kind === "requirements" && level && <BannerCrumb to={`/projects/${projectId}/requirements`} back={t("nav.requirements")} name={t(`modules.level.${level}`).split(" – ").pop()} titled />}
@@ -177,6 +204,12 @@ export default function ItemList({ kind }) {
             <input type="search" aria-label={t("topbar.search")} placeholder={t("topbar.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} />
           </label>
         )}
+        {kind === "requirements" && (
+          <div className="view-switch" role="group" aria-label={t("details.view")}>
+            <button type="button" aria-pressed={!asDocument} onClick={() => setAsDocument(false)}>{t("details.table")}</button>
+            <button type="button" aria-pressed={asDocument} onClick={() => setAsDocument(true)}>{t("details.document")}</button>
+          </div>
+        )}
         <div className="toolbar list-filters">
           <SavedViews filters={filters} columns={columns.filter(([id]) => !["id", "actions"].includes(id))} />
           <ClearFilters filters={filters} />
@@ -193,7 +226,7 @@ export default function ItemList({ kind }) {
           onLink={kind === "requirements" ? () => setAssigning("tests") : null} onDelete={removeChosen} onClear={bulk.clear} />
       )}
 
-      <div className="table-wrap">
+      {asDocument && kind === "requirements" ? <DocumentView projectId={projectId} rows={rows} /> : <div className="table-wrap">
         <table className="grid module-table" aria-label={title} {...cols.table}>
           {cols.colgroup}
           <thead>
@@ -213,15 +246,18 @@ export default function ItemList({ kind }) {
               </tr>
             )}
             {rows.map((o) => (
-              <tr key={o.id}>
+              <tr key={o.id} onClick={(e) => openBeside(e, o)}>
                 <td className="id">{selectable && <input type="checkbox" className="tick" aria-label={`${t("bulk.pick")} ${o.display_id}`} checked={bulk.has(o.id)} onChange={() => bulk.tick(o.id)} />}<Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link></td>
-                {filters.shows("heading") && <td>{o.heading}</td>}
+                {filters.shows("heading") && <td className="heading-cell">{o.heading}{tagsOf(o).length > 0 && <div>{tagsOf(o).map((x) => <span key={x} className="tag-chip">{x}</span>)}</div>}</td>}
                 {kind === "tests" && filters.shows("testType") && <td>{o.attributes?.test_type ? t(`testtype.${o.attributes.test_type}`) : <span className="muted">—</span>}</td>}
                 {kind === "requirements" && filters.shows("level") && <td><span className={`badge purple level lv-${levelOf(o)}`}>{levelOf(o)}</span></td>}
-                {kind === "requirements" && filters.shows("part") && <td>{partsOf(o).map((p) => p.heading).join(", ") || <span className="muted">—</span>}</td>}
+                {kind === "requirements" && hasParts && filters.shows("part") && <td>{partsOf(o).map((p) => p.heading).join(", ") || <span className="muted">—</span>}</td>}
                 {shownDefs.map((d) => filters.shows(`attr-${d.id}`) && <td key={d.id}><ValueDisplay def={d} types={types} value={o.attributes?.[d.key]} /></td>)}
                 {filters.shows("status") && <td><StatusBadge obj={o} /></td>}
+                {filters.shows("suspect") && <td>{suspectOf(o) ? <span className="badge red">{t("detail.suspect")}</span> : <span className="muted">—</span>}</td>}
                 {filters.shows("relation") && <td>{relation(o)}</td>}
+                {kind === "requirements" && filters.shows("upstream") && <td>{linked(o, "parents")}</td>}
+                {kind === "requirements" && filters.shows("downstream") && <td>{linked(o, "children")}</td>}
                 <td className="actions">
                   <OpenDetail to={`/projects/${projectId}/objects/${o.id}`} id={o.display_id} />
                   {writable && (
@@ -235,7 +271,8 @@ export default function ItemList({ kind }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </div>}
+      {shown && <SidePanel projectId={projectId} object={shown} relations={data.relations[shown.id]} onClose={() => setBeside(null)} />}
 
       {adding && (
         <Modal title={t(`items.add.${kind}`)} wide onClose={() => setAdding(null)}>

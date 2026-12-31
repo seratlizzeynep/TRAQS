@@ -10,6 +10,7 @@ import { mountLinkRoutes } from "./links/routes.js";
 import { createTraceabilityService } from "./traceability/service.js";
 import { mountTraceabilityRoutes } from "./traceability/routes.js";
 import { mountCommentRoutes } from "./comments/routes.js";
+import { attachmentBody, mountDetailRoutes } from "./details/routes.js";
 import { createAnalysisService } from "./analysis/service.js";
 import { mountAnalysisRoutes } from "./analysis/routes.js";
 import { aiClient, createIntakeService } from "./intake/service.js";
@@ -69,6 +70,7 @@ export function createApp(db, options = {}) {
   // a document for the intake is larger than any other request body
   app.use("/api/v1/projects/:id/intake", express.json({ limit: "15mb" }));
   app.use("/api/v1/intake/:id", express.json({ limit: "5mb" })); // saved drafts
+  app.use("/api/v1/objects/:id/attachments", attachmentBody);
   app.use(express.json());
   app.set("json replacer", (k, v) => (k === "next_seq" || k === "deleted_at" ? undefined : v));
   const api = express.Router();
@@ -648,6 +650,7 @@ export function createApp(db, options = {}) {
   });
 
   mountCommentRoutes(api, { db, find, id, access, canSeeProject: visibleProject, usersWhoCan: auth.usersWhoCan, projectOfObject });
+  mountDetailRoutes(api, { db, find, id, access, projectOfObject, kindOf });
   mountLinkRoutes(api, { links, db, find, id, access, projectOfObject });
   mountTraceabilityRoutes(api, { trace, find, id, access, projectOfObject });
   mountAnalysisRoutes(api, { analysis, find, id, access });

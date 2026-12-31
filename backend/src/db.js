@@ -82,6 +82,22 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
       voted_at TEXT,
       PRIMARY KEY (object_id, user_id)
     );
+    -- beside the text of a requirement: why it is asked, when it is met, and its tags (lists as JSON)
+    CREATE TABLE IF NOT EXISTS object_details (
+      object_id INTEGER PRIMARY KEY REFERENCES objects(id) ON DELETE CASCADE,
+      rationale TEXT NOT NULL DEFAULT '',
+      criteria TEXT NOT NULL DEFAULT '[]',
+      tags TEXT NOT NULL DEFAULT '[]'
+    );
+    CREATE TABLE IF NOT EXISTS object_attachments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      object_id INTEGER NOT NULL REFERENCES objects(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      size INTEGER NOT NULL,
+      data BLOB NOT NULL,
+      username TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
     -- runs of the chain analysis; result is the JSON of a finished run
     CREATE TABLE IF NOT EXISTS analysis_runs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,

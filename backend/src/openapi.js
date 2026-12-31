@@ -571,6 +571,22 @@ export const openapi = {
         responses: { ...ok("The object", ref("Object")), 422: { description: "Unknown result, or not a test case" } },
       }),
     },
+    "/objects/{id}/details": {
+      get: op("Rationale, acceptance criteria, tags and attached files of an object", "Objects", { params: [idParam], responses: ok("{rationale, criteria, tags, attachments}") }),
+      put: op("Change rationale, acceptance criteria or tags; fields that are not sent stay", "Objects", {
+        params: [idParam],
+        requestBody: body({ type: "object", properties: { rationale: { type: "string" }, criteria: { type: "array", items: { type: "object" } }, tags: { type: "array", items: { type: "string" } } } }),
+        responses: ok("The details"),
+      }),
+    },
+    "/projects/{id}/details": { get: op("Details of every object of a project that has any", "Objects", { params: [idParam], responses: ok("Details by object id") }) },
+    "/objects/{id}/attachments": {
+      post: op("Attach a file (base64, at most 5 MB)", "Objects", { params: [idParam], requestBody: body({ type: "object", required: ["name", "data"], properties: { name: { type: "string" }, data: { type: "string" } } }), responses: ok("The files", undefined, "201") }),
+    },
+    "/attachments/{id}": {
+      get: op("Download an attached file", "Objects", { params: [idParam], responses: ok("The file") }),
+      delete: op("Remove an attached file", "Objects", { params: [idParam], responses: ok("Deleted", null, "204") }),
+    },
     "/objects/{id}/comments": {
       get: op("The comments of an object and the people who can be mentioned", "Comments", { params: [idParam], responses: ok("{comments, people}") }),
       post: op("Comment on an object (needs write permission); each @username mentioned gets a notification", "Comments", {

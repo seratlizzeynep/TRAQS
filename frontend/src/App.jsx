@@ -13,6 +13,7 @@ import Home from "./pages/Home.jsx";
 import Intake from "./pages/Intake.jsx";
 import Login from "./pages/Login.jsx";
 import { AnalysisDashboard, ChangeRequest } from "./pages/Mockups.jsx";
+import MindMapPage from "./details/MindMap.jsx";
 import ObjectDetail from "./pages/ObjectDetail.jsx";
 import ModuleTree from "./pages/ModuleTree.jsx";
 import Placeholder from "./pages/Placeholder.jsx";
@@ -56,6 +57,7 @@ export default function App() {
           <Route path="modules" element={<ModuleTree />} />
           <Route path="modules/:moduleId" element={<ModuleTree />} />
           <Route path="objects/:objectId" element={<ObjectDetail />} />
+          <Route path="objects/:objectId/map" element={<MindMapPage />} />
           <Route path="requirements" element={<ItemList key="requirements" kind="requirements" />} />
           <Route path="requirements/:level" element={<ItemList key="requirements" kind="requirements" />} />
           <Route path="tests" element={<ItemList key="tests" kind="tests" />} />
