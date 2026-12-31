@@ -168,7 +168,7 @@ export default function ItemList({ kind }) {
         {writable && (
           <button type="button" className="primary add-button" disabled={!data?.modules.length || !levelDef}
             onClick={() => setAdding({ ...EMPTY, level: kind === "requirements" ? level ?? "" : "", testType: kind === "tests" ? level ?? "" : "" })}>
-            <Icon name="plus" />{t(`items.add.${kind}`)}
+            {t(`items.add.${kind}`)}
           </button>
         )}
         {kind === "requirements" && (
@@ -210,7 +210,7 @@ export default function ItemList({ kind }) {
                 <td className="id">{selectable && <input type="checkbox" className="tick" aria-label={`${t("bulk.pick")} ${o.display_id}`} checked={bulk.has(o.id)} onChange={() => bulk.tick(o.id)} />}<Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link></td>
                 {filters.shows("heading") && <td>{o.heading}</td>}
                 {kind === "tests" && filters.shows("testType") && <td>{o.attributes?.test_type ? t(`testtype.${o.attributes.test_type}`) : <span className="muted">—</span>}</td>}
-                {kind === "requirements" && filters.shows("level") && <td><span className="badge purple">{levelOf(o)}</span></td>}
+                {kind === "requirements" && filters.shows("level") && <td><span className={`badge purple level lv-${levelOf(o)}`}>{levelOf(o)}</span></td>}
                 {kind === "requirements" && filters.shows("part") && <td>{partsOf(o).map((p) => p.heading).join(", ") || <span className="muted">—</span>}</td>}
                 {shownDefs.map((d) => filters.shows(`attr-${d.id}`) && <td key={d.id}><ValueDisplay def={d} types={types} value={o.attributes?.[d.key]} /></td>)}
                 {filters.shows("status") && <td><StatusBadge obj={o} /></td>}

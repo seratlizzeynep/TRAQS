@@ -27,7 +27,6 @@ export default function AccountMenu({ onAdmin, role }) {
       <button type="button" className="account-button" aria-expanded={open} aria-label={`${t("topbar.account")}: ${name}`} onClick={() => setOpen(!open)}>
         <span className="account-face" aria-hidden="true">{role ? name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toLocaleUpperCase() : <Icon name="user" />}</span>
         <span className="account-name">{name}{role && <small>{role}</small>}</span>
-        <span aria-hidden="true">▾</span>
       </button>
       {open && (
         <div className="account-list">
