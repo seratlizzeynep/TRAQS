@@ -543,10 +543,8 @@ body { background: var(--paper); }
 .shell .hero, .shell .app-banner.app-banner.projects-banner, .admin-page button.admin-card.hero, .wh-head { background: var(--deep); }
 #root button.primary.add-button { background: var(--deep); border-color: var(--deep); }
 
-/* ---------- side menu: a pearl gold line under the name, one type size for its links ---------- */
+/* ---------- side menu: one type size for its links ---------- */
 @media (min-width: 901px) {
-  .leftnav.leftnav.leftnav .leftnav-head { height: 4.75rem !important; background: linear-gradient(#d6c28f, #d6c28f) center bottom / calc(100% - 2.4rem) 1.5px no-repeat, var(--banner) !important; }
-  .leftnav.leftnav.leftnav a.leftnav-back { padding-top: .35rem !important; padding-bottom: .2rem !important; font-size: .86rem; }
   .leftnav.leftnav.leftnav .leftnav-foot > *, .leftnav.leftnav.leftnav .leftnav-foot a, .leftnav.leftnav.leftnav .leftnav-foot button, .leftnav.leftnav.leftnav .leftnav-foot span { font-size: .86rem !important; }
   .leftnav.leftnav.leftnav .leftnav-foot { padding-inline: .15rem !important; }
   .leftnav.leftnav.leftnav .leftnav-foot > * { flex: 1 1 auto; gap: .2rem; }
@@ -575,3 +573,52 @@ body { background: var(--paper); }
 #root table.grid tbody tr.empty-row.hero-empty td { padding: 2.6rem 1rem; color: var(--p-3c2a40, #3c2a40); font-size: 1.15rem; font-weight: 700; background: #fff; }
 .hero-empty td::before { content: ""; display: block; width: 84px; height: 84px; margin: 0 auto 1rem; border-radius: 50%; background: url(/brand.jpg) center / cover; opacity: .28; }
 #root table.grid .hero-empty td a { display: block !important; width: 12rem !important; height: auto !important; margin: 1.2rem auto 0 !important; padding: .7rem 0 !important; border: 1.5px solid #c4ae7c !important; border-radius: 10px !important; background: var(--p-3c2a40, #3c2a40) !important; color: #f6ebcb !important; font: 700 .9rem/1.2 var(--sans) !important; overflow: visible !important; text-decoration: none; }
+
+/* ---------- side menu, top: the emblem in the middle, name, project and the way back, under a night glow ---------- */
+.leftnav-wave { display: none; }
+@media (min-width: 901px) {
+  #root .leftnav.leftnav.leftnav { --night: color-mix(in srgb, var(--banner) 82%, #000); }
+  #root .leftnav.leftnav.leftnav .leftnav-head { order: -4; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; height: auto !important; gap: 0; padding: .7rem 1rem 0 !important; background: radial-gradient(ellipse 70% 80% at 50% 20%, rgba(234, 219, 176, .3), transparent 70%), linear-gradient(color-mix(in srgb, var(--banner) 82%, #d9b8e0), var(--night)) !important; }
+  #root .leftnav.leftnav.leftnav .leftnav-head::after { content: "\25C6" !important; align-self: stretch; text-align: center; font-size: .45rem; line-height: .85rem; color: #d6c28f; background: linear-gradient(90deg, transparent, #d6c28f 40%, transparent 44%, transparent 56%, #d6c28f 60%, transparent) center / 100% 1px no-repeat; }
+  #root .leftnav.leftnav.leftnav .leftnav-brand { flex-direction: column; gap: .3rem; }
+  #root .leftnav.leftnav.leftnav .leftnav-brand img { width: 46px; height: 46px; margin-top: 5px; border-radius: 50%; box-shadow: 0 0 0 1px #d6c28f, 0 0 0 4px var(--night), 0 0 0 5px rgba(214, 194, 143, .4) !important; }
+  #root .leftnav.leftnav.leftnav .leftnav-brand b { margin: 0 -.46em 0 0; font-size: 1.05rem !important; letter-spacing: .46em; }
+  #root .leftnav.leftnav.leftnav .leftnav-project { order: -3; display: flex; flex-direction: column; align-items: center; padding: .1rem 1.2rem 0 !important; background: var(--night) !important; }
+  #root .leftnav.leftnav.leftnav a.leftnav-back { order: -2; align-self: stretch; justify-content: flex-start; padding: .2rem 1.2rem 0 !important; font-size: .86rem !important; background: var(--night) !important; }
+  #root .leftnav.leftnav.leftnav .leftnav-wave { display: block; flex: none; align-self: stretch; height: 30px; margin: -1px -.75rem 0; pointer-events: none; }
+  #root .leftnav.leftnav.leftnav .leftnav-wave.top { order: -1; }
+  #root .leftnav.leftnav.leftnav .leftnav-wave.bottom { margin-top: auto; margin-bottom: -1px; }
+  #root .leftnav.leftnav.leftnav .leftnav-wave .fill { fill: var(--night); }
+  #root .leftnav.leftnav.leftnav .leftnav-foot { margin-top: 0 !important; background: var(--night) !important; }
+  #root .leftnav.leftnav.leftnav.icons .leftnav-head { margin-inline: -.5rem !important; }
+  #root .leftnav.leftnav.leftnav.icons .leftnav-project { display: none; }
+  #root .leftnav.leftnav.leftnav.icons .leftnav-brand img { width: 36px; height: 36px; }
+  #root .leftnav.leftnav.leftnav.icons a.leftnav-back { justify-content: center; padding-inline: 0 !important; }
+  #root .leftnav.leftnav.leftnav.icons .leftnav-wave { margin-inline: -.5rem; height: 20px; }
+}
+
+/* ---------- list toolbar: narrow buttons, one height ---------- */
+#root .add-button.add-button, #root .list-filters .col-picker summary, #root .list-filters .view-add, #root .list-filters .clear-filters { height: 34px !important; min-height: 34px !important; box-sizing: border-box; }
+#root .add-button.add-button, #root .list-filters .clear-filters { min-width: 0; width: auto; padding: 0 .65rem; border-radius: 10px; }
+#root .list-filters, #root .list-filters .saved-views, #root .list-filters .col-picker { height: 34px; align-items: center; }
+#root .list-filters .clear-filters { border: 1px solid #d6c28f; }
+#root .list-search input, #root input[type=search] { height: 34px; min-height: 34px; }
+#root table.grid .hero-empty td a { width: 7.5rem !important; padding: .5rem 0 !important; }
+
+/* ---------- page banner: shorter, without the mark, a pearl gold edge ---------- */
+#root .hero .hero-mark, #root .hero::before, #root .hero::after { display: none; }
+#root .hero { min-height: 0; height: auto; padding-top: .7rem; padding-bottom: .7rem; border-bottom: 3px solid #d6c28f; background-image: none; }
+#root .hero .hero-text p { margin-bottom: 0; }
+
+/* ---------- home page: three cards of one height; the totals in a row with upright dividers ---------- */
+@media (min-width: 901px) {
+  #root .wh .wh-lists { align-items: start; flex: 0 0 auto; }
+  #root .wh .wh-lists > section { display: flex; flex-direction: column; flex: none; height: 9.5rem; min-height: 0; overflow: auto; }
+  #root .wh .wh-lists > section > .list-search { flex: none; height: 32px; }
+  #root .wh .wh-lists > section > .list-search input { height: 30px; min-height: 30px; }
+  #root .wh .wh-lists > section > p.muted { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; margin: 0; padding: .5rem 1rem; text-align: center; }
+  #root .wh .wh-flow li + li::before { top: 50%; width: 1px; height: 22px; margin-right: 1.5rem; transform: translateY(-50%); }
+}
+#root .wh .wh-flow li { border: 0; background: none; box-shadow: none; }
+#root .wh .wh-flow li b { min-width: 0; padding: 0; background: none; color: var(--deep); font-size: 1rem; }
+#root .wh .wh-flow li svg { width: 19px; height: 19px; color: var(--deep); }

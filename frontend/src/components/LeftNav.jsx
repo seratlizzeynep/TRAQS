@@ -23,6 +23,23 @@ function Branch({ label }) {
   return name ? <><b className="branch-code">{code}</b><span>{name}</span></> : <span>{label}</span>;
 }
 
+// the edge of the side menu's two banners: one swell of their colour with a thin pearl gold line beside it
+const Wave = ({ place }) => (
+  <svg className={`leftnav-wave ${place}`} viewBox="0 0 248 34" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id={`wave-gold-${place}`} x1="0" x2="1">
+        <stop offset="0" stopColor="#c4ae7c" />
+        <stop offset=".45" stopColor="#fff9e6" />
+        <stop offset="1" stopColor="#d6c28f" />
+      </linearGradient>
+    </defs>
+    <g transform={place === "top" ? undefined : "matrix(1 0 0 -1 0 34)"}>
+      <path fill={`url(#wave-gold-${place})`} d="M0 30C128 34 168 4 248 3V6C171 8 130 37 0 33.5Z" />
+      <path className="fill" d="M0 0H248V3C168 4 128 34 0 30Z" />
+    </g>
+  </svg>
+);
+
 export default function LeftNav({ projectId }) {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -106,6 +123,7 @@ export default function LeftNav({ projectId }) {
           </select>
         </label>
       )}
+      <Wave place="top" />
       <ul className="leftnav-menu">
         {items.map((i) => {
           const branches = i.branches?.filter((b) => kinds[i.kindKey]?.includes(b)) ?? [];
@@ -147,6 +165,7 @@ export default function LeftNav({ projectId }) {
           );
         })}
       </ul>
+      <Wave place="bottom" />
       <div className="leftnav-foot">
         {admin && (
           <NavLink to={`/projects/${projectId}/admin`} title={t("topbar.admin")} className={({ isActive }) => (isActive ? "active" : undefined)}>

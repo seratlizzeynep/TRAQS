@@ -28,6 +28,9 @@ const ago = (at, lang) => {
   return new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" }).format(value, unit);
 };
 
+// the totals under the wheel, each with its symbol
+const FLOW = [["requirements", "check"], ["tests", "close"], ["links", "link"], ["approved", "clock"]];
+
 // how many of each part the page shows before "show all"
 const SHORT = 3;
 
@@ -106,7 +109,12 @@ export default function Home() {
 
       {more && (
         <ol className="wh-flow" aria-label={t("home.flow")}>
-          {["requirements", "tests", "links", "approved"].map((key) => <li key={key}>{t(`home.total.${key}`)}<b>{more.totals[key]}</b></li>)}
+          {FLOW.map(([key, symbol]) => (
+            <li key={key}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={SYMBOLS[symbol]} /></svg>
+              {t(`home.total.${key}`)}<b>{more.totals[key]}</b>
+            </li>
+          ))}
         </ol>
       )}
 
