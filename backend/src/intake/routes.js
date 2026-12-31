@@ -10,7 +10,7 @@ export function mountIntakeRoutes(api, { intake, find, id, access }) {
   api.post("/projects/:id/intake", async (req, res, next) => {
     try {
       const p = find("projects", "Project", id(req));
-      access(req, p.id, "write");
+      access(req, p.id, "extract");
       const { filename, content, mode = "auto" } = req.body ?? {};
       if (!["auto", "manual"].includes(mode)) throw new HttpError(422, "mode is invalid");
       if (typeof filename !== "string" || !filename.trim()) throw new HttpError(422, "filename is required");
@@ -26,14 +26,14 @@ export function mountIntakeRoutes(api, { intake, find, id, access }) {
 
   api.get("/projects/:id/intake", (req, res) => {
     const p = find("projects", "Project", id(req));
-    access(req, p.id, "write");
+    access(req, p.id, ["extract", "intake_add"]);
     res.json(intake.list(p.id));
   });
 
   // rename a document, or save the work on its drafts
   api.patch("/intake/:id", (req, res) => {
     const job = find("intake_jobs", "Intake", id(req));
-    access(req, job.project_id, "write");
+    access(req, job.project_id, "extract");
     const { name, items } = req.body ?? {};
     if (name !== undefined && (typeof name !== "string" || !name.trim())) throw new HttpError(422, "name is invalid");
     if (items !== undefined && (!Array.isArray(items) || items.length > 500)) throw new HttpError(422, "items is invalid");
@@ -43,7 +43,7 @@ export function mountIntakeRoutes(api, { intake, find, id, access }) {
 
   api.delete("/intake/:id", (req, res) => {
     const job = find("intake_jobs", "Intake", id(req));
-    access(req, job.project_id, "write");
+    access(req, job.project_id, "extract");
     if (job.status === "running") throw new HttpError(409, "the run is still going");
     intake.remove(job.id);
     res.status(204).end();
@@ -51,7 +51,7 @@ export function mountIntakeRoutes(api, { intake, find, id, access }) {
 
   api.get("/intake/:id", (req, res) => {
     const job = find("intake_jobs", "Intake", id(req));
-    access(req, job.project_id, "write");
+    access(req, job.project_id, ["extract", "intake_add"]);
     res.json(out(job));
   });
 }

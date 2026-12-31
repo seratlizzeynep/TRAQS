@@ -1,3 +1,4 @@
+import { ACTIONS } from "./permissions.js";
 // OpenAPI 3.0 description of the TRAQS REST API (served at /api/v1/openapi.json, UI at /api/v1/docs).
 const idParam = { name: "id", in: "path", required: true, schema: { type: "integer" } };
 const json = (schema) => ({ "application/json": { schema } });
@@ -308,7 +309,7 @@ export const openapi = {
       get: op("Roles of the project: built-in ones and its own (project administrator)", "Users", { params: [idParam], responses: ok("Roles", { type: "array", items: { type: "object" } }) }),
       post: op("Define a role", "Users", {
         params: [idParam],
-        requestBody: body({ type: "object", required: ["name"], properties: { name: { type: "string" }, active: { type: "boolean" }, permissions: { type: "array", items: { type: "string", enum: ["read", "write", "review", "manage"] } } } }),
+        requestBody: body({ type: "object", required: ["name"], properties: { name: { type: "string" }, active: { type: "boolean" }, permissions: { type: "array", items: { type: "string", enum: ACTIONS } } } }),
         responses: ok("Role", { type: "object" }, "201"),
       }),
     },
@@ -336,7 +337,7 @@ export const openapi = {
     "/projects/{id}/members/{userId}/permissions": {
       put: op("Set the permissions a member has on top of the role (project administrator)", "Projects", {
         params: [idParam, { name: "userId", in: "path", required: true, schema: { type: "integer" } }],
-        requestBody: body({ type: "object", required: ["permissions"], properties: { permissions: { type: "array", items: { type: "string", enum: ["read", "write", "review", "manage"] } } } }),
+        requestBody: body({ type: "object", required: ["permissions"], properties: { permissions: { type: "array", items: { type: "string", enum: ACTIONS } } } }),
         responses: ok("Member permissions", { type: "object" }),
       }),
     },

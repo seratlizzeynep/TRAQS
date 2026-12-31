@@ -1,6 +1,7 @@
 import express from "express";
 import { nextDisplayId } from "./db.js";
 import { createAuth } from "./auth.js";
+import { can } from "./permissions.js";
 import { HttpError } from "./errors.js";
 import { createAttributeService } from "./attributes/service.js";
 import { mountAttributeRoutes } from "./attributes/routes.js";
@@ -194,6 +195,8 @@ export function createApp(db, options = {}) {
     if (value !== undefined && !/^[a-z-]+$/.test(value)) throw new HttpError(422, `${key} is not valid`);
     return value;
   };
+  // what one needs to change an object: test cases have a permission of their own
+  const kindOf = (o) => (attrs.valuesForObject(o.id).level === "TC" ? "test" : "write");
   api.post("/projects", (req, res) => {
     access(req, null, "manage");
     const name = str(req.body, "name", { required: true, max: 200 });
@@ -282,6 +285,7 @@ export function createApp(db, options = {}) {
   api.delete("/modules/:id", (req, res) => {
     const m = find("modules", "Module", id(req));
     access(req, projectOfModule(m), "write");
+    access(req, projectOfModule(m), "delete");
     db.prepare("DELETE FROM modules WHERE id = ?").run(m.id);
     res.status(204).end();
   });
@@ -314,9 +318,26 @@ export function createApp(db, options = {}) {
     }
   };
 
+  // Someone who may add drafts but not write adds only what a saved document of this project holds.
+  const addingDraft = (req, projectId) => {
+    access(req, projectId, "intake_add");
+    const job = db.prepare("SELECT draft, result FROM intake_jobs WHERE id = ? AND project_id = ?").get(Number(req.body.intake_id), projectId);
+    if (!job) throw new HttpError(422, "intake_id is not a document of this project");
+    const role = req.auth.grants[projectId] ?? req.auth.grants["*"];
+    if (can(role, "write")) return;
+    const items = job.draft ? JSON.parse(job.draft) : job.result ? JSON.parse(job.result).items ?? [] : [];
+    const same = (a, b) => String(a ?? "").trim() === String(b ?? "").trim();
+    if (!items.some((i) => same(i.heading, req.body.heading) && same(i.text, req.body.text))) {
+      throw new HttpError(403, "only a saved draft of that document may be added");
+    }
+    if (req.body.attributes?.level === "TC") access(req, projectId, "test");
+  };
+
   api.post("/modules/:id/objects", (req, res) => {
     const m = find("modules", "Module", id(req));
-    access(req, projectOfModule(m), "write");
+    // drafts of a document are added with their own permission; anything else as usual
+    if (req.body?.intake_id === undefined) access(req, projectOfModule(m), req.body?.attributes?.level === "TC" ? "test" : "write");
+    else addingDraft(req, projectOfModule(m));
     const heading = str(req.body, "heading", { max: 300 }) ?? "";
     const text = str(req.body, "text") ?? "";
     const parent = parentId(req.body);
@@ -363,7 +384,7 @@ export function createApp(db, options = {}) {
 
   api.patch("/objects/:id", (req, res) => {
     const o = find("objects", "Object", id(req));
-    access(req, projectOfObject(o), "write");
+    access(req, projectOfObject(o), kindOf(o));
     const heading = str(req.body, "heading", { max: 300 }) ?? o.heading;
     const text = str(req.body, "text") ?? o.text;
     // The text change and the suspect flags are one transaction (SW-10); heading and text count, other attributes never flag links.
@@ -429,7 +450,7 @@ export function createApp(db, options = {}) {
   api.post("/objects/:id/test-result", (req, res) => {
     const o = find("objects", "Object", id(req));
     const projectId = projectOfObject(o);
-    access(req, projectId, "write");
+    access(req, projectId, "test");
     const result = req.body?.result;
     if (!TEST_RESULTS.includes(result)) throw new HttpError(422, `result must be one of: ${TEST_RESULTS.join(", ")}`);
     if (attrs.valuesForObject(o.id).level !== "TC") throw new HttpError(422, "only a test case has a test result");
@@ -452,7 +473,7 @@ export function createApp(db, options = {}) {
   // Re-parent and/or reorder within the module. Omitted position = append.
   api.post("/objects/:id/move", (req, res) => {
     const o = find("objects", "Object", id(req));
-    access(req, projectOfObject(o), "write");
+    access(req, projectOfObject(o), kindOf(o));
     const parent = parentId(req.body);
     const requested = pos(req.body);
     db.transaction(() => {
@@ -475,7 +496,8 @@ export function createApp(db, options = {}) {
   // (or come from) them become suspect, and the remaining siblings are renumbered gap-free.
   api.delete("/objects/:id", (req, res) => {
     const o = find("objects", "Object", id(req));
-    access(req, projectOfObject(o), "write");
+    access(req, projectOfObject(o), kindOf(o));
+    access(req, projectOfObject(o), "delete");
     db.transaction(() => {
       const subtree = db
         .prepare(
@@ -552,7 +574,7 @@ export function createApp(db, options = {}) {
   mountTraceabilityRoutes(api, { trace, find, id, access, projectOfObject });
   mountAnalysisRoutes(api, { analysis, find, id, access });
   mountIntakeRoutes(api, { intake, find, id, access });
-  mountAttributeRoutes(api, { svc: attrs, db, find, id, access, projectOfObject, objOut });
+  mountAttributeRoutes(api, { svc: attrs, db, find, id, access, projectOfObject, objOut, kindOf });
 
   app.use("/api/v1", api);
 

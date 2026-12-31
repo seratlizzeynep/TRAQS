@@ -1,4 +1,5 @@
 import Database from "better-sqlite3";
+import { ACTIONS, FORMERLY } from "./permissions.js";
 
 // Relational schema: projects 1-* modules 1-* objects; objects form a tree
 // via parent_id, siblings are ordered by a gap-free 0-based `position`.
@@ -148,7 +149,7 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
     CREATE TABLE IF NOT EXISTS memberships (
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-      role TEXT NOT NULL CHECK (role IN ('admin', 'author', 'reviewer', 'viewer')),
+      role TEXT NOT NULL,
       PRIMARY KEY (user_id, project_id)
     );
     CREATE TABLE IF NOT EXISTS sessions (
@@ -283,6 +284,42 @@ function migrate(db) {
       db.pragma("user_version = 1");
     })();
   }
+  openRoleNames(db);
+  // Once: the permissions of roles and members are spread over the finer actions.
+  if (db.pragma("user_version", { simple: true }) < 2) {
+    db.transaction(() => {
+      splitPermissions(db);
+      db.pragma("user_version = 2");
+    })();
+  }
+}
+
+// Earlier databases knew four actions; what they covered is now spread over more of them.
+function splitPermissions(db) {
+  const widen = (json) => {
+    const had = JSON.parse(json);
+    const has = new Set([...had, ...had.flatMap((a) => FORMERLY[a] ?? [])]);
+    return JSON.stringify(ACTIONS.filter((a) => has.has(a)));
+  };
+  for (const r of db.prepare("SELECT id, permissions FROM roles").all()) {
+    db.prepare("UPDATE roles SET permissions = ? WHERE id = ?").run(widen(r.permissions), r.id);
+  }
+  for (const m of db.prepare("SELECT user_id, project_id, extra_permissions FROM memberships").all()) {
+    db.prepare("UPDATE memberships SET extra_permissions = ? WHERE user_id = ? AND project_id = ?")
+      .run(widen(m.extra_permissions), m.user_id, m.project_id);
+  }
+}
+
+// The role column used to list the four built-in roles in a CHECK; the table is rebuilt without it.
+function openRoleNames(db) {
+  const { sql } = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'memberships'").get();
+  if (!sql.includes("CHECK")) return;
+  db.transaction(() => db.exec(`
+    ${sql.replace(/CREATE TABLE "?memberships"?/, "CREATE TABLE memberships_new").replace(/\s*CHECK \(role IN \([^)]*\)\)/, "")};
+    INSERT INTO memberships_new SELECT * FROM memberships;
+    DROP TABLE memberships;
+    ALTER TABLE memberships_new RENAME TO memberships;
+  `))();
 }
 
 // In projects with a Level attribute an object without a level counts as a part, as on screen.
