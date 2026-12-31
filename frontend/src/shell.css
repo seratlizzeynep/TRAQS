@@ -357,3 +357,4 @@ body { background: var(--paper); }
 .shell .topbar.topbar .account-menu button.account-button .account-name, .shell .topbar.topbar .account-menu button.account-button .account-name small { color: var(--deep); }
 .shell .topbar.topbar .account-menu button.account-button .account-face, .shell .topbar.topbar.appbar .account-menu button.account-button .account-face { background: #fff; color: var(--deep); box-shadow: 0 0 0 1px #b99a5b, inset 0 0 0 2px #fff, inset 0 0 0 3px #d8c38b; }
 .shell .topbar.topbar .topbar-actions .account-menu button.account-button .account-face .icon { color: var(--deep); }
+.shell .topbar.topbar .topbar-actions { gap: .85rem; }
