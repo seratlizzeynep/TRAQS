@@ -271,7 +271,7 @@
           <h3>High-Level Design</h3>
           <ul>
             <li><div class="txt"><span class="tag">D6</span> High-Level Design Report: architecture, subsystem decomposition, data management, security (report will be uploaded soon)</div> <span class="pill done">Done</span></li>
-            <li><div class="txt"><span class="tag">D7</span> TODO / Backlog document (updated)</div> <span class="pill done">Done</span></li>
+            <li><div class="txt"><span class="tag">D7</span> TODO / Backlog document (updated)</div> <button class="btn alt sm" data-open="todo7">View online</button> <span class="pill done">Published</span></li>
           </ul>
         </div>
       </div>
@@ -288,7 +288,7 @@
 
     </div>
 
-    <p class="note">The TODO / Backlog document is updated throughout the semester; the version shown here is the current one.</p>
+    <p class="note">The TODO / Backlog document is updated throughout the semester; every published version stays available here.</p>
   </div>
 </section>
 
@@ -328,11 +328,11 @@
         <div class="meta">PDF · 1 page · A0</div>
         <div class="btns"><button class="btn sm" data-open="poster">View online</button> <a class="btn alt sm" href="docs/TRAQS_Poster.pdf" target="_blank" rel="noopener">Open full size</a></div>
       </div>
-      <div class="card doc" data-doc="todo">
+      <div class="card doc" data-doc="todo7">
         <h3>TODO / Backlog</h3>
         <p>Every requirement of the project as a work item, grouped by user requirement, with its priority and whether it is done.</p>
-        <div class="meta">PDF · 6 pages · December 2, 2026</div>
-        <div class="btns"><button class="btn sm" data-open="todo">View online</button></div>
+        <div class="meta">PDF · 9 pages · December 31, 2026</div>
+        <div class="btns"><button class="btn sm" data-open="todo7">View online</button> <button class="btn alt sm" data-open="todo">December 2 version</button></div>
       </div>
     </div>
 
@@ -341,7 +341,8 @@
         <button class="tab" role="tab" data-tab="proposal" aria-selected="false">Project Proposal</button>
         <button class="tab" role="tab" data-tab="spec" aria-selected="false">Project Specifications</button>
         <button class="tab" role="tab" data-tab="analysis" aria-selected="true">Analysis Report</button>
-        <button class="tab" role="tab" data-tab="todo" aria-selected="false">TODO / Backlog</button>
+        <button class="tab" role="tab" data-tab="todo7" aria-selected="false">TODO / Backlog</button>
+        <button class="tab" role="tab" data-tab="todo" aria-selected="false">Backlog (Dec 2)</button>
         <button class="tab" role="tab" data-tab="poster" aria-selected="false">Poster</button>
       </div>
       <div class="viewer">
@@ -363,7 +364,8 @@
     spec:     { title: "Project Specifications Report", file: "docs/TRAQS_Project_Specifications_Report.pdf" },
     analysis: { title: "Analysis Report",               file: "docs/TRAQS_Analysis_Report.pdf" },
     poster:   { title: "Project Poster",                 file: "docs/TRAQS_Poster.pdf" },
-    todo:     { title: "TODO / Backlog",                file: "docs/TRAQS_TODO_Backlog.pdf" }
+    todo7:    { title: "TODO / Backlog (D7)",           file: "docs/TRAQS_TODO_Backlog_D7.pdf" },
+    todo:     { title: "TODO / Backlog (December 2)",   file: "docs/TRAQS_TODO_Backlog.pdf" }
   };
   var frame = document.getElementById("viewer-frame");
   function show(id, scroll) {
