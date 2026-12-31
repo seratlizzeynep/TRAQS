@@ -42,7 +42,7 @@ test("a project may change and delete a built-in role", async () => {
     assert.equal((await c.del(`/projects/${p.id}/roles/author`)).status, 204);
     assert.equal((await au.get(`/projects/${p.id}`)).status, 403);
     assert.equal((await c.put(`/projects/${p.id}/members/${u.id}`, { role: "author" })).status, 422);
-    assert.deepEqual((await c.get(`/projects/${p.id}/roles`)).body.map((r) => r.key), ["admin", "reviewer", "viewer"]);
+    assert.deepEqual((await c.get(`/projects/${p.id}/roles`)).body.map((r) => r.key), ["admin", "tester", "reviewer", "viewer"]);
   } finally {
     c.close();
   }

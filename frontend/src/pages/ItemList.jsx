@@ -34,9 +34,12 @@ export default function ItemList({ kind }) {
   const { projectId, level } = useParams();
   const [search, setSearch] = useState("");
   const query = search.trim().toLocaleLowerCase();
-  const writable = can(roleIn(user, projectId), "write");
+  const role = roleIn(user, projectId);
+  const writable = can(role, kind === "tests" ? "test" : "write");
+  const deletes = writable && can(role, "delete");
+  const links = can(role, "trace");
   const reviews = can(roleIn(user, projectId), "review");
-  const selectable = writable || reviews; // rows are ticked to act on several at once
+  const selectable = writable || reviews || links; // rows are ticked to act on several at once
   const [assigning, setAssigning] = useState(null); // "people" or "tests", while their dialog is open
   const { types, definitions, loading } = useAttributes(projectId);
   const filters = useFilters(`items-${kind}`);
@@ -165,7 +168,7 @@ export default function ItemList({ kind }) {
         {writable && (
           <button type="button" className="primary add-button" disabled={!data?.modules.length || !levelDef}
             onClick={() => setAdding({ ...EMPTY, level: kind === "requirements" ? level ?? "" : "", testType: kind === "tests" ? level ?? "" : "" })}>
-            <Icon name="plus" />{t(`items.add.${kind}`)}
+            {t(`items.add.${kind}`)}
           </button>
         )}
         {kind === "requirements" && (
@@ -185,7 +188,7 @@ export default function ItemList({ kind }) {
 
       {bulk.refused > 0 && <p role="alert" className="error">{bulk.refused} {t("bulk.failed")}</p>}
       {chosen.length > 0 && (
-        <BulkBar count={chosen.length} canReview={reviews} canWrite={writable} busy={bulk.busy}
+        <BulkBar count={chosen.length} canReview={reviews} canWrite={writable} canDelete={deletes} canLink={links} busy={bulk.busy}
           onStatus={setStatus} onAssign={() => setAssigning("people")}
           onLink={kind === "requirements" ? () => setAssigning("tests") : null} onDelete={removeChosen} onClear={bulk.clear} />
       )}
@@ -196,18 +199,25 @@ export default function ItemList({ kind }) {
           <thead>
             <tr>
               {visible.map(([id, label]) => (
-                <th key={id} {...cols.th(id, label)}>{id === "actions" ? <><span className="sr-only">{label}</span>{writable && <ImportExport />}</> : <>{id === "id" && selectable && <input type="checkbox" className="tick" aria-label={t("bulk.all")} checked={bulk.all} onChange={bulk.tickAll} />}{label}<ColumnFilter filters={filters} id={id} label={label} values={valuesOf(all, (o) => textOf(o, id))} />{cols.handle(id, label)}</>}</th>
+                <th key={id} {...cols.th(id, label)}>{id === "actions" ? <><span className="sr-only">{label}</span>{can(role, "export") && <ImportExport />}</> : <>{id === "id" && selectable && <input type="checkbox" className="tick" aria-label={t("bulk.all")} checked={bulk.all} onChange={bulk.tickAll} />}{label}<ColumnFilter filters={filters} id={id} label={label} values={valuesOf(all, (o) => textOf(o, id))} />{cols.handle(id, label)}</>}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows.length === 0 && <tr className="empty-row"><td colSpan={visible.length}>{data ? t("items.empty") : t("common.loading")}</td></tr>}
+            {rows.length === 0 && (
+              <tr className={data ? "empty-row hero-empty" : "empty-row"}>
+                <td colSpan={visible.length}>
+                  {data ? t("items.empty") : t("common.loading")}
+                  {data && !data.modules.length && <Link to={`/projects/${projectId}/modules`}>{t("modules.add")}</Link>}
+                </td>
+              </tr>
+            )}
             {rows.map((o) => (
               <tr key={o.id}>
                 <td className="id">{selectable && <input type="checkbox" className="tick" aria-label={`${t("bulk.pick")} ${o.display_id}`} checked={bulk.has(o.id)} onChange={() => bulk.tick(o.id)} />}<Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link></td>
                 {filters.shows("heading") && <td>{o.heading}</td>}
                 {kind === "tests" && filters.shows("testType") && <td>{o.attributes?.test_type ? t(`testtype.${o.attributes.test_type}`) : <span className="muted">—</span>}</td>}
-                {kind === "requirements" && filters.shows("level") && <td><span className="badge purple">{levelOf(o)}</span></td>}
+                {kind === "requirements" && filters.shows("level") && <td><span className={`badge purple level lv-${levelOf(o)}`}>{levelOf(o)}</span></td>}
                 {kind === "requirements" && filters.shows("part") && <td>{partsOf(o).map((p) => p.heading).join(", ") || <span className="muted">—</span>}</td>}
                 {shownDefs.map((d) => filters.shows(`attr-${d.id}`) && <td key={d.id}><ValueDisplay def={d} types={types} value={o.attributes?.[d.key]} /></td>)}
                 {filters.shows("status") && <td><StatusBadge obj={o} /></td>}
@@ -217,7 +227,7 @@ export default function ItemList({ kind }) {
                   {writable && (
                     <>
                       <button type="button" aria-label={`${t("common.edit")} ${o.display_id}`} title={t("common.edit")} onClick={() => setEditing(o)}><Icon name="edit" /></button>
-                      <button type="button" className="danger" aria-label={`${t("modules.delete")} ${o.display_id}`} title={t("modules.delete")} onClick={() => remove(o)}><Icon name="trash" /></button>
+                      {deletes && <button type="button" className="danger" aria-label={`${t("modules.delete")} ${o.display_id}`} title={t("modules.delete")} onClick={() => remove(o)}><Icon name="trash" /></button>}
                     </>
                   )}
                 </td>

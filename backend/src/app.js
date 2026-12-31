@@ -1,6 +1,7 @@
 import express from "express";
 import { nextDisplayId } from "./db.js";
 import { createAuth } from "./auth.js";
+import { can } from "./permissions.js";
 import { HttpError } from "./errors.js";
 import { createAttributeService } from "./attributes/service.js";
 import { mountAttributeRoutes } from "./attributes/routes.js";
@@ -67,6 +68,7 @@ export function createApp(db, options = {}) {
   const app = express();
   // a document for the intake is larger than any other request body
   app.use("/api/v1/projects/:id/intake", express.json({ limit: "15mb" }));
+  app.use("/api/v1/intake/:id", express.json({ limit: "5mb" })); // saved drafts
   app.use(express.json());
   app.set("json replacer", (k, v) => (k === "next_seq" || k === "deleted_at" ? undefined : v));
   const api = express.Router();
@@ -150,7 +152,14 @@ export function createApp(db, options = {}) {
       .map((r) => ({ id: r.id, display_id: r.display_id, heading: r.heading, project_id: r.project_id, project_name: r.project_name, status: r.vote ?? r.validation_status })));
   });
 
-  // The state of every project the user can see, for the home page: how far its requirements are
+  // The home page is about the projects the user was given, not everything they may look into
+  // (an administrator sees every project on the projects page).
+  const ownProjects = (req) => {
+    const own = new Set(db.prepare("SELECT project_id FROM memberships WHERE user_id = ?").all(req.auth.user.id).map((m) => m.project_id));
+    return db.prepare("SELECT id, name FROM projects ORDER BY id").all().filter((p) => own.has(p.id) && visibleProject(req, p.id));
+  };
+
+  // The state of each of the user's projects, for the home page: how far its requirements are
   // approved, which of them no test verifies, how many tests failed and how many links are suspect.
   api.get("/me/overview", (req, res) => {
     const levels = links.config.levels ?? [];
@@ -170,8 +179,7 @@ export function createApp(db, options = {}) {
        JOIN objects s ON s.id = l.source_id JOIN modules m ON m.id = s.module_id JOIN objects t ON t.id = l.target_id
        WHERE m.project_id = ? AND l.suspect = 1 AND s.deleted_at IS NULL AND t.deleted_at IS NULL`
     );
-    res.json(db.prepare("SELECT id, name FROM projects ORDER BY id").all()
-      .filter((p) => visibleProject(req, p.id))
+    res.json(ownProjects(req)
       .map((p) => {
         const counts = { validated: 0, not_reviewed: 0, rejected: 0 };
         for (const r of statuses.all(links.config.kind_attribute, p.id, ...levels)) counts[r.status] = r.n;
@@ -185,6 +193,71 @@ export function createApp(db, options = {}) {
       }));
   });
 
+  // The rest of the home page: how much there is altogether, what is waiting for this user and what
+  // the team did last. Only the user's own projects are counted or named.
+  api.get("/me/home", (req, res) => {
+    const uid = req.auth.user.id;
+    const projects = ownProjects(req);
+    const allowed = (projectId, action) => { try { access(req, projectId, action); return true; } catch { return false; } };
+    const totals = { requirements: 0, tests: 0, links: 0, approved: 0 };
+    const todo = { approve: [], failed: [], suspect: [], untested: [] };
+    const activity = [];
+    const linksOf = db.prepare(
+      `SELECT l.suspect, t.id, t.display_id, t.heading FROM links l
+       JOIN objects s ON s.id = l.source_id JOIN modules m ON m.id = s.module_id JOIN objects t ON t.id = l.target_id
+       WHERE m.project_id = ? AND s.deleted_at IS NULL AND t.deleted_at IS NULL ORDER BY l.id`
+    );
+    const testsOf = db.prepare(
+      `SELECT o.id, o.display_id, o.heading, o.test_result FROM objects o JOIN modules m ON m.id = o.module_id
+       JOIN attribute_definitions d ON d.project_id = m.project_id AND d.key = ?
+       JOIN attribute_values v ON v.object_id = o.id AND v.definition_id = d.id
+       WHERE m.project_id = ? AND o.deleted_at IS NULL AND v.value_text = ? ORDER BY o.id`
+    );
+    const myVotes = db.prepare(
+      `SELECT o.id, o.display_id, o.heading FROM object_approvals a JOIN objects o ON o.id = a.object_id
+       JOIN modules m ON m.id = o.module_id
+       WHERE m.project_id = ? AND a.user_id = ? AND a.vote = 'not_reviewed' AND o.deleted_at IS NULL ORDER BY o.id`
+    );
+    // what happened, from the places that record who did something and when
+    const happened = db.prepare(
+      `SELECT * FROM (
+         SELECT 'comment' AS kind, c.username AS actor, o.display_id AS subject, o.id AS object_id, c.created_at AS at
+           FROM comments c JOIN objects o ON o.id = c.object_id JOIN modules m ON m.id = o.module_id
+           WHERE m.project_id = @p AND o.deleted_at IS NULL
+         UNION ALL
+         SELECT a.vote, a.username, o.display_id, o.id, a.voted_at
+           FROM object_approvals a JOIN objects o ON o.id = a.object_id JOIN modules m ON m.id = o.module_id
+           WHERE m.project_id = @p AND o.deleted_at IS NULL AND a.voted_at IS NOT NULL AND a.vote <> 'not_reviewed'
+         UNION ALL
+         SELECT 'cleared', s.username, o.display_id, o.id, s.cleared_at
+           FROM suspect_clearances s JOIN objects o ON o.id = s.target_id JOIN modules m ON m.id = o.module_id
+           WHERE m.project_id = @p AND o.deleted_at IS NULL
+         UNION ALL
+         SELECT 'intake', j.created_by, j.filename, NULL, j.created_at FROM intake_jobs j WHERE j.project_id = @p
+       ) ORDER BY at DESC LIMIT 20`
+    );
+    for (const p of projects) {
+      const item = (o) => ({ id: o.id, display_id: o.display_id, heading: o.heading, project_id: p.id, project_name: p.name });
+      const requirements = trace.requirements(p.id);
+      const relations = trace.relations(p.id);
+      const tests = testsOf.all(links.config.kind_attribute, p.id, links.config.test_kind ?? "TC");
+      const linked = linksOf.all(p.id);
+      totals.requirements += requirements.length;
+      totals.tests += tests.length;
+      totals.links += linked.length;
+      totals.approved += requirements.filter((r) => db.prepare("SELECT validation_status AS s FROM objects WHERE id = ?").get(r.id).s === "validated").length;
+      if (allowed(p.id, "review")) todo.approve.push(...myVotes.all(p.id, uid).map(item));
+      todo.failed.push(...tests.filter((o) => o.test_result === "failed").map(item));
+      todo.suspect.push(...linked.filter((l) => l.suspect).map(item));
+      if (allowed(p.id, "test")) todo.untested.push(...requirements.filter((r) => relations[r.id].tests === 0).map(item));
+      activity.push(...happened.all({ p: p.id }).map((e) => ({ ...e, project_id: p.id, project_name: p.name })));
+    }
+    // two of each kind first, so that the short list shows them all; what is chosen for this user leads
+    const lists = Object.entries(todo).map(([kind, list]) => list.map((o) => ({ kind, ...o })));
+    const waiting = [...lists.flatMap((l) => l.slice(0, 2)), ...lists.flatMap((l) => l.slice(2))].slice(0, 30);
+    res.json({ totals, waiting, activity: activity.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 20) });
+  });
+
   // ------------------------------------------------ projects & modules
   // Both share the {name, description} shape; a project also has the symbol and colour of its card.
   // They are names the screens know; one they do not know shows as the default.
@@ -193,6 +266,8 @@ export function createApp(db, options = {}) {
     if (value !== undefined && !/^[a-z-]+$/.test(value)) throw new HttpError(422, `${key} is not valid`);
     return value;
   };
+  // what one needs to change an object: test cases have a permission of their own
+  const kindOf = (o) => (attrs.valuesForObject(o.id).level === "TC" ? "test" : "write");
   api.post("/projects", (req, res) => {
     access(req, null, "manage");
     const name = str(req.body, "name", { required: true, max: 200 });
@@ -281,6 +356,7 @@ export function createApp(db, options = {}) {
   api.delete("/modules/:id", (req, res) => {
     const m = find("modules", "Module", id(req));
     access(req, projectOfModule(m), "write");
+    access(req, projectOfModule(m), "delete");
     db.prepare("DELETE FROM modules WHERE id = ?").run(m.id);
     res.status(204).end();
   });
@@ -313,9 +389,26 @@ export function createApp(db, options = {}) {
     }
   };
 
+  // Someone who may add drafts but not write adds only what a saved document of this project holds.
+  const addingDraft = (req, projectId) => {
+    access(req, projectId, "intake_add");
+    const job = db.prepare("SELECT draft, result FROM intake_jobs WHERE id = ? AND project_id = ?").get(Number(req.body.intake_id), projectId);
+    if (!job) throw new HttpError(422, "intake_id is not a document of this project");
+    const role = req.auth.grants[projectId] ?? req.auth.grants["*"];
+    if (can(role, "write")) return;
+    const items = job.draft ? JSON.parse(job.draft) : job.result ? JSON.parse(job.result).items ?? [] : [];
+    const same = (a, b) => String(a ?? "").trim() === String(b ?? "").trim();
+    if (!items.some((i) => same(i.heading, req.body.heading) && same(i.text, req.body.text))) {
+      throw new HttpError(403, "only a saved draft of that document may be added");
+    }
+    if (req.body.attributes?.level === "TC") access(req, projectId, "test");
+  };
+
   api.post("/modules/:id/objects", (req, res) => {
     const m = find("modules", "Module", id(req));
-    access(req, projectOfModule(m), "write");
+    // drafts of a document are added with their own permission; anything else as usual
+    if (req.body?.intake_id === undefined) access(req, projectOfModule(m), req.body?.attributes?.level === "TC" ? "test" : "write");
+    else addingDraft(req, projectOfModule(m));
     const heading = str(req.body, "heading", { max: 300 }) ?? "";
     const text = str(req.body, "text") ?? "";
     const parent = parentId(req.body);
@@ -362,7 +455,7 @@ export function createApp(db, options = {}) {
 
   api.patch("/objects/:id", (req, res) => {
     const o = find("objects", "Object", id(req));
-    access(req, projectOfObject(o), "write");
+    access(req, projectOfObject(o), kindOf(o));
     const heading = str(req.body, "heading", { max: 300 }) ?? o.heading;
     const text = str(req.body, "text") ?? o.text;
     // The text change and the suspect flags are one transaction (SW-10); heading and text count, other attributes never flag links.
@@ -428,7 +521,7 @@ export function createApp(db, options = {}) {
   api.post("/objects/:id/test-result", (req, res) => {
     const o = find("objects", "Object", id(req));
     const projectId = projectOfObject(o);
-    access(req, projectId, "write");
+    access(req, projectId, "test");
     const result = req.body?.result;
     if (!TEST_RESULTS.includes(result)) throw new HttpError(422, `result must be one of: ${TEST_RESULTS.join(", ")}`);
     if (attrs.valuesForObject(o.id).level !== "TC") throw new HttpError(422, "only a test case has a test result");
@@ -451,7 +544,7 @@ export function createApp(db, options = {}) {
   // Re-parent and/or reorder within the module. Omitted position = append.
   api.post("/objects/:id/move", (req, res) => {
     const o = find("objects", "Object", id(req));
-    access(req, projectOfObject(o), "write");
+    access(req, projectOfObject(o), kindOf(o));
     const parent = parentId(req.body);
     const requested = pos(req.body);
     db.transaction(() => {
@@ -474,7 +567,8 @@ export function createApp(db, options = {}) {
   // (or come from) them become suspect, and the remaining siblings are renumbered gap-free.
   api.delete("/objects/:id", (req, res) => {
     const o = find("objects", "Object", id(req));
-    access(req, projectOfObject(o), "write");
+    access(req, projectOfObject(o), kindOf(o));
+    access(req, projectOfObject(o), "delete");
     db.transaction(() => {
       const subtree = db
         .prepare(
@@ -513,7 +607,14 @@ export function createApp(db, options = {}) {
       )
       .all(p.id);
     const of = (key) => rows.filter((r) => r.key === key).map((r) => r.value);
-    res.json({ level: of("level"), test_type: of("test_type") });
+    const { n } = db
+      .prepare(
+        `SELECT COUNT(*) AS n FROM attribute_values v
+         JOIN attribute_definitions d ON d.id = v.definition_id JOIN objects o ON o.id = v.object_id
+         WHERE d.project_id = ? AND d.key = 'level' AND v.value_text IN ('UR', 'SR', 'SW') AND o.deleted_at IS NULL`
+      )
+      .get(p.id);
+    res.json({ level: of("level"), test_type: of("test_type"), requirements: n });
   });
 
   // Blacklist of deleted IDs of a project (read-only).
@@ -551,7 +652,7 @@ export function createApp(db, options = {}) {
   mountTraceabilityRoutes(api, { trace, find, id, access, projectOfObject });
   mountAnalysisRoutes(api, { analysis, find, id, access });
   mountIntakeRoutes(api, { intake, find, id, access });
-  mountAttributeRoutes(api, { svc: attrs, db, find, id, access, projectOfObject, objOut });
+  mountAttributeRoutes(api, { svc: attrs, db, find, id, access, projectOfObject, objOut, kindOf });
 
   app.use("/api/v1", api);
 

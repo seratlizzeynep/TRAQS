@@ -63,15 +63,15 @@ export default function ObjectDetail() {
               <div>{obj.text}</div>
             </Panel>
           )}
-          <LinksCard key={obj.id} obj={obj} projectId={projectId} writable={can(roleIn(user, projectId), "write")} />
+          <LinksCard key={obj.id} obj={obj} projectId={projectId} writable={can(roleIn(user, projectId), "trace")} />
           <ImpactCard key={`impact-${obj.id}`} objectId={obj.id} />
         </div>
         <div className="board-col">
           {obj.attributes?.level === "TC" && (
-            <TestResultCard key={`result-${obj.id}`} obj={obj} writable={can(roleIn(user, projectId), "write")}
+            <TestResultCard key={`result-${obj.id}`} obj={obj} writable={can(roleIn(user, projectId), "test")}
               onChange={(updated) => setState({ ...state, obj: { ...obj, ...updated } })} />
           )}
-          <CommentsCard key={`comments-${obj.id}`} objectId={obj.id} writable={can(roleIn(user, projectId), "write")} />
+          <CommentsCard key={`comments-${obj.id}`} objectId={obj.id} writable={can(roleIn(user, projectId), "comment")} />
           {!part && <>
           <Panel id="attributes" title={t("detail.attributes")}>
             {definitions.length === 0 ? <span className="muted">{t("detail.noAttributes")}</span> : (

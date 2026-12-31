@@ -183,7 +183,7 @@ describe("signed in", () => {
     expect(screen.getAllByRole("searchbox")).toEqual([screen.getByRole("searchbox", { name: "Search objects…" })]);
   });
 
-  it("module table has the mock-up columns, outline numbers and only the name in the top bar", async () => {
+  it("module table has the mock-up columns, outline numbers and the person and role in the top bar", async () => {
     signedIn(me());
     mount("/projects/1/modules/7");
     await screen.findByText("Battery");
@@ -191,7 +191,7 @@ describe("signed in", () => {
       expect(screen.getByRole("columnheader", { name: h })).toBeInTheDocument();
     }
     expect(screen.getByText("1.1")).toBeInTheDocument();
-    expect(screen.getByRole("banner")).not.toHaveTextContent("Viewer"); // the account box holds the name only
+    expect(screen.getByRole("banner")).toHaveTextContent("Viewer / auditor");
     expect(screen.getByRole("banner")).toHaveTextContent("elif");
   });
 
@@ -618,8 +618,8 @@ describe("signed in", () => {
     cleanup();
     signedIn(me());
     mount("/projects/1/modules/7");
-    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
-    await userEvent.click(screen.getByRole("button", { name: "Log out" }));
+    // the side menu has its own button for it
+    await userEvent.click(within(await screen.findByRole("navigation", { name: "Project navigation" })).getByRole("button", { name: "Log out" }));
     await userEvent.click(screen.getByRole("button", { name: "Yes, log out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
   });
@@ -628,45 +628,44 @@ describe("signed in", () => {
 describe("home page", () => {
   const project = (id, name, more) => ({ id, name, validated: 0, not_reviewed: 0, rejected: 0, untested: 0, failed: 0, suspect: 0, ...more });
   const overview = [project(1, "Alpha", { validated: 3, not_reviewed: 1, untested: 2 }), project(2, "Beta", { rejected: 1, failed: 2 })];
-  const home = (user, saved = null) => {
+  const more = {
+    totals: { requirements: 5, tests: 2, links: 3, approved: 3 },
+    waiting: [{ kind: "untested", id: 9, display_id: "REQ-0009", heading: "Dose limit", project_id: 1, project_name: "Alpha" }],
+    activity: [{ kind: "comment", actor: "ege", subject: "REQ-0009", object_id: 9, at: new Date().toISOString(), project_id: 1, project_name: "Alpha" }],
+  };
+  const home = (user) => {
     sessionStorage.setItem("traqs.token", "t");
     fakeApi({
       "GET /auth/me": json(200, user),
       "GET /projects": json(200, projects),
       "GET /me/overview": json(200, overview),
-      "GET /me/preferences/home.view": json(200, { value: saved }),
-      "PUT /me/preferences/home.view": json(200, {}),
+      "GET /me/home": json(200, more),
       "GET /notifications": json(200, []),
     });
     mount("/");
   };
   const names = () => screen.getAllByRole("link", { name: /^Open: / }).map((a) => a.getAttribute("aria-label").slice(6));
 
-  it("shows every project in a table, narrows it by name and remembers the view chosen", async () => {
+  it("shows the figures around the wheel and the projects, the urgent ones first, narrowed by name", async () => {
     home(me());
-    const table = await screen.findByRole("table");
-    expect(table).toHaveTextContent("Alpha%75");
-    expect(names()).toEqual(["Alpha", "Beta"]);
-    await userEvent.type(screen.getByRole("searchbox", { name: "Search projects\u2026" }), "bet");
-    expect(names()).toEqual(["Beta"]);
-    await userEvent.clear(screen.getByRole("searchbox", { name: "Search projects\u2026" }));
-    await userEvent.click(screen.getByRole("button", { name: "Status view" }));
-    expect(screen.queryByRole("table")).toBeNull();
+    expect(await screen.findByText("75% approved")).toBeInTheDocument();
     expect(names()).toEqual(["Beta", "Alpha"]);
-    const put = global.fetch.mock.calls.find(([, o]) => o?.method === "PUT");
-    expect(JSON.parse(put[1].body)).toEqual({ value: ["status"] });
+    expect(screen.getByRole("link", { name: /Add tests/ })).toHaveAttribute("href", "/projects/1/requirements");
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search projects\u2026" }), "alp");
+    expect(names()).toEqual(["Alpha"]);
   });
 
-  it("opens in the view saved before", async () => {
-    home(me(), ["status"]);
-    expect(await screen.findByRole("button", { name: "Status view", pressed: true })).toBeInTheDocument();
+  it("lists what is waiting and what happened last", async () => {
+    home(me());
+    expect(await screen.findByRole("link", { name: "Go: REQ-0009" })).toHaveAttribute("href", "/projects/1/objects/9");
+    expect(screen.getByRole("link", { name: /commented on REQ-0009/ })).toHaveAttribute("href", "/projects/1/objects/9");
   });
 
   it("offers the admin panel to a project manager", async () => {
     home(me({ memberships: [{ project_id: 1, role: "admin" }] }));
     await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Admin panel" }));
-    expect(screen.getByRole("dialog", { name: "Admin panel" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Admin panel" })).toBeInTheDocument();
   });
 });
 
@@ -843,16 +842,16 @@ describe("list screens and admin panel", () => {
     expect(screen.queryByRole("link", { name: "Design items" })).not.toBeInTheDocument();
   });
 
-  it("the admin panel opens as a pop-up with a card per section", async () => {
+  it("the admin panel opens as a page with a card per section", async () => {
     signedIn(me({ is_admin: true }));
     mount("/projects/1/modules");
     await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Admin panel" }));
-    const dialog = within(screen.getByRole("dialog"));
-    await userEvent.click(dialog.getByRole("button", { name: /Attributes/ }));
-    expect(await dialog.findByRole("button", { name: "+ Add attribute" })).toBeInTheDocument();
-    await userEvent.click(dialog.getByRole("tab", { name: "Users" }));
-    expect(dialog.getByRole("heading", { name: "Users" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: /Attributes/ }));
+    expect(await screen.findByRole("button", { name: "+ Add attribute" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: /Users/ }));
+    expect(await screen.findByRole("heading", { name: "Users" })).toBeInTheDocument();
   });
 
   it("authors have no admin panel: attributes are managed by administrators", async () => {
