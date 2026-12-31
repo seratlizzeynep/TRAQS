@@ -1,3 +1,4 @@
+import { ACTIONS } from "./permissions.js";
 // OpenAPI 3.0 description of the TRAQS REST API (served at /api/v1/openapi.json, UI at /api/v1/docs).
 const idParam = { name: "id", in: "path", required: true, schema: { type: "integer" } };
 const json = (schema) => ({ "application/json": { schema } });
@@ -288,8 +289,13 @@ export const openapi = {
       }),
     },
     "/me/overview": {
-      get: op("The state of every project the user can see: requirement approvals, requirements without a test, failed tests and suspect links", "Projects", {
+      get: op("The state of each project the user is a member of: requirement approvals, requirements without a test, failed tests and suspect links", "Projects", {
         responses: { 200: { description: "One entry per project" } },
+      }),
+    },
+    "/me/home": {
+      get: op("Totals over the projects the user is a member of, what is waiting for the user and what the team did last", "Projects", {
+        responses: { 200: { description: "totals, waiting and activity" } },
       }),
     },
     "/me/work": {
@@ -308,7 +314,7 @@ export const openapi = {
       get: op("Roles of the project: built-in ones and its own (project administrator)", "Users", { params: [idParam], responses: ok("Roles", { type: "array", items: { type: "object" } }) }),
       post: op("Define a role", "Users", {
         params: [idParam],
-        requestBody: body({ type: "object", required: ["name"], properties: { name: { type: "string" }, active: { type: "boolean" }, permissions: { type: "array", items: { type: "string", enum: ["read", "write", "review", "manage"] } } } }),
+        requestBody: body({ type: "object", required: ["name"], properties: { name: { type: "string" }, active: { type: "boolean" }, permissions: { type: "array", items: { type: "string", enum: ACTIONS } } } }),
         responses: ok("Role", { type: "object" }, "201"),
       }),
     },
@@ -336,7 +342,7 @@ export const openapi = {
     "/projects/{id}/members/{userId}/permissions": {
       put: op("Set the permissions a member has on top of the role (project administrator)", "Projects", {
         params: [idParam, { name: "userId", in: "path", required: true, schema: { type: "integer" } }],
-        requestBody: body({ type: "object", required: ["permissions"], properties: { permissions: { type: "array", items: { type: "string", enum: ["read", "write", "review", "manage"] } } } }),
+        requestBody: body({ type: "object", required: ["permissions"], properties: { permissions: { type: "array", items: { type: "string", enum: ACTIONS } } } }),
         responses: ok("Member permissions", { type: "object" }),
       }),
     },
@@ -513,13 +519,16 @@ export const openapi = {
       }),
     },
     "/projects/{id}/intake": {
-      post: op("Draft requirements from a document (text-based PDF or UTF-8 text, at most 10 MB): { filename, content in base64 }. Runs in the background (202) and changes no requirement", "AI", {
+      get: op("Intake runs of a project, newest first", "AI", { params: [idParam], responses: ok("Runs", arr({ type: "object" })) }),
+      post: op("Draft requirements from a document (text-based PDF, Word .docx or UTF-8 text, at most 10 MB): { filename, content in base64, mode: auto (default, drafted by the AI service) or manual (text only) }. Runs in the background (202) and changes no requirement", "AI", {
         params: [idParam],
         responses: { 202: { description: "The started run" } },
       }),
     },
     "/intake/{id}": {
       get: op("Status, progress and drafts of an intake run", "AI", { params: [idParam], responses: ok("Run", { type: "object" }) }),
+      patch: op("Rename a document ({ name }) or save the work on its drafts ({ items })", "AI", { params: [idParam], responses: ok("Run", { type: "object" }) }),
+      delete: op("Delete a finished intake run and the text kept with it", "AI", { params: [idParam], responses: { 204: { description: "Deleted" } } }),
     },
     "/projects/{id}/kinds": {
       get: op("The levels and test types in use in a project", "Projects", { params: [idParam], responses: ok("Values", { type: "object" }) }),

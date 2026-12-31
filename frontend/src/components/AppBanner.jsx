@@ -1,28 +1,29 @@
-import { useLocation } from "react-router-dom";
-import { useI18n } from "../i18n.jsx";
-import { NAV_ITEMS } from "../nav.js";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { get } from "../api.js";
+import { useSection } from "../useSection.js";
 
-// screens of a project that have no entry of their own in the menu
-const OTHER = { objects: "nav.modules", admin: "admin.title", attributes: "attr.title" };
-
-// Between the top bar and the screen: the name of the chosen part of the menu, and the emblem.
+// Between the header and the screen: whose it is, what it is called and what it is for, with the emblem.
 export default function AppBanner() {
-  const { t } = useI18n();
-  const [, section, branch] = useLocation().pathname.match(/^\/projects\/[^/]+\/([^/]+)(?:\/([^/]+))?/) ?? [];
-  const item = NAV_ITEMS.find((i) => i.path === section);
-  // a requirement level or kind of test goes by its own name, without its code
-  const name = item?.branches?.includes(branch)
-    ? t(`${item.branchLabel}.${branch}`).split(" – ").pop()
-    : t(item?.labelKey ?? OTHER[section] ?? "app.name");
+  const { projectId } = useParams();
+  const { title, eyebrow, lead } = useSection();
+  const [project, setProject] = useState(null);
+  useEffect(() => {
+    let current = true;
+    setProject(null);
+    if (projectId) get(`/projects/${projectId}`).then((p) => current && setProject(p)).catch(() => {});
+    return () => { current = false; };
+  }, [projectId]);
   return (
-    <div className="app-banner">
-      {/* an opened module writes the way back and its own name here; until then the title below shows */}
-      <span id="banner-slot" className="banner-crumb" />
-      <strong>{name}</strong>
-      <span className="banner-mark">
-        <span className="emblem"><img src="/brand.jpg" alt="" draggable="false" /></span>
-        <b><i>TRAQS</i></b>
-      </span>
+    <div className="hero">
+      <div className="hero-text">
+        <small>{eyebrow ?? project?.name}</small>
+        {/* an opened module writes the way back and its own name here, in place of the title */}
+        <span id="banner-slot" className="banner-crumb" />
+        <strong>{title}</strong>
+        {lead && <p>{lead}</p>}
+      </div>
+      <span className="hero-mark" aria-hidden="true"><img src="/brand.jpg" alt="" draggable="false" /></span>
     </div>
   );
 }

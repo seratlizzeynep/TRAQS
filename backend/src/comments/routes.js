@@ -27,7 +27,7 @@ export function mountCommentRoutes(api, { db, find, id, access, canSeeProject, u
   });
 
   api.post("/objects/:id/comments", (req, res) => {
-    const { o, projectId } = object(req, "write");
+    const { o, projectId } = object(req, "comment");
     const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
     if (!text || text.length > 4000) throw new HttpError(422, "text is required (1-4000 characters)");
     const author = req.auth.user;

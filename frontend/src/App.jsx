@@ -4,12 +4,13 @@ import AppBanner from "./components/AppBanner.jsx";
 import TopBar from "./components/TopBar.jsx";
 import { useI18n } from "./i18n.jsx";
 import { NAV_ITEMS } from "./nav.js";
-import Administration from "./pages/Administration.jsx";
+import AdminPage from "./pages/AdminPage.jsx";
 import Attributes from "./pages/Attributes.jsx";
 import Assigned from "./pages/Assigned.jsx";
 import ItemList from "./pages/ItemList.jsx";
 import FirstPassword from "./pages/FirstPassword.jsx";
 import Home from "./pages/Home.jsx";
+import Intake from "./pages/Intake.jsx";
 import Login from "./pages/Login.jsx";
 import { AnalysisDashboard, ChangeRequest } from "./pages/Mockups.jsx";
 import ObjectDetail from "./pages/ObjectDetail.jsx";
@@ -21,15 +22,18 @@ import Traceability from "./pages/Traceability.jsx";
 
 function Shell() {
   // the home page and the workspace carry the emblem in the top bar instead of the banner
-  const outside = ["/", "/projects"].includes(useLocation().pathname);
+  const { pathname } = useLocation();
+  const outside = ["/", "/projects"].includes(pathname);
+  // inside a project the menu takes the whole left side, with the emblem at its top
+  const inProject = /^\/projects\/[^/]+/.test(pathname);
   return (
-    <>
+    <div className={inProject ? "shell in-project" : "shell"}>
       <TopBar />
       {!outside && <AppBanner />}
       <main className="main">
         <Outlet />
       </main>
-    </>
+    </div>
   );
 }
 
@@ -46,6 +50,7 @@ export default function App() {
       <Route element={<Shell />}>
         <Route path="/" element={<Home />} />
         <Route path="/projects" element={<Projects />} />
+        <Route path="/admin" element={<AdminPage />} />
         <Route path="/projects/:projectId" element={<ProjectLayout />}>
           <Route index element={<Navigate to="modules" replace />} />
           <Route path="modules" element={<ModuleTree />} />
@@ -56,10 +61,11 @@ export default function App() {
           <Route path="tests" element={<ItemList key="tests" kind="tests" />} />
           <Route path="tests/:level" element={<ItemList key="tests" kind="tests" />} />
           <Route path="assigned" element={<Assigned />} />
+          <Route path="intake" element={<Intake />} />
           <Route path="changes" element={<ChangeRequest />} />
           <Route path="analysis" element={<AnalysisDashboard />} />
           <Route path="traceability" element={<Traceability />} />
-          <Route path="admin" element={<Administration />} />
+          <Route path="admin" element={<AdminPage />} />
           <Route path="attributes" element={<Attributes />} />
           {NAV_ITEMS.filter((i) => i.key === "baselines").map((i) => (
             <Route key={i.key} path={i.path} element={<Placeholder titleKey={i.labelKey} />} />
