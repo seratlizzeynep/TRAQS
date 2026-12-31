@@ -52,7 +52,7 @@ describe("document intake screen", () => {
     expect(await screen.findByText("Added: 1.")).toBeTruthy();
     expect(sent).toEqual([
       ["/projects/1/intake", { filename: "spec.txt", content: btoa("The pump shall alarm."), mode: "auto" }],
-      ["/modules/3/objects", { heading: "Alarm", text: "The pump shall alarm.", attributes: { level: "SR" } }],
+      ["/modules/3/objects", { heading: "Alarm", text: "The pump shall alarm.", attributes: { level: "SR" }, intake_id: 7 }],
     ]);
   });
 
@@ -71,7 +71,7 @@ describe("document intake screen", () => {
     window.getSelection().selectAllChildren(text);
     await userEvent.click(screen.getByRole("button", { name: "Add selected text" }));
     await userEvent.click(await screen.findByRole("button", { name: "Add 1 to the project" }));
-    expect(sent).toEqual({ heading: "It must alarm.", text: "It must alarm.", attributes: {} });
+    expect(sent).toEqual({ heading: "It must alarm.", text: "It must alarm.", attributes: {}, intake_id: 7 });
   });
 
   it("says when the model is unavailable and when nothing could be read", async () => {

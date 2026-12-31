@@ -12,7 +12,7 @@ export const isPart = (o) => !o.attributes?.level || o.attributes.level === "DI"
 export const NAV_ITEMS = [
   { key: "modules", icon: "layers", path: "modules", labelKey: "nav.modules", action: "read" },
   { key: "requirements", icon: "doc", path: "requirements", labelKey: "nav.requirements", action: "read", branches: REQUIREMENT_LEVELS, kindKey: "level", branchLabel: "modules.level" },
-  { key: "intake", icon: "import", path: "intake", labelKey: "nav.intake", action: "write" },
+  { key: "intake", icon: "import", path: "intake", labelKey: "nav.intake", action: ["extract", "intake_add"] },
   { key: "assigned", icon: "user", path: "assigned", labelKey: "nav.assigned", action: "read" },
   { key: "tests", icon: "check", path: "tests", labelKey: "nav.tests", action: "read", branches: TEST_TYPES, kindKey: "test_type", branchLabel: "testtype" },
   { key: "traceability", icon: "trace", path: "traceability", labelKey: "nav.traceability", action: "read" },
