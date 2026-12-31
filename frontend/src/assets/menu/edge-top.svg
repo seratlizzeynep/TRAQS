@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="48" viewBox="0 0 248 48" preserveAspectRatio="none">
+<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="248" y2="48"><stop offset="0" stop-color="#b08a44"/><stop offset=".3" stop-color="#f2d995"/><stop offset=".55" stop-color="#b9934c"/><stop offset=".8" stop-color="#f4dc9c"/><stop offset="1" stop-color="#b08a44"/></linearGradient></defs>
+<g>
+<path d="M0 24H248V48H0Z" fill="#fff"/>
+<g fill="none" stroke="url(#g)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d='M0 24H82L90 18H104'/><path d='M62 13H92C100 19 108 20 117 22'/><g transform="translate(248 0) scale(-1 1)"><path d='M0 24H82L90 18H104'/><path d='M62 13H92C100 19 108 20 117 22'/></g><path d="M106 24C115 28 121 33 124 42C127 33 133 28 142 24"/></g>
+<g fill="url(#g)"><circle cx="62" cy="13" r="2.4"/><circle cx="186" cy="13" r="2.4"/><circle cx="124" cy="45.4" r="1.8"/><path d="M124 1L125.3 3.7L128 5L125.3 6.3L124 9L122.7 6.3L120 5L122.7 3.7Z"/><path d="M124 9C125.6 18 130 22.4 141 24C130 25.6 125.6 30 124 39C122.4 30 118 25.6 107 24C118 22.4 122.4 18 124 9Z"/></g>
+<path d="M124 9C125.6 18 130 22.4 141 24C130 25.6 125.6 30 124 39Z" fill="#8c6a2e" opacity=".45"/>
+</g>
+</svg>

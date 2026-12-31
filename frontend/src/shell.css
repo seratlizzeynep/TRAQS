@@ -430,3 +430,110 @@ body { background: var(--paper); }
 
 /* the arrow back to the projects stays in the narrow menu */
 .leftnav.leftnav.wide.icons a.leftnav-back > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+
+@font-face { font-family: "Playfair Display"; font-weight: 700; font-display: swap; src: url("./assets/fonts/playfair-display-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+@font-face { font-family: "Playfair Display"; font-weight: 700; font-display: swap; src: url("./assets/fonts/playfair-display-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+0100-0130, U+0132-02BA; }
+
+/* ---------- the side menu: a plum banner above and below, joined to the white list by a fine gold ornament ---------- */
+@media (min-width: 901px) {
+  .leftnav.leftnav.leftnav { --banner: var(--p-2f0429, #3a0633); --ink: var(--p-47083f, #47083f); gap: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; background: #fff !important; border: 0 !important; box-shadow: 6px 0 28px rgba(71, 8, 63, .1); }
+
+  .leftnav.leftnav.leftnav .leftnav-head, .leftnav.leftnav.leftnav a.leftnav-back, .leftnav.leftnav.leftnav .leftnav-project, .leftnav.leftnav.leftnav .leftnav-foot { flex: none; margin-inline: -.75rem !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+  .leftnav.leftnav.leftnav .leftnav-head { position: relative; display: flex; justify-content: flex-start; height: 3.7rem !important; margin-block: 0 !important; padding: .4rem .7rem 0 !important; background: var(--banner) !important; }
+  .leftnav.leftnav.leftnav .leftnav-head::before, .leftnav.leftnav.leftnav .leftnav-head::after, .leftnav.leftnav.leftnav .leftnav-brand::before, .leftnav.leftnav.leftnav .leftnav-brand::after { content: none !important; }
+  .leftnav.leftnav.leftnav .leftnav-brand { display: flex !important; align-items: center; gap: .5rem; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+  .leftnav.leftnav.leftnav .leftnav-brand img { display: block !important; width: 46px !important; height: 45px !important; border: 0 !important; border-radius: 0 !important; outline: 0 !important; background: none !important; box-shadow: none !important; }
+  .leftnav.leftnav.leftnav .leftnav-brand b { font-family: "Playfair Display", Georgia, serif; font-size: 1.3rem !important; font-weight: 700; letter-spacing: .3em; background: none; color: #ecd294; -webkit-text-fill-color: #ecd294; }
+  .leftnav.leftnav.leftnav .leftnav-toggle { position: absolute !important; right: .7rem; color: #ecd294 !important; background: none !important; border-color: rgba(236, 210, 148, .45) !important; }
+
+  .leftnav.leftnav.leftnav a.leftnav-back { justify-content: flex-start; margin-block: 0 !important; padding: .2rem 1.2rem !important; background: var(--banner) !important; color: #d8c7d4 !important; }
+  .leftnav.leftnav.leftnav a.leftnav-back:hover { color: #fff !important; }
+
+  /* the project's name closes the upper banner, the ornament under it */
+  .leftnav.leftnav.leftnav .leftnav-project { position: relative; margin-block: 0 !important; padding: .2rem 1.3rem 46px !important; background: url("./assets/menu/edge-top.svg") center bottom / 100% 48px no-repeat, var(--banner) !important; }
+  .leftnav.leftnav.leftnav .leftnav-project small { display: block; color: #d8bd7e !important; font-size: .62rem !important; letter-spacing: .2em; text-transform: uppercase; }
+  .leftnav.leftnav.leftnav .leftnav-project .leftnav-project-name { justify-content: flex-start; gap: .4rem; color: #fff !important; font-family: "Playfair Display", Georgia, serif; font-size: 1.05rem !important; }
+  .leftnav.leftnav.leftnav .leftnav-project .icon { color: #e9d9ae !important; }
+  .leftnav.leftnav.leftnav .leftnav-project:has(select:focus-visible) { outline: 2px solid #b99a5b; outline-offset: -4px; }
+
+  .leftnav.leftnav.leftnav .leftnav-menu { flex: 0 0 auto; margin: 0 !important; }
+  .leftnav.leftnav.leftnav .leftnav-menu a, .leftnav.leftnav.leftnav .nav-branches a { height: auto; min-height: 0 !important; padding-block: 0 !important; border: 0 !important; border-radius: 12px !important; line-height: 1.7rem; }
+  .leftnav.leftnav.leftnav .leftnav-menu a { gap: .7rem; padding-left: .45rem !important; }
+  .leftnav.leftnav.leftnav .leftnav-menu a, .leftnav.leftnav.leftnav .leftnav-menu a span, .leftnav.leftnav.leftnav .nav-branches a { color: #3f2a3b !important; font-size: .86rem !important; font-weight: 500 !important; }
+  .leftnav.leftnav.leftnav .leftnav-menu > li.leftnav-group { display: flex; align-items: center; gap: .6rem; margin-block: .25rem 0 !important; color: #8f7640 !important; font-weight: 600; }
+  .leftnav.leftnav.leftnav .leftnav-menu > li.leftnav-group:first-of-type { margin-top: 0 !important; }
+  .leftnav.leftnav.leftnav .leftnav-menu > li.leftnav-group::before { content: none; }
+  .leftnav.leftnav.leftnav .leftnav-menu > li.leftnav-group::after { content: ""; flex: 1; height: 1px; background: #d9c9a3; }
+  .leftnav.leftnav.leftnav .nav-branches, .leftnav.leftnav.leftnav .nav-branches li::before, .leftnav.leftnav.leftnav .nav-branches li::after { border-color: #d9c9a3 !important; }
+
+  /* each symbol sits in a small gold diamond */
+  .leftnav.leftnav.leftnav .leftnav-menu .nav-icon { position: relative; isolation: isolate; display: grid; flex: none; place-items: center; width: 1.7rem; height: 1.7rem; background: none !important; }
+  .leftnav.leftnav.leftnav .leftnav-menu .nav-icon::before { content: ""; position: absolute; z-index: -1; inset: .16rem; transform: rotate(45deg); border: 1.5px solid #b99a5b; border-radius: 3px; background: #fffaf0; }
+  .leftnav.leftnav.leftnav .leftnav-menu .nav-icon .icon { color: var(--p-6b2d5c, #6b1f5e) !important; }
+
+  /* the open page */
+  .leftnav.leftnav.leftnav .leftnav-menu a.active, .leftnav.leftnav.leftnav .nav-branches a.active { background: linear-gradient(95deg, #fbf3df, #fffdf8) !important; box-shadow: inset 0 0 0 1px #e2cd97, 0 6px 14px rgba(143, 118, 64, .22) !important; }
+  .leftnav.leftnav.leftnav .leftnav-menu a.active span, .leftnav.leftnav.leftnav .nav-branches a.active, .leftnav.leftnav.leftnav .leftnav-menu a.active em { color: var(--ink) !important; font-weight: 700 !important; }
+  .leftnav.leftnav.leftnav .leftnav-menu a.active .nav-icon::before { background: var(--banner); box-shadow: 0 0 0 2px #fff, 0 0 0 3px #b99a5b; }
+  .leftnav.leftnav.leftnav .leftnav-menu a.active .nav-icon .icon { color: #f0dfae !important; }
+
+  /* the lower banner: signing out, with the emblem beside it */
+  .leftnav.leftnav.leftnav .leftnav-foot { position: relative; margin-top: auto !important; margin-bottom: 0 !important; padding: 40px 1.1rem .5rem !important; background: url("./assets/menu/edge-bottom.svg") center top / 100% 48px no-repeat, var(--banner) !important; }
+  .leftnav.leftnav.leftnav .leftnav-foot::after { content: ""; position: absolute; right: .6rem; bottom: .4rem; width: 56px; height: 55px; background: url("./assets/menu/emblem.png") center / contain no-repeat; pointer-events: none; }
+  .leftnav.leftnav.leftnav .leftnav-foot a, .leftnav.leftnav.leftnav .leftnav-foot button { position: relative; z-index: 1; min-height: 0 !important; padding-block: .15rem !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+  .leftnav.leftnav.leftnav .leftnav-foot a, .leftnav.leftnav.leftnav .leftnav-foot button, .leftnav.leftnav.leftnav .leftnav-foot span, .leftnav.leftnav.leftnav .leftnav-foot .icon { color: #f3e2b6 !important; font-size: .86rem; }
+  .leftnav.leftnav.leftnav .leftnav-foot .nav-icon { background: none !important; }
+
+  /* drawn in to symbols only */
+  .leftnav.leftnav.leftnav.icons .leftnav-head { flex-direction: column; align-items: center; height: auto !important; margin-inline: -.5rem !important; padding: .6rem 0 .3rem !important; }
+  .leftnav.leftnav.leftnav.icons .leftnav-toggle { position: static !important; }
+  .leftnav.leftnav.leftnav.icons a.leftnav-back, .leftnav.leftnav.leftnav.icons .leftnav-project, .leftnav.leftnav.leftnav.icons .leftnav-foot { margin-inline: -.5rem !important; }
+  .leftnav.leftnav.leftnav.icons a.leftnav-back { justify-content: center; padding-inline: 0 !important; }
+  .leftnav.leftnav.leftnav.icons .leftnav-project { padding-inline: .3rem !important; background-size: 248px 48px, auto !important; }
+  .leftnav.leftnav.leftnav.icons .leftnav-menu a { justify-content: center; padding-inline: 0 !important; }
+  .leftnav.leftnav.leftnav.icons .leftnav-menu > li.leftnav-group::before { content: none; }
+  .leftnav.leftnav.leftnav.icons .leftnav-foot { padding-inline: 0 !important; background-size: 248px 48px, auto !important; }
+  .leftnav.leftnav.leftnav.icons .leftnav-foot::after { content: none; }
+}
+/* on a short screen everything comes closer, so that signing out stays in sight */
+@media (min-width: 901px) and (max-height: 780px) {
+  .leftnav.leftnav.leftnav .leftnav-head { height: 3rem !important; padding-top: .2rem !important; }
+  .leftnav.leftnav.leftnav .leftnav-brand img { width: 38px !important; height: 37px !important; }
+  .leftnav.leftnav.leftnav a.leftnav-back { padding-block: 0 !important; }
+  .leftnav.leftnav.leftnav .leftnav-project { padding-bottom: 32px !important; background-size: 100% 34px, auto !important; }
+  .leftnav.leftnav.leftnav .leftnav-menu a, .leftnav.leftnav.leftnav .nav-branches a { line-height: 1.45rem; }
+  .leftnav.leftnav.leftnav .leftnav-menu .nav-icon { width: 1.45rem; height: 1.45rem; }
+  .leftnav.leftnav.leftnav .leftnav-menu > li.leftnav-group { margin-block: .1rem 0 !important; line-height: 1.1rem; }
+  .leftnav.leftnav.leftnav .nav-branches li { margin-block: 0 !important; }
+  .leftnav.leftnav.leftnav .leftnav-foot { padding-top: 28px !important; padding-bottom: .2rem !important; background-size: 100% 34px, auto !important; }
+  .leftnav.leftnav.leftnav .leftnav-foot a, .leftnav.leftnav.leftnav .leftnav-foot button { padding-block: 0 !important; }
+  .leftnav.leftnav.leftnav .leftnav-foot::after { width: 42px; height: 41px; }
+}
+@media (min-width: 901px) {
+  .leftnav.leftnav.leftnav .leftnav-foot { padding-top: 52px !important; }
+  .leftnav.leftnav.leftnav .nav-branches a { display: flex; align-items: center; }
+}
+/* with room to spare the lines breathe */
+@media (min-width: 901px) and (min-height: 781px) {
+  .leftnav.leftnav.leftnav .leftnav-menu a { padding-block: .2rem !important; }
+  .leftnav.leftnav.leftnav .nav-branches a { height: 2.15rem !important; }
+  .leftnav.leftnav.leftnav .leftnav-menu > li.leftnav-group { margin-block: .7rem .1rem !important; }
+  .leftnav.leftnav.leftnav .leftnav-menu > li.leftnav-group:first-of-type { margin-top: .1rem !important; }
+}
+@media (min-width: 901px) and (max-height: 780px) {
+  .leftnav.leftnav.leftnav .leftnav-foot { padding-top: 36px !important; }
+}
+@media (min-width: 901px) and (min-height: 700px) and (max-height: 780px) {
+  .leftnav.leftnav.leftnav .leftnav-menu a { line-height: 1.7rem; }
+  .leftnav.leftnav.leftnav .nav-branches a { height: 1.75rem !important; }
+  .leftnav.leftnav.leftnav .leftnav-menu > li.leftnav-group { margin-block: .35rem 0 !important; }
+}
+@media (min-width: 901px) {
+  /* the narrow menu has no room for the ornament: a gold line joins the banners there */
+  .leftnav.leftnav.leftnav.icons a.leftnav-back { padding-bottom: .5rem !important; border-bottom: 2px solid #c4a05a !important; }
+  .leftnav.leftnav.leftnav.icons .leftnav-project { display: none; }
+  .leftnav.leftnav.leftnav.icons .leftnav-foot { padding-block: .5rem !important; border-top: 2px solid #c4a05a !important; background: var(--banner) !important; }
+}
+@media (min-width: 901px) and (min-height: 700px) and (max-height: 780px) {
+  .leftnav.leftnav.leftnav:not(.icons) .leftnav-menu a { padding-block: .14rem !important; }
+}
