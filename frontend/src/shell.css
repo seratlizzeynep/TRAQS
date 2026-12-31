@@ -186,3 +186,11 @@ body { background: var(--paper); }
 .leftnav.leftnav .leftnav-foot a, .leftnav.leftnav .leftnav-foot a.active, .leftnav.leftnav .leftnav-foot a:hover { border: 1.5px solid #fff; background: var(--deep-light); box-shadow: none; color: #fff !important; }
 .leftnav.leftnav .leftnav-foot a.active { box-shadow: 0 0 0 3px rgba(243, 217, 164, .55); }
 .leftnav.leftnav .leftnav-foot a:hover { background: var(--p-6b2d5c, #6b2d5c); }
+/* the menu in the same plum as the left side of the banner; the open page is marked with a gold line */
+.leftnav.leftnav.leftnav { background: var(--deep-dark); }
+.leftnav-brand img { box-shadow: 0 0 0 1.5px #d9bd7e, 0 0 0 4px var(--deep-dark), 0 0 0 5px rgba(243, 217, 164, .45); }
+.leftnav.leftnav .leftnav-menu a.active, .leftnav.leftnav .nav-branches a.active { box-shadow: inset 4px 0 0 #d4ac4f; }
+/* the signed-in person, in the same white-framed plum box */
+.topbar.topbar.appbar .account-menu button.account-button { margin-left: .75rem; padding: .35rem .8rem .35rem .5rem; border: 1.5px solid #fff; border-radius: 12px; background: var(--deep-light); box-shadow: 0 0 0 1.5px #d9bd7e; color: #fff; }
+.topbar.topbar .account-menu button.account-button .account-name small { color: var(--gilt); }
+.topbar.appbar .account-menu button.account-button .account-face { background: var(--gilt); color: var(--deep); }
