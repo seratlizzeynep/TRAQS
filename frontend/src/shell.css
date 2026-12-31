@@ -179,3 +179,11 @@ body { background: var(--paper); }
 .leftnav.leftnav .nav-branches a.active { background: rgba(255, 255, 255, .15); color: #fff; }
 .leftnav.leftnav .branch-code, .leftnav.leftnav .nav-branches a.active .branch-code { border-color: rgba(243, 217, 164, .6); background: transparent; color: var(--gilt); }
 .leftnav-foot { border-color: rgba(243, 217, 164, .3); }
+/* the project chooser and the admin panel entry stand out as white boxes with plum writing */
+.leftnav.leftnav .leftnav-project { padding: .55rem .7rem; border: 1px solid #d9bd7e; border-radius: 12px; background: #fff; }
+.leftnav.leftnav .leftnav-project small { color: var(--deep); }
+.leftnav.leftnav .leftnav-project select { color: var(--deep); accent-color: var(--deep); }
+.leftnav.leftnav .leftnav-foot a, .leftnav.leftnav .leftnav-foot a.active, .leftnav.leftnav .leftnav-foot a:hover { border: 1px solid #d9bd7e; background: #fff; box-shadow: none; color: var(--deep) !important; }
+.leftnav.leftnav .leftnav-foot a .icon, .leftnav.leftnav .leftnav-foot a.active .icon { color: var(--deep); }
+.leftnav.leftnav .leftnav-foot a.active { box-shadow: 0 0 0 3px rgba(243, 217, 164, .55); }
+.leftnav.leftnav .leftnav-foot a:hover { background: #f8f1f6; }
