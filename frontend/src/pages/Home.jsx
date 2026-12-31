@@ -28,6 +28,9 @@ const ago = (at, lang) => {
   return new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" }).format(value, unit);
 };
 
+// how many of each part the page shows before "show all"
+const SHORT = 4;
+
 // The first screen after signing in: the emblem in a wheel of what needs attention, how much there is
 // altogether, the projects, what is waiting for this user and what the team did last.
 export default function Home() {
@@ -37,6 +40,13 @@ export default function Home() {
   const [more, setMore] = useState(null);
   const [failed, setFailed] = useState(false);
   const [find, setFind] = useState("");
+  const [open, setOpen] = useState({});
+  const cut = (key, list) => (open[key] ? list : list.slice(0, SHORT));
+  const showAll = (key, list) => list.length > SHORT && (
+    <button type="button" className="wh-more" aria-expanded={!!open[key]} onClick={() => setOpen((o) => ({ ...o, [key]: !o[key] }))}>
+      {open[key] ? t("home.showLess") : `${t("home.showAll")} (${list.length})`}
+    </button>
+  );
 
   useEffect(() => {
     let current = true;
@@ -105,7 +115,7 @@ export default function Home() {
       </div>
       {projects === null ? (!failed && <p className="muted">{t("common.loading")}</p>) : shown.length === 0 ? <p className="muted">{t(all.length === 0 ? "home.noOwnProjects" : "home.noProjects")}</p> : (
         <ul className="wh-projects">
-          {urgent.map((p) => (
+          {(find.trim() ? urgent : cut("projects", urgent)).map((p) => (
             <li key={p.id}>
               <h3>{p.name}</h3>
               <span className="wh-bar" aria-hidden="true"><i style={{ width: `${percent(p)}%` }} /></span>
@@ -117,6 +127,7 @@ export default function Home() {
           ))}
         </ul>
       )}
+      {!find.trim() && showAll("projects", urgent)}
 
       {more && (
         <div className="wh-lists">
@@ -124,21 +135,22 @@ export default function Home() {
             <h2>{t("home.waiting")}</h2>
             {more.waiting.length === 0 ? <p className="muted">{t("home.nothingWaiting")}</p> : (
               <ul>
-                {more.waiting.map((w) => (
+                {cut("waiting", more.waiting).map((w) => (
                   <li key={`${w.kind}-${w.id}`}>
                     <code>{w.display_id}</code>
                     <span>{w.heading}<small>{t(`home.why.${w.kind}`)} · {w.project_name}</small></span>
-                    <Link to={`/projects/${w.project_id}/objects/${w.id}`} aria-label={`${t(`home.do.${w.kind}`)}: ${w.display_id}`}>{t(`home.do.${w.kind}`)}</Link>
+                    <Link to={`/projects/${w.project_id}/objects/${w.id}`} aria-label={`${t("home.open")}: ${w.display_id}`}>{t("home.open")} <span aria-hidden="true">→</span></Link>
                   </li>
                 ))}
               </ul>
             )}
+            {showAll("waiting", more.waiting)}
           </section>
           <section>
             <h2>{t("home.activity")}</h2>
             {more.activity.length === 0 ? <p className="muted">{t("home.noActivity")}</p> : (
               <ul>
-                {more.activity.map((a) => (
+                {cut("activity", more.activity).map((a) => (
                   <li key={`${a.kind}-${a.at}-${a.subject}`}>
                     <i aria-hidden="true">{a.actor.charAt(0).toLocaleUpperCase(lang)}</i>
                     <span>
@@ -150,6 +162,7 @@ export default function Home() {
                 ))}
               </ul>
             )}
+            {showAll("activity", more.activity)}
           </section>
         </div>
       )}
