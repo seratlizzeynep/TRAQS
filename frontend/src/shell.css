@@ -194,3 +194,8 @@ body { background: var(--paper); }
 .topbar.topbar.appbar .account-menu button.account-button { margin-left: .75rem; padding: .35rem .8rem .35rem .5rem; border: 1.5px solid #fff; border-radius: 12px; background: var(--deep-light); box-shadow: 0 0 0 1.5px #d9bd7e; color: #fff; }
 .topbar.topbar .account-menu button.account-button .account-name small { color: var(--gilt); }
 .topbar.appbar .account-menu button.account-button .account-face { background: var(--gilt); color: var(--deep); }
+/* heavier white frames and writing; the project's name larger */
+.leftnav.leftnav .leftnav-project, .leftnav.leftnav .leftnav-foot a, .leftnav.leftnav .leftnav-foot a.active, .leftnav.leftnav .leftnav-foot a:hover, .topbar.topbar.appbar .account-menu button.account-button { border-width: 2.5px; border-color: #fff; }
+.leftnav.leftnav .leftnav-project small { font-size: .78rem; font-weight: 700; }
+.leftnav.leftnav .leftnav-project select { font-size: 1.15rem; font-weight: 700; }
+.topbar.topbar .account-menu button.account-button .account-name, .topbar.topbar .account-menu button.account-button .account-name small { font-weight: 700; }
