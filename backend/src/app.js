@@ -536,7 +536,14 @@ export function createApp(db, options = {}) {
       )
       .all(p.id);
     const of = (key) => rows.filter((r) => r.key === key).map((r) => r.value);
-    res.json({ level: of("level"), test_type: of("test_type") });
+    const { n } = db
+      .prepare(
+        `SELECT COUNT(*) AS n FROM attribute_values v
+         JOIN attribute_definitions d ON d.id = v.definition_id JOIN objects o ON o.id = v.object_id
+         WHERE d.project_id = ? AND d.key = 'level' AND v.value_text IN ('UR', 'SR', 'SW') AND o.deleted_at IS NULL`
+      )
+      .get(p.id);
+    res.json({ level: of("level"), test_type: of("test_type"), requirements: n });
   });
 
   // Blacklist of deleted IDs of a project (read-only).

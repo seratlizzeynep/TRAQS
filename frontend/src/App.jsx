@@ -22,15 +22,18 @@ import Traceability from "./pages/Traceability.jsx";
 
 function Shell() {
   // the home page and the workspace carry the emblem in the top bar instead of the banner
-  const outside = ["/", "/projects"].includes(useLocation().pathname);
+  const { pathname } = useLocation();
+  const outside = ["/", "/projects"].includes(pathname);
+  // inside a project the menu takes the whole left side, with the emblem at its top
+  const inProject = /^\/projects\/[^/]+/.test(pathname);
   return (
-    <>
+    <div className={inProject ? "shell in-project" : "shell"}>
       <TopBar />
       {!outside && <AppBanner />}
       <main className="main">
         <Outlet />
       </main>
-    </>
+    </div>
   );
 }
 

@@ -49,13 +49,7 @@ export default function AdminPage() {
 
   return (
     <section className="admin-page">
-      <header className="admin-banner">
-        <div>
-          <h1>{t("topbar.admin")}</h1>
-          <p>{t("admin.lead")}</p>
-        </div>
-        <span className="emblem"><img src="/brand.jpg" alt="" draggable="false" /></span>
-      </header>
+      <h1 className="screen-title on-banner">{t("topbar.admin")}</h1>
       {!inProject && projects.length > 1 && (
         <label className="admin-project">{t("topbar.project")}
           <select value={picked ?? ""} onChange={(e) => go({ project: e.target.value })}>

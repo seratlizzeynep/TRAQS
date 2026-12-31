@@ -183,7 +183,7 @@ describe("signed in", () => {
     expect(screen.getAllByRole("searchbox")).toEqual([screen.getByRole("searchbox", { name: "Search objects…" })]);
   });
 
-  it("module table has the mock-up columns, outline numbers and only the name in the top bar", async () => {
+  it("module table has the mock-up columns, outline numbers and the person and role in the top bar", async () => {
     signedIn(me());
     mount("/projects/1/modules/7");
     await screen.findByText("Battery");
@@ -191,7 +191,7 @@ describe("signed in", () => {
       expect(screen.getByRole("columnheader", { name: h })).toBeInTheDocument();
     }
     expect(screen.getByText("1.1")).toBeInTheDocument();
-    expect(screen.getByRole("banner")).not.toHaveTextContent("Viewer"); // the account box holds the name only
+    expect(screen.getByRole("banner")).toHaveTextContent("Viewer / auditor");
     expect(screen.getByRole("banner")).toHaveTextContent("elif");
   });
 
@@ -618,8 +618,8 @@ describe("signed in", () => {
     cleanup();
     signedIn(me());
     mount("/projects/1/modules/7");
-    await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
-    await userEvent.click(screen.getByRole("button", { name: "Log out" }));
+    // the side menu has its own button for it
+    await userEvent.click(within(await screen.findByRole("navigation", { name: "Project navigation" })).getByRole("button", { name: "Log out" }));
     await userEvent.click(screen.getByRole("button", { name: "Yes, log out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
   });

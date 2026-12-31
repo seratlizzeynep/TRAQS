@@ -226,7 +226,7 @@ test("kinds lists only the levels that are in use", withApp(async (c, p, { obj }
   await obj("SR", "a");
   const gone = await obj("UR", "b");
   await c.del(`/objects/${gone.id}`);
-  assert.deepEqual((await c.get(`/projects/${p.id}/kinds`)).body, { level: ["SR"], test_type: [] });
+  assert.deepEqual((await c.get(`/projects/${p.id}/kinds`)).body, { level: ["SR"], test_type: [], requirements: 1 });
 }));
 
 test("test results roll up to requirements and branches; tests that need another run are stale", withApp(async (c, p, { obj, link }) => {

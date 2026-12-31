@@ -3,18 +3,12 @@ import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
-import { can, roleIn } from "../permissions.js";
+import { can, roleIn, roleLabel } from "../permissions.js";
 import AccountMenu from "./AccountMenu.jsx";
 import ThemePicker from "./ThemePicker.jsx";
 import { adminSections } from "../pages/AdminPage.jsx";
 import Notifications from "./Notifications.jsx";
-
-// a closed chevron, so the purple line runs all the way round its white inside
-const TrailChevron = () => (
-  <svg viewBox="0 0 24 32" width="22" height="29" aria-hidden="true">
-    <path d="M15.5 3 L20 7.5 L11.5 16 L20 24.5 L15.5 29 L2.5 16 Z" strokeWidth="1.6" strokeLinejoin="round" />
-  </svg>
-);
+import { useSection } from "../useSection.js";
 
 export default function TopBar({ projects: given }) {
   const { t } = useI18n();
@@ -30,13 +24,14 @@ export default function TopBar({ projects: given }) {
   }, [given, projectId]); // reload when another project is opened, so new projects show up
 
   const navigate = useNavigate();
+  const { parts } = useSection();
   const current = projectId && projects.find((p) => String(p.id) === projectId);
   const outside = ["/", "/projects"].includes(useLocation().pathname);
   // only administrators and project managers have an admin panel; outside a project a manager chooses one
   const managed = projectId ? [] : projects.filter((p) => can(roleIn(user, p.id), "manage"));
   const canAdminister = adminSections(user, projectId).length > 0 || managed.length > 0;
   return (
-    <header className="topbar" role="banner">
+    <header className={projectId ? "topbar appbar" : "topbar"} role="banner">
       {outside && (
         <Link to="/" className="topbar-brand">
           <span className="emblem"><img src="/brand.jpg" alt="" draggable="false" /></span>
@@ -45,27 +40,23 @@ export default function TopBar({ projects: given }) {
           </span>
         </Link>
       )}
-      {/* inside a project: the way back and where one is; another project is chosen on the project list */}
+      {/* inside a project: where one is */}
       {current && (
-        <div className="topbar-project">
-          {/* one framed link for the arrow and the word, so it is plain where going back leads */}
-          <Link to="/projects" className="trail-back" aria-label={t("project.back")} title={t("project.back")}>
-            <span className="trail-arrow"><TrailChevron /></span>
-            <span className="trail-label">{t("projects.title")}</span>
-          </Link>
-          <span className="trail-rule" aria-hidden="true" />
-          <strong className="trail-here" title={current.name}>{current.name}</strong>
+        <div className="topbar-crumb">
+          <span title={current.name}>{current.name}</span>
+          {parts.map((p) => <span key={p}>{p}</span>)}
         </div>
       )}
 
       <nav className="topbar-links" aria-label={t("topbar.pages")}>
         <NavLink to="/" end>{t("topbar.home")}</NavLink>
+        {/* inside a project this is still the workspace */}
         <NavLink to="/projects">{t("topbar.workspace")}</NavLink>
       </nav>
       <div className="topbar-actions">
         <ThemePicker />
         <Notifications />
-        <AccountMenu onAdmin={canAdminister ? () => navigate(projectId ? `/projects/${projectId}/admin` : "/admin") : null} />
+        <AccountMenu role={projectId && roleIn(user, projectId) ? roleLabel(roleIn(user, projectId), t) : null} onAdmin={canAdminister ? () => navigate(projectId ? `/projects/${projectId}/admin` : "/admin") : null} />
       </div>
     </header>
   );
