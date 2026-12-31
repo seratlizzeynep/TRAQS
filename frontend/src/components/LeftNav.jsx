@@ -73,6 +73,9 @@ export default function LeftNav({ projectId }) {
           <Icon name={wide ? "chevronLeft" : "chevronRight"} size={14} />
         </button>
       </div>
+      <Link to="/projects" className="leftnav-back" title={t("home.allProjects")}>
+        <span aria-hidden="true">←</span><em>{t("home.allProjects")}</em>
+      </Link>
       {projects.length > 0 && (
         <label className="leftnav-project">
           <small>{t("topbar.project")}</small>

@@ -29,7 +29,7 @@ const ago = (at, lang) => {
 };
 
 // how many of each part the page shows before "show all"
-const SHORT = 4;
+const SHORT = 3;
 
 // The first screen after signing in: the emblem in a wheel of what needs attention, how much there is
 // altogether, the projects, what is waiting for this user and what the team did last.
@@ -61,6 +61,11 @@ export default function Home() {
   const sum = (key) => all.reduce((n, p) => n + p[key], 0);
   const across = (key) => t("home.inProjects").replace("{n}", all.filter((p) => p[key] > 0).length);
   const most = (key) => [...all].sort((a, b) => b[key] - a[key]).find((p) => p[key] > 0);
+  // the project that has most of it; a figure of nothing still leads to the screen, if there is a project
+  const where = (key, screen) => {
+    const project = most(key) ?? all[0];
+    return project ? `/projects/${project.id}/${screen}` : "/projects";
+  };
   const shown = all.filter((p) => p.name.toLocaleLowerCase(lang).includes(find.trim().toLocaleLowerCase(lang)));
   // what failed first, then what was rejected, then what has no test
   const urgent = [...shown].sort((a, b) => b.failed - a.failed || b.rejected - a.rejected || b.untested - a.untested);
@@ -78,25 +83,25 @@ export default function Home() {
       {failed && <p role="alert" className="error">{t("common.error")}</p>}
 
       <div className="wh-stage">
-        <div className="wh-wheel" aria-hidden="true">
+        {/* each quarter of the wheel leads where its figure is dealt with */}
+        <div className="wh-wheel">
           <div className="wh-ring">
-            <img src="/brand.jpg" alt="" draggable="false" />
-            {PARTS.map(([key, , symbol, , place]) => (
-              <svg key={key} className={place} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={SYMBOLS[symbol]} /></svg>
+            {PARTS.map(([key, label, symbol, screen, place]) => (
+              <Link key={key} className={`wh-quarter ${place}`} to={where(key, screen)} tabIndex={-1} aria-hidden="true" title={t(`home.figure.${label}`)}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={SYMBOLS[symbol]} /></svg>
+              </Link>
             ))}
+            <img src="/brand.jpg" alt="" draggable="false" />
           </div>
         </div>
-        {PARTS.map(([key, label, , screen, place]) => {
-          const target = most(key);
-          return (
-            <div key={key} className={`wh-figure ${place}`}>
-              <b>{sum(key)}</b>
-              <span>{t(`home.figure.${label}`)}</span>
-              <small>{across(key)}</small>
-              {target && <Link to={`/projects/${target.id}/${screen}`}>{t(`home.go.${label}`)} →</Link>}
-            </div>
-          );
-        })}
+        {PARTS.map(([key, label, , screen, place]) => (
+          <Link key={key} className={`wh-figure ${place}`} to={where(key, screen)}>
+            <b>{sum(key)}</b>
+            <span>{t(`home.figure.${label}`)}</span>
+            <small>{across(key)}</small>
+            <em>{t(`home.go.${label}`)} →</em>
+          </Link>
+        ))}
       </div>
 
       {more && (
@@ -105,32 +110,32 @@ export default function Home() {
         </ol>
       )}
 
-      <div className="wh-title">
-        <h2>{t("home.projects")}</h2>
-        <Link className="wh-all" to="/projects">{t("home.allProjects")} →</Link>
-        <label className="list-search">
-          <Icon name="search" />
-          <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("home.search")} aria-label={t("home.search")} />
-        </label>
-      </div>
-      {projects === null ? (!failed && <p className="muted">{t("common.loading")}</p>) : shown.length === 0 ? <p className="muted">{t(all.length === 0 ? "home.noOwnProjects" : "home.noProjects")}</p> : (
-        <ul className="wh-projects">
-          {(find.trim() ? urgent : cut("projects", urgent)).map((p) => (
-            <li key={p.id}>
-              <h3>{p.name}</h3>
-              <span className="wh-bar" aria-hidden="true"><i style={{ width: `${percent(p)}%` }} /></span>
-              <div>
-                <small>{total(p) === 0 ? "\u2014" : t("home.approved").replace("{n}", percent(p))}</small>
-                <Link to={`/projects/${p.id}/modules`} aria-label={`${t("modules.open")}: ${p.name}`}>{t("modules.open")}</Link>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-      {!find.trim() && showAll("projects", urgent)}
-
+      <div className="wh-lists">
+          <section className="wh-mine">
+            <h2>{t("home.projects")}<Link className="wh-all" to="/projects">{t("home.allProjects")} →</Link></h2>
+            <label className="list-search">
+              <Icon name="search" />
+              <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("home.search")} aria-label={t("home.search")} />
+            </label>
+            {projects === null ? (!failed && <p className="muted">{t("common.loading")}</p>) : shown.length === 0 ? <p className="muted">{t(all.length === 0 ? "home.noOwnProjects" : "home.noProjects")}</p> : (
+              <ul>
+                {(find.trim() ? urgent : cut("projects", urgent)).map((p) => (
+                  <li key={p.id}>
+                    <Link className="wh-row" to={`/projects/${p.id}/modules`} aria-label={`${t("modules.open")}: ${p.name}`}>
+                      <span>
+                        <b>{p.name}</b>
+                        <span className="wh-bar" aria-hidden="true"><i style={{ width: `${percent(p)}%` }} /></span>
+                      </span>
+                      <small>{total(p) === 0 ? "\u2014" : t("home.approved").replace("{n}", percent(p))}</small>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!find.trim() && showAll("projects", urgent)}
+          </section>
       {more && (
-        <div className="wh-lists">
+        <>
           <section>
             <h2>{t("home.waiting")}</h2>
             {more.waiting.length === 0 ? <p className="muted">{t("home.nothingWaiting")}</p> : (
@@ -167,8 +172,9 @@ export default function Home() {
             )}
             {showAll("activity", more.activity)}
           </section>
-        </div>
+        </>
       )}
+      </div>
     </section>
   );
 }
