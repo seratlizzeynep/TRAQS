@@ -420,3 +420,10 @@ body { background: var(--paper); }
 
 /* the account button stands without a frame */
 .shell .topbar.topbar .account-menu button.account-button, .shell .topbar.topbar.appbar .account-menu button.account-button { border: 0; box-shadow: none; }
+
+/* the menu carries the name alone: the emblem is already on the page beside it */
+.leftnav.leftnav .leftnav-brand img, .leftnav.leftnav .leftnav-brand::before, .leftnav.leftnav .leftnav-brand::after { display: none; }
+.leftnav.leftnav .leftnav-brand { padding-left: .6rem; }
+/* the narrow menu has no room for the name, so the emblem stays there as the way home */
+.leftnav.leftnav.icons .leftnav-brand img { display: block; }
+.leftnav.leftnav.icons .leftnav-brand { padding-left: 0; }
