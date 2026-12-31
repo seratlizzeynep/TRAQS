@@ -417,3 +417,6 @@ body { background: var(--paper); }
   .leftnav.leftnav .leftnav-project { margin-top: .3rem; padding-block: .3rem; }
   .leftnav.leftnav .leftnav-foot a, .leftnav.leftnav .leftnav-foot button { padding-block: .3rem; min-height: 0; }
 }
+
+/* the account button stands without a frame */
+.shell .topbar.topbar .account-menu button.account-button, .shell .topbar.topbar.appbar .account-menu button.account-button { border: 0; box-shadow: none; }
