@@ -343,3 +343,17 @@ body { background: var(--paper); }
 .topbar.topbar.topbar .topbar-links > a.active::after { height: 6px; padding: 0; border: 0; box-shadow: none; background: linear-gradient(to bottom, var(--deep) 0 3px, transparent 3px 5px, #b99a5b 5px 6px); }
 .topbar.topbar.topbar .topbar-links > a:not(.active)::after { background: var(--deep); }
 .topbar.topbar.topbar .topbar-links > a.active { color: var(--deep); }
+
+/* ---------- home page: the greeting on a plum band, plum heads on the two lists ---------- */
+.shell .wh { padding-top: 0; }
+.wh-head { margin: 1.2rem 0 .8rem; padding: 1.4rem; border-radius: 18px; background: linear-gradient(105deg, var(--deep-dark), var(--deep) 60%, var(--deep-light)); box-shadow: inset 0 0 0 1px #b99a5b; }
+.wh .wh-head h1 { color: #fff; }
+.wh-head p { color: #e4d3e1; }
+.wh .wh-lists h2 { background: var(--deep); color: #fff; border-radius: 15px 15px 0 0; }
+
+/* ---------- palette, notifications and profile: white inside, plum writing, a double gold frame ---------- */
+.shell .topbar.topbar .topbar-actions button.top-icon, .shell .topbar.topbar .topbar-actions button.bell, .shell .topbar.topbar .account-menu button.account-button, .shell .topbar.topbar.appbar .account-menu button.account-button { background: #fff; border: 1.5px solid #b99a5b; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #b99a5b; color: var(--deep); }
+.shell .topbar.topbar .topbar-actions button.top-icon:hover, .shell .topbar.topbar .topbar-actions button.bell:hover, .shell .topbar.topbar .account-menu button.account-button:hover { background: #fbf8f0; color: var(--deep); }
+.shell .topbar.topbar .account-menu button.account-button .account-name, .shell .topbar.topbar .account-menu button.account-button .account-name small { color: var(--deep); }
+.shell .topbar.topbar .account-menu button.account-button .account-face, .shell .topbar.topbar.appbar .account-menu button.account-button .account-face { background: #fff; color: var(--deep); box-shadow: 0 0 0 1px #b99a5b, inset 0 0 0 2px #fff, inset 0 0 0 3px #d8c38b; }
+.shell .topbar.topbar .topbar-actions .account-menu button.account-button .account-face .icon { color: var(--deep); }
