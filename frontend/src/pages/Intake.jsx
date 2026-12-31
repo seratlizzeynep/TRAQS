@@ -4,6 +4,7 @@ import { del, get, patch, post } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
 import Modal from "../components/Modal.jsx";
+import More from "../components/More.jsx";
 import { useConfirm } from "../components/useConfirm.jsx";
 import { useI18n } from "../i18n.jsx";
 import { REQUIREMENT_LEVELS } from "../nav.js";
@@ -48,28 +49,10 @@ export function marked(text, drafts) {
 const kept = (items) => items.map(({ heading, text, level, picked, added, hand, confidence, source }) => ({ heading, text, level, picked: !!picked, added: !!added, hand: !!hand, confidence, source }));
 
 // The "..." menu of a document.
-function More({ label, children }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e) => { if (e.type === "keydown" ? e.key === "Escape" : !box.current.contains(e.target)) setOpen(false); };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", close);
-    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
-  }, [open]);
-  return (
-    <span className="intake-more" ref={box}>
-      <button type="button" aria-haspopup="true" aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen(!open)}><Icon name="more" size={15} /></button>
-      {open && <span className="intake-menu" onClick={() => setOpen(false)}>{children}</span>}
-    </span>
-  );
-}
-
 // The document beside the requirements to be taken from it. The reader ticks, edits and adds only the ones
 // they want; a passage marked in the document is added by hand with the button in the bar below. The work
 // is saved with the button, after adding, and on leaving.
-function Workbench({ projectId, run, onBack, onRename, onDelete }) {
+function Workbench({ projectId, run, extracts, adds, onBack, onRename, onDelete }) {
   const { t } = useI18n();
   const { result } = run;
   const manual = result.mode === "manual";
@@ -88,8 +71,9 @@ function Workbench({ projectId, run, onBack, onRename, onDelete }) {
   const nextKey = useRef(items.length);
 
   const current = JSON.stringify(kept(items));
-  const dirty = current !== saved;
+  const dirty = extracts && current !== saved; // only who may extract changes the saved work
   const save = async (list = items) => {
+    if (!extracts) return;
     const body = kept(list);
     try {
       await patch(`/intake/${run.id}`, { items: body });
@@ -142,8 +126,10 @@ function Workbench({ projectId, run, onBack, onRename, onDelete }) {
     let added = 0;
     let next = items;
     try {
+      // the server compares what is added with the saved drafts
+      if (dirty) await save();
       for (const i of chosen) {
-        await post(`/modules/${moduleId}/objects`, { heading: i.heading.trim(), text: i.text.trim(), attributes: i.level ? { level: i.level } : {} });
+        await post(`/modules/${moduleId}/objects`, { heading: i.heading.trim(), text: i.text.trim(), attributes: i.level ? { level: i.level } : {}, intake_id: run.id });
         next = next.map((x) => (x.key === i.key ? { ...x, added: true, picked: false } : x));
         setItems(next);
         setExisting((now) => new Set(now).add(norm(i.text)));
@@ -167,12 +153,16 @@ function Workbench({ projectId, run, onBack, onRename, onDelete }) {
         <button type="button" onClick={onBack}><Icon name="chevronLeft" size={14} /> {t("intake.works")}</button>
         <h2>{run.name}</h2>
         <span className="muted">{run.filename}{result.model ? ` · ${result.model}` : ""}</span>
-        <span className={dirty ? "intake-bad" : "intake-good"}>{t(dirty ? "intake.unsaved" : "intake.saved")}</span>
-        <button type="button" className="primary" disabled={!dirty} onClick={() => save()}>{t("intake.save")}</button>
-        <More label={t("intake.more")}>
-          <button type="button" onClick={onRename}><Icon name="edit" size={14} /> {t("intake.rename")}</button>
-          <button type="button" className="intake-danger" onClick={onDelete}><Icon name="trash" size={14} /> {t("common.delete")}</button>
-        </More>
+        {extracts && (
+          <>
+            <span className={dirty ? "intake-bad" : "intake-good"}>{t(dirty ? "intake.unsaved" : "intake.saved")}</span>
+            <button type="button" className="primary" disabled={!dirty} onClick={() => save()}>{t("intake.save")}</button>
+            <More label={t("intake.more")}>
+              <button type="button" onClick={onRename}><Icon name="edit" size={14} /> {t("intake.rename")}</button>
+              <button type="button" className="intake-danger" onClick={onDelete}><Icon name="trash" size={14} /> {t("common.delete")}</button>
+            </More>
+          </>
+        )}
       </div>
       {result.cut && <p className="msg error">{t("intake.cut")}</p>}
       {result.parts_not_read > 0 && <p className="msg error">{t("intake.partsNotRead").replace("{n}", result.parts_not_read)}</p>}
@@ -209,11 +199,11 @@ function Workbench({ projectId, run, onBack, onRename, onDelete }) {
             >
               <input type="checkbox" aria-label={`${t("intake.pick")}: ${i.heading}`} checked={i.picked} disabled={i.added} onChange={(e) => change(i.key, { picked: e.target.checked })} />
               <div>
-                <input aria-label={t("intake.heading")} value={i.heading} disabled={i.added} onChange={(e) => change(i.key, { heading: e.target.value })} />
-                <textarea aria-label={t("intake.col.requirement")} rows={2} value={i.text} disabled={i.added} onChange={(e) => change(i.key, { text: e.target.value })} />
+                <input aria-label={t("intake.heading")} value={i.heading} disabled={i.added || !extracts} onChange={(e) => change(i.key, { heading: e.target.value })} />
+                <textarea aria-label={t("intake.col.requirement")} rows={2} value={i.text} disabled={i.added || !extracts} onChange={(e) => change(i.key, { text: e.target.value })} />
               </div>
               <div className="intake-meta">
-                <select aria-label={t("intake.col.level")} value={i.level} disabled={i.added} onChange={(e) => change(i.key, { level: e.target.value })}>
+                <select aria-label={t("intake.col.level")} value={i.level} disabled={i.added || !extracts} onChange={(e) => change(i.key, { level: e.target.value })}>
                   <option value="">–</option>
                   {REQUIREMENT_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
                 </select>
@@ -229,10 +219,10 @@ function Workbench({ projectId, run, onBack, onRename, onDelete }) {
 
       <div className="intake-bar">
         {/* the mouse press must not clear the marked passage */}
-        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={addSelection}><Icon name="plus" size={15} /> {t("intake.addSelection")}</button>
+        {extracts && <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={addSelection}><Icon name="plus" size={15} /> {t("intake.addSelection")}</button>}
         {message && <span role="status" className={message.error ? "intake-bad" : "intake-good"}>{message.text}</span>}
-        {modules?.length === 0 && <span className="intake-bad">{t("intake.noModule")}</span>}
-        {modules?.length > 0 && (
+        {adds && modules?.length === 0 && <span className="intake-bad">{t("intake.noModule")}</span>}
+        {adds && modules?.length > 0 && (
           <span className="intake-add">
             <label>
               {t("intake.module")}
@@ -255,7 +245,10 @@ export default function Intake() {
   const { t, lang } = useI18n();
   const { projectId } = useParams();
   const { user } = useAuth();
-  const allowed = can(roleIn(user, projectId), "write");
+  const role = roleIn(user, projectId);
+  const allowed = can(role, ["extract", "intake_add"]);
+  const extracts = can(role, "extract");
+  const adds = can(role, "intake_add");
   const [params, setParams] = useSearchParams();
   const openId = params.get("doc"); // the document shown, if any
   const [mode, setMode] = useState("auto");
@@ -370,7 +363,7 @@ export default function Intake() {
 
       {!openId && (
         <>
-          <form onSubmit={submit}>
+          {extracts && <form onSubmit={submit}>
             <div
               className={`intake-drop${over ? " over" : ""}`}
               onDragOver={(e) => { e.preventDefault(); setOver(true); }}
@@ -400,7 +393,7 @@ export default function Intake() {
                 <button type="submit" className="primary" disabled={sending}>{t(mode === "auto" ? "intake.start" : "intake.open")}</button>
               </div>
             )}
-          </form>
+          </form>}
 
           <div className="intake-head intake-works">
             <h2>{t("intake.works")} <span className="badge">{runs?.length ?? 0}</span></h2>
@@ -431,10 +424,10 @@ export default function Intake() {
                     </td>
                     <td className="actions">
                       <button type="button" onClick={() => openDoc(r.id)}>{t("intake.openWork")}</button>
-                      <More label={`${t("intake.more")}: ${r.name || r.filename}`}>
+                      {extracts && <More label={`${t("intake.more")}: ${r.name || r.filename}`}>
                         <button type="button" onClick={() => setNaming({ id: r.id, name: r.name })}><Icon name="edit" size={14} /> {t("intake.rename")}</button>
                         {r.status !== "running" && <button type="button" className="intake-danger" onClick={() => remove(r)}><Icon name="trash" size={14} /> {t("common.delete")}</button>}
-                      </More>
+                      </More>}
                     </td>
                   </tr>
                 ))}
@@ -461,7 +454,7 @@ export default function Intake() {
             <button type="button" onClick={back}><Icon name="chevronLeft" size={14} /> {t("intake.works")}</button>
             <p className="msg error" role="alert">{t(`intake.note.${result.reason}`)}</p>
           </>
-        : <Workbench key={shown.id} projectId={projectId} run={shown} onBack={back} onRename={() => setNaming({ id: shown.id, name: shown.name })} onDelete={() => remove(shown)} />
+        : <Workbench key={shown.id} projectId={projectId} run={shown} extracts={extracts} adds={adds} onBack={back} onRename={() => setNaming({ id: shown.id, name: shown.name })} onDelete={() => remove(shown)} />
       )}
 
       {naming && (

@@ -4,7 +4,7 @@ import AppBanner from "./components/AppBanner.jsx";
 import TopBar from "./components/TopBar.jsx";
 import { useI18n } from "./i18n.jsx";
 import { NAV_ITEMS } from "./nav.js";
-import Administration from "./pages/Administration.jsx";
+import AdminPage from "./pages/AdminPage.jsx";
 import Attributes from "./pages/Attributes.jsx";
 import Assigned from "./pages/Assigned.jsx";
 import ItemList from "./pages/ItemList.jsx";
@@ -47,6 +47,7 @@ export default function App() {
       <Route element={<Shell />}>
         <Route path="/" element={<Home />} />
         <Route path="/projects" element={<Projects />} />
+        <Route path="/admin" element={<AdminPage />} />
         <Route path="/projects/:projectId" element={<ProjectLayout />}>
           <Route index element={<Navigate to="modules" replace />} />
           <Route path="modules" element={<ModuleTree />} />
@@ -61,7 +62,7 @@ export default function App() {
           <Route path="changes" element={<ChangeRequest />} />
           <Route path="analysis" element={<AnalysisDashboard />} />
           <Route path="traceability" element={<Traceability />} />
-          <Route path="admin" element={<Administration />} />
+          <Route path="admin" element={<AdminPage />} />
           <Route path="attributes" element={<Attributes />} />
           {NAV_ITEMS.filter((i) => i.key === "baselines").map((i) => (
             <Route key={i.key} path={i.path} element={<Placeholder titleKey={i.labelKey} />} />

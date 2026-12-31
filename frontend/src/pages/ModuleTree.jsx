@@ -64,7 +64,7 @@ export function zoneOf(clientY, rect) {
   return r < 0.25 ? "before" : r > 0.75 ? "after" : "child";
 }
 
-function ModuleTable({ module, alone, tree, q, writable, definitions, types, requirements, relations, onChanged, onError }) {
+function ModuleTable({ module, alone, tree, q, writable, deletes, definitions, types, requirements, relations, onChanged, onError }) {
   const [confirm, confirmDialog] = useConfirm();
   const Frame = alone ? "div" : Panel; // an opened module needs no box that folds
   const { t } = useI18n();
@@ -161,7 +161,7 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
       </div>
       {bulk.refused > 0 && <p role="alert" className="error">{bulk.refused} {t("bulk.failed")}</p>}
       {bulk.chosen.length > 0 && (
-        <BulkBar count={bulk.chosen.length} canWrite={writable} busy={bulk.busy} onAssign={() => setAssigning(true)} onDelete={removeChosen} onClear={bulk.clear} />
+        <BulkBar count={bulk.chosen.length} canWrite={writable} canDelete={deletes} busy={bulk.busy} onAssign={() => setAssigning(true)} onDelete={removeChosen} onClear={bulk.clear} />
       )}
       <div className="table-wrap">
         <table className="grid module-table" {...cols.table}>
@@ -227,7 +227,7 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
                     {writable && (
                       <>
                         <button type="button" aria-label={`${t("common.edit")} ${node.display_id}`} title={t("common.edit")} onClick={() => setEditing(node)}><Icon name="edit" /></button>
-                        <button type="button" className="danger" aria-label={`${t("modules.delete")} ${node.display_id}`} title={t("modules.delete")} onClick={() => remove(node)}><Icon name="trash" /></button>
+                        {deletes && <button type="button" className="danger" aria-label={`${t("modules.delete")} ${node.display_id}`} title={t("modules.delete")} onClick={() => remove(node)}><Icon name="trash" /></button>}
                       </>
                     )}
                   </td>
@@ -262,7 +262,7 @@ function ModuleTable({ module, alone, tree, q, writable, definitions, types, req
 
 // S3: the modules of a project as cards; an opened module shows its ordered object tree.
 // A module on the overview: its number and name, what is in it and who is responsible.
-function ModuleCard({ module: m, number, to, writable, manages, onView, onAdd, onEdit, onDelete }) {
+function ModuleCard({ module: m, number, to, writable, deletes, manages, onView, onAdd, onEdit, onDelete }) {
   const { t } = useI18n();
   const people = m.assignees ?? [];
   return (
@@ -284,7 +284,7 @@ function ModuleCard({ module: m, number, to, writable, manages, onView, onAdd, o
         <span className="module-tools">
           <Link to={to} className="module-open" aria-label={`${t("modules.open")}: ${m.name}`}>{t("modules.open")}</Link>
           {writable && <button type="button" aria-haspopup="dialog" title={t("common.edit")} aria-label={`${t("common.edit")}: ${m.name}`} onClick={onEdit}><Icon name="edit" /></button>}
-          {writable && <button type="button" className="danger" aria-haspopup="dialog" title={t("modules.delete")} aria-label={`${t("modules.delete")}: ${m.name}`} onClick={onDelete}><Icon name="trash" /></button>}
+          {deletes && <button type="button" className="danger" aria-haspopup="dialog" title={t("modules.delete")} aria-label={`${t("modules.delete")}: ${m.name}`} onClick={onDelete}><Icon name="trash" /></button>}
         </span>
       </footer>
     </li>
@@ -298,6 +298,7 @@ export default function ModuleTree() {
   const [params] = useSearchParams();
   const q = params.get("q") ?? "";
   const writable = can(roleIn(user, projectId), "write");
+  const deletes = writable && can(roleIn(user, projectId), "delete");
 
   const { types, definitions } = useAttributes(projectId);
   const [modules, setModules] = useState(null);
@@ -391,7 +392,7 @@ export default function ModuleTree() {
         <p>{t("modules.empty")}</p>
       ) : shown ? (
         shown.map((m) => (
-          <ModuleTable key={m.id} alone={!!opened} module={{ ...m, project_id: projectId }} tree={trees[m.id] ?? []} q={q} writable={writable}
+          <ModuleTable key={m.id} alone={!!opened} module={{ ...m, project_id: projectId }} tree={trees[m.id] ?? []} q={q} writable={writable} deletes={deletes}
             definitions={definitions} types={types} requirements={requirements} relations={relations} onChanged={load} onError={fail} />
         ))
       ) : cards.length === 0 ? (
@@ -400,7 +401,7 @@ export default function ModuleTree() {
         <ul className="module-cards">
           {cards.map(([m, number]) => (
             <ModuleCard key={m.id} module={m} number={number} to={`/projects/${projectId}/modules/${m.id}`}
-              writable={writable} manages={manages} onView={() => setViewing(m)} onAdd={() => setPeopleFor(m)}
+              writable={writable} deletes={deletes} manages={manages} onView={() => setViewing(m)} onAdd={() => setPeopleFor(m)}
               onEdit={() => setRenaming({ id: m.id, name: m.name })} onDelete={() => removeModule(m)} />
           ))}
         </ul>

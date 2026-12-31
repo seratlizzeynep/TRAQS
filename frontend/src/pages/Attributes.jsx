@@ -20,7 +20,7 @@ export default function Attributes({ projectId: given, embedded = false }) {
   const { user } = useAuth();
   const projectId = useParams().projectId ?? given;
   const { types, definitions, loading, reload } = useAttributes(projectId);
-  const writable = can(roleIn(user, projectId), "manage");
+  const writable = can(roleIn(user, projectId), "attributes");
 
   const [message, setMessage] = useState(null); // { kind, text }
   const [form, setForm] = useState({ name: "", description: "", type: "", options: {} });

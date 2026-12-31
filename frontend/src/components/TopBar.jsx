@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, useLocation, useParams } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import { can, roleIn } from "../permissions.js";
 import AccountMenu from "./AccountMenu.jsx";
 import ThemePicker from "./ThemePicker.jsx";
-import AdminPanel, { adminSections } from "./AdminPanel.jsx";
+import { adminSections } from "../pages/AdminPage.jsx";
 import Notifications from "./Notifications.jsx";
 
 // a closed chevron, so the purple line runs all the way round its white inside
@@ -29,7 +29,7 @@ export default function TopBar({ projects: given }) {
     return () => window.removeEventListener("traqs:projects-changed", load);
   }, [given, projectId]); // reload when another project is opened, so new projects show up
 
-  const [adminOpen, setAdminOpen] = useState(false);
+  const navigate = useNavigate();
   const current = projectId && projects.find((p) => String(p.id) === projectId);
   const outside = ["/", "/projects"].includes(useLocation().pathname);
   // only administrators and project managers have an admin panel; outside a project a manager chooses one
@@ -65,9 +65,8 @@ export default function TopBar({ projects: given }) {
       <div className="topbar-actions">
         <ThemePicker />
         <Notifications />
-        <AccountMenu onAdmin={canAdminister ? () => setAdminOpen(true) : null} />
+        <AccountMenu onAdmin={canAdminister ? () => navigate(projectId ? `/projects/${projectId}/admin` : "/admin") : null} />
       </div>
-      {adminOpen && <AdminPanel projectId={projectId} choices={managed} onClose={() => setAdminOpen(false)} />}
     </header>
   );
 }

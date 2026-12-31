@@ -32,7 +32,7 @@ export default function AccountMenu({ onAdmin }) {
       {open && (
         <div className="account-list">
           {/* only for those who have something to administer */}
-          {onAdmin && <button type="button" aria-haspopup="dialog" onClick={() => { setOpen(false); onAdmin(); }}><Icon name="shield" />{t("topbar.admin")}</button>}
+          {onAdmin && <button type="button" onClick={() => { setOpen(false); onAdmin(); }}><Icon name="shield" />{t("topbar.admin")}</button>}
           <button type="button" aria-haspopup="dialog" onClick={() => setProfile(true)}><Icon name="edit" />{t("profile.title")}</button>
           <button type="button" className="account-lang" aria-haspopup="dialog" onClick={() => { setOpen(false); setLanguage(true); }}>
             <Icon name="globe" />{t("topbar.language")}<small>{LANGUAGES.find((l) => l.code === lang)?.label} ›</small>

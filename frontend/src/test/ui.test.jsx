@@ -666,7 +666,7 @@ describe("home page", () => {
     home(me({ memberships: [{ project_id: 1, role: "admin" }] }));
     await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Admin panel" }));
-    expect(screen.getByRole("dialog", { name: "Admin panel" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Admin panel" })).toBeInTheDocument();
   });
 });
 
@@ -843,16 +843,16 @@ describe("list screens and admin panel", () => {
     expect(screen.queryByRole("link", { name: "Design items" })).not.toBeInTheDocument();
   });
 
-  it("the admin panel opens as a pop-up with a card per section", async () => {
+  it("the admin panel opens as a page with a card per section", async () => {
     signedIn(me({ is_admin: true }));
     mount("/projects/1/modules");
     await userEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Admin panel" }));
-    const dialog = within(screen.getByRole("dialog"));
-    await userEvent.click(dialog.getByRole("button", { name: /Attributes/ }));
-    expect(await dialog.findByRole("button", { name: "+ Add attribute" })).toBeInTheDocument();
-    await userEvent.click(dialog.getByRole("tab", { name: "Users" }));
-    expect(dialog.getByRole("heading", { name: "Users" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: /Attributes/ }));
+    expect(await screen.findByRole("button", { name: "+ Add attribute" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: /Users/ }));
+    expect(await screen.findByRole("heading", { name: "Users" })).toBeInTheDocument();
   });
 
   it("authors have no admin panel: attributes are managed by administrators", async () => {
