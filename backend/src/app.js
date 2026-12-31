@@ -67,6 +67,7 @@ export function createApp(db, options = {}) {
   const app = express();
   // a document for the intake is larger than any other request body
   app.use("/api/v1/projects/:id/intake", express.json({ limit: "15mb" }));
+  app.use("/api/v1/intake/:id", express.json({ limit: "5mb" })); // saved drafts
   app.use(express.json());
   app.set("json replacer", (k, v) => (k === "next_seq" || k === "deleted_at" ? undefined : v));
   const api = express.Router();

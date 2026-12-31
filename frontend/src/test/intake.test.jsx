@@ -5,8 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../i18n.jsx";
 import Intake, { marked } from "../pages/Intake.jsx";
 
-const state = vi.hoisted(() => ({ user: null, get: null, post: null, del: null }));
-vi.mock("../api.js", () => ({ get: (p) => state.get(p), post: (p, b) => state.post(p, b), del: (p) => state.del(p) }));
+const state = vi.hoisted(() => ({ user: null, get: null, post: null, del: null, patch: null }));
+vi.mock("../api.js", () => ({ get: (p) => state.get(p), post: (p, b) => state.post(p, b), patch: (p, b) => state.patch(p, b), del: (p) => state.del(p) }));
 vi.mock("../auth.jsx", () => ({ useAuth: () => ({ user: state.user }) }));
 
 const show = () =>
@@ -28,6 +28,7 @@ describe("document intake screen", () => {
     localStorage.setItem("traqs.lang", "en");
     state.user = { is_admin: true };
     state.get = async (p) => modules(p) ?? [];
+    state.patch = async () => ({});
   });
 
   it("takes a dropped file and adds only the ticked drafts to the chosen module", async () => {
@@ -80,23 +81,49 @@ describe("document intake screen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Draft requirements" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("model is unavailable");
     first.unmount();
-    state.get = async (p) => (p === "/projects/1/intake" ? [{ id: 7 }] : run({ result: { reason: "scanned", drafts: [] } }));
+    state.post = async () => run({ result: { reason: "scanned", drafts: [] } });
     show();
+    await userEvent.upload(screen.getByLabelText("Document"), spec());
+    await userEvent.click(screen.getByRole("button", { name: "Draft requirements" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("scanned");
   });
 
-  it("shows the earlier documents and deletes one after asking", async () => {
-    let deleted;
-    let all = [{ id: 7, filename: "spec.txt", created_at: "2026-12-30T00:00:00Z" }, { id: 6, filename: "old.pdf", created_at: "2026-12-01T00:00:00Z" }];
-    state.get = async (p) => modules(p) ?? (p === "/projects/1/intake" ? all : run({ id: Number(p.split("/")[2]), filename: p.endsWith("7") ? "spec.txt" : "old.pdf" }));
-    state.del = async (p) => { deleted = p; all = all.slice(1); };
+  it("lists the documents, renames and deletes one", async () => {
+    const calls = [];
+    let all = [{ id: 7, name: "Pump", filename: "spec.txt", status: "done", total: 4, added: 1, created_at: "2026-12-30T00:00:00Z" }];
+    state.get = async (p) => modules(p) ?? (p === "/projects/1/intake" ? all : run({ name: "Pump", items: [{ heading: "Saved", text: "kept work", level: "SR", picked: true }] }));
+    state.patch = async (p, b) => { calls.push([p, b]); return {}; };
+    state.del = async (p) => { calls.push([p]); all = []; };
     show();
-    expect((await screen.findByRole("combobox", { name: "Earlier documents" })).options).toHaveLength(2);
-    expect(screen.queryByRole("button", { name: "Choose file" })).toBeNull();
+    expect(await screen.findByText("1/4")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "More actions: Pump" }));
+    await userEvent.click(screen.getByRole("button", { name: "Rename" }));
+    const box = screen.getByRole("textbox", { name: "Name" });
+    await userEvent.clear(box);
+    await userEvent.type(box, "Pump v2");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await userEvent.click(screen.getByRole("button", { name: "More actions: Pump" }));
     await userEvent.click(screen.getByRole("button", { name: "Delete" }));
     await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
-    expect(await screen.findByText("old.pdf")).toBeTruthy();
-    expect(deleted).toBe("/intake/7");
+    expect(await screen.findByText("No document yet. Upload one above.")).toBeTruthy();
+    expect(calls).toEqual([["/intake/7", { name: "Pump v2" }], ["/intake/7"]]);
+  });
+
+  it("opens a document with the saved work and saves changes", async () => {
+    const calls = [];
+    state.get = async (p) => modules(p) ?? (p === "/projects/1/intake" ? [{ id: 7, name: "Pump", filename: "spec.txt", status: "done", total: 1, added: 0, created_at: "2026-12-30T00:00:00Z" }]
+      : run({ name: "Pump", items: [{ heading: "Saved", text: "kept work", level: "SR", picked: true }] }));
+    state.patch = async (p, b) => { calls.push(b.items[0].heading); return {}; };
+    show();
+    await userEvent.click(await screen.findByRole("button", { name: "Open" }));
+    const heading = await screen.findByDisplayValue("Saved");
+    expect(screen.getByRole("button", { name: "Save draft" }).disabled).toBe(true);
+    await userEvent.type(heading, "!");
+    await userEvent.click(screen.getByRole("button", { name: "Save draft" }));
+    expect(await screen.findByText("✓ saved")).toBeTruthy();
+    expect(calls).toEqual(["Saved!"]);
+    await userEvent.click(screen.getByRole("button", { name: "My documents" }));
+    expect(await screen.findByRole("button", { name: "Open" })).toBeTruthy();
   });
 
   it("is closed to a role that may not write", () => {
