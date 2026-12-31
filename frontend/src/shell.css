@@ -373,3 +373,14 @@ body { background: var(--paper); }
 /* the project's name in the menu, at its former size */
 .leftnav-project-name, .leftnav.leftnav .leftnav-project select { font-size: .95rem; }
 .shell .wh { max-width: none; padding-inline: 1.1rem; }
+
+/* a finer frame round the project's name, a little further below the emblem */
+.leftnav.leftnav .leftnav-project { border-width: 1.2px; margin-top: 1rem; }
+
+/* inside a project: a lower white bar, the banner and the page moved up */
+@media (min-width: 901px) {
+  .topbar.topbar.topbar.appbar { min-height: 3.7rem; padding-block: 0; }
+  .shell.in-project .topbar.topbar .topbar-actions button.top-icon, .shell.in-project .topbar.topbar .topbar-actions button.bell { width: 2.45rem; height: 2.45rem; }
+  .shell.in-project .topbar.topbar.appbar .account-menu button.account-button { padding-block: .15rem; min-height: 2.45rem; }
+  .shell.in-project .hero { margin-top: .5rem; }
+}
