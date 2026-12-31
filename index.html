@@ -270,7 +270,7 @@
         <div class="body">
           <h3>High-Level Design</h3>
           <ul>
-            <li><div class="txt"><span class="tag">D6</span> High-Level Design Report: architecture, subsystem decomposition, data management, security (report will be uploaded soon)</div> <span class="pill done">Done</span></li>
+            <li><div class="txt"><span class="tag">D6</span> High-Level Design Report: architecture, subsystem decomposition, data management, security</div> <button class="btn alt sm" data-open="hld">View online</button> <span class="pill done">Published</span></li>
             <li><div class="txt"><span class="tag">D7</span> TODO / Backlog document (updated)</div> <button class="btn alt sm" data-open="todo7">View online</button> <span class="pill done">Published</span></li>
           </ul>
         </div>
@@ -317,10 +317,11 @@
         <div class="meta">PDF · 23 pages · November 6, 2026</div>
         <div class="btns"><button class="btn sm" data-open="analysis">View online</button></div>
       </div>
-      <div class="card doc" style="cursor:default">
+      <div class="card doc" data-doc="hld">
         <h3>High-Level Design Report</h3>
         <p>Architecture, subsystem decomposition, data management and security.</p>
-        <div class="meta">Completed · will be uploaded soon</div>
+        <div class="meta">PDF · 23 pages · December 31, 2026</div>
+        <div class="btns"><button class="btn sm" data-open="hld">View online</button></div>
       </div>
       <div class="card doc" data-doc="poster">
         <h3>Project Poster</h3>
@@ -341,6 +342,7 @@
         <button class="tab" role="tab" data-tab="proposal" aria-selected="false">Project Proposal</button>
         <button class="tab" role="tab" data-tab="spec" aria-selected="false">Project Specifications</button>
         <button class="tab" role="tab" data-tab="analysis" aria-selected="true">Analysis Report</button>
+        <button class="tab" role="tab" data-tab="hld" aria-selected="false">High-Level Design</button>
         <button class="tab" role="tab" data-tab="todo7" aria-selected="false">TODO / Backlog</button>
         <button class="tab" role="tab" data-tab="todo" aria-selected="false">Backlog (Dec 2)</button>
         <button class="tab" role="tab" data-tab="poster" aria-selected="false">Poster</button>
@@ -363,6 +365,7 @@
     proposal: { title: "Project Proposal",            file: "docs/TRAQS_Project_Proposal.pdf" },
     spec:     { title: "Project Specifications Report", file: "docs/TRAQS_Project_Specifications_Report.pdf" },
     analysis: { title: "Analysis Report",               file: "docs/TRAQS_Analysis_Report.pdf" },
+    hld:      { title: "High-Level Design Report",      file: "docs/TRAQS_High_Level_Design_Report.pdf" },
     poster:   { title: "Project Poster",                 file: "docs/TRAQS_Poster.pdf" },
     todo7:    { title: "TODO / Backlog (D7)",           file: "docs/TRAQS_TODO_Backlog_D7.pdf" },
     todo:     { title: "TODO / Backlog (December 2)",   file: "docs/TRAQS_TODO_Backlog.pdf" }
