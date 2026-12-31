@@ -234,7 +234,7 @@ export function createApp(db, options = {}) {
            WHERE m.project_id = @p AND o.deleted_at IS NULL
          UNION ALL
          SELECT 'intake', j.created_by, j.filename, NULL, j.created_at FROM intake_jobs j WHERE j.project_id = @p
-       ) ORDER BY at DESC LIMIT 5`
+       ) ORDER BY at DESC LIMIT 20`
     );
     for (const p of projects) {
       const item = (o) => ({ id: o.id, display_id: o.display_id, heading: o.heading, project_id: p.id, project_name: p.name });
@@ -252,9 +252,10 @@ export function createApp(db, options = {}) {
       if (allowed(p.id, "test")) todo.untested.push(...requirements.filter((r) => relations[r.id].tests === 0).map(item));
       activity.push(...happened.all({ p: p.id }).map((e) => ({ ...e, project_id: p.id, project_name: p.name })));
     }
-    // two of each kind, what is chosen for this user first
-    const waiting = Object.entries(todo).flatMap(([kind, list]) => list.slice(0, 2).map((o) => ({ kind, ...o })));
-    res.json({ totals, waiting, activity: activity.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 5) });
+    // two of each kind first, so that the short list shows them all; what is chosen for this user leads
+    const lists = Object.entries(todo).map(([kind, list]) => list.map((o) => ({ kind, ...o })));
+    const waiting = [...lists.flatMap((l) => l.slice(0, 2)), ...lists.flatMap((l) => l.slice(2))].slice(0, 30);
+    res.json({ totals, waiting, activity: activity.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 20) });
   });
 
   // ------------------------------------------------ projects & modules

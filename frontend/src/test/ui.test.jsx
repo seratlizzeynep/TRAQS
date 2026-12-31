@@ -657,7 +657,7 @@ describe("home page", () => {
 
   it("lists what is waiting and what happened last", async () => {
     home(me());
-    expect(await screen.findByRole("link", { name: "Add test: REQ-0009" })).toHaveAttribute("href", "/projects/1/objects/9");
+    expect(await screen.findByRole("link", { name: "Go: REQ-0009" })).toHaveAttribute("href", "/projects/1/objects/9");
     expect(screen.getByText("commented on REQ-0009", { exact: false })).toBeInTheDocument();
   });
 

@@ -327,3 +327,19 @@ body { background: var(--paper); }
 .shell .topbar.topbar .account-menu button.account-button .account-face { border-radius: 50%; }
 .wh-title h2 { margin-right: auto; }
 .wh a.wh-all { color: #8f7640; font-size: .85rem; font-weight: 700; text-decoration: none; }
+
+/* show all / show less */
+.wh button.wh-more { display: block; margin: 0 auto 1.4rem; padding: .45rem 1.3rem; border: 1.5px solid #b99a5b; border-radius: 2rem; background: #fff; color: var(--deep); font-weight: 700; font-size: .82rem; cursor: pointer; }
+.wh button.wh-more:hover { background: var(--deep); color: #fff; }
+.wh-lists button.wh-more { margin: .7rem auto; }
+.wh-lists a span { margin-left: .3rem; }
+
+/* the theme and notification buttons, as strong as the profile box beside them */
+.shell .topbar.topbar .topbar-actions button.top-icon, .shell .topbar.topbar .topbar-actions button.bell { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; padding: 0; border: 2.5px solid #fff; border-radius: 12px; background: var(--deep-light); box-shadow: 0 0 0 1.5px #a8946a; color: #e9e0c8; }
+.shell .topbar.topbar .topbar-actions button.top-icon:hover, .shell .topbar.topbar .topbar-actions button.bell:hover { background: var(--deep); color: #fff; }
+.shell .topbar .topbar-actions button.top-icon svg, .shell .topbar .topbar-actions button.bell svg { width: 1.35rem; height: 1.35rem; color: inherit; stroke-width: 2; }
+
+/* the double line under the open page: plum over a fine gold one */
+.topbar.topbar.topbar .topbar-links > a.active::after { height: 6px; padding: 0; border: 0; box-shadow: none; background: linear-gradient(to bottom, var(--deep) 0 3px, transparent 3px 5px, #b99a5b 5px 6px); }
+.topbar.topbar.topbar .topbar-links > a:not(.active)::after { background: var(--deep); }
+.topbar.topbar.topbar .topbar-links > a.active { color: var(--deep); }
