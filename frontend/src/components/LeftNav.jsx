@@ -8,6 +8,7 @@ import { adminSections } from "../pages/AdminPage.jsx";
 import { roleIn } from "../permissions.js";
 import Icon from "./Icon.jsx";
 import LogoutButton from "./LogoutButton.jsx";
+import emblem from "../assets/menu/emblem.png";
 
 // the sections that begin with a heading of their own
 const GROUPS = { modules: "nav.group.work", tests: "nav.group.quality", changes: "nav.group.tracking" };
@@ -66,7 +67,7 @@ export default function LeftNav({ projectId }) {
     <nav className={`leftnav wide${wide ? "" : " icons"}`} style={{ "--nav-width": `${wide ? WIDTH.wide : WIDTH.narrow}px` }} aria-label={t("nav.label")}>
       <div className="leftnav-head">
         <Link to="/" className="leftnav-brand">
-          <img src="/brand.jpg" alt="" draggable="false" />
+          <img src={emblem} alt="" draggable="false" />
           <b>TRAQS</b>
         </Link>
         <button type="button" className="leftnav-toggle" aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>
