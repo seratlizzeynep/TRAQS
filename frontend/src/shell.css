@@ -358,3 +358,18 @@ body { background: var(--paper); }
 .shell .topbar.topbar .account-menu button.account-button .account-face, .shell .topbar.topbar.appbar .account-menu button.account-button .account-face { background: #fff; color: var(--deep); box-shadow: 0 0 0 1px #b99a5b, inset 0 0 0 2px #fff, inset 0 0 0 3px #d8c38b; }
 .shell .topbar.topbar .topbar-actions .account-menu button.account-button .account-face .icon { color: var(--deep); }
 .shell .topbar.topbar .topbar-actions { gap: .85rem; }
+
+/* a line of what the team did is one link, with nothing added to it */
+.wh-lists li:has(> a.wh-row) { padding: 0; }
+.wh .wh-lists a.wh-row { display: flex; flex: 1; align-items: center; gap: .9rem; min-width: 0; padding: .75rem 1.4rem; border-radius: 0; background: none; color: inherit; font-size: inherit; font-weight: 400; white-space: normal; }
+.wh .wh-lists a.wh-row:hover { background: #fbf8f0; }
+.wh a.wh-row > span { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: .9rem; }
+.wh a.wh-row > span span { margin: 0; }
+.wh a.wh-row > i { display: grid; flex: none; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4a1842, #24060f); color: #e9e0c8; box-shadow: 0 0 0 1px #a8946a; font-style: normal; font-weight: 700; font-size: .8rem; }
+
+/* the double frame: a plum line inside, a gold one around it */
+.shell .topbar.topbar .topbar-actions button.top-icon, .shell .topbar.topbar .topbar-actions button.bell, .shell .topbar.topbar .account-menu button.account-button, .shell .topbar.topbar.appbar .account-menu button.account-button { border: 1.5px solid var(--deep); box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #b99a5b; }
+
+/* the project's name in the menu, at its former size */
+.leftnav-project-name, .leftnav.leftnav .leftnav-project select { font-size: .95rem; }
+.shell .wh { max-width: none; padding-inline: 1.1rem; }

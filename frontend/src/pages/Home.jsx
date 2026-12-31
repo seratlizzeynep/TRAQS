@@ -152,12 +152,15 @@ export default function Home() {
               <ul>
                 {cut("activity", more.activity).map((a) => (
                   <li key={`${a.kind}-${a.at}-${a.subject}`}>
+                    {/* the whole row leads to the entry; an uploaded document to the screen it was uploaded on */}
+                    <Link className="wh-row" to={`/projects/${a.project_id}/${a.object_id ? `objects/${a.object_id}` : "intake"}`}>
                     <i aria-hidden="true">{a.actor.charAt(0).toLocaleUpperCase(lang)}</i>
                     <span>
                       <span><b>{a.actor}</b> {t(`home.did.${a.kind}`).replace("{x}", a.subject)}</span>
                       <small>{a.project_name}</small>
                     </span>
                     <time dateTime={a.at}>{ago(a.at, lang)}</time>
+                    </Link>
                   </li>
                 ))}
               </ul>
