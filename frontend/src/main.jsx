@@ -13,6 +13,7 @@ import "@fontsource/fraunces/400.css";
 import "@fontsource/fraunces/500.css";
 import "@fontsource/fraunces/600.css";
 import "./styles.css";
+import "./shell.css";
 import { pickRow } from "./rowPick.js";
 import { applyTheme, rememberedTheme } from "./theme.js";
 

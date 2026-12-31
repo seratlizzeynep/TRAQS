@@ -1,17 +1,19 @@
 import { Fragment, useEffect, useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
 import { navFor } from "../nav.js";
-import { roleIn, roleLabel } from "../permissions.js";
+import { adminSections } from "../pages/AdminPage.jsx";
+import { roleIn } from "../permissions.js";
 import Icon from "./Icon.jsx";
+import LogoutButton from "./LogoutButton.jsx";
 
 // the sections that begin with a heading of their own
-const GROUPS = { tests: "nav.group.quality", changes: "nav.group.tracking" };
+const GROUPS = { modules: "nav.group.work", tests: "nav.group.quality", changes: "nav.group.tracking" };
 
 // the two widths of the menu: with names, or only the symbols
-const WIDTH = { wide: 264, narrow: 76 };
+const WIDTH = { wide: 248, narrow: 76 };
 const stored = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 const store = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } };
 
@@ -36,6 +38,22 @@ export default function LeftNav({ projectId }) {
   const [closed, setClosed] = useState({});
   const [kinds, setKinds] = useState({});
 
+  // another project is chosen here; the same section of it is opened
+  const [projects, setProjects] = useState([]);
+  useEffect(() => {
+    let current = true;
+    const load = () => get("/projects").then((all) => current && setProjects(Array.isArray(all) ? all : [])).catch(() => {});
+    load();
+    window.addEventListener("traqs:projects-changed", load);
+    return () => { current = false; window.removeEventListener("traqs:projects-changed", load); };
+  }, [projectId]);
+  const navigate = useNavigate();
+  const choose = (next) => {
+    const section = pathname.split("/")[3];
+    navigate(`/projects/${next}/${!section || section === "objects" ? "modules" : section}`);
+  };
+  const admin = adminSections(user, projectId).length > 0;
+
   // a branch is shown once the project has something of that level or test type
   useEffect(() => {
     let current = true;
@@ -47,11 +65,22 @@ export default function LeftNav({ projectId }) {
   return (
     <nav className={`leftnav wide${wide ? "" : " icons"}`} style={{ "--nav-width": `${wide ? WIDTH.wide : WIDTH.narrow}px` }} aria-label={t("nav.label")}>
       <div className="leftnav-head">
-        <span>{t("nav.menu")}</span>
+        <Link to="/" className="leftnav-brand">
+          <img src="/brand.jpg" alt="" draggable="false" />
+          <b>TRAQS</b>
+        </Link>
         <button type="button" className="leftnav-toggle" aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>
           <Icon name={wide ? "chevronLeft" : "chevronRight"} size={14} />
         </button>
       </div>
+      {projects.length > 0 && (
+        <label className="leftnav-project">
+          <small>{t("topbar.project")}</small>
+          <select value={String(projectId)} onChange={(e) => choose(e.target.value)}>
+            {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </label>
+      )}
       <ul className="leftnav-menu">
         {items.map((i) => {
           const branches = i.branches?.filter((b) => kinds[i.kindKey]?.includes(b)) ?? [];
@@ -71,6 +100,7 @@ export default function LeftNav({ projectId }) {
                 >
                   <span className="nav-icon"><Icon name={i.icon} size={17} /></span>
                   <span>{t(i.labelKey)}</span>
+                  {i.key === "requirements" && kinds.requirements > 0 && <em aria-hidden="true">{kinds.requirements}</em>}
                 </NavLink>
                 {branches.length > 0 && (
                   <button type="button" className="nav-toggle" aria-expanded={open} aria-label={`${t(open ? "modules.collapse" : "modules.expand")}: ${t(i.labelKey)}`} onClick={() => setClosed({ ...closed, [i.key]: open })}>
@@ -92,6 +122,14 @@ export default function LeftNav({ projectId }) {
           );
         })}
       </ul>
+      <div className="leftnav-foot">
+        {admin && (
+          <NavLink to={`/projects/${projectId}/admin`} title={t("topbar.admin")} className={({ isActive }) => (isActive ? "active" : undefined)}>
+            <span className="nav-icon"><Icon name="shield" size={17} /></span><span>{t("topbar.admin")}</span>
+          </NavLink>
+        )}
+        <LogoutButton title={t("topbar.logout")}><span className="nav-icon"><Icon name="logout" size={17} /></span><span>{t("topbar.logout")}</span></LogoutButton>
+      </div>
     </nav>
   );
 }

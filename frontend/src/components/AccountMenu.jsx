@@ -7,7 +7,7 @@ import LogoutButton from "./LogoutButton.jsx";
 import ProfileDialog from "./ProfileDialog.jsx";
 
 // The signed-in person at the right end of the top bar, with what concerns their own account.
-export default function AccountMenu({ onAdmin }) {
+export default function AccountMenu({ onAdmin, role }) {
   const { t, lang } = useI18n();
   const { user } = useAuth();
   const box = useRef(null);
@@ -25,8 +25,8 @@ export default function AccountMenu({ onAdmin }) {
   return (
     <div className="account-menu" ref={box} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       <button type="button" className="account-button" aria-expanded={open} aria-label={`${t("topbar.account")}: ${name}`} onClick={() => setOpen(!open)}>
-        <span className="account-face" aria-hidden="true"><Icon name="user" /></span>
-        <span className="account-name">{name}</span>
+        <span className="account-face" aria-hidden="true">{role ? name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toLocaleUpperCase() : <Icon name="user" />}</span>
+        <span className="account-name">{name}{role && <small>{role}</small>}</span>
         <span aria-hidden="true">▾</span>
       </button>
       {open && (
