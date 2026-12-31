@@ -148,7 +148,10 @@ export function createAuth(db, { jwtSecret, now = () => Date.now(), ...opts }) {
     }
     const role = g[projectId] ?? g["*"];
     if (!role) throw new HttpError(403, "no access to this project");
-    if (!can(role, action)) throw new HttpError(403, Array.isArray(role) ? `your role may not ${action}` : `role '${role}' may not ${action}`);
+    if (!can(role, action)) {
+      const what = [action].flat().join(" or ");
+      throw new HttpError(403, Array.isArray(role) ? `your role may not ${what}` : `role '${role}' may not ${what}`);
+    }
   };
   const canSeeProject = (req, projectId) => can(req.auth.grants[projectId] ?? req.auth.grants["*"], "read");
 

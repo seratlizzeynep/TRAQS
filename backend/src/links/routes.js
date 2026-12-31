@@ -15,7 +15,7 @@ export function mountLinkRoutes(api, { links, db, find, id, access, projectOfObj
   api.post("/objects/:id/links", (req, res) => {
     const src = find("objects", "Object", id(req));
     const projectId = projectOfObject(src);
-    access(req, projectId, "write");
+    access(req, projectId, "trace");
     const { target_id: target, type } = req.body ?? {};
     if (!Number.isInteger(target)) throw new HttpError(422, "target_id must be an integer");
     links.checkType(type);
@@ -46,7 +46,7 @@ export function mountLinkRoutes(api, { links, db, find, id, access, projectOfObj
   // Clear the suspect flag; needs a written reason, which is logged with user and time (SW-11).
   api.post("/links/:id/clear-suspect", (req, res) => {
     const l = links.get(id(req));
-    access(req, projectOfLink(l), "write");
+    access(req, projectOfLink(l), "trace");
     res.json(links.clearSuspect(l.id, req.body?.reason, req.auth.user));
   });
 
@@ -61,7 +61,7 @@ export function mountLinkRoutes(api, { links, db, find, id, access, projectOfObj
     // the source object may have been deleted since; its row still tells the project
     const src = db.prepare("SELECT module_id FROM objects WHERE id = ?").get(l.source_id);
     const projectId = db.prepare("SELECT project_id FROM modules WHERE id = ?").get(src.module_id).project_id;
-    access(req, projectId, "write");
+    access(req, projectId, "trace");
     links.remove(l.id);
     res.status(204).end();
   });
