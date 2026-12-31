@@ -427,3 +427,6 @@ body { background: var(--paper); }
 /* the narrow menu has no room for the name, so the emblem stays there as the way home */
 .leftnav.leftnav.icons .leftnav-brand img { display: block; }
 .leftnav.leftnav.icons .leftnav-brand { padding-left: 0; }
+
+/* the arrow back to the projects stays in the narrow menu */
+.leftnav.leftnav.wide.icons a.leftnav-back > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
