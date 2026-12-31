@@ -66,6 +66,7 @@ export default function LeftNav({ projectId }) {
     <nav className={`leftnav wide${wide ? "" : " icons"}`} style={{ "--nav-width": `${wide ? WIDTH.wide : WIDTH.narrow}px` }} aria-label={t("nav.label")}>
       <div className="leftnav-head">
         <Link to="/" className="leftnav-brand">
+          <img src="/brand.jpg" alt="" draggable="false" />
           <b>TRAQS</b>
         </Link>
         <button type="button" className="leftnav-toggle" aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>
