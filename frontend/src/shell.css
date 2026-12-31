@@ -542,3 +542,18 @@ body { background: var(--paper); }
 :root { --p-3c2a40: #3c2a40; --pr-3c2a40: 60, 42, 64; }
 .shell .hero, .shell .app-banner.app-banner.projects-banner, .admin-page button.admin-card.hero, .wh-head { background: var(--deep); }
 #root button.primary.add-button { background: var(--deep); border-color: var(--deep); }
+
+/* ---------- side menu: a pearl gold line under the name, one type size for its links ---------- */
+@media (min-width: 901px) {
+  .leftnav.leftnav.leftnav .leftnav-head { height: 4.75rem !important; background: linear-gradient(#d6c28f, #d6c28f) center bottom / calc(100% - 2.4rem) 1.5px no-repeat, var(--banner) !important; }
+  .leftnav.leftnav.leftnav a.leftnav-back { padding-top: .35rem !important; padding-bottom: .2rem !important; font-size: .86rem; }
+  .leftnav.leftnav.leftnav .leftnav-foot > *, .leftnav.leftnav.leftnav .leftnav-foot a, .leftnav.leftnav.leftnav .leftnav-foot button, .leftnav.leftnav.leftnav .leftnav-foot span { font-size: .86rem !important; }
+  .leftnav.leftnav.leftnav .leftnav-foot { padding-inline: .15rem !important; }
+  .leftnav.leftnav.leftnav .leftnav-foot > * { flex: 1 1 auto; gap: .2rem; }
+  .leftnav.leftnav.leftnav .leftnav-foot .nav-icon { width: 1.05rem; }
+}
+
+/* ---------- home page: the greeting banner as tall as the page banners ---------- */
+.shell .wh .wh-head { min-height: 8rem; }
+.shell .wh .wh-head h1 { font-size: 1.9rem; }
+.shell .wh .wh-head p { font-size: .9rem; }
