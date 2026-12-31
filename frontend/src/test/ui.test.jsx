@@ -628,38 +628,37 @@ describe("signed in", () => {
 describe("home page", () => {
   const project = (id, name, more) => ({ id, name, validated: 0, not_reviewed: 0, rejected: 0, untested: 0, failed: 0, suspect: 0, ...more });
   const overview = [project(1, "Alpha", { validated: 3, not_reviewed: 1, untested: 2 }), project(2, "Beta", { rejected: 1, failed: 2 })];
-  const home = (user, saved = null) => {
+  const more = {
+    totals: { requirements: 5, tests: 2, links: 3, approved: 3 },
+    waiting: [{ kind: "untested", id: 9, display_id: "REQ-0009", heading: "Dose limit", project_id: 1, project_name: "Alpha" }],
+    activity: [{ kind: "comment", actor: "ege", subject: "REQ-0009", object_id: 9, at: new Date().toISOString(), project_id: 1, project_name: "Alpha" }],
+  };
+  const home = (user) => {
     sessionStorage.setItem("traqs.token", "t");
     fakeApi({
       "GET /auth/me": json(200, user),
       "GET /projects": json(200, projects),
       "GET /me/overview": json(200, overview),
-      "GET /me/preferences/home.view": json(200, { value: saved }),
-      "PUT /me/preferences/home.view": json(200, {}),
+      "GET /me/home": json(200, more),
       "GET /notifications": json(200, []),
     });
     mount("/");
   };
   const names = () => screen.getAllByRole("link", { name: /^Open: / }).map((a) => a.getAttribute("aria-label").slice(6));
 
-  it("shows every project in a table, narrows it by name and remembers the view chosen", async () => {
+  it("shows the figures around the wheel and the projects, the urgent ones first, narrowed by name", async () => {
     home(me());
-    const table = await screen.findByRole("table");
-    expect(table).toHaveTextContent("Alpha%75");
-    expect(names()).toEqual(["Alpha", "Beta"]);
-    await userEvent.type(screen.getByRole("searchbox", { name: "Search projects\u2026" }), "bet");
-    expect(names()).toEqual(["Beta"]);
-    await userEvent.clear(screen.getByRole("searchbox", { name: "Search projects\u2026" }));
-    await userEvent.click(screen.getByRole("button", { name: "Status view" }));
-    expect(screen.queryByRole("table")).toBeNull();
+    expect(await screen.findByText("75% approved")).toBeInTheDocument();
     expect(names()).toEqual(["Beta", "Alpha"]);
-    const put = global.fetch.mock.calls.find(([, o]) => o?.method === "PUT");
-    expect(JSON.parse(put[1].body)).toEqual({ value: ["status"] });
+    expect(screen.getByRole("link", { name: /Add tests/ })).toHaveAttribute("href", "/projects/1/requirements");
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search projects\u2026" }), "alp");
+    expect(names()).toEqual(["Alpha"]);
   });
 
-  it("opens in the view saved before", async () => {
-    home(me(), ["status"]);
-    expect(await screen.findByRole("button", { name: "Status view", pressed: true })).toBeInTheDocument();
+  it("lists what is waiting and what happened last", async () => {
+    home(me());
+    expect(await screen.findByRole("link", { name: "Add test: REQ-0009" })).toHaveAttribute("href", "/projects/1/objects/9");
+    expect(screen.getByText("commented on REQ-0009", { exact: false })).toBeInTheDocument();
   });
 
   it("offers the admin panel to a project manager", async () => {

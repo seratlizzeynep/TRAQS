@@ -293,6 +293,11 @@ export const openapi = {
         responses: { 200: { description: "One entry per project" } },
       }),
     },
+    "/me/home": {
+      get: op("Totals over the projects the user can see, what is waiting for the user and what the team did last", "Projects", {
+        responses: { 200: { description: "totals, waiting and activity" } },
+      }),
+    },
     "/me/work": {
       get: op("What waits for the signed-in user in every project: approvals asked of them and parts of their modules", "Users", {
         responses: ok("Work items with their status", { type: "array", items: { type: "object" } }),

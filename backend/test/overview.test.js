@@ -22,3 +22,24 @@ test("the overview counts requirements, missing and failed tests, for the projec
   const outsider = c.withToken(await tokenFor(c.db, {}));
   assert.deepEqual((await outsider.get("/me/overview")).body, []);
 });
+
+test("the home page names what is waiting and what happened, only in projects one can see", async (t) => {
+  const c = await setup({ defaultAttributes: DEFAULT_ATTRIBUTES });
+  t.after(() => c.close());
+  const mod = await c.module();
+  const add = async (heading, level) => (await c.post(`/modules/${mod.id}/objects`, { heading, attributes: { level } })).body;
+  const sr = await add("B", "SR");
+  const tc = await add("T", "TC");
+  assert.equal((await c.post(`/objects/${tc.id}/test-result`, { result: "failed" })).status, 200);
+  assert.equal((await c.post(`/objects/${sr.id}/comments`, { text: "look" })).status, 201);
+
+  const home = (await c.get("/me/home")).body;
+  assert.deepEqual(home.totals, { requirements: 1, tests: 1, links: 0, approved: 0 });
+  assert.deepEqual(home.waiting.map((w) => [w.kind, w.id]), [["failed", tc.id], ["untested", sr.id]]);
+  assert.deepEqual(home.activity.map((a) => [a.kind, a.object_id]), [["comment", sr.id]]);
+
+  const viewer = c.withToken(await tokenFor(c.db, { [mod.project_id]: "viewer" }));
+  assert.deepEqual((await viewer.get("/me/home")).body.waiting.map((w) => w.kind), ["failed"]);
+  const outsider = c.withToken(await tokenFor(c.db, {}));
+  assert.deepEqual((await outsider.get("/me/home")).body, { totals: { requirements: 0, tests: 0, links: 0, approved: 0 }, waiting: [], activity: [] });
+});
