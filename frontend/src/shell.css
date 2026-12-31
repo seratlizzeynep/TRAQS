@@ -557,3 +557,12 @@ body { background: var(--paper); }
 .shell .wh .wh-head { min-height: 8rem; }
 .shell .wh .wh-head h1 { font-size: 1.9rem; }
 .shell .wh .wh-head p { font-size: .9rem; }
+
+/* ---------- side menu: every label bold ---------- */
+.shell .leftnav.leftnav.leftnav .leftnav-menu a,
+.shell .leftnav.leftnav.leftnav .leftnav-menu a span,
+.shell .leftnav.leftnav.leftnav .nav-branches a,
+.shell .leftnav.leftnav.leftnav a.leftnav-back,
+.shell .leftnav.leftnav.leftnav a.leftnav-back em,
+.shell .leftnav.leftnav.leftnav .leftnav-foot a,
+.shell .leftnav.leftnav.leftnav .leftnav-foot button { font-weight: 700 !important; }
