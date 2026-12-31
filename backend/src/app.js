@@ -10,7 +10,7 @@ import { mountLinkRoutes } from "./links/routes.js";
 import { createTraceabilityService } from "./traceability/service.js";
 import { mountTraceabilityRoutes } from "./traceability/routes.js";
 import { mountCommentRoutes } from "./comments/routes.js";
-import { attachmentBody, mountDetailRoutes } from "./details/routes.js";
+import { attachmentBody, mountDetailRoutes, stamp } from "./details/routes.js";
 import { createAnalysisService } from "./analysis/service.js";
 import { mountAnalysisRoutes } from "./analysis/routes.js";
 import { aiClient, createIntakeService } from "./intake/service.js";
@@ -427,6 +427,7 @@ export function createApp(db, options = {}) {
         )
         .run(m.id, parent, position, heading, text, nextDisplayId(db, m.project_id, req.body.attributes?.level));
       attrs.writeValues(r.lastInsertRowid, entries);
+      stamp(db, r.lastInsertRowid, req.auth.user.username, true);
       return r.lastInsertRowid;
     })();
     res.status(201).json(objOut(find("objects", "Object", created)));
@@ -463,7 +464,10 @@ export function createApp(db, options = {}) {
     // The text change and the suspect flags are one transaction (SW-10); heading and text count, other attributes never flag links.
     db.transaction(() => {
       db.prepare("UPDATE objects SET heading = ?, text = ? WHERE id = ?").run(heading, text, o.id);
-      if (text !== o.text || heading !== o.heading) db.prepare("UPDATE links SET suspect = 1 WHERE source_id = ? OR target_id = ?").run(o.id, o.id);
+      if (text !== o.text || heading !== o.heading) {
+        db.prepare("UPDATE links SET suspect = 1 WHERE source_id = ? OR target_id = ?").run(o.id, o.id);
+        stamp(db, o.id, req.auth.user.username);
+      }
     })();
     res.json(objOut(find("objects", "Object", o.id)));
   });
@@ -655,6 +659,11 @@ export function createApp(db, options = {}) {
   mountTraceabilityRoutes(api, { trace, find, id, access, projectOfObject });
   mountAnalysisRoutes(api, { analysis, find, id, access });
   mountIntakeRoutes(api, { intake, find, id, access });
+  // changing an attribute is a change of the object: note who did it
+  api.put("/objects/:id/attributes", (req, res, next) => {
+    res.on("finish", () => res.statusCode === 200 && stamp(db, id(req), req.auth.user.username));
+    next();
+  });
   mountAttributeRoutes(api, { svc: attrs, db, find, id, access, projectOfObject, objOut, kindOf });
 
   app.use("/api/v1", api);

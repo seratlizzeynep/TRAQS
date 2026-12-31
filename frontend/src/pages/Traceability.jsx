@@ -1,9 +1,10 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { get } from "../api.js";
 import Modal from "../components/Modal.jsx";
 import Pie from "../components/Pie.jsx";
 import Panel from "../components/Panel.jsx";
+import MapTab from "../details/MapTab.jsx";
 import { useColumnResize } from "../components/useColumnResize.jsx";
 import { useI18n } from "../i18n.jsx";
 
@@ -69,7 +70,9 @@ export default function Traceability() {
   const [moduleId, setModuleId] = useState("");
   const [priority, setPriority] = useState("");
   const [detail, setDetail] = useState(null); // { title, items }
-  const [tab, setTab] = useState("overview");
+  const [params, setParams] = useSearchParams();
+  const tab = ["tree", "map"].includes(params.get("tab")) ? params.get("tab") : "overview";
+  const setTab = (next) => setParams(next === "overview" ? {} : { tab: next }, { replace: true });
   const PAIR_COLS = ["pair", "downward", "upward", "uncovered", "orphans", "skipped", "suspect"];
   const pairCols = useColumnResize("trace-coverage", PAIR_COLS);
   const treeCols = useColumnResize("trace-tree", ["object", "level", "branchCoverage", "results", "flags"]);
@@ -117,9 +120,9 @@ export default function Traceability() {
       <h1 className="screen-title on-banner">{t("nav.traceability")}</h1>
 
       <div className="tabs" role="tablist" aria-label={t("nav.traceability")}>
-        {["overview", "tree"].map((k) => (
+        {["overview", "tree", "map"].map((k) => (
           <button key={k} type="button" role="tab" id={`tab-${k}`} aria-selected={tab === k} aria-controls={`tabpanel-${k}`} onClick={() => setTab(k)}>
-            {t(k === "tree" ? "trace.tree" : "trace.overview")}
+            {t(k === "tree" ? "trace.tree" : k === "map" ? "details.mindMap" : "trace.overview")}
           </button>
         ))}
       </div>
@@ -217,6 +220,11 @@ export default function Traceability() {
       </div>
       )}
 
+      {tab === "map" && (
+        <div role="tabpanel" id="tabpanel-map" aria-labelledby="tab-map">
+          {data && <MapTab projectId={projectId} tree={data.tree.roots} />}
+        </div>
+      )}
       {tab === "tree" && (
       <div className="card panel" role="tabpanel" id="tabpanel-tree" aria-labelledby="tab-tree">
       <div className="panel-body">

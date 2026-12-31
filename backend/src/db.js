@@ -87,7 +87,13 @@ export function openDb(path = process.env.TRAQS_DATABASE ?? "traqs.db") {
       object_id INTEGER PRIMARY KEY REFERENCES objects(id) ON DELETE CASCADE,
       rationale TEXT NOT NULL DEFAULT '',
       criteria TEXT NOT NULL DEFAULT '[]',
-      tags TEXT NOT NULL DEFAULT '[]'
+      tags TEXT NOT NULL DEFAULT '[]',
+      precondition TEXT NOT NULL DEFAULT '',
+      steps TEXT NOT NULL DEFAULT '[]',
+      created_by TEXT,
+      created_at TEXT,
+      updated_by TEXT,
+      updated_at TEXT
     );
     CREATE TABLE IF NOT EXISTS object_attachments (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -209,6 +215,11 @@ function migrate(db) {
   if (!has("intake_jobs", "name")) db.exec("ALTER TABLE intake_jobs ADD COLUMN name TEXT NOT NULL DEFAULT ''");
   if (!has("intake_jobs", "draft")) db.exec("ALTER TABLE intake_jobs ADD COLUMN draft TEXT");
   if (!has("intake_jobs", "updated_at")) db.exec("ALTER TABLE intake_jobs ADD COLUMN updated_at TEXT");
+  // databases from before test steps and authorship were kept
+  for (const [col, type] of [["precondition", "TEXT NOT NULL DEFAULT ''"], ["steps", "TEXT NOT NULL DEFAULT '[]'"],
+    ["created_by", "TEXT"], ["created_at", "TEXT"], ["updated_by", "TEXT"], ["updated_at", "TEXT"]]) {
+    if (!has("object_details", col)) db.exec(`ALTER TABLE object_details ADD COLUMN ${col} ${type}`);
+  }
   if (!has("projects", "next_seq")) db.exec("ALTER TABLE projects ADD COLUMN next_seq INTEGER NOT NULL DEFAULT 1");
   // the symbol and colour of a project's card
   if (!has("projects", "icon")) db.exec("ALTER TABLE projects ADD COLUMN icon TEXT NOT NULL DEFAULT 'layers'");

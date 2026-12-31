@@ -8,7 +8,13 @@ test("rationale, criteria and tags are kept per object; only those who may write
     const mod = await c.module();
     const o = await c.add(mod, "Dose limit");
     const path = `/objects/${o.id}/details`;
-    assert.deepEqual((await c.get(path)).body, { rationale: "", criteria: [], tags: [], attachments: [] });
+    const made = (await c.get(path)).body;
+    assert.deepEqual([made.rationale, made.criteria, made.tags, made.steps, made.precondition], ["", [], [], [], ""]);
+    assert.ok(made.created_by && made.created_at);
+    const steps = await c.put(path, { precondition: " Powered on ", steps: [{ action: "Press", expected: "Beeps" }, { action: "Wait" }] });
+    assert.equal(steps.body.precondition, "Powered on");
+    assert.deepEqual(steps.body.steps, [{ action: "Press", expected: "Beeps" }, { action: "Wait", expected: "" }]);
+    assert.equal((await c.put(path, { steps: [{ expected: "x" }] })).status, 422);
     const saved = await c.put(path, { criteria: [{ text: " Stops at the limit ", done: true }], tags: ["Safety", "safety", " ", "Alarm"] });
     assert.equal(saved.status, 200);
     assert.deepEqual(saved.body.criteria, [{ text: "Stops at the limit", done: true }]);

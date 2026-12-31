@@ -13,6 +13,8 @@ import { useBulk } from "../components/useBulk.js";
 import { ClearFilters, ColumnFilter, SavedViews, useFilters, valuesOf } from "../components/FilterMenu.jsx";
 import { ModuleAssignees, ModulePeople } from "../components/PeopleDialogs.jsx";
 import Panel from "../components/Panel.jsx";
+import ModuleSummary from "../details/ModuleSummary.jsx";
+import SidePanel from "../details/SidePanel.jsx";
 import EditObjectModal from "../components/EditObjectModal.jsx";
 import Modal from "../components/Modal.jsx";
 import { useColumnResize } from "../components/useColumnResize.jsx";
@@ -75,6 +77,7 @@ function ModuleTable({ module, alone, tree, q, writable, deletes, definitions, t
   const hasDesignLevel = !!definitions.find((d) => d.key === "level")?.options?.values?.includes("DI");
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(null); // the object being edited
+  const [beside, setBeside] = useState(null); // id of the object open next to the table
   const [dragId, setDragId] = useState(null);
   const [hover, setHover] = useState(null); // { id, zone }
   const parts = useMemo(() => partsOnly(tree), [tree]);
@@ -148,6 +151,7 @@ function ModuleTable({ module, alone, tree, q, writable, deletes, definitions, t
       badge: <span className="badge">{countAll(parts)} {t("modules.objects")}</span>,
     })}>
       {alone && <BannerCrumb to={`/projects/${module.project_id}/modules`} back={t("nav.modules")} name={module.name} />}
+      {alone && <ModuleSummary module={module} objects={flatten(parts)} requirementsOf={requirementsOf} relations={relations} />}
       <div className="toolbar">
         {writable && (
           <button type="button" className="primary add-button" aria-haspopup="dialog" aria-label={t("modules.addObjectBtn")} onClick={openAdd}><Icon name="plus" />{t("modules.addObjectBtn").replace("+ ", "")}</button>
@@ -188,6 +192,7 @@ function ModuleTable({ module, alone, tree, q, writable, deletes, definitions, t
                 <tr
                   key={node.id}
                   draggable={writable}
+                  onClick={(e) => { if (!e.target.closest("a, button, input, select, textarea, label") && !window.getSelection()?.toString()) setBeside(node.id); }}
                   className={hover?.id === node.id ? `drop-${hover.zone}` : undefined}
                   onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(node.id)); setDragId(node.id); }}
                   onDragOver={(e) => {
@@ -237,6 +242,7 @@ function ModuleTable({ module, alone, tree, q, writable, deletes, definitions, t
           </tbody>
         </table>
       </div>
+      {flatten(parts).filter((n) => n.id === beside).map((n) => <SidePanel key={n.id} projectId={module.project_id} object={n} relations={relations[n.id]} onClose={() => setBeside(null)} />)}
       {writable && adding && (
         <Modal title={t("modules.newObject")} onClose={() => setAdding(false)}>
           <form onSubmit={add} className="form-grid">

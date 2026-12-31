@@ -4,14 +4,35 @@ import express from "express";
 import { HttpError } from "../errors.js";
 
 export const MAX_FILE = 5 * 1024 * 1024;
-const EMPTY = { rationale: "", criteria: [], tags: [] };
+const EMPTY = { rationale: "", criteria: [], tags: [], precondition: "", steps: [], created_by: null, created_at: null, updated_by: null, updated_at: null };
 
-const read = (row) => (row ? { rationale: row.rationale, criteria: JSON.parse(row.criteria), tags: JSON.parse(row.tags) } : EMPTY);
+const read = (row) => {
+  if (!row) return EMPTY;
+  const { object_id, criteria, tags, steps, ...rest } = row;
+  return { ...rest, criteria: JSON.parse(criteria), tags: JSON.parse(tags), steps: JSON.parse(steps) };
+};
+
+// remembers who made an object and who changed it last
+export function stamp(db, objectId, username, created = false) {
+  const now = new Date().toISOString();
+  db.prepare("INSERT OR IGNORE INTO object_details (object_id, created_by, created_at) VALUES (?, ?, ?)")
+    .run(objectId, created ? username : null, created ? now : null);
+  db.prepare("UPDATE object_details SET updated_by = ?, updated_at = ? WHERE object_id = ?").run(username, now, objectId);
+}
 
 // the given fields, checked; a field that is not sent stays as it is
 function changes(body) {
   const out = {};
-  const { rationale, criteria, tags } = body ?? {};
+  const { rationale, criteria, tags, precondition, steps } = body ?? {};
+  if (precondition !== undefined) {
+    if (typeof precondition !== "string" || precondition.length > 5000) throw new HttpError(422, "precondition must be a text of at most 5000 characters");
+    out.precondition = precondition.trim();
+  }
+  if (steps !== undefined) {
+    const fits = (s) => typeof s?.action === "string" && s.action.trim() && s.action.length <= 1000 && typeof (s.expected ?? "") === "string" && (s.expected ?? "").length <= 1000;
+    if (!Array.isArray(steps) || steps.length > 100 || !steps.every(fits)) throw new HttpError(422, "steps must be a list of at most 100 {action, expected}");
+    out.steps = steps.map((s) => ({ action: s.action.trim(), expected: (s.expected ?? "").trim() }));
+  }
   if (rationale !== undefined) {
     if (typeof rationale !== "string" || rationale.length > 10000) throw new HttpError(422, "rationale must be a text of at most 10000 characters");
     out.rationale = rationale.trim();
@@ -51,11 +72,12 @@ export function mountDetailRoutes(api, { db, find, id, access, projectOfObject, 
   api.put("/objects/:id/details", (req, res) => {
     const o = object(req, id(req), true);
     const next = { ...of(o.id), ...changes(req.body) };
-    db.prepare(
-      `INSERT INTO object_details (object_id, rationale, criteria, tags) VALUES (?, ?, ?, ?)
-       ON CONFLICT (object_id) DO UPDATE SET rationale = excluded.rationale, criteria = excluded.criteria, tags = excluded.tags`
-    ).run(o.id, next.rationale, JSON.stringify(next.criteria), JSON.stringify(next.tags));
-    res.json({ ...next, attachments: files(o.id) });
+    db.transaction(() => {
+      stamp(db, o.id, req.auth.user.username);
+      db.prepare("UPDATE object_details SET rationale = ?, criteria = ?, tags = ?, precondition = ?, steps = ? WHERE object_id = ?")
+        .run(next.rationale, JSON.stringify(next.criteria), JSON.stringify(next.tags), next.precondition, JSON.stringify(next.steps), o.id);
+    })();
+    res.json({ ...of(o.id), attachments: files(o.id) });
   });
 
   // every object of a project that has something filled in, for the list and document views
