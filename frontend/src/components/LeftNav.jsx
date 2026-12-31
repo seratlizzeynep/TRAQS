@@ -45,7 +45,7 @@ export default function LeftNav({ projectId }) {
   const [toggleTop, setToggleTop] = useState(null);
   const place = () => {
     const box = lineRef.current?.getBoundingClientRect();
-    setToggleTop(box?.height ? box.top + box.height / 2 - 14 : null);
+    setToggleTop(box?.height ? box.top + box.height / 2 + 26 : null); // a little below that line
   };
   useLayoutEffect(place);
   useEffect(() => {
