@@ -1619,3 +1619,12 @@ body > div .modal.modal.modal.modal.modal.modal .project-preview .project-tile .
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .projects-page.projects-page .project-tiles { grid-template-columns: repeat(auto-fill, 300px) !important; justify-content: start; }
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .projects-page.projects-page .project-tile .project-name { font-size: 1.15rem !important; }
 }
+
+@media (min-width: 901px) {
+  /* the date is written on the plum, above the headline, where it can be read */
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .lx.lx .lx-hello p.lx-date { position: absolute !important; top: 1.25cqw !important; left: 3cqw !important; margin: 0 !important; color: #ecdcaf !important; -webkit-text-fill-color: #ecdcaf !important; opacity: .85; }
+  /* the card's pale wave is drawn to the card's own size, beside the plum block */
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .projects-page.projects-page .project-tiles li.project-tile::after { inset: auto 0 0 74px !important; width: auto !important; height: 46% !important; background-size: 100% 100% !important; background-position: center bottom !important; }
+  /* the side bar's edge begins where the white screen begins */
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav.leftnav { border: 0 !important; box-shadow: none !important; background: linear-gradient(#e8dfc8, #e8dfc8) right bottom / 1px calc(100% - 72px - var(--band)) no-repeat, #fff !important; }
+}

@@ -72,9 +72,9 @@ export default function Home() {
     <section className="home lx">
       <header className="lx-hero">
         <div className="lx-hello">
+          <p className="lx-date"><time dateTime={today.toLocaleDateString("sv")}>{today.toLocaleDateString(lang, { day: "numeric", month: "long", weekday: "long" })}</time></p>
           <h1>{t("home.hello").replace("{name}", name)}</h1>
           <p className="lx-title">{t("home.headline")}<i>{t("home.headlineAccent")}</i></p>
-          <p className="lx-date"><time dateTime={today.toLocaleDateString("sv")}>{today.toLocaleDateString(lang, { day: "numeric", month: "long", weekday: "long" })}</time></p>
           {projects !== null && <Link className="lx-cta" to="/projects">{t(empty ? "home.createProject" : "home.openProjects")}</Link>}
         </div>
         <img className="lx-seal" src="/brand.jpg" alt="" draggable="false" />
