@@ -26,16 +26,13 @@ export default function TopBar({ projects: given }) {
   const navigate = useNavigate();
   const { parts } = useSection();
   const current = projectId && projects.find((p) => String(p.id) === projectId);
-  const { pathname } = useLocation();
-  const outside = ["/", "/projects"].includes(pathname);
-  // the home page carries the emblem and the way in itself, so the bar keeps to the account there
-  const home = pathname === "/";
+  const outside = ["/", "/projects"].includes(useLocation().pathname);
   // only administrators and project managers have an admin panel; outside a project a manager chooses one
   const managed = projectId ? [] : projects.filter((p) => can(roleIn(user, p.id), "manage"));
   const canAdminister = adminSections(user, projectId).length > 0 || managed.length > 0;
   return (
-    <header className={projectId ? "topbar appbar" : home ? "topbar onhome" : "topbar"} role="banner">
-      {!projectId && !home && (
+    <header className={projectId ? "topbar appbar" : "topbar"} role="banner">
+      {!projectId && (
         <Link to="/" className="topbar-brand">
           <span className="emblem"><img src="/brand.jpg" alt="" draggable="false" /></span>
           <span className="topbar-name">
@@ -51,13 +48,11 @@ export default function TopBar({ projects: given }) {
         </div>
       )}
 
-      {!home && (
-        <nav className="topbar-links" aria-label={t("topbar.pages")}>
-          <NavLink to="/" end>{t("topbar.home")}</NavLink>
-          {/* inside a project this is still the workspace */}
-          <NavLink to="/projects">{t("topbar.workspace")}</NavLink>
-        </nav>
-      )}
+      <nav className="topbar-links" aria-label={t("topbar.pages")}>
+        <NavLink to="/" end>{t("topbar.home")}</NavLink>
+        {/* inside a project this is still the workspace */}
+        <NavLink to="/projects">{t("topbar.workspace")}</NavLink>
+      </nav>
       <div className="topbar-actions">
         <ThemePicker />
         <Notifications />
