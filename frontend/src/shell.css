@@ -749,9 +749,9 @@ body { background: var(--paper); }
 
 
 /* the top bar of the home page, in the same plum */
-#root#root#root .shell:has(.lx) .topbar.topbar { background: linear-gradient(115deg, #2b0f27, #40183a 55%, #2b0f27) !important; }
-#root#root#root .shell:has(.lx) .topbar.topbar .emblem img { box-shadow: 0 0 0 1px var(--gold, #c0ae85), 0 0 0 4px #2b0f27, 0 0 0 5px #8a7647 !important; }
-#root#root#root .shell:has(.lx) .topbar.topbar .topbar-name strong { font-family: var(--sans) !important; font-weight: 700 !important; font-size: 1.45rem !important; letter-spacing: .18em !important; }
+#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar { background: linear-gradient(115deg, #2b0f27, #40183a 55%, #2b0f27) !important; }
+#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar .emblem img { box-shadow: 0 0 0 1px var(--gold, #c0ae85), 0 0 0 4px #2b0f27, 0 0 0 5px #8a7647 !important; }
+#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar .topbar-name strong { font-family: var(--sans) !important; font-weight: 700 !important; font-size: 1.45rem !important; letter-spacing: .18em !important; }
 
 @media (max-width: 1100px) {
   #root .lx .lx-tiles { grid-template-columns: 1fr 1fr; }
@@ -798,11 +798,11 @@ body { background: var(--paper); }
 #root .lx .lx-lists section:not(.lx-mine) a.lx-row > b { border: 0; padding: 0; }
 
 /* the top bar of the home page: emblem, name, the two screens and the account */
-#root#root#root .shell:has(.lx) .topbar.topbar { background: linear-gradient(105deg, #2a0c22, #33112a 55%, #270b20) !important; }
-#root#root#root .shell:has(.lx) .topbar.topbar .topbar-actions :is(button.top-icon, button.bell) { display: none !important; }
-#root#root#root .shell:has(.lx) .topbar.topbar button.account-button .account-face { display: none !important; }
-#root#root#root .shell:has(.lx) .topbar.topbar button.account-button { padding: .55rem 1.6rem !important; }
-#root#root#root .shell:has(.lx) .topbar.topbar button.account-button::after, #root#root#root .shell:has(.lx) .topbar.topbar button.account-button svg { display: none !important; }
+#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar { background: linear-gradient(105deg, #2a0c22, #33112a 55%, #270b20) !important; }
+#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar .topbar-actions :is(button.top-icon, button.bell) { display: none !important; }
+#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button .account-face { display: none !important; }
+#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button { padding: .55rem 1.6rem !important; }
+#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button::after, #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button svg { display: none !important; }
 
 @media (max-width: 1100px) {
   #root .lx a.lx-cta { position: static; transform: none; margin-top: .9rem; }
@@ -839,11 +839,103 @@ body { background: var(--paper); }
 #root#root#root .lx a.lx-cta.lx-cta:hover { background: #f8f6ef; color: #2a0c22; }
 #root#root#root .lx a.lx-cta.lx-cta::after { content: "\2192"; font-size: 1.1rem; line-height: 1; }
 #root#root#root .lx .lx-mine input { padding-left: 2.4rem; background: #fffdf9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233a1433' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat .8rem center !important; }
-#root#root#root .lx img.lx-seal, #root#root#root .shell:has(.lx) .topbar.topbar img { filter: saturate(.82) brightness(1.12) contrast(1.06); }
+#root#root#root .lx img.lx-seal, #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar img { filter: saturate(.82) brightness(1.12) contrast(1.06); }
 /* metal: pearl gold as reflections, not as a flat khaki fill; dark text stays plum */
-#root#root#root .lx .lx-title i, #root#root#root .shell:has(.lx) .topbar.topbar .topbar-name strong { background: linear-gradient(100deg, #cdb98a 0, #fffbef 28%, #c4ae7c 52%, #f6ecd0 76%, #cdb98a) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; -webkit-text-fill-color: transparent; }
+#root#root#root .lx .lx-title i, #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar .topbar-name strong { background: linear-gradient(100deg, #cdb98a 0, #fffbef 28%, #c4ae7c 52%, #f6ecd0 76%, #cdb98a) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; -webkit-text-fill-color: transparent; }
 #root#root#root .lx .lx-heading i, #root#root#root .lx .lx-tile em, #root#root#root .lx .lx-flow small { color: #3a1433; }
 #root#root#root .lx .lx-heading i { opacity: .75; }
 #root#root#root .lx a.lx-tile, #root#root#root .lx .lx-lists section { border: 1px solid transparent; background: linear-gradient(#fdfaf4, #fdfaf4) padding-box, linear-gradient(135deg, #b39c68, #f6ecd0 30%, #c4ae7c 55%, #fffbef 75%, #a8915e) border-box; }
 #root#root#root .lx .lx-rule { height: 2px; opacity: 1; background: linear-gradient(90deg, #a8915e, #f3e9cc 35%, #c4ae7c 65%, rgba(196,174,124,0)); }
 #root#root .lx { background: linear-gradient(180deg, #faf4ec 0, #faf4ec 60%, #f5ece6); }
+
+/* ---------- workspace: the same language as the home page, with no banner ---------- */
+#root#root .shell:has(.projects-page) { background: #faf4ec; }
+#root#root .shell:has(.projects-page) .main { background: linear-gradient(180deg, #faf4ec 0, #faf4ec 60%, #f5ece6); }
+#root#root#root .projects-page { padding: 1.6rem max(1.5rem, 3vw); font-family: var(--sans); }
+#root#root#root .projects-page .ws-head { display: flex; align-items: center; flex-wrap: wrap; gap: 1.2rem; margin: 0 0 1.4rem; }
+#root#root#root .projects-page .ws-head h1 { margin: 0; font: 600 1.6rem var(--sans); color: #3a1433; }
+#root#root#root .projects-page .ws-rule { flex: 1; min-width: 2rem; height: 2px; background: linear-gradient(90deg, #a8915e, #f3e9cc 35%, #c4ae7c 65%, rgba(196, 174, 124, 0)); }
+#root#root#root .projects-page .projects-tools { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; display: flex; flex-wrap: wrap; gap: .8rem; }
+#root#root#root .projects-page .projects-tools .module-search { margin: 0; width: min(20rem, 100%); border: 1px solid #c5b48c; border-radius: 8px; background: #fffdf9; color: #3a1433; }
+#root#root#root .projects-page .projects-tools input { border: 0; background: none; box-shadow: none; }
+#root#root#root .projects-page button.primary.add-button { border: 1px solid #3a1433; border-radius: 8px; background: #3a1433; color: #fbf7ee; box-shadow: none; }
+#root#root#root .projects-page .project-tile { padding: 0; border: 1px solid transparent; border-radius: 12px; background: linear-gradient(#fdfaf4, #fdfaf4) padding-box, linear-gradient(135deg, #b39c68, #f6ecd0 30%, #c4ae7c 55%, #fffbef 75%, #a8915e) border-box; box-shadow: 0 10px 24px -14px rgba(58, 20, 51, .3); }
+#root#root#root .projects-page .project-tile .project-body { background: none; }
+#root#root#root .projects-page .project-tile .project-mark { background: linear-gradient(150deg, #3f1533, #2b0c22); color: #e6d7ae !important; }
+#root#root#root .projects-page .project-name { font: 600 1.15rem var(--sans); color: #3a1433; }
+#root#root#root .projects-page .project-actions button { border: 1px solid #ddd0ad; border-radius: 8px; background: #fffdf9; color: #3a1433; }
+#root#root#root .projects-page .project-actions button.danger { color: #8a1c2e; border-color: #e6c6cc; }
+#root#root#root .projects-page a.project-open { display: inline-flex; align-items: center; gap: .6rem; border: 1px solid #3a1433; border-radius: 8px; background: transparent; color: #3a1433; }
+#root#root#root .projects-page a.project-open::after { content: "\2192"; line-height: 1; }
+#root#root#root .projects-page a.project-open:hover { background: #3a1433; color: #fbf7ee; }
+#root#root#root .projects-page .projects-tools { flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-end; }
+#root#root#root .projects-page .projects-tools .module-search { min-height: 0; height: 2.6rem; box-shadow: none; outline: 0; }
+#root#root#root .projects-page .projects-tools .module-search:focus-within { border-color: #3a1433; }
+#root#root#root .projects-page .projects-tools input { outline: 0; }
+#root#root#root .projects-page button.primary.add-button { height: 2.6rem; margin: 0; white-space: nowrap; }
+#root#root#root .projects-page ul.project-tiles { margin: 0; padding: 0; }
+#root#root .shell:has(.projects-page) { min-height: 100vh; align-content: start; }
+#root#root .shell:has(.projects-page) .main { flex: 1; min-height: calc(100vh - 80px); margin: 0; max-width: none; width: 100%; }
+@media (max-width: 600px) { #root#root#root .projects-page .projects-tools { flex-wrap: wrap; justify-content: stretch; width: 100%; } }
+/* narrow screens: the card's buttons wrap, and the plum bar keeps readable names */
+#root#root#root .projects-page .project-foot { flex-wrap: wrap; row-gap: .5rem; }
+#root#root#root .projects-page .project-body { min-width: 0; }
+@media (max-width: 800px) {
+  #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar nav a { color: #e9dcc0 !important; -webkit-text-fill-color: #e9dcc0; }
+  #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar nav a.active { color: #fff !important; -webkit-text-fill-color: #fff; }
+  #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button { background: transparent !important; color: #f3e9cc !important; border: 1px solid #c4ae7c !important; }
+}
+@media (max-width: 800px) { #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button * { color: #f3e9cc !important; -webkit-text-fill-color: #f3e9cc !important; opacity: 1 !important; } #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button { -webkit-text-fill-color: #f3e9cc; opacity: 1; } }
+
+/* ---------- inside a project: one plum band with a pearl edge, a light side menu, a plain page heading ---------- */
+#root#root#root .shell.in-project { background: #faf5ef; }
+#root#root#root .shell.in-project .topbar.topbar { min-height: 72px; background: linear-gradient(105deg, #3a0f30, #4a153d 55%, #33102b) !important; border: 0 !important; box-shadow: none !important; }
+#root#root#root .shell.in-project .topbar.topbar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 22px; pointer-events: none; z-index: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 22' preserveAspectRatio='none'%3E%3Cpath fill='%234a153d' d='M0 0H1000V4C820 22 640 2 430 8S140 20 0 10Z'/%3E%3Cpath fill='none' stroke='%23f4efe2' stroke-width='3' d='M0 11C140 21 220 14 430 9S820 23 1000 5'/%3E%3Cpath fill='none' stroke='%23c4ae7c' stroke-width='1' d='M0 15C160 24 240 16 440 12S830 25 1000 9'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+#root#root#root .shell.in-project .topbar.topbar :is(a, span, strong, b, small), #root#root#root .shell.in-project .topbar.topbar nav a { color: #efe4cb !important; -webkit-text-fill-color: #efe4cb; }
+#root#root#root .shell.in-project .topbar.topbar nav a.active { color: #fff !important; -webkit-text-fill-color: #fff; }
+#root#root#root .shell.in-project .topbar.topbar button { background: transparent !important; border-color: rgba(233, 220, 192, .55) !important; color: #efe4cb !important; }
+/* the page heading, with no banner */
+/* the list: light head, soft rows, the chosen one in champagne */
+#root#root#root .shell.in-project .table-wrap { border: 1px solid #d8caa6; border-radius: 12px; background: #fffdf9; }
+#root#root#root .shell.in-project table.module-table thead th { background: #fbf7ef !important; color: #3a1433 !important; border-bottom: 1px solid #d8caa6 !important; }
+#root#root#root .shell.in-project table.module-table thead th :is(button, svg, span) { color: #3a1433 !important; }
+#root#root#root .shell.in-project table.module-table tbody tr td { background: #fffdf9; border-bottom: 1px solid #eee4cd; cursor: pointer; }
+#root#root#root .shell.in-project table.module-table tbody tr.picked td { background: #f6ebd2; }
+#root#root#root .shell.in-project .list-bar .add-button { background: #3a1433; border-color: #3a1433; }
+#root .quick-filters { display: flex; flex-wrap: wrap; gap: .6rem; }
+#root .quick-filters label { display: flex; align-items: center; gap: .3rem; margin: 0; padding: 0 .7rem; height: 2.5rem; border: 1px solid #d8caa6; border-radius: 8px; background: #fffdf9; color: #3a1433; font-size: .85rem; }
+#root .quick-filters select { width: auto; margin: 0; padding: 0; border: 0; background: transparent; color: #3a1433; font-weight: 600; }
+#root .list-total { margin: .7rem .2rem; font-size: .85rem; color: #6b4a62; }
+/* the window of one entry */
+.modal.modal:has(.qv) { width: min(46rem, 94vw); max-height: 90vh; overflow: auto; border: 1px solid #c4ae7c; border-radius: 18px; background: #fdf9f3; border-top: 8px solid #4a153d; box-shadow: 0 30px 70px -20px rgba(42, 12, 34, .55); }
+.modal.modal:has(.qv) > h2 { margin: 0 3rem .6rem 0; padding: 0; border: 0; background: none; color: #3a1433; font-size: 1.5rem; }
+.qv { display: flex; flex-direction: column; gap: .9rem; }
+.qv-top { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.qv-chip { padding: .25rem .65rem; border: 1px solid #d8caa6; border-radius: 7px; background: #f6ebd2; color: #3a1433; font-weight: 700; font-size: .85rem; }
+.qv-tabs { display: flex; border: 1px solid #d8caa6; border-radius: 10px; overflow: hidden; }
+#root .qv-tabs button, .qv-tabs.qv-tabs button { flex: 1; margin: 0; padding: .65rem .4rem; border: 0; border-radius: 0; background: #fffdf9; color: #3a1433; font-weight: 600; }
+.qv-tabs.qv-tabs button[aria-selected="true"] { background: #3a1433; color: #fbf7ee; }
+.qv-tabs em { margin-left: .4rem; font-style: normal; font-size: .75rem; opacity: .75; }
+.qv-body { min-height: 13rem; }
+.qv dl { margin: 0; }
+.qv dl > div { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; padding: .55rem .2rem; border-bottom: 1px solid #eee4cd; }
+.qv dt { font-weight: 700; color: #3a1433; } .qv dd { margin: 0; white-space: pre-wrap; }
+.qv-list { margin: 0; padding: 0; list-style: none; }
+.qv-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; padding: .65rem .2rem; border-bottom: 1px solid #eee4cd; }
+.qv-list li a { font-weight: 700; color: #3a1433; } .qv-list li span:not(.badge) { flex: 1; } .qv-list small { color: #6b4a62; }
+.qv-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .6rem; }
+.qv-full { margin-right: auto; color: #3a1433; font-weight: 600; }
+.qv-foot.qv-foot button { border: 1px solid #c4ae7c; border-radius: 8px; background: #fffdf9; color: #3a1433; }
+.qv-foot.qv-foot button.qv-main { border-color: #3a1433; background: #3a1433; color: #fbf7ee; }
+@media (max-width: 600px) { .qv dl > div { grid-template-columns: 1fr; gap: .2rem; } }
+
+#root#root#root .shell.in-project .hero.hero { min-height: 0; height: auto; margin: 1.6rem 1.4rem 0; padding: 0 0 .9rem; border: 0; border-bottom: 1px solid #d8caa6; border-radius: 0; background: none; box-shadow: none; animation: none; }
+#root#root#root .shell.in-project .hero.hero :is(.hero-text, strong, p, small, a, span, b) { color: #3a1433 !important; -webkit-text-fill-color: #3a1433; text-shadow: none; }
+#root#root#root .shell.in-project .hero.hero p { opacity: .8; }
+#root#root#root .shell.in-project .hero.hero .hero-mark, #root#root#root .shell.in-project .hero.hero::before, #root#root#root .shell.in-project .hero.hero::after { display: none; content: none; }
+#root#root#root .shell.in-project :is(.main, .content) { background: #faf5ef; }
+.modal.modal:has(.qv) > .modal-content { padding: 0 1.6rem 1.4rem; }
+.modal.modal:has(.qv) > h2 { margin: 1.3rem 3.5rem .8rem 1.6rem; }
+.modal.modal.modal:has(.qv) > .modal-close { color: #3a1433; }
+.modal.modal.modal:has(.qv) > .modal-close:hover { background: #f0e6d2; color: #3a1433; }
+#root#root#root .shell.in-project .topbar.topbar { position: relative; overflow: visible !important; z-index: 5; }

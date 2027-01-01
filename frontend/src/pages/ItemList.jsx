@@ -11,7 +11,7 @@ import EditObjectModal from "../components/EditObjectModal.jsx";
 import BannerCrumb from "../components/BannerCrumb.jsx";
 import OpenDetail from "../components/OpenDetail.jsx";
 import DocumentView from "../details/DocumentView.jsx";
-import SidePanel from "../details/SidePanel.jsx";
+import QuickView from "../details/QuickView.jsx";
 import Icon from "../components/Icon.jsx";
 import { ClearFilters, ColumnFilter, SavedViews, useFilters, valuesOf } from "../components/FilterMenu.jsx";
 import ImportExport from "../components/ImportExport.jsx";
@@ -31,7 +31,7 @@ const EMPTY = { heading: "", text: "", level: "", testType: "", targets: [] };
 // All requirements or test cases of a project, across its modules. These are views on
 // the same objects as the module screen: the "Level" attribute decides where an object appears.
 export default function ItemList({ kind }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const { projectId, level } = useParams();
   const [search, setSearch] = useState("");
@@ -51,6 +51,7 @@ export default function ItemList({ kind }) {
   const [editing, setEditing] = useState(null);
   const [beside, setBeside] = useState(null); // id of the entry open next to the list
   const [asDocument, setAsDocument] = useState(false);
+  const [only, setOnly] = useState({ status: "", level: "", module: "" }); // the three choosers above the list
   const [confirm, confirmDialog] = useConfirm();
   const fail = useCallback(() => setError(true), []);
 
@@ -88,8 +89,10 @@ export default function ItemList({ kind }) {
   const columns = [
     ["id", t("col.id")], ["heading", t("modules.objectHeading")],
     ...(kind === "requirements" ? [["level", levelDef ? attrName(levelDef, t) : t("trace.level")], ...(hasParts ? [["part", t("items.part")]] : [])] : [["testType", t("items.testType")]]),
+    ["module", t("quick.module")],
     ...shownDefs.map((d) => [`attr-${d.id}`, attrName(d, t)]),
     ["status", t("col.status")],
+    ["updated", t("quick.updatedAt")],
     ["suspect", t("details.suspect")],
     ["relation", t(`items.relation.${kind}`)],
     ...(kind === "requirements" ? [["upstream", t("details.upstream")], ["downstream", t("details.downstream")]] : []),
@@ -102,6 +105,7 @@ export default function ItemList({ kind }) {
   const tagsOf = (o) => data?.details?.[o.id]?.tags ?? [];
   const linksOf = (o, side) => data?.relations[o.id]?.[side] ?? [];
   const suspectOf = (o) => [...linksOf(o, "parents"), ...linksOf(o, "children")].some((n) => n.suspect);
+  const updatedOf = (o) => { const at = data?.details?.[o.id]?.updated_at; return at ? new Date(at).toLocaleDateString(lang === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"; };
   const textOf = (o, column) => {
     if (column === "upstream" || column === "downstream") {
       const list = linksOf(o, column === "upstream" ? "parents" : "children");
@@ -109,6 +113,8 @@ export default function ItemList({ kind }) {
     }
     if (column === "suspect") return suspectOf(o) ? t("details.yes") : "—";
     if (column === "id") return o.display_id;
+    if (column === "module") return o.module;
+    if (column === "updated") return updatedOf(o);
     if (column === "heading") return o.heading;
     if (column === "testType") return o.attributes?.test_type ? t(`testtype.${o.attributes.test_type}`) : "—";
     if (column === "level") return levelOf(o);
@@ -122,11 +128,15 @@ export default function ItemList({ kind }) {
     const d = shownDefs.find((x) => `attr-${x.id}` === column);
     return d ? attrText(o, d) : "";
   };
-  const rows = all.filter((o) => `${o.display_id} ${o.heading} ${o.text} ${(data.details?.[o.id]?.tags ?? []).join(" ")}`.toLocaleLowerCase().includes(query) && filters.passes((column) => textOf(o, column)));
+  const rows = all.filter((o) => `${o.display_id} ${o.heading} ${o.text} ${(data.details?.[o.id]?.tags ?? []).join(" ")}`.toLocaleLowerCase().includes(query)
+    && (!only.status || (o.validation_status ?? "not_reviewed") === only.status)
+    && (!only.level || levelOf(o) === only.level)
+    && (!only.module || String(o.module_id) === only.module)
+    && filters.passes((column) => textOf(o, column)));
 
   const bulk = useBulk(rows, () => load());
   const { chosen } = bulk;
-  useEffect(() => { bulk.reset(); setAssigning(null); }, [projectId, level, kind]);
+  useEffect(() => { bulk.reset(); setAssigning(null); setOnly({ status: "", level: "", module: "" }); setBeside(null); }, [projectId, level, kind]);
   const setStatus = async (status) => {
     const word = t({ validated: "bulk.validate", rejected: "bulk.reject", not_reviewed: "bulk.reset" }[status]);
     if (!(await confirm(word, `${chosen.length} ${t("bulk.confirmStatus")}`, t("common.save")))) return;
@@ -210,6 +220,19 @@ export default function ItemList({ kind }) {
             <button type="button" aria-pressed={asDocument} onClick={() => setAsDocument(true)}>{t("details.document")}</button>
           </div>
         )}
+        <div className="quick-filters">
+          {[["status", t("col.status"), Object.entries(STATUS).map(([v, [k]]) => [v, t(`status.${k}`)])],
+            ...(kind === "requirements" && !level ? [["level", t("trace.level"), REQUIREMENT_LEVELS.map((v) => [v, v])]] : []),
+            ["module", t("quick.module"), (data?.modules ?? []).map((m) => [String(m.id), m.name])]].map(([key, label, options]) => (
+            <label key={key}>
+              <span>{label}:</span>
+              <select aria-label={`${t("quick.filter")}: ${label}`} value={only[key]} onChange={(e) => setOnly({ ...only, [key]: e.target.value })}>
+                <option value="">{t("quick.all")}</option>
+                {options.map(([v, name]) => <option key={v} value={v}>{name}</option>)}
+              </select>
+            </label>
+          ))}
+        </div>
         <div className="toolbar list-filters">
           <SavedViews filters={filters} columns={columns.filter(([id]) => !["id", "actions"].includes(id))} />
           <ClearFilters filters={filters} />
@@ -246,14 +269,16 @@ export default function ItemList({ kind }) {
               </tr>
             )}
             {rows.map((o) => (
-              <tr key={o.id} onClick={(e) => openBeside(e, o)}>
+              <tr key={o.id} className={beside === o.id || bulk.has(o.id) ? "picked" : undefined} onClick={(e) => openBeside(e, o)}>
                 <td className="id">{selectable && <input type="checkbox" className="tick" aria-label={`${t("bulk.pick")} ${o.display_id}`} checked={bulk.has(o.id)} onChange={() => bulk.tick(o.id)} />}<Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link></td>
                 {filters.shows("heading") && <td className="heading-cell">{o.heading}{tagsOf(o).length > 0 && <div>{tagsOf(o).map((x) => <span key={x} className="tag-chip">{x}</span>)}</div>}</td>}
                 {kind === "tests" && filters.shows("testType") && <td>{o.attributes?.test_type ? t(`testtype.${o.attributes.test_type}`) : <span className="muted">—</span>}</td>}
                 {kind === "requirements" && filters.shows("level") && <td><span className={`badge purple level lv-${levelOf(o)}`}>{levelOf(o)}</span></td>}
                 {kind === "requirements" && hasParts && filters.shows("part") && <td>{partsOf(o).map((p) => p.heading).join(", ") || <span className="muted">—</span>}</td>}
+                {filters.shows("module") && <td>{o.module}</td>}
                 {shownDefs.map((d) => filters.shows(`attr-${d.id}`) && <td key={d.id}><ValueDisplay def={d} types={types} value={o.attributes?.[d.key]} /></td>)}
                 {filters.shows("status") && <td><StatusBadge obj={o} /></td>}
+                {filters.shows("updated") && <td className="updated-cell">{updatedOf(o)}</td>}
                 {filters.shows("suspect") && <td>{suspectOf(o) ? <span className="badge red">{t("detail.suspect")}</span> : <span className="muted">—</span>}</td>}
                 {filters.shows("relation") && <td>{relation(o)}</td>}
                 {kind === "requirements" && filters.shows("upstream") && <td>{linked(o, "parents")}</td>}
@@ -272,7 +297,11 @@ export default function ItemList({ kind }) {
           </tbody>
         </table>
       </div>}
-      {shown && <SidePanel projectId={projectId} object={shown} relations={data.relations[shown.id]} onClose={() => setBeside(null)} />}
+      {data && !asDocument && <p className="list-total">{t("quick.total").replace("{n}", rows.length)}</p>}
+      {shown && (
+        <QuickView key={shown.id} projectId={projectId} object={shown} relations={data.relations[shown.id]} items={data.items} definitions={shownDefs} types={types}
+          writable={writable} reviews={reviews} onClose={() => setBeside(null)} onChanged={load} onEdit={() => { setBeside(null); setEditing(shown); }} />
+      )}
 
       {adding && (
         <Modal title={t(`items.add.${kind}`)} wide onClose={() => setAdding(null)}>
