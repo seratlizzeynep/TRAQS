@@ -75,7 +75,7 @@ export default function Home() {
           <p className="lx-date"><time dateTime={today.toLocaleDateString("sv")}>{today.toLocaleDateString(lang, { day: "numeric", month: "long", weekday: "long" })}</time></p>
           <h1>{t("home.hello").replace("{name}", name)}</h1>
           <p className="lx-title">{t("home.headline")}<i>{t("home.headlineAccent")}</i></p>
-          {projects !== null && <Link className="lx-cta" to="/projects">{t(empty ? "home.createProject" : "home.openProjects")}</Link>}
+          <Link className="lx-cta" to="/projects">{t("topbar.workspace")}</Link>
         </div>
         <img className="lx-seal" src="/brand.jpg" alt="" draggable="false" />
         <svg className="lx-arcs" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true">
