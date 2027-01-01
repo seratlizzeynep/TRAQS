@@ -85,7 +85,7 @@ describe("login", () => {
     expect(await screen.findByRole("heading", { name: "Hello, Elif" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /^Account:/ }));
     expect(screen.queryByRole("button", { name: "Admin panel" })).not.toBeInTheDocument(); // a viewer has none
-    await userEvent.click(within(screen.getByRole("banner")).getByRole("link", { name: "Workspace" }));
+    await userEvent.click(within(screen.getAllByRole("banner")[0]).getByRole("link", { name: "Workspace" })); // the home banner has one too
     expect(await screen.findByRole("heading", { name: "Projects" })).toBeInTheDocument();
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open: Alpha" })).toBeInTheDocument();
