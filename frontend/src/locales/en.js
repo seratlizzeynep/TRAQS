@@ -99,6 +99,8 @@ export default {
   "quick.all": "All",
   "quick.total": "{n} entries",
   "home.enter": "Go to workspace",
+  "home.headline": "Every requirement,",
+  "home.headlineAccent": "traced end to end.",
   "home.attention": "Needing",
   "home.attentionAccent": "attention today",
   "home.hello": "Hello, {name}",

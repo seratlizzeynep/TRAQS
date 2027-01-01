@@ -34,7 +34,7 @@ export default function TopBar({ projects: given }) {
   const managed = projectId ? [] : projects.filter((p) => can(roleIn(user, p.id), "manage"));
   const canAdminister = adminSections(user, projectId).length > 0 || managed.length > 0;
   return (
-    <header className={projectId ? "topbar appbar" : "topbar"} role="banner">
+    <header className={projectId ? "topbar appbar" : home ? "topbar onhome" : "topbar"} role="banner">
       {!projectId && !home && (
         <Link to="/" className="topbar-brand">
           <span className="emblem"><img src="/brand.jpg" alt="" draggable="false" /></span>

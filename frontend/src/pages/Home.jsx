@@ -70,20 +70,21 @@ export default function Home() {
 
   return (
     <section className="home lx">
-      <header className="lx-hero">
-        <div className="lx-hello">
-          <h1>{t("topbar.home")}</h1>
-          <p className="lx-date">
-            {t("home.hello").replace("{name}", name)} · <time dateTime={today.toLocaleDateString("sv")}>{today.toLocaleDateString(lang, { day: "numeric", month: "long", weekday: "long" })}</time>
-          </p>
-          <Link className="lx-enter" to="/projects">{t("home.enter")}<span aria-hidden="true">→</span></Link>
+      {/* the door: the emblem and the one way into the workspace, edged by the banner's ribbon stood upright */}
+      <header className="lx-door">
+        <img className="lx-door-ribbon" src={ribbon} alt="" draggable="false" />
+        <div className="lx-door-body">
+          <img className="lx-door-seal" src="/brand.jpg" alt="" draggable="false" />
+          <strong className="lx-door-word">TRAQS</strong>
+          <p className="lx-door-line">{t("home.headline")} {t("home.headlineAccent")}</p>
+          <Link className="lx-door-enter" to="/projects">{t("home.enter")}<span aria-hidden="true">→</span></Link>
         </div>
-        <figure className="lx-brand">
-          <img className="lx-seal" src="/brand.jpg" alt="" draggable="false" />
-          <figcaption>TRAQS</figcaption>
-        </figure>
-        <img className="lx-ribbon" src={ribbon} alt="" draggable="false" />
       </header>
+      <div className="lx-head">
+        <p className="lx-today"><time dateTime={today.toLocaleDateString("sv")}>{today.toLocaleDateString(lang, { day: "numeric", month: "long", weekday: "long" })}</time></p>
+        <h1>{t("topbar.home")}</h1>
+        <p className="lx-greet">{t("home.hello").replace("{name}", name)}</p>
+      </div>
       {failed && <p role="alert" className="error">{t("common.error")}</p>}
 
       <div className="lx-block">
