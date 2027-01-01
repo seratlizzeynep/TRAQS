@@ -423,7 +423,12 @@ describe("signed in", () => {
   it("the navigation shows a branch only for levels and test types in use", async () => {
     signedIn(me(), { "GET /projects/1/kinds": json(200, { level: ["SR"], test_type: ["System"] }) });
     mount("/projects/1/modules");
-    expect(await screen.findByRole("link", { name: "SR – System requirement" })).toBeInTheDocument();
+    // outside a section its levels are folded away until the reader opens it
+    expect(await screen.findByRole("button", { name: /^Expand: Requirements/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "SR – System requirement" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^Expand: Requirements/ }));
+    await userEvent.click(screen.getByRole("button", { name: /^Expand: Test/ }));
+    expect(screen.getByRole("link", { name: "SR – System requirement" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "ST – System tests" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "UR – User requirement" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Unit tests" })).not.toBeInTheDocument();

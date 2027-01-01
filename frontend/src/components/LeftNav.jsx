@@ -128,7 +128,8 @@ export default function LeftNav({ projectId }) {
       <ul className="leftnav-menu">
         {items.map((i) => {
           const branches = i.branches?.filter((b) => kinds[i.kindKey]?.includes(b)) ?? [];
-          const open = !closed[i.key];
+          // a section's levels are listed while the reader is in it, or after they open it themselves
+          const open = closed[i.key] === undefined ? pathname.startsWith(`/projects/${projectId}/${i.path}`) : !closed[i.key];
           return (
             <Fragment key={i.key}>
             {GROUPS[i.key] && <li ref={i.key === "tests" ? lineRef : undefined} className="leftnav-group" aria-hidden="true">{t(GROUPS[i.key])}</li>}
