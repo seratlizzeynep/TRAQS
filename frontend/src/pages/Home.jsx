@@ -70,21 +70,20 @@ export default function Home() {
 
   return (
     <section className="home lx">
-      {/* the door: the emblem and the one way into the workspace, edged by the banner's ribbon stood upright */}
-      <header className="lx-door">
-        <img className="lx-door-ribbon" src={ribbon} alt="" draggable="false" />
-        <div className="lx-door-body">
-          <img className="lx-door-seal" src="/brand.jpg" alt="" draggable="false" />
-          <strong className="lx-door-word">TRAQS</strong>
-          <p className="lx-door-line">{t("home.headline")} {t("home.headlineAccent")}</p>
-          <Link className="lx-door-enter" to="/projects">{t("home.enter")}<span aria-hidden="true">→</span></Link>
+      <header className="lx-hero">
+        <div className="lx-hello">
+          <p className="lx-date"><time dateTime={today.toLocaleDateString("sv")}>{today.toLocaleDateString(lang, { day: "numeric", month: "long", weekday: "long" })}</time></p>
+          <h1>{t("home.hello").replace("{name}", name)}</h1>
+          <p className="lx-title">{t("home.headline")}<i>{t("home.headlineAccent")}</i></p>
+          <Link className="lx-cta" to="/projects">{t("topbar.workspace")}</Link>
         </div>
+        <img className="lx-seal" src="/brand.jpg" alt="" draggable="false" />
+        <svg className="lx-arcs" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M620 240C820 190 900 40 1100 0H1190C1010 60 930 200 760 240Z" />
+          <path d="M880 240C1080 200 1260 160 1440 60V150C1300 210 1150 230 1030 240Z" />
+        </svg>
+        <img className="lx-ribbon" src={ribbon} alt="" draggable="false" />
       </header>
-      <div className="lx-head">
-        <p className="lx-today"><time dateTime={today.toLocaleDateString("sv")}>{today.toLocaleDateString(lang, { day: "numeric", month: "long", weekday: "long" })}</time></p>
-        <h1>{t("topbar.home")}</h1>
-        <p className="lx-greet">{t("home.hello").replace("{name}", name)}</p>
-      </div>
       {failed && <p role="alert" className="error">{t("common.error")}</p>}
 
       <div className="lx-block">

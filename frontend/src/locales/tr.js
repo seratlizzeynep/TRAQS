@@ -98,7 +98,6 @@ export default {
   "quick.filter": "Filtre",
   "quick.all": "Tümü",
   "quick.total": "Toplam {n} kayıt",
-  "home.enter": "Çalışma alanına git",
   "home.headline": "Her gereksinim,",
   "home.headlineAccent": "uçtan uca izlenir.",
   "home.attention": "Bugün",

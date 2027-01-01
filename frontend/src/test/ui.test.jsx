@@ -82,11 +82,10 @@ describe("login", () => {
     await userEvent.type(screen.getByLabelText("User name"), "elif");
     await userEvent.type(screen.getByLabelText("Password"), "good");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Home" })).toBeInTheDocument();
-    expect(screen.getByText(/Hello, Elif/)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Hello, Elif" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /^Account:/ }));
     expect(screen.queryByRole("button", { name: "Admin panel" })).not.toBeInTheDocument(); // a viewer has none
-    await userEvent.click(screen.getByRole("link", { name: "Go to workspace" })); // on home the top bar has no page links
+    await userEvent.click(within(screen.getAllByRole("banner")[0]).getByRole("link", { name: "Workspace" })); // the home banner has one too
     expect(await screen.findByRole("heading", { name: "Projects" })).toBeInTheDocument();
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open: Alpha" })).toBeInTheDocument();

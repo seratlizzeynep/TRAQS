@@ -98,7 +98,6 @@ export default {
   "quick.filter": "Filter",
   "quick.all": "All",
   "quick.total": "{n} entries",
-  "home.enter": "Go to workspace",
   "home.headline": "Every requirement,",
   "home.headlineAccent": "traced end to end.",
   "home.attention": "Needing",
