@@ -8,7 +8,6 @@ import AccountMenu from "./AccountMenu.jsx";
 import ThemePicker from "./ThemePicker.jsx";
 import { adminSections } from "../pages/AdminPage.jsx";
 import Notifications from "./Notifications.jsx";
-import TopSearch from "./TopSearch.jsx";
 import { useSection } from "../useSection.js";
 
 export default function TopBar({ projects: given }) {
@@ -33,7 +32,7 @@ export default function TopBar({ projects: given }) {
   const canAdminister = adminSections(user, projectId).length > 0 || managed.length > 0;
   return (
     <header className={projectId ? "topbar appbar" : "topbar"} role="banner">
-      {outside && (
+      {!projectId && (
         <Link to="/" className="topbar-brand">
           <span className="emblem"><img src="/brand.jpg" alt="" draggable="false" /></span>
           <span className="topbar-name">
@@ -55,7 +54,6 @@ export default function TopBar({ projects: given }) {
         <NavLink to="/projects">{t("topbar.workspace")}</NavLink>
       </nav>
       <div className="topbar-actions">
-        {current && <TopSearch projectId={projectId} />}
         <ThemePicker />
         <Notifications />
         <AccountMenu role={roleIn(user, projectId) ? roleLabel(roleIn(user, projectId), t) : null} onAdmin={canAdminister ? () => navigate(projectId ? `/projects/${projectId}/admin` : "/admin") : null} />

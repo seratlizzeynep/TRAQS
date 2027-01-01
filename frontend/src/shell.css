@@ -295,7 +295,7 @@ body { background: var(--paper); }
   .topbar.topbar.topbar.appbar { min-height: 3.7rem; padding-block: 0; }
   .shell.in-project .topbar.topbar .topbar-actions button.top-icon, .shell.in-project .topbar.topbar .topbar-actions button.bell { width: 2.45rem; height: 2.45rem; }
   .shell.in-project .topbar.topbar.appbar .account-menu button.account-button { padding-block: .15rem; min-height: 2.45rem; }
-  .shell.in-project .hero { margin-top: .5rem; }
+  .shell.in-project .hero:not(.admin-card) { margin-top: .5rem; }
 }
 
 /* a fine gold line after each group name in the menu */
@@ -929,10 +929,10 @@ body { background: var(--paper); }
 .qv-foot.qv-foot button.qv-main { border-color: #3a1433; background: #3a1433; color: #fbf7ee; }
 @media (max-width: 600px) { .qv dl > div { grid-template-columns: 1fr; gap: .2rem; } }
 
-#root#root#root .shell.in-project .hero.hero { min-height: 0; height: auto; margin: 1.6rem 1.4rem 0; padding: 0 0 .9rem; border: 0; border-bottom: 1px solid #d8caa6; border-radius: 0; background: none; box-shadow: none; animation: none; }
-#root#root#root .shell.in-project .hero.hero :is(.hero-text, strong, p, small, a, span, b) { color: #3a1433 !important; -webkit-text-fill-color: #3a1433; text-shadow: none; }
-#root#root#root .shell.in-project .hero.hero p { opacity: .8; }
-#root#root#root .shell.in-project .hero.hero .hero-mark, #root#root#root .shell.in-project .hero.hero::before, #root#root#root .shell.in-project .hero.hero::after { display: none; content: none; }
+#root#root#root .shell.in-project .hero.hero:not(.admin-card) { min-height: 0; height: auto; margin: 1.6rem 1.4rem 0; padding: 0 0 .9rem; border: 0; border-bottom: 1px solid #d8caa6; border-radius: 0; background: none; box-shadow: none; animation: none; }
+#root#root#root .shell.in-project .hero.hero:not(.admin-card) :is(.hero-text, strong, p, small, a, span, b) { color: #3a1433 !important; -webkit-text-fill-color: #3a1433; text-shadow: none; }
+#root#root#root .shell.in-project .hero.hero:not(.admin-card) p { opacity: .8; }
+#root#root#root .shell.in-project .hero.hero:not(.admin-card) .hero-mark, #root#root#root .shell.in-project .hero.hero:not(.admin-card)::before, #root#root#root .shell.in-project .hero.hero:not(.admin-card)::after { display: none; content: none; }
 #root#root#root .shell.in-project :is(.main, .content) { background: #faf5ef; }
 .modal.modal:has(.qv) > .modal-content { padding: 0 1.6rem 1.4rem; }
 .modal.modal:has(.qv) > h2 { margin: 1.3rem 3.5rem .8rem 1.6rem; }
@@ -960,7 +960,7 @@ body { background: var(--paper); }
 #root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-back { margin: .5rem 0 .2rem !important; }
 #root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) :is(a.leftnav-back, a.leftnav-back *, .leftnav-foot .icon) { color: #5b2a4d !important; -webkit-text-fill-color: #5b2a4d !important; }
 #root#root#root .shell.in-project .topbar.topbar::after { content: "" !important; display: block !important; position: absolute !important; inset: 100% 0 auto 0 !important; width: auto !important; height: 40px !important; transform: none; opacity: 1; pointer-events: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201000%2040%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27m%27%20x1%3D%270%27%20x2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23bdb49f%27/%3E%3Cstop%20offset%3D%27.22%27%20stop-color%3D%27%23ffffff%27/%3E%3Cstop%20offset%3D%27.45%27%20stop-color%3D%27%23d6cfbc%27/%3E%3Cstop%20offset%3D%27.68%27%20stop-color%3D%27%23fffdf7%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23c3baa4%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill%3D%27%2342123a%27%20d%3D%27M0%200H1000V8C820%2030%20640%200%20430%2014S130%2030%200%2016Z%27/%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27url%28%23m%29%27%20stroke-width%3D%279%27%20opacity%3D%27.45%27%20d%3D%27M0%2021C150%2024%20240%2038%20440%2019S840%2022%201000%2013%27/%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27url%28%23m%29%27%20stroke-width%3D%275%27%20d%3D%27M0%2017C130%2031%20220%2029%20430%2015S820%2031%201000%209%27/%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27%23c9bd9c%27%20stroke-width%3D%271%27%20d%3D%27M0%2023C160%2037%20250%2033%20450%2021S830%2035%201000%2015%27/%3E%3C/svg%3E") center / 100% 100% no-repeat !important; }
-#root#root#root .shell.in-project .hero.hero { margin-top: 2.6rem; }
+#root#root#root .shell.in-project .hero.hero:not(.admin-card) { margin-top: 2.6rem; }
 #root#root#root .shell.in-project .leftnav.leftnav .leftnav-menu .nav-row > a.active { background: linear-gradient(150deg, #4a153d, #33102b); color: #fbf7ee !important; border-radius: 10px; box-shadow: 0 8px 16px -10px rgba(58, 16, 48, .7); }
 #root#root#root .shell.in-project .leftnav.leftnav .leftnav-menu .nav-row > a.active :is(span, em, svg) { color: #fbf7ee; }
 #root#root#root .shell.in-project .leftnav.leftnav .leftnav-menu .nav-row > a.active::before { display: none; }
@@ -1029,8 +1029,8 @@ body { background: var(--paper); }
 #root#root#root#root .shell.in-project .list-bar .filter-panel-head[aria-expanded="true"] i { transform: rotate(45deg); }
 #root#root#root#root .shell.in-project .list-bar .filter-panel > div { order: 9; flex: 1 0 100%; border: 1px solid #d9c49a; border-radius: 14px; background: #fdf7ef; overflow: hidden; box-shadow: 0 14px 28px -24px rgba(58,20,51,.45); }
 #root#root#root#root .shell.in-project .list-bar .filter-panel > div[hidden] { display: none; }
-#root#root#root#root .shell.in-project:has(.list-bar) .hero p { display: none; }
-#root#root#root#root .shell.in-project:has(.list-bar) .hero.hero { min-height: 0; margin-bottom: .9rem; border-bottom: 0; padding-bottom: 0; }
+#root#root#root#root .shell.in-project:has(.list-bar) .hero:not(.admin-card) p { display: none; }
+#root#root#root#root .shell.in-project:has(.list-bar) .hero.hero:not(.admin-card) { min-height: 0; margin-bottom: .9rem; border-bottom: 0; padding-bottom: 0; }
 @media (min-width: 900px) {
   #root#root#root#root .shell.in-project section:has(> .list-bar) { position: relative; }
   #root#root#root#root .shell.in-project section > .list-bar > .add-button { position: absolute; right: 0; top: -64px; padding-inline: 1.5rem; }
@@ -1157,23 +1157,23 @@ body { background: var(--paper); }
 #root#root#root#root#root .projects-page .ws-ribbon { position: absolute; left: 0; bottom: -1px; width: 100%; height: auto; pointer-events: none; }
 #root#root#root#root#root .shell.in-project:has(.hero) .topbar.topbar { background: #30102a !important; }
 #root#root#root#root#root .shell.in-project:has(.hero) .topbar.topbar::after { display: none !important; }
-#root#root#root#root#root .shell.in-project .hero.hero.hero { position: relative; margin: -1rem -1.4rem .6rem; padding: 1rem 1.9rem calc(6.4% + .6rem); border: 0; background: url("./assets/home-ribbon.webp") left bottom -1px / 100% auto no-repeat, #30102a; }
-#root#root#root#root#root .shell.in-project .hero.hero.hero :is(.hero-text, strong, p, a, span, b) { color: #f8f6ef !important; -webkit-text-fill-color: #f8f6ef; }
-#root#root#root#root#root .shell.in-project .hero.hero.hero small { color: #e3cf9f !important; -webkit-text-fill-color: #e3cf9f; }
-#root#root#root#root#root .shell.in-project .hero.hero.hero .hero-mark { display: none; }
+#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { position: relative; margin: -1rem -1.4rem .6rem; padding: 1rem 1.9rem calc(6.4% + .6rem); border: 0; background: url("./assets/home-ribbon.webp") left bottom -1px / 100% auto no-repeat, #30102a; }
+#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) :is(.hero-text, strong, p, a, span, b) { color: #f8f6ef !important; -webkit-text-fill-color: #f8f6ef; }
+#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) small { color: #e3cf9f !important; -webkit-text-fill-color: #e3cf9f; }
+#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) .hero-mark { display: none; }
 #root#root#root#root#root#root .projects-page .ws-head { margin-top: -1.6rem; }
-#root#root#root#root#root#root .shell.in-project .hero.hero.hero { padding-left: 2.8rem; margin-bottom: 1.4rem; }
+#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { padding-left: 2.8rem; margin-bottom: 1.4rem; }
 /* workspace banner kept narrow */
 #root#root#root#root#root#root .projects-page .ws-head { align-items: center; padding-top: .7rem; padding-bottom: 48px; margin-bottom: .6rem; }
 #root#root#root#root#root#root .projects-page .ws-head h1 { font-size: 1.5rem; }
 #root#root#root#root#root#root .projects-page .ws-ribbon { height: 58px; }
-#root#root#root#root#root#root .shell.in-project .hero.hero.hero { min-height: 0; margin-top: 0; margin-bottom: .8rem; padding-top: .3rem; padding-bottom: 40px; background-size: 100% 52px; }
-#root#root#root#root#root#root .shell.in-project .hero.hero.hero p { display: none; }
-#root#root#root#root#root#root .shell.in-project .hero.hero.hero strong { font-size: 1.35rem; }
+#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { min-height: 0; margin-top: 0; margin-bottom: .8rem; padding-top: .3rem; padding-bottom: 40px; background-size: 100% 52px; }
+#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) p { display: none; }
+#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) strong { font-size: 1.35rem; }
 /* project screens: the home banner's wave runs in one piece from the page into the side bar, falling to the left */
 @media (min-width: 901px) {
-  #root#root#root#root#root#root#root .shell.in-project .hero.hero.hero { padding-bottom: 40px; background: url("./assets/home-ribbon.webp") left calc(1.4rem - 232px) bottom -1px / 100vw 96px no-repeat, #30102a; }
-  #root#root#root#root#root#root#root .shell.in-project:has(.leftnav.icons) .hero.hero.hero { background-position: left calc(1.4rem - 76px) bottom -1px; }
+  #root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { padding-bottom: 40px; background: url("./assets/home-ribbon.webp") left calc(1.4rem - 232px) bottom -1px / 100vw 96px no-repeat, #30102a; }
+  #root#root#root#root#root#root#root .shell.in-project:has(.leftnav.icons) .hero.hero.hero:not(.admin-card) { background-position: left calc(1.4rem - 76px) bottom -1px; }
   #root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) { background: linear-gradient(#30102a 0 163px, #fbf7ef 163px) !important; border-top: 0; }
   #root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons)::before { content: "" !important; display: block !important; position: absolute !important; inset: 73px 0 auto 0 !important; width: auto !important; height: 96px !important; margin: 0 !important; border: 0; border-radius: 0; opacity: 1 !important; box-shadow: none; transform: none !important; background: url("./assets/home-ribbon.webp") left top / 100vw 96px no-repeat !important; pointer-events: none; z-index: 0; }
   #root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons)::after { content: none !important; }
@@ -1188,8 +1188,8 @@ body { background: var(--paper); }
   #root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-project svg { color: #3a1433 !important; }
 }
 @media (min-width: 901px) {
-  #root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero { padding-bottom: 66px; background: url("./assets/home-ribbon.webp") left calc(1.4rem - 232px) bottom -1px / 100vw 78px no-repeat, #30102a; }
-  #root#root#root#root#root#root#root#root .shell.in-project:has(.leftnav.icons) .hero.hero.hero { background-position: left calc(1.4rem - 76px) bottom -1px; }
+  #root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { padding-bottom: 66px; background: url("./assets/home-ribbon.webp") left calc(1.4rem - 232px) bottom -1px / 100vw 78px no-repeat, #30102a; }
+  #root#root#root#root#root#root#root#root .shell.in-project:has(.leftnav.icons) .hero.hero.hero:not(.admin-card) { background-position: left calc(1.4rem - 76px) bottom -1px; }
   #root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) { background: linear-gradient(#30102a 0 188px, #fbf7ef 188px) !important; }
   #root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons)::before { top: 117px !important; height: 78px !important; background-size: 100vw 78px !important; }
   #root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-project { margin: 124px .2rem 0 !important; padding: 2px .2rem 22px !important; column-gap: 0 !important; background-size: 100% 26px !important; }
@@ -1203,10 +1203,10 @@ body { background: var(--paper); }
 @media (min-width: 901px) { #root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-project .leftnav-project-name { font-family: Georgia, "Times New Roman", "DejaVu Serif", serif !important; font-weight: 600 !important; font-size: .95rem !important; } }
 /* the top banner on project screens kept slim; her silk texture behind the project */
 @media (min-width: 901px) {
-  #root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero { margin-bottom: .6rem; padding-top: 0; padding-bottom: 40px; background: url("./assets/home-ribbon.webp") left calc(1.4rem - 232px) bottom -1px / 100vw 52px no-repeat, #30102a; }
-  #root#root#root#root#root#root#root#root#root .shell.in-project:has(.leftnav.icons) .hero.hero.hero { background-position: left calc(1.4rem - 76px) bottom -1px; }
-  #root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero small { display: none; }
-  #root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero strong { font-size: 1.2rem; line-height: 1.5; }
+  #root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { margin-bottom: .6rem; padding-top: 0; padding-bottom: 40px; background: url("./assets/home-ribbon.webp") left calc(1.4rem - 232px) bottom -1px / 100vw 52px no-repeat, #30102a; }
+  #root#root#root#root#root#root#root#root#root .shell.in-project:has(.leftnav.icons) .hero.hero.hero:not(.admin-card) { background-position: left calc(1.4rem - 76px) bottom -1px; }
+  #root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) small { display: none; }
+  #root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) strong { font-size: 1.2rem; line-height: 1.5; }
   #root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) { background: linear-gradient(#30102a 0 138px, #fbf7ef 138px) !important; }
   #root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons)::before { top: var(--wave-top, 95px) !important; height: 52px !important; background-size: 100vw 52px !important; }
   #root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-project { margin: 78px .6rem 0 !important; padding: 12px .4rem 24px !important; border: 1px solid #d9c79a !important; border-radius: 12px !important; mix-blend-mode: normal; background: url("./assets/project-wave.webp") center bottom / 100% 24px no-repeat !important; box-shadow: 0 6px 16px -10px rgba(58, 20, 51, .45) !important; }
@@ -1214,8 +1214,8 @@ body { background: var(--paper); }
 }
 /* banner's lower edge = her ribbon at its true proportions, never squashed */
 @media (min-width: 901px) {
-  #root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero { box-sizing: border-box; height: calc(100vw * 342 / 3840 - 8px); min-height: 0; padding-bottom: 0; background-size: 100vw auto; background-position: left calc(1.4rem - 232px) bottom -8px; }
-  #root#root#root#root#root#root#root#root#root#root .shell.in-project:has(.leftnav.icons) .hero.hero.hero { background-position: left calc(1.4rem - 76px) bottom -8px; }
+  #root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { box-sizing: border-box; height: calc(100vw * 342 / 3840 - 8px); min-height: 0; padding-bottom: 0; background-size: 100vw auto; background-position: left calc(1.4rem - 232px) bottom -8px; }
+  #root#root#root#root#root#root#root#root#root#root .shell.in-project:has(.leftnav.icons) .hero.hero.hero:not(.admin-card) { background-position: left calc(1.4rem - 76px) bottom -8px; }
   #root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) { background: linear-gradient(#30102a calc(60px + 100vw * 342 / 3840), #fbf7ef 0) !important; }
   #root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons)::before { top: 72px !important; height: calc(100vw * 342 / 3840) !important; background-size: 100vw auto !important; }
   #root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-project { margin-top: calc(100vw * 342 / 3840 - 8px) !important; }
@@ -1223,8 +1223,8 @@ body { background: var(--paper); }
 }
 /* keep the title and button clear of the ribbon */
 @media (min-width: 901px) {
-  #root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero > div:has(strong) { align-self: flex-start; margin-top: .25rem; }
-  #root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero strong { margin: 0; }
+  #root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) > div:has(strong) { align-self: flex-start; margin-top: .25rem; }
+  #root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) strong { margin: 0; }
   #root#root#root#root#root#root#root#root#root#root .projects-page .ws-head button.primary { background: #30102a !important; }
 }
 /* pearl ribbon on workspace screens; side bar: her foot wave and her project-name look */
@@ -1237,7 +1237,7 @@ body { background: var(--paper); }
 @media (min-width: 901px) { #root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-project { mix-blend-mode: normal; margin-top: calc(100vw * 342 / 3840 - 8px) !important; } }
 /* as in her reference: title and button sit on the plum, the untouched ribbon runs below */
 @media (min-width: 901px) {
-  #root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero { height: calc(100vw * 342 / 3840 - 8px); }
+  #root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { height: calc(100vw * 342 / 3840 - 8px); }
   #root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons)::before { top: 72px !important; }
   #root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) { background: url("./assets/side-foot-wave.webp") left bottom 42px / 100% 72px no-repeat, linear-gradient(#30102a calc(60px + 100vw * 342 / 3840), #fbf7ef 0) !important; }
   #root#root#root#root#root#root#root#root#root#root#root .projects-page .ws-head { box-sizing: border-box; height: calc(100vw * 342 / 3840 + 2px); padding-top: .7rem !important; padding-bottom: 0 !important; align-items: flex-start; overflow: hidden; isolation: isolate; background: #30102a !important; }
@@ -1271,24 +1271,24 @@ body { background: var(--paper); }
 /* faint gold behind the chosen page; title and button given air under the top bar */
 @media (min-width: 901px) {
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-menu a.active { background: linear-gradient(90deg, rgba(201, 170, 98, .2), rgba(201, 170, 98, .07)) !important; }
-  #root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero { height: calc(100vw * 342 / 3840 + 6px); }
-  #root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero > div:has(strong) { margin-top: 1.1rem; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { height: calc(100vw * 342 / 3840 + 6px); }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) > div:has(strong) { margin-top: 1.1rem; }
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons)::before { top: 86px !important; }
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) { background: url("./assets/side-foot-wave.webp") left bottom 42px / 100% 72px no-repeat, linear-gradient(#30102a calc(74px + 100vw * 342 / 3840), #fbf7ef 0) !important; }
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-project { margin-top: calc(100vw * 342 / 3840 + 6px) !important; }
 }
 /* page title sits above the search box, the add button at the end of that row; banner is the ribbon only */
 @media (min-width: 901px) {
-  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero { position: relative; height: calc(100vw * 342 / 3840 - 44px); margin-bottom: 3.5rem; }
-  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero > div:has(strong) { position: static; margin: 0; }
-  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero strong { display: block !important; position: absolute; left: 1.4rem !important; top: calc(100% + 10px) !important; margin: 0 0 0 1.4rem !important; font-size: 1.5rem; color: #30102a !important; -webkit-text-fill-color: #30102a; text-shadow: none; white-space: nowrap; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { position: relative; height: calc(100vw * 342 / 3840 - 44px); margin-bottom: 3.5rem; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) > div:has(strong) { position: static; margin: 0; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) strong { display: block !important; position: absolute; left: 1.4rem !important; top: calc(100% + 10px) !important; margin: 0 0 0 1.4rem !important; font-size: 1.5rem; color: #30102a !important; -webkit-text-fill-color: #30102a; text-shadow: none; white-space: nowrap; }
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project section > .list-bar > button.primary.add-button { top: -60px; background: #30102a !important; border: 1px solid #30102a !important; color: #fff !important; }
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons)::before { top: 36px !important; }
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) { background: url("./assets/side-foot-wave.webp") left bottom 42px / 100% 72px no-repeat, linear-gradient(#30102a calc(24px + 100vw * 342 / 3840), #fbf7ef 0) !important; }
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-project { margin-top: calc(100vw * 342 / 3840 - 40px) !important; }
 }
 @media (min-width: 901px) {
-  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero { overflow: visible !important; z-index: 1; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { overflow: visible !important; z-index: 1; }
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project section > .list-bar > button.primary.add-button { z-index: 2; }
 }
 /* top bar words in white */
@@ -1317,3 +1317,43 @@ body { background: var(--paper); }
 @media (min-width: 901px) {
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) { background: url("./assets/side-foot-wave.webp") left bottom / 100% 90px no-repeat, linear-gradient(#30102a calc(24px + 100vw * 342 / 3840), #fff 0) !important; }
 }
+/* the top bar words keep their colour under the pointer, with no white box */
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .topbar.topbar .topbar-links a:is(:hover, :focus, :focus-visible, :active) { background: transparent !important; color: #fff !important; -webkit-text-fill-color: #fff; }
+@media (min-width: 901px) {
+  /* "all projects" first, then the project's name */
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-back { position: relative; top: 0; margin-top: calc(100vw * 342 / 3840 - 44px) !important; margin-bottom: 0 !important; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-project { margin-top: 4px !important; }
+  /* an opened module: the way back and its name stand under the wave, in plum */
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero:not(.admin-card) .banner-crumb:not(:empty) ~ strong { display: none !important; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero:not(.admin-card) .banner-crumb:not(:empty) { position: absolute; left: 0; top: calc(100% + 4px); margin-left: 1.4rem; display: grid !important; justify-items: start; gap: .1rem; z-index: 2; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero:not(.admin-card) .banner-crumb .crumb-back { top: 0 !important; color: #30102a !important; -webkit-text-fill-color: #30102a; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero:not(.admin-card) .banner-crumb h1 { background: none !important; animation: none !important; color: #30102a !important; -webkit-text-fill-color: #30102a !important; font-size: 1.6rem !important; line-height: 1.2; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero:not(.admin-card):has(.banner-crumb:not(:empty)) { margin-bottom: 5rem !important; }
+}
+/* one emblem and wordmark on every screen, as on the home page */
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .leftnav:not(.icons) .leftnav-brand img, #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell:not(.in-project) .topbar.topbar .emblem img { box-sizing: border-box; width: 46px !important; height: 46px !important; padding: 3px !important; border-radius: 50% !important; background: linear-gradient(135deg, #7b6735 0, #efe4c8 28%, #b2964d 50%, #e9dab4 74%, #836e38) !important; outline: 0 !important; filter: brightness(1.14) saturate(1.3) contrast(1.08); box-shadow: 0 0 0 1px #d6c28f, 0 0 0 4px #2b0f27, 0 0 0 5px #8a7647 !important; animation: none !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .leftnav:not(.icons) .leftnav-brand b, #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell:not(.in-project) .topbar.topbar .topbar-name strong { font-family: var(--sans) !important; font-size: 1.45rem !important; font-weight: 700 !important; letter-spacing: .18em !important; background: linear-gradient(100deg, #cdb98a 0, #fffbef 28%, #c4ae7c 52%, #f6ecd0 76%, #cdb98a) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; filter: none !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .leftnav:not(.icons) .leftnav-brand { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 15px !important; margin: 0 !important; padding: 0 0 0 8px !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .leftnav:not(.icons) .leftnav-brand::before, #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .leftnav:not(.icons) .leftnav-brand::after { content: none !important; }
+/* the account menu is read in plum on its white sheet */
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .topbar.topbar .account-menu .account-list :is(a, button, span, small, svg, .icon) { color: #30102a !important; -webkit-text-fill-color: #30102a !important; }
+@media (min-width: 901px) {
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-back { order: -3 !important; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-project { order: -2 !important; margin-bottom: 8px !important; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero .banner-crumb:not(:empty) { margin-left: 1.4rem !important; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero .banner-crumb .crumb-back :is(span, i, svg) { color: #30102a !important; -webkit-text-fill-color: #30102a !important; }
+  /* the extraction screen ends inside the window, its bar in sight */
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .intake-work { height: calc(100vh - 112px - 100vw * 342 / 3840); min-height: 18rem; }
+}
+/* the colour and notification sheets are read in plum too */
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .topbar.topbar .theme-list :is(.theme-name, small, strong, b, h2, h3, legend, p, span), #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .topbar.topbar .notify-menu :is(.notify-head, .notify-head *, .notify-text, strong, b, h2, h3, time, p, span, li) { color: #30102a !important; -webkit-text-fill-color: #30102a !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .topbar.topbar .theme-list > :first-child { color: #30102a !important; -webkit-text-fill-color: #30102a !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .topbar.topbar .theme-list .swatch { background: var(--swatch) !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .topbar.topbar .theme-list .theme-actions button, #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .topbar.topbar .notify-menu button { color: #30102a !important; -webkit-text-fill-color: #30102a !important; border: 1px solid #c4ae7c !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .topbar.topbar .theme-list .theme-actions button.theme-save { background: #30102a !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+@media (min-width: 901px) {
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero .banner-crumb:not(:empty) { margin-left: 2.2rem !important; }
+}
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .topbar.topbar .topbar-actions :is(.bell, .top-icon) { color: #ede0bd !important; -webkit-text-fill-color: #ede0bd; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .topbar.topbar .topbar-actions :is(.bell, .top-icon) svg { stroke: #ede0bd !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .topbar.topbar .account-button .account-face { color: #30102a !important; -webkit-text-fill-color: #30102a !important; }
