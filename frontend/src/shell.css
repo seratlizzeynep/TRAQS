@@ -1390,3 +1390,18 @@ body { background: var(--paper); }
 @media (min-width: 901px) {
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav.leftnav:not(.icons) .leftnav-foot.leftnav-foot :is(a, button) * { font: inherit !important; letter-spacing: inherit !important; text-transform: none !important; color: inherit !important; -webkit-text-fill-color: inherit !important; }
 }
+
+/* the ribbon sits one notch higher, so the page starts further up; the side bar's wave moves with it */
+@media (min-width: 901px) {
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { box-sizing: border-box; height: 62px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons)::before { top: 14px !important; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) { background: url("./assets/side-foot-wave.webp") left bottom / 100% 90px no-repeat, linear-gradient(#30102a calc(2px + 100vw * 342 / 3840), #fff 0) !important; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-back { margin-top: calc(100vw * 342 / 3840 - 66px) !important; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .intake-work { height: calc(100vh - 90px - 100vw * 342 / 3840); }
+}
+/* the side bar's narrow / widen button: a round plum seal with a gold ring, on the edge */
+@media (min-width: 901px) {
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .leftnav.leftnav.leftnav .leftnav-toggle { width: 30px; height: 30px; left: calc(var(--nav-width) - 15px); border: 1px solid #c4ae7c !important; border-radius: 50% !important; background: #30102a !important; color: #ecdcaf !important; box-shadow: 0 0 0 3px #fff, 0 4px 12px rgba(48, 16, 42, .28); transition: background-color .15s ease; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .leftnav.leftnav.leftnav .leftnav-toggle:is(:hover, :focus-visible) { background: #4a183f !important; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .leftnav.leftnav.leftnav .leftnav-toggle .icon { width: 15px; height: 15px; color: #ecdcaf !important; stroke-width: 2.6; }
+}
