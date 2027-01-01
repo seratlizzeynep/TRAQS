@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { del, get, patch, post } from "../api.js";
+import ribbon from "../assets/home-ribbon.webp";
 import { useAuth } from "../auth.jsx";
 import SharedIcon from "../components/Icon.jsx";
 import { ProjectMembers, ProjectPeople } from "../components/PeopleDialogs.jsx";
@@ -61,6 +62,7 @@ export default function Projects() {
   return (
     <section className="plain projects-page">
       <div className="ws-head">
+        <img className="ws-ribbon" src={ribbon} alt="" draggable="false" />
         <h1>{t("projects.title")}</h1>
         <i className="ws-rule" aria-hidden="true" />
         <div className="toolbar modules-toolbar projects-tools">

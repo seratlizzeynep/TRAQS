@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useI18n } from "../i18n.jsx";
+import ribbon from "../assets/home-ribbon.webp";
 
 const total = (p) => p.validated + p.not_reviewed + p.rejected;
 const percent = (p) => (total(p) === 0 ? 0 : Math.round((p.validated / total(p)) * 100));
@@ -81,15 +82,7 @@ export default function Home() {
           <path d="M620 240C820 190 900 40 1100 0H1190C1010 60 930 200 760 240Z" />
           <path d="M880 240C1080 200 1260 160 1440 60V150C1300 210 1150 230 1030 240Z" />
         </svg>
-        <svg className="lx-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="lx-gold" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" stopColor="#8f7a4c" /><stop offset="0.18" stopColor="#cdb98a" /><stop offset="0.34" stopColor="#fffbef" /><stop offset="0.5" stopColor="#c4ae7c" /><stop offset="0.66" stopColor="#f3e9cc" /><stop offset="0.8" stopColor="#fffbef" /><stop offset="1" stopColor="#9a8556" />
-            </linearGradient>
-          </defs>
-          <path className="fill" d="M0 30C140 14 260 8 380 10C640 14 860 62 1100 62C1250 62 1350 44 1440 28V80H0Z" />
-          <path className="line" stroke="url(#lx-gold)" d="M0 30C140 14 260 8 380 10C640 14 860 62 1100 62C1250 62 1350 44 1440 28" />
-        </svg>
+        <img className="lx-ribbon" src={ribbon} alt="" draggable="false" />
       </header>
       {failed && <p role="alert" className="error">{t("common.error")}</p>}
 

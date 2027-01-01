@@ -58,7 +58,7 @@ export default function TopBar({ projects: given }) {
         {current && <TopSearch projectId={projectId} />}
         <ThemePicker />
         <Notifications />
-        <AccountMenu role={projectId && roleIn(user, projectId) ? roleLabel(roleIn(user, projectId), t) : null} onAdmin={canAdminister ? () => navigate(projectId ? `/projects/${projectId}/admin` : "/admin") : null} />
+        <AccountMenu role={roleIn(user, projectId) ? roleLabel(roleIn(user, projectId), t) : null} onAdmin={canAdminister ? () => navigate(projectId ? `/projects/${projectId}/admin` : "/admin") : null} />
       </div>
     </header>
   );
