@@ -749,9 +749,9 @@ body { background: var(--paper); }
 
 
 /* the top bar of the home page, in the same plum */
-#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar { background: linear-gradient(115deg, #2b0f27, #40183a 55%, #2b0f27) !important; }
-#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar .emblem img { box-shadow: 0 0 0 1px var(--gold, #c0ae85), 0 0 0 4px #2b0f27, 0 0 0 5px #8a7647 !important; }
-#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar .topbar-name strong { font-family: var(--sans) !important; font-weight: 700 !important; font-size: 1.45rem !important; letter-spacing: .18em !important; }
+#root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar { background: linear-gradient(115deg, #2b0f27, #40183a 55%, #2b0f27) !important; }
+#root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar .emblem img { box-shadow: 0 0 0 1px var(--gold, #c0ae85), 0 0 0 4px #2b0f27, 0 0 0 5px #8a7647 !important; }
+#root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar .topbar-name strong { font-family: var(--sans) !important; font-weight: 700 !important; font-size: 1.45rem !important; letter-spacing: .18em !important; }
 
 @media (max-width: 1100px) {
   #root .lx .lx-tiles { grid-template-columns: 1fr 1fr; }
@@ -798,11 +798,11 @@ body { background: var(--paper); }
 #root .lx .lx-lists section:not(.lx-mine) a.lx-row > b { border: 0; padding: 0; }
 
 /* the top bar of the home page: emblem, name, the two screens and the account */
-#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar { background: linear-gradient(105deg, #2a0c22, #33112a 55%, #270b20) !important; }
-#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar .topbar-actions :is(button.top-icon, button.bell) { display: none !important; }
-#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button .account-face { display: none !important; }
-#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button { padding: .55rem 1.6rem !important; }
-#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button::after, #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button svg { display: none !important; }
+#root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar { background: linear-gradient(105deg, #2a0c22, #33112a 55%, #270b20) !important; }
+#root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar .topbar-actions :is(button.top-icon, button.bell) { display: none !important; }
+#root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar button.account-button .account-face { display: none !important; }
+#root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar button.account-button { padding: .55rem 1.6rem !important; }
+#root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar button.account-button::after, #root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar button.account-button svg { display: none !important; }
 
 @media (max-width: 1100px) {
   #root .lx a.lx-cta { position: static; transform: none; margin-top: .9rem; }
@@ -839,9 +839,9 @@ body { background: var(--paper); }
 #root#root#root .lx a.lx-cta.lx-cta:hover { background: #f8f6ef; color: #2a0c22; }
 #root#root#root .lx a.lx-cta.lx-cta::after { content: "\2192"; font-size: 1.1rem; line-height: 1; }
 #root#root#root .lx .lx-mine input { padding-left: 2.4rem; background: #fffdf9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233a1433' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat .8rem center !important; }
-#root#root#root .lx img.lx-seal, #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar img { filter: saturate(.82) brightness(1.12) contrast(1.06); }
+#root#root#root .lx img.lx-seal, #root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar img { filter: saturate(.82) brightness(1.12) contrast(1.06); }
 /* metal: pearl gold as reflections, not as a flat khaki fill; dark text stays plum */
-#root#root#root .lx .lx-title i, #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar .topbar-name strong { background: linear-gradient(100deg, #cdb98a 0, #fffbef 28%, #c4ae7c 52%, #f6ecd0 76%, #cdb98a) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; -webkit-text-fill-color: transparent; }
+#root#root#root .lx .lx-title i, #root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar .topbar-name strong { background: linear-gradient(100deg, #cdb98a 0, #fffbef 28%, #c4ae7c 52%, #f6ecd0 76%, #cdb98a) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; -webkit-text-fill-color: transparent; }
 #root#root#root .lx .lx-heading i, #root#root#root .lx .lx-tile em, #root#root#root .lx .lx-flow small { color: #3a1433; }
 #root#root#root .lx .lx-heading i { opacity: .75; }
 #root#root#root .lx a.lx-tile, #root#root#root .lx .lx-lists section { border: 1px solid transparent; background: linear-gradient(#fdfaf4, #fdfaf4) padding-box, linear-gradient(135deg, #b39c68, #f6ecd0 30%, #c4ae7c 55%, #fffbef 75%, #a8915e) border-box; }
@@ -881,11 +881,11 @@ body { background: var(--paper); }
 #root#root#root .projects-page .project-foot { flex-wrap: wrap; row-gap: .5rem; }
 #root#root#root .projects-page .project-body { min-width: 0; }
 @media (max-width: 800px) {
-  #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar nav a { color: #e9dcc0 !important; -webkit-text-fill-color: #e9dcc0; }
-  #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar nav a.active { color: #fff !important; -webkit-text-fill-color: #fff; }
-  #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button { background: transparent !important; color: #f3e9cc !important; border: 1px solid #c4ae7c !important; }
+  #root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar nav a { color: #e9dcc0 !important; -webkit-text-fill-color: #e9dcc0; }
+  #root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar nav a.active { color: #fff !important; -webkit-text-fill-color: #fff; }
+  #root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar button.account-button { background: transparent !important; color: #f3e9cc !important; border: 1px solid #c4ae7c !important; }
 }
-@media (max-width: 800px) { #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button * { color: #f3e9cc !important; -webkit-text-fill-color: #f3e9cc !important; opacity: 1 !important; } #root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button { -webkit-text-fill-color: #f3e9cc; opacity: 1; } }
+@media (max-width: 800px) { #root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar button.account-button * { color: #f3e9cc !important; -webkit-text-fill-color: #f3e9cc !important; opacity: 1 !important; } #root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar button.account-button { -webkit-text-fill-color: #f3e9cc; opacity: 1; } }
 
 /* ---------- inside a project: one plum band with a pearl edge, a light side menu, a plain page heading ---------- */
 #root#root#root .shell.in-project { background: #faf5ef; }
@@ -1298,10 +1298,10 @@ body { background: var(--paper); }
 #root#root#root#root#root#root#root#root .topbar .account-name small { color: #fff !important; -webkit-text-fill-color: #fff !important; }
 /* a faint silk wash on the home page ground, from her picture */
 /* home and project list show the account as the project screens do: initial, name, role */
-#root#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button { display: flex !important; align-items: center; gap: .6rem; padding: .25rem .2rem !important; border: 0 !important; background: transparent !important; }
-#root#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button .account-face { display: grid !important; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff !important; color: #30102a !important; -webkit-text-fill-color: #30102a; box-shadow: 0 0 0 1px #c4ae7c !important; font-weight: 700; }
-#root#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button .account-name { display: flex !important; flex-direction: column; align-items: flex-start; line-height: 1.2; color: #fff !important; }
-#root#root#root#root .shell:has(:is(.lx, .projects-page)) .topbar.topbar button.account-button .account-name small { display: block !important; font-size: .72rem; color: #fff !important; -webkit-text-fill-color: #fff; }
+#root#root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar button.account-button { display: flex !important; align-items: center; gap: .6rem; padding: .25rem .2rem !important; border: 0 !important; background: transparent !important; }
+#root#root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar button.account-button .account-face { display: grid !important; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff !important; color: #30102a !important; -webkit-text-fill-color: #30102a; box-shadow: 0 0 0 1px #c4ae7c !important; font-weight: 700; }
+#root#root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar button.account-button .account-name { display: flex !important; flex-direction: column; align-items: flex-start; line-height: 1.2; color: #fff !important; }
+#root#root#root#root .shell:is(:has(:is(.lx, .projects-page)), :not(.in-project):has(.admin-page)) .topbar.topbar button.account-button .account-name small { display: block !important; font-size: .72rem; color: #fff !important; -webkit-text-fill-color: #fff; }
 /* side bar: back link a little higher, her wave resting on the very bottom, the two links just above it */
 @media (min-width: 901px) {
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-back { position: relative; top: -10px; margin-bottom: -10px; }
@@ -1357,3 +1357,36 @@ body { background: var(--paper); }
 #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .topbar.topbar .topbar-actions :is(.bell, .top-icon) { color: #ede0bd !important; -webkit-text-fill-color: #ede0bd; }
 #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .topbar.topbar .topbar-actions :is(.bell, .top-icon) svg { stroke: #ede0bd !important; }
 #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .topbar.topbar .account-button .account-face { color: #30102a !important; -webkit-text-fill-color: #30102a !important; }
+/* the add buttons show their plus */
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .main .list-bar .add-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .main .list-bar .add-button svg { display: inline-block !important; width: 16px; height: 16px; stroke: currentColor; }
+/* the admin panel cards: the earlier layout, with the waves */
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .admin-page .admin-cards { grid-auto-rows: 11.5rem; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .admin-page button.admin-card.admin-card { position: relative; overflow: hidden; align-items: center; padding: 1.2rem 1.4rem 3rem; border: 1px solid #d9c79b; background: url("./assets/page-silk.webp") center bottom / 100% 4rem no-repeat, #fff; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .admin-page button.admin-card.admin-card.hero { align-items: flex-start; padding: 1.5rem 1.6rem 7.5rem; border: 1px solid #c4ae7c; background: url("./assets/home-ribbon.webp") 62% bottom / auto 7.5rem no-repeat, #30102a; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .admin-page button.admin-card.admin-card:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(48, 16, 42, .16); }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .admin-page .admin-tabs button { border: 1px solid #d9c79b !important; border-radius: 14px !important; background: #fcf9f2 !important; color: #30102a !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .admin-page .admin-tabs button[aria-selected="true"] { background: linear-gradient(150deg, #5a1a4b, #30102a 70%) !important; color: #fff !important; box-shadow: inset 0 -3px 0 #c4ae7c !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .admin-page .access-col { border: 1px solid #d9c79b !important; border-radius: 16px !important; background: #fffdf9 !important; box-shadow: 0 8px 20px rgba(48, 16, 42, .06); }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .admin-page .admin-head { border-bottom-color: #e6d8b4 !important; color: #30102a; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .admin-page .table-wrap { border: 1px solid #d9c79b !important; border-radius: 16px !important; overflow: hidden; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .admin-page table.grid thead th { background: #faf6ee !important; color: #30102a !important; -webkit-text-fill-color: #30102a; border-bottom: 1px solid #d9c79b !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .admin-page table.grid tbody tr, #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell .admin-page table.grid tbody td { background: #fffdf9 !important; }
+/* outside a project: the same plum top and ribbon as the project list */
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell:not(.in-project):has(.admin-page) .topbar.topbar { background: #30102a !important; border: 0 !important; box-shadow: none !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell:not(.in-project):has(.admin-page) .topbar.topbar::before, #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell:not(.in-project):has(.admin-page) .topbar.topbar::after { content: none !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell:not(.in-project):has(.admin-page) > .hero { display: block !important; box-sizing: border-box; width: 100% !important; height: calc(100vw * 342 / 3840) !important; min-height: 0 !important; margin: 0 !important; padding: .35rem 2rem 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: url("./assets/home-ribbon.webp") center bottom / 100% auto no-repeat, #30102a !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell:not(.in-project):has(.admin-page) > .hero :is(.hero-mark, small) { display: none !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell:not(.in-project):has(.admin-page) > .hero::before, #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell:not(.in-project):has(.admin-page) > .hero::after { content: none !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell:not(.in-project):has(.admin-page) > .hero :is(strong, p) { position: static !important; display: block; margin: 0 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; background: none !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell:not(.in-project):has(.admin-page) > .hero p { font-size: .82rem; margin-top: .15rem !important; }
+@media (min-width: 901px) {
+  /* the two links at the foot are written as the menu above them */
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-foot :is(a, button) { font-family: var(--sans) !important; font-size: .86rem !important; font-weight: 700 !important; letter-spacing: normal !important; text-transform: none !important; color: #363138 !important; -webkit-text-fill-color: #363138 !important; }
+}
+@media (min-width: 901px) {
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav.leftnav:not(.icons) .leftnav-foot.leftnav-foot :is(a, a.active, button, button.primary, button.logout) { font-family: var(--sans) !important; font-size: .86rem !important; font-weight: 700 !important; letter-spacing: normal !important; text-transform: none !important; color: #363138 !important; -webkit-text-fill-color: #363138 !important; }
+}
+@media (min-width: 901px) {
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav.leftnav:not(.icons) .leftnav-foot.leftnav-foot :is(a, button) * { font: inherit !important; letter-spacing: inherit !important; text-transform: none !important; color: inherit !important; -webkit-text-fill-color: inherit !important; }
+}
