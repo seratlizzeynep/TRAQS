@@ -25,6 +25,7 @@ import { useI18n } from "../i18n.jsx";
 import { isPart, REQUIREMENT_LEVELS, TEST_TYPES } from "../nav.js";
 import { can, roleIn } from "../permissions.js";
 import { STATUS, StatusBadge } from "../validation.jsx";
+import RowHeight from "../components/RowHeight.jsx";
 
 const flatten = (rows) => rows.flatMap((m) => m.objects.map((o) => ({ ...o, module: m.name, module_id: m.id })));
 const EMPTY = { heading: "", text: "", level: "", testType: "", targets: [] };
@@ -223,6 +224,7 @@ export default function ItemList({ kind }) {
             <button type="button" aria-pressed={asDocument} onClick={() => setAsDocument(true)}>{t("details.document")}</button>
           </div>
         )}
+        {!(asDocument && kind === "requirements") && <RowHeight />}
         {data && (
           <FilterPanel key={`${projectId}-${kind}-${level ?? ""}`} filters={filters} find={find} onFind={setFind}
             owners={valuesOf(all.filter((o) => data.details?.[o.id]?.created_by), (o) => data.details[o.id].created_by)}
