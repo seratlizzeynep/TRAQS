@@ -10,6 +10,7 @@ export default function AuthScreen({ className, children }) {
         <img src="/brand.jpg" alt="" draggable="false" />
       </div>
       <h1 className="auth-brand">{t("app.name")}</h1>
+      <p className="auth-tagline">{t("login.tagline")}</p>
       <div className="auth-body">{children}</div>
       <LanguageSwitch />
     </main>

@@ -14,6 +14,7 @@ export default function Login({ onSignedIn }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -52,16 +53,19 @@ export default function Login({ onSignedIn }) {
             <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
           </label>
         )}
-        <label>
-          {t("login.password")}
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-          />
-        </label>
+        <div className="secret">
+          <label>
+            {t("login.password")}
+            <input
+              type={shown ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
+          </label>
+          <button type="button" className="peek" aria-pressed={shown} onClick={() => setShown(!shown)}>{t(shown ? "login.hide" : "login.show")}</button>
+        </div>
         {error && <p role="alert" className="error">{t(error)}</p>}
         <button className="primary" type="submit" disabled={busy}>{t("login.submit")}</button>
         {remembered && <button type="button" className="login-other" onClick={forget}>{t("login.other")}</button>}

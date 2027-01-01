@@ -13,7 +13,7 @@ import LogoutButton from "./LogoutButton.jsx";
 const GROUPS = { modules: "nav.group.work", tests: "nav.group.quality", changes: "nav.group.tracking" };
 
 // the two widths of the menu: with names, or only the symbols
-const WIDTH = { wide: 248, narrow: 76 };
+const WIDTH = { wide: 272, narrow: 76 };
 const stored = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 const store = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } };
 

@@ -625,8 +625,8 @@ body { background: var(--paper); }
 
 /* ---------- side menu: a little narrower; the way back at the far left, and gone when drawn in ---------- */
 @media (min-width: 901px) {
-  .shell.in-project:not(:has(.leftnav.icons)) { --nav-width: 232px; padding-left: 232px; }
-  .shell.in-project:not(:has(.leftnav.icons)) .leftnav.leftnav.leftnav { width: 232px; }
+  .shell.in-project:not(:has(.leftnav.icons)) { --nav-width: 272px; padding-left: 272px; }
+  .shell.in-project:not(:has(.leftnav.icons)) .leftnav.leftnav.leftnav { width: 272px; }
   #root .leftnav.leftnav.leftnav a.leftnav-back { padding-left: .55rem !important; }
   #root .leftnav.leftnav.leftnav.icons a.leftnav-back { display: none; }
 }
@@ -1172,7 +1172,7 @@ body { background: var(--paper); }
 #root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) strong { font-size: 1.35rem; }
 /* project screens: the home banner's wave runs in one piece from the page into the side bar, falling to the left */
 @media (min-width: 901px) {
-  #root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { padding-bottom: 40px; background: url("./assets/home-ribbon.webp") left calc(1.4rem - 232px) bottom -1px / 100vw 96px no-repeat, #30102a; }
+  #root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { padding-bottom: 40px; background: url("./assets/home-ribbon.webp") left calc(1.4rem - 272px) bottom -1px / 100vw 96px no-repeat, #30102a; }
   #root#root#root#root#root#root#root .shell.in-project:has(.leftnav.icons) .hero.hero.hero:not(.admin-card) { background-position: left calc(1.4rem - 76px) bottom -1px; }
   #root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) { background: linear-gradient(#30102a 0 163px, #fbf7ef 163px) !important; border-top: 0; }
   #root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons)::before { content: "" !important; display: block !important; position: absolute !important; inset: 73px 0 auto 0 !important; width: auto !important; height: 96px !important; margin: 0 !important; border: 0; border-radius: 0; opacity: 1 !important; box-shadow: none; transform: none !important; background: url("./assets/home-ribbon.webp") left top / 100vw 96px no-repeat !important; pointer-events: none; z-index: 0; }
@@ -1188,7 +1188,7 @@ body { background: var(--paper); }
   #root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-project svg { color: #3a1433 !important; }
 }
 @media (min-width: 901px) {
-  #root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { padding-bottom: 66px; background: url("./assets/home-ribbon.webp") left calc(1.4rem - 232px) bottom -1px / 100vw 78px no-repeat, #30102a; }
+  #root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { padding-bottom: 66px; background: url("./assets/home-ribbon.webp") left calc(1.4rem - 272px) bottom -1px / 100vw 78px no-repeat, #30102a; }
   #root#root#root#root#root#root#root#root .shell.in-project:has(.leftnav.icons) .hero.hero.hero:not(.admin-card) { background-position: left calc(1.4rem - 76px) bottom -1px; }
   #root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) { background: linear-gradient(#30102a 0 188px, #fbf7ef 188px) !important; }
   #root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons)::before { top: 117px !important; height: 78px !important; background-size: 100vw 78px !important; }
@@ -1203,7 +1203,7 @@ body { background: var(--paper); }
 @media (min-width: 901px) { #root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-project .leftnav-project-name { font-family: Georgia, "Times New Roman", "DejaVu Serif", serif !important; font-weight: 600 !important; font-size: .95rem !important; } }
 /* the top banner on project screens kept slim; her silk texture behind the project */
 @media (min-width: 901px) {
-  #root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { margin-bottom: .6rem; padding-top: 0; padding-bottom: 40px; background: url("./assets/home-ribbon.webp") left calc(1.4rem - 232px) bottom -1px / 100vw 52px no-repeat, #30102a; }
+  #root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { margin-bottom: .6rem; padding-top: 0; padding-bottom: 40px; background: url("./assets/home-ribbon.webp") left calc(1.4rem - 272px) bottom -1px / 100vw 52px no-repeat, #30102a; }
   #root#root#root#root#root#root#root#root#root .shell.in-project:has(.leftnav.icons) .hero.hero.hero:not(.admin-card) { background-position: left calc(1.4rem - 76px) bottom -1px; }
   #root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) small { display: none; }
   #root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) strong { font-size: 1.2rem; line-height: 1.5; }
@@ -1214,7 +1214,7 @@ body { background: var(--paper); }
 }
 /* banner's lower edge = her ribbon at its true proportions, never squashed */
 @media (min-width: 901px) {
-  #root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { box-sizing: border-box; height: calc(100vw * 342 / 3840 - 8px); min-height: 0; padding-bottom: 0; background-size: 100vw auto; background-position: left calc(1.4rem - 232px) bottom -8px; }
+  #root#root#root#root#root#root#root#root#root#root .shell.in-project .hero.hero.hero:not(.admin-card) { box-sizing: border-box; height: calc(100vw * 342 / 3840 - 8px); min-height: 0; padding-bottom: 0; background-size: 100vw auto; background-position: left calc(1.4rem - 272px) bottom -8px; }
   #root#root#root#root#root#root#root#root#root#root .shell.in-project:has(.leftnav.icons) .hero.hero.hero:not(.admin-card) { background-position: left calc(1.4rem - 76px) bottom -8px; }
   #root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) { background: linear-gradient(#30102a calc(60px + 100vw * 342 / 3840), #fbf7ef 0) !important; }
   #root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons)::before { top: 72px !important; height: calc(100vw * 342 / 3840) !important; background-size: 100vw auto !important; }
@@ -1404,4 +1404,55 @@ body { background: var(--paper); }
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .leftnav.leftnav.leftnav .leftnav-toggle { width: 30px; height: 30px; left: calc(var(--nav-width) - 15px); border: 1px solid #c4ae7c !important; border-radius: 50% !important; background: #30102a !important; color: #ecdcaf !important; box-shadow: 0 0 0 3px #fff, 0 4px 12px rgba(48, 16, 42, .28); transition: background-color .15s ease; }
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .leftnav.leftnav.leftnav .leftnav-toggle:is(:hover, :focus-visible) { background: #4a183f !important; }
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .leftnav.leftnav.leftnav .leftnav-toggle .icon { width: 15px; height: 15px; color: #ecdcaf !important; stroke-width: 2.6; }
+}
+
+/* sign-in: the split screen with the emblem circle, in the page's newer details */
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .auth .auth-art { background: radial-gradient(circle at 30% 45%, #57204a, #30102a 55%, #210b1d); }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .auth .auth-brand { font-family: "Cormorant Garamond", "EB Garamond", Georgia, serif; font-size: 2.1rem; font-weight: 500; letter-spacing: .34em; color: #30102a; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .auth .auth-tagline { margin: .2rem 0 0; font-size: .85rem; color: #8b7c89; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .auth h2 { font-family: "Cormorant Garamond", "EB Garamond", Georgia, serif; font-weight: 600; font-size: clamp(2.3rem, 3.6vw, 3rem); color: #30102a; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .auth form { gap: 1rem; align-items: stretch; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .auth form .dot-rule { margin: -.2rem 0 .4rem; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .auth form label:not(.check) { font-size: .7rem; letter-spacing: .16em; color: #8a7338; text-transform: uppercase; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .auth form label:not(.check) input { height: 3.1rem; padding: 0 1rem; font-size: 1rem; letter-spacing: normal; text-transform: none; border: 1px solid #e8ddc2; border-radius: 12px; background: #faf7f0; color: #30102a; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .auth form label:not(.check) input:focus { border-color: #30102a; box-shadow: 0 0 0 3px rgba(196, 174, 124, .35); }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .auth .secret { position: relative; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .auth .secret input { padding-right: 5rem !important; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .auth .secret .peek { position: absolute; right: .5rem; bottom: .55rem; min-width: 0; margin: 0; padding: .35rem .6rem; border: 0; background: none; color: #30102a; font-size: .75rem; font-weight: 700; text-transform: none; letter-spacing: normal; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .auth form button.primary { width: 100%; height: 3.25rem; margin-top: .6rem; padding: 0; border: 0; border-radius: 12px; background: linear-gradient(150deg, #5a1a4b, #30102a 70%); box-shadow: inset 0 -3px 0 #c4ae7c; }
+#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .auth .lang { z-index: 2; }
+
+@media (min-width: 901px) {
+  /* the home page's banner, lower */
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .lx .lx-hero { height: 172px; min-height: 0; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .lx .lx-hello { padding-top: 0; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .lx .lx-hello h1 { margin-top: -.5rem; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .lx .lx-title { margin-block: .1rem; font-size: 1.85rem; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .lx .lx-date { margin: 0; font-size: .85rem; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .lx img.lx-ribbon { height: 70px; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .lx img.lx-seal { width: 104px; height: 104px; top: 12px; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .lx a.lx-cta { margin-top: -1.4rem; }
+  /* the project list's banner, lower */
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .projects-page .ws-head { height: 96px; min-height: 0; margin-bottom: .6rem; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .projects-page img.ws-ribbon { height: 78px; }
+  /* smaller project cards */
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .projects-page .project-tiles { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: .9rem; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .projects-page .project-tile { min-height: 0 !important; height: 104px !important; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .projects-page .project-tile :is(.tile-block, .project-body) { min-height: 0 !important; height: auto !important; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .projects-page .project-tile .tile-block { width: 78px; padding-right: 10px; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .projects-page .project-tile .tile-block svg { width: 26px; height: 26px; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .projects-page .project-tile .project-body { padding: 8px 56px 8px 10px !important; gap: 4px; justify-content: center; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .projects-page .project-tile .project-foot { margin: 0 !important; padding: 0 !important; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .projects-page .project-tile .tile-kicker { display: none; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .projects-page .project-tile .project-name { font-size: 1.1rem; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .projects-page .project-tile .project-body p { margin: 0; font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .projects-page .project-tile .project-actions button { width: 28px; height: 28px; min-height: 0; padding: 0; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .projects-page .project-tile .project-actions svg { width: 15px; height: 15px; }
+  /* a roomier side bar: one line for every entry, air between the parts */
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-menu :is(a, a span, a em) { white-space: nowrap; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-menu a { min-height: 36px; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-menu li { margin-block: 2px; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-menu li.leftnav-group { margin-top: 1.15rem; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-menu { flex: 1 0 auto; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.icons) .leftnav-foot { margin-bottom: 44px !important; }
 }
