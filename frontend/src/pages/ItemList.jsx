@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { del, get, post } from "../api.js";
 import { ValueDisplay } from "../attributes/inputs.jsx";
 import { attrName } from "../attributes/labels.js";
@@ -11,9 +11,10 @@ import EditObjectModal from "../components/EditObjectModal.jsx";
 import BannerCrumb from "../components/BannerCrumb.jsx";
 import OpenDetail from "../components/OpenDetail.jsx";
 import DocumentView from "../details/DocumentView.jsx";
-import QuickView from "../details/QuickView.jsx";
+import { useChanged } from "../changed.js";
 import Icon from "../components/Icon.jsx";
-import { ClearFilters, ColumnFilter, SavedViews, useFilters, valuesOf } from "../components/FilterMenu.jsx";
+import { SavedViews, useFilters, valuesOf } from "../components/FilterMenu.jsx";
+import FilterPanel, { found, NO_FIND } from "../components/FilterPanel.jsx";
 import ImportExport from "../components/ImportExport.jsx";
 import PickEntries from "../components/PickEntries.jsx";
 import Modal from "../components/Modal.jsx";
@@ -33,8 +34,10 @@ const EMPTY = { heading: "", text: "", level: "", testType: "", targets: [] };
 export default function ItemList({ kind }) {
   const { t, lang } = useI18n();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const { projectId, level } = useParams();
   const [search, setSearch] = useState("");
+  const [find, setFind] = useState(NO_FIND); // what is typed and dated in the filter panel
   const query = search.trim().toLocaleLowerCase();
   const role = roleIn(user, projectId);
   const writable = can(role, kind === "tests" ? "test" : "write");
@@ -49,9 +52,8 @@ export default function ItemList({ kind }) {
   const [error, setError] = useState(false);
   const [adding, setAdding] = useState(null);
   const [editing, setEditing] = useState(null);
-  const [beside, setBeside] = useState(null); // id of the entry open next to the list
+  const [beside, setBeside] = useState(null); // id of the row last opened, kept marked
   const [asDocument, setAsDocument] = useState(false);
-  const [only, setOnly] = useState({ status: "", level: "", module: "" }); // the three choosers above the list
   const [confirm, confirmDialog] = useConfirm();
   const fail = useCallback(() => setError(true), []);
 
@@ -69,6 +71,7 @@ export default function ItemList({ kind }) {
       setError(true);
     }
   }, [projectId]);
+  useChanged(load);
   useEffect(() => { load(); }, [load]);
 
   const levelDef = definitions.find((d) => d.key === "level");
@@ -129,14 +132,12 @@ export default function ItemList({ kind }) {
     return d ? attrText(o, d) : "";
   };
   const rows = all.filter((o) => `${o.display_id} ${o.heading} ${o.text} ${(data.details?.[o.id]?.tags ?? []).join(" ")}`.toLocaleLowerCase().includes(query)
-    && (!only.status || (o.validation_status ?? "not_reviewed") === only.status)
-    && (!only.level || levelOf(o) === only.level)
-    && (!only.module || String(o.module_id) === only.module)
+    && found(o, data.details?.[o.id], find)
     && filters.passes((column) => textOf(o, column)));
 
   const bulk = useBulk(rows, () => load());
   const { chosen } = bulk;
-  useEffect(() => { bulk.reset(); setAssigning(null); setOnly({ status: "", level: "", module: "" }); setBeside(null); }, [projectId, level, kind]);
+  useEffect(() => { bulk.reset(); setAssigning(null); setBeside(null); setFind(NO_FIND); filters.clear(); }, [projectId, level, kind]);
   const setStatus = async (status) => {
     const word = t({ validated: "bulk.validate", rejected: "bulk.reject", not_reviewed: "bulk.reset" }[status]);
     if (!(await confirm(word, `${chosen.length} ${t("bulk.confirmStatus")}`, t("common.save")))) return;
@@ -189,11 +190,13 @@ export default function ItemList({ kind }) {
     if (!list.length) return <span className="muted">—</span>;
     return list.map((n) => <Link key={n.id} className="linked-id" to={`/projects/${projectId}/objects/${n.id}`} title={n.heading}>{n.display_id}</Link>);
   };
-  // a click on a free spot of a row also opens that entry beside the list
+  // a click on a free spot of a row also opens that entry in the window
   const openBeside = (e, o) => {
-    if (!e.target.closest("a, button, input, select, textarea, label") && !window.getSelection()?.toString()) setBeside(o.id);
+    if (!e.target.closest("a, button, input, select, textarea, label") && !window.getSelection()?.toString()) {
+      setBeside(o.id);
+      navigate(`/projects/${projectId}/objects/${o.id}`);
+    }
   };
-  const shown = all.find((o) => o.id === beside);
 
   return (
     <section>
@@ -220,22 +223,16 @@ export default function ItemList({ kind }) {
             <button type="button" aria-pressed={asDocument} onClick={() => setAsDocument(true)}>{t("details.document")}</button>
           </div>
         )}
-        <div className="quick-filters">
-          {[["status", t("col.status"), Object.entries(STATUS).map(([v, [k]]) => [v, t(`status.${k}`)])],
-            ...(kind === "requirements" && !level ? [["level", t("trace.level"), REQUIREMENT_LEVELS.map((v) => [v, v])]] : []),
-            ["module", t("quick.module"), (data?.modules ?? []).map((m) => [String(m.id), m.name])]].map(([key, label, options]) => (
-            <label key={key}>
-              <span>{label}:</span>
-              <select aria-label={`${t("quick.filter")}: ${label}`} value={only[key]} onChange={(e) => setOnly({ ...only, [key]: e.target.value })}>
-                <option value="">{t("quick.all")}</option>
-                {options.map(([v, name]) => <option key={v} value={v}>{name}</option>)}
-              </select>
-            </label>
-          ))}
-        </div>
+        {data && (
+          <FilterPanel key={`${projectId}-${kind}-${level ?? ""}`} filters={filters} find={find} onFind={setFind}
+            owners={valuesOf(all.filter((o) => data.details?.[o.id]?.created_by), (o) => data.details[o.id].created_by)}
+            tags={valuesOf(all, tagsOf)}
+            choices={columns
+              .filter(([id]) => !["id", "heading", "updated", "actions"].includes(id) && !(level && id === "level"))
+              .map(([id, label]) => ({ id, label, values: valuesOf(all, (o) => textOf(o, id)), more: ["part", "suspect", "relation", "upstream", "downstream"].includes(id) }))} />
+        )}
         <div className="toolbar list-filters">
           <SavedViews filters={filters} columns={columns.filter(([id]) => !["id", "actions"].includes(id))} />
-          <ClearFilters filters={filters} />
         </div>
       </div>
       {error && <p role="alert" className="error">{t("common.error")}</p>}
@@ -255,7 +252,7 @@ export default function ItemList({ kind }) {
           <thead>
             <tr>
               {visible.map(([id, label]) => (
-                <th key={id} {...cols.th(id, label)}>{id === "actions" ? <><span className="sr-only">{label}</span>{can(role, "export") && <ImportExport />}</> : <>{id === "id" && selectable && <input type="checkbox" className="tick" aria-label={t("bulk.all")} checked={bulk.all} onChange={bulk.tickAll} />}{label}<ColumnFilter filters={filters} id={id} label={label} values={valuesOf(all, (o) => textOf(o, id))} />{cols.handle(id, label)}</>}</th>
+                <th key={id} {...cols.th(id, label)}>{id === "actions" ? <><span className="sr-only">{label}</span>{can(role, "export") && <ImportExport />}</> : <>{id === "id" && selectable && <input type="checkbox" className="tick" aria-label={t("bulk.all")} checked={bulk.all} onChange={bulk.tickAll} />}{label}{cols.handle(id, label)}</>}</th>
               ))}
             </tr>
           </thead>
@@ -298,10 +295,6 @@ export default function ItemList({ kind }) {
         </table>
       </div>}
       {data && !asDocument && <p className="list-total">{t("quick.total").replace("{n}", rows.length)}</p>}
-      {shown && (
-        <QuickView key={shown.id} projectId={projectId} object={shown} relations={data.relations[shown.id]} items={data.items} definitions={shownDefs} types={types}
-          writable={writable} reviews={reviews} onClose={() => setBeside(null)} onChanged={load} onEdit={() => { setBeside(null); setEditing(shown); }} />
-      )}
 
       {adding && (
         <Modal title={t(`items.add.${kind}`)} wide onClose={() => setAdding(null)}>

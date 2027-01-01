@@ -1,4 +1,5 @@
-import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { useRef } from "react";
+import { matchPath, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import AppBanner from "./components/AppBanner.jsx";
 import TopBar from "./components/TopBar.jsx";
@@ -13,7 +14,7 @@ import Home from "./pages/Home.jsx";
 import Intake from "./pages/Intake.jsx";
 import Login from "./pages/Login.jsx";
 import { AnalysisDashboard, ChangeRequest } from "./pages/Mockups.jsx";
-import ObjectDetail from "./pages/ObjectDetail.jsx";
+import ObjectWindow from "./details/ObjectWindow.jsx";
 import ModuleTree from "./pages/ModuleTree.jsx";
 import Placeholder from "./pages/Placeholder.jsx";
 import ProjectLayout from "./pages/ProjectLayout.jsx";
@@ -29,8 +30,7 @@ function Shell() {
   return (
     <div className={inProject ? "shell in-project" : "shell"}>
       <TopBar />
-      {/* a requirement has its own heading: no banner above it */}
-      {!outside && !/\/objects\//.test(pathname) && <AppBanner />}
+      {!outside && <AppBanner />}
       <main className="main">
         <Outlet />
       </main>
@@ -42,12 +42,21 @@ export default function App() {
   const { user, ready } = useAuth();
   const { t } = useI18n();
   const navigate = useNavigate();
+  const location = useLocation();
+  // An entry opens in a window over the page it was opened from, which stays as it was.
+  const entry = matchPath("/projects/:projectId/objects/:objectId", location.pathname)?.params;
+  const behind = useRef(null);
+  if (!entry) behind.current = location;
+  const page = !entry ? location
+    : behind.current?.pathname.startsWith(`/projects/${entry.projectId}/`) ? behind.current
+    : { ...location, pathname: `/projects/${entry.projectId}/requirements`, search: "", state: null };
   if (!ready) return <p className="center">{t("common.loading")}</p>;
   // signing in always starts at the home page, wherever the last session ended
   if (!user) return <Login onSignedIn={() => navigate("/", { replace: true })} />;
   if (user.must_change_password) return <FirstPassword />;
   return (
-    <Routes>
+    <>
+    <Routes location={page}>
       <Route element={<Shell />}>
         <Route path="/" element={<Home />} />
         <Route path="/projects" element={<Projects />} />
@@ -56,7 +65,6 @@ export default function App() {
           <Route index element={<Navigate to="modules" replace />} />
           <Route path="modules" element={<ModuleTree />} />
           <Route path="modules/:moduleId" element={<ModuleTree />} />
-          <Route path="objects/:objectId" element={<ObjectDetail />} />
           <Route path="requirements" element={<ItemList key="requirements" kind="requirements" />} />
           <Route path="requirements/:level" element={<ItemList key="requirements" kind="requirements" />} />
           <Route path="tests" element={<ItemList key="tests" kind="tests" />} />
@@ -75,5 +83,11 @@ export default function App() {
         <Route path="*" element={<p>{t("common.notFound")}</p>} />
       </Route>
     </Routes>
+    {entry && (
+      <ObjectWindow key={entry.objectId} projectId={entry.projectId} objectId={entry.objectId} startTab={location.state?.tab}
+        onOpen={(id) => navigate(`/projects/${entry.projectId}/objects/${id}`, { state: { tab: "map" } })}
+        onClose={() => navigate({ pathname: page.pathname, search: page.search }, { replace: true })} />
+    )}
+    </>
   );
 }

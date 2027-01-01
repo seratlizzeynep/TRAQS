@@ -7,7 +7,7 @@ import { STATUS } from "./validation.jsx";
 
 // Impact analysis of one object (SW-12): everything below it (requirements, design items, test cases)
 // that a change to it affects, with type and status. Also used by the change request form.
-export default function ImpactCard({ objectId }) {
+export default function ImpactCard({ projectId, objectId }) {
   const { t } = useI18n();
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -37,7 +37,7 @@ export default function ImpactCard({ objectId }) {
                 return (
                   <tr key={i.id}>
                     <td>{i.level ?? "—"}</td>
-                    <td><Link to={`../objects/${i.id}`}>{i.display_id}</Link> <strong>{i.heading}</strong>{i.suspect && <> <span className="badge red">{t("impact.suspect")}</span></>}</td>
+                    <td><Link to={`/projects/${projectId}/objects/${i.id}`}>{i.display_id}</Link> <strong>{i.heading}</strong>{i.suspect && <> <span className="badge red">{t("impact.suspect")}</span></>}</td>
                     <td><span className={`badge ${color}`}>{t(`status.${key}`)}</span></td>
                     <td>{i.depth}</td>
                   </tr>

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useChanged } from "../changed.js";
 import { Link, useParams } from "react-router-dom";
 import { get } from "../api.js";
 import { useAuth } from "../auth.jsx";
@@ -14,6 +15,8 @@ export default function Assigned() {
   const { projectId } = useParams();
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
+  const [version, setVersion] = useState(0); // raised when the window over the page changes something
+  useChanged(useCallback(() => setVersion((n) => n + 1), []));
 
   useEffect(() => {
     let current = true;
@@ -23,7 +26,7 @@ export default function Assigned() {
       if (current) setData(lists);
     })().catch(() => current && setFailed(true));
     return () => { current = false; };
-  }, [projectId]);
+  }, [projectId, version]);
 
   const mine = (data ?? []).filter((m) => m.assignees?.some((a) => a.id === user?.id));
   const approvals = (data ?? []).flatMap((m) => m.objects).flatMap((o) => {

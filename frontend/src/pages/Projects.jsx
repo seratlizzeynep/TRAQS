@@ -86,9 +86,10 @@ export default function Projects() {
         <ul className="project-tiles">
           {shown.map((p) => (
             <li key={p.id} className="project-tile">
-              <ProjectMark icon={p.icon} color={p.color} />
+              <span className="tile-block">{p.icon ? <ProjectMark icon={p.icon} color={p.color} /> : <SharedIcon name="folder" size={34} />}</span>
               <div className="project-body">
                 {!user?.is_admin && <span className="project-role">{roleLabel(roleIn(user, p.id), t)}</span>}
+                <span className="tile-kicker">{t("topbar.project")}</span>
                 <span className="project-name">{p.name}</span>
                 {p.description && <p>{p.description}</p>}
               <div className="project-foot">
@@ -112,7 +113,7 @@ export default function Projects() {
                     </button>
                   </div>
                 )}
-                <Link className="project-open" to={`/projects/${p.id}/modules`} aria-label={`${t("modules.open")}: ${p.name}`}>{t("modules.open")}</Link>
+                <Link className="project-open" to={`/projects/${p.id}/modules`} aria-label={`${t("modules.open")}: ${p.name}`}><SharedIcon name="chevronRight" size={22} /></Link>
               </div>
               </div>
             </li>

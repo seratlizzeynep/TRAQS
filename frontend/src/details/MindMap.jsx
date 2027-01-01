@@ -30,7 +30,7 @@ export function MindMapView({ projectId, object, onPick }) {
     <ul>
       {nodes.map((n) => (
         <li key={n.id}>
-          <Link to={`/projects/${projectId}/objects/${n.id}`} onClick={onPick} className={`mm-node lv-${n.level}${n.suspect ? " suspect" : ""}`}>
+          <Link to={`/projects/${projectId}/objects/${n.id}`} onClick={onPick && ((e) => onPick(e, n))} className={`mm-node lv-${n.level}${n.suspect ? " suspect" : ""}`}>
             <b>{n.display_id}</b>
             <span>{n.heading}</span>
             {n.suspect && <em>{t("detail.suspect")}</em>}

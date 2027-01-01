@@ -47,7 +47,7 @@ export default function SidePanel({ projectId, object, relations, onClose }) {
         {linked(t("details.upstream"), relations?.parents)}
         {linked(t("details.downstream"), relations?.children)}
       </div>
-      <footer><Link className="open-full" to={to}>{t("details.openFull")}</Link></footer>
+      <footer><Link className="open-full" to={to}>{t("modules.open")}</Link></footer>
     </aside>
   );
 }

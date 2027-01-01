@@ -106,7 +106,7 @@ export default function LinksCard({ obj, projectId, writable }) {
           <><code>{other.display_id}</code> <span className="muted">{t("detail.deleted")}</span></>
         ) : (
           <>
-            <Link to={`../objects/${other.id}`} onClick={() => setListing(null)}>{other.display_id}</Link> <strong>{other.heading}</strong>
+            <Link to={`/projects/${projectId}/objects/${other.id}`} onClick={() => setListing(null)}>{other.display_id}</Link> <strong>{other.heading}</strong>
             {other.module_id !== obj.module_id && <span className="muted"> ({other.module_name})</span>}
           </>
         )}

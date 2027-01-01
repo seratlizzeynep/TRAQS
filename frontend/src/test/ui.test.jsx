@@ -50,6 +50,9 @@ beforeEach(() => sessionStorage.clear());
 const answer = async (name) =>
   userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name }));
 
+// every card of an entry is a tab of its window
+const openTab = async (name) => userEvent.click(await screen.findByRole("tab", { name }));
+
 describe("login", () => {
   it("shows the login screen when signed out and reports wrong credentials", async () => {
     fakeApi({ "POST /auth/login": json(401, { detail: "invalid credentials" }) });
@@ -262,13 +265,16 @@ describe("signed in", () => {
       }]),
     });
     mount("/projects/1/objects/2");
-    expect(await screen.findByRole("heading", { name: /REQ-0002/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Battery" })).toBeInTheDocument();
+    expect(screen.getByText("REQ-0002")).toBeInTheDocument();
+    expect((await screen.findAllByText(/Priority/))[0]).toBeInTheDocument(); // attributes come from the definitions
+    await openTab("Description");
     expect(screen.getByText("Lasts 8 h")).toBeInTheDocument();
-    expect(screen.getByText("deleted object")).toBeInTheDocument();
+    await openTab(/^Links/);
+    expect(await screen.findByText("deleted object")).toBeInTheDocument();
     expect(screen.getByText("suspect")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /AI assistant/ })).toBeInTheDocument();
+    await openTab(/AI assistant/);
     expect(screen.getByRole("button", { name: "Classify" })).toBeDisabled();
-    expect(screen.getByText(/Priority:/)).toBeInTheDocument(); // attributes come from the definitions
   });
 
   it("change request and analysis screens render with a sample-data note", async () => {
@@ -328,6 +334,7 @@ describe("signed in", () => {
       "POST /objects/1/links": (o) => { sent.push(JSON.parse(o.body)); return json(201, {}); },
     });
     mount("/projects/1/objects/1");
+    await openTab(/^Links/);
     await userEvent.click(await screen.findByRole("button", { name: "Assign requirements" }));
     await userEvent.click(await screen.findByRole("checkbox", { name: /No self-ignition/ }));
     await userEvent.click(screen.getByRole("checkbox", { name: /Stays dry/ }));
@@ -343,11 +350,12 @@ describe("signed in", () => {
       "GET /link-types": json(200, [{ name: "Derives" }]),
     });
     mount("/projects/1/objects/5");
+    for (const card of ["Description", "Comments"]) expect(await screen.findByRole("tab", { name: card })).toBeInTheDocument();
+    await openTab(/^Links/);
     expect(await screen.findByRole("button", { name: /^Objects\s*1$/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Test cases\s*0$/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Assign objects" })).toBeInTheDocument();
     expect(screen.getByRole("form", { name: "Add link" })).toBeInTheDocument();
-    for (const card of ["Text", "Attributes", "Comments"]) expect(screen.getByRole("button", { name: card })).toBeInTheDocument();
   });
 
   it("comments on a part with an @mention, and the bell opens what mentions you", async () => {
@@ -363,6 +371,7 @@ describe("signed in", () => {
       "POST /notifications/read": (o) => { read.push(JSON.parse(o.body)); return json(204, null); },
     });
     mount("/projects/1/objects/1");
+    await openTab("Comments");
     const box = await screen.findByRole("textbox", { name: "Write a comment" });
     await userEvent.type(box, "check this @ze");
     await userEvent.click(within(screen.getByRole("list", { name: "People to mention" })).getByRole("button", { name: /@zey/ }));
@@ -384,8 +393,9 @@ describe("signed in", () => {
       "DELETE /links/4": () => { removed.push(4); return json(204, null); },
     });
     mount("/projects/1/objects/1");
+    await openTab(/^Links/);
     await userEvent.click(await screen.findByRole("button", { name: /^Requirements\s*1$/ }));
-    const dialog = within(screen.getByRole("dialog"));
+    const dialog = within(screen.getAllByRole("dialog").at(-1));
     expect(dialog.getByText("Stays dry")).toBeInTheDocument();
     expect(dialog.getByRole("button", { name: "Close" })).toBeInTheDocument();
     await userEvent.click(dialog.getByRole("button", { name: /REQ-0005$/ }));
@@ -403,6 +413,7 @@ describe("signed in", () => {
       "POST /objects/8/links": (o) => { sent.push(JSON.parse(o.body)); return json(201, {}); },
     });
     mount("/projects/1/objects/1");
+    await openTab(/^Links/);
     await userEvent.click(await screen.findByRole("button", { name: "Assign tests" }));
     await userEvent.click(await screen.findByRole("checkbox", { name: /Heat/ }));
     await userEvent.click(screen.getByRole("button", { name: "Assign selected (1)" }));
@@ -516,7 +527,7 @@ describe("signed in", () => {
     expect(screen.getByRole("link", { name: "REQ-0004" })).toBeInTheDocument();
     expect(screen.getByText("Pending")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("link", { name: "NSN-0003" }));
-    await userEvent.click(await screen.findByRole("button", { name: /Back/ }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Close" }));
     expect(await screen.findByRole("heading", { name: "Assigned to me" })).toBeInTheDocument();
   });
 
@@ -684,6 +695,7 @@ describe("test results and notification kinds", () => {
       "POST /objects/9/test-result": json(200, { ...tc, test_result: "failed" }),
     });
     mount("/projects/1/objects/9");
+    await openTab("Test result");
     const failed = await screen.findByRole("button", { name: "Failed" });
     // choosing alone records nothing, and cancel takes the choice back
     const actions = () => within(failed.parentElement.nextElementSibling);
@@ -862,22 +874,18 @@ describe("list screens and admin panel", () => {
     expect(screen.queryByRole("button", { name: "Admin panel" })).not.toBeInTheDocument();
   });
 
-  it("filters each column in its header, hides columns in the view filter, and resets both", async () => {
+  it("filters through one panel, hides columns in the view filter, and resets both", async () => {
     signedIn(me(), null, { "GET /projects/1/kinds": json(200, { level: ["SR"], test_type: [] }) });
     mount("/projects/1/requirements");
     await screen.findByText("Behaviour");
+    expect(screen.queryByRole("button", { name: "Filter: Heading" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Filter" })); // the panel starts closed
     expect(screen.getByRole("button", { name: "Clear all filters" })).toBeDisabled();
-    await userEvent.click(screen.getByRole("button", { name: "Filter: Heading" }));
-    await userEvent.click(within(screen.getByRole("group", { name: "Heading" })).getByRole("checkbox", { name: "Need" }));
-    expect(screen.getByRole("cell", { name: "Behaviour" })).toBeInTheDocument(); // not before OK
-    await userEvent.click(screen.getByRole("button", { name: "OK" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Heading" }), "nee");
+    expect(screen.getByRole("cell", { name: "Behaviour" })).toBeInTheDocument(); // not before Apply
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(screen.queryByRole("cell", { name: "Behaviour" })).not.toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "Need" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Remove filter: Heading" }));
-    expect(screen.getByRole("cell", { name: "Behaviour" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Filter: ID" }));
-    await userEvent.click(screen.getByRole("checkbox", { name: "REQ-0001" }));
-    await userEvent.click(screen.getByRole("button", { name: "OK" }));
     await userEvent.click(screen.getByRole("button", { name: "Clear all filters" }));
     expect(screen.getByRole("cell", { name: "Behaviour" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Add view" }));

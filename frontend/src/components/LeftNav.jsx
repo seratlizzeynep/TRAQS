@@ -112,6 +112,7 @@ export default function LeftNav({ projectId }) {
       </Link>
       {projects.length > 0 && (
         <label className="leftnav-project">
+          <span className="leftnav-project-icon" aria-hidden="true"><Icon name="folder" size={26} /></span>
           <small>{t("topbar.project")}</small>
           {/* the name is written out so that a long one is cut with dots; the chooser lies unseen over the box */}
           <span className="leftnav-project-name" aria-hidden="true">

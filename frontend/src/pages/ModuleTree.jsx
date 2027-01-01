@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useChanged } from "../changed.js";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { patch, del, get, post, put } from "../api.js";
 import { useAttributes } from "../attributes/useAttributes.js";
@@ -336,6 +337,7 @@ export default function ModuleTree() {
     }
   }, [projectId]);
   useEffect(() => { load(); }, [load]);
+  useChanged(load);
   // the management panel is a pop-up over this page: show new assignments as soon as they are saved
   useEffect(() => {
     window.addEventListener("traqs:modules-changed", load);

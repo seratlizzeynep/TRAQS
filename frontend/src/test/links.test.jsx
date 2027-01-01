@@ -52,9 +52,10 @@ function backend(me, links, extra = {}) {
   });
 }
 const sent = (key) => calls.filter(([k]) => k === key).map(([, b]) => b);
-const card = async () => {
-  const c = (await screen.findByText("Links")).closest(".card");
-  await waitFor(() => expect(within(c).queryByText("Loading…")).not.toBeInTheDocument());
+const card = async (name = /^(Links|Bağlantılar)/) => {
+  await userEvent.click(await screen.findByRole("tab", { name }));
+  const c = document.querySelector(".qv-body .bare-card");
+  await waitFor(() => expect(within(c).queryByText(/Loading…|Yükleniyor…/)).not.toBeInTheDocument());
   return c;
 };
 const list = (c) => within(c.querySelector(".link-list"));
@@ -70,12 +71,12 @@ describe("Links card (S4)", () => {
     mount();
     const c = within(await card());
     await userEvent.click(c.getByRole("button", { name: "Clear suspect" }));
-    const dialog = within(screen.getByRole("dialog"));
+    const dialog = within(screen.getAllByRole("dialog").at(-1));
     expect(dialog.getByRole("button", { name: "Save" })).toBeDisabled();
     await userEvent.type(dialog.getByRole("textbox"), " checked again ");
     await userEvent.click(dialog.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(sent("POST /links/1/clear-suspect")).toEqual([{ reason: "checked again" }]));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("dialog")).toHaveLength(1); // only the window of the entry is left
   });
 
   it("shows links in both directions with their type and the other end", async () => {
@@ -121,6 +122,7 @@ describe("Links card (S4)", () => {
       "POST /objects/2/links": json(201, {}),
     });
     mount();
+    await card();
     const form = within(await screen.findByRole("form", { name: "Add link" }));
     expect(form.getByRole("button", { name: "Add link" })).toBeDisabled(); // no target yet
     await userEvent.selectOptions(form.getByLabelText("Link type"), "Satisfies");
@@ -139,6 +141,7 @@ describe("Links card (S4)", () => {
       "POST /objects/2/links": json(201, {}),
     });
     mount();
+    await card();
     const form = within(await screen.findByRole("form", { name: "Add link" }));
     await userEvent.type(form.getByLabelText("Target: ID or text…"), "cell");
     await userEvent.click(await screen.findByRole("button", { name: /REQ-0003/ }));
@@ -152,11 +155,12 @@ describe("Links card (S4)", () => {
       "POST /objects/2/links": json(409, { detail: "a Derives link between these objects already exists" }),
     });
     mount();
+    await card();
     const form = within(await screen.findByRole("form", { name: "Add link" }));
     await userEvent.type(form.getByLabelText("Target: ID or text…"), "cell");
     await userEvent.click(await screen.findByRole("button", { name: /REQ-0003/ }));
     await userEvent.click(form.getByRole("button", { name: "Add link" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("already exists");
+    expect(await within(screen.getByRole("dialog")).findByRole("alert")).toHaveTextContent("already exists");
   });
 
   it("reports a skipped level as a gap and a link that no longer fits as a rule violation", async () => {
@@ -183,6 +187,7 @@ describe("Links card (S4)", () => {
       "POST /objects/2/links": json(422, { detail: "Link rule 'Verifies': SR to SW is not allowed. Allowed: TC to requirement." }),
     });
     mount();
+    await card();
     const form = within(await screen.findByRole("form", { name: "Add link" }));
     expect(form.getByText(/UR derives SR and SR derives SW/)).toBeInTheDocument(); // rule of the first type
     await userEvent.selectOptions(form.getByLabelText("Link type"), "Verifies");
@@ -190,7 +195,7 @@ describe("Links card (S4)", () => {
     await userEvent.type(form.getByLabelText("Target: ID or text…"), "cell");
     await userEvent.click(await screen.findByRole("button", { name: /REQ-0003/ }));
     await userEvent.click(form.getByRole("button", { name: "Add link" }));
-    const alert = await screen.findByRole("alert");
+    const alert = await within(screen.getByRole("dialog")).findByRole("alert");
     expect(alert).toHaveTextContent("Link rule 'Verifies'");
     expect(alert).toHaveTextContent("Allowed: TC to requirement");
   });
@@ -199,6 +204,7 @@ describe("Links card (S4)", () => {
     localStorage.setItem("traqs.lang", "tr");
     backend(author, []);
     mount();
+    await card();
     const form = within(await screen.findByRole("form", { name: "Bağlantı ekle" }));
     // the first type (Derives) has no Turkish text: the default text is shown
     expect(form.getByText(/UR derives SR and SR derives SW/)).toBeInTheDocument();
@@ -248,8 +254,7 @@ describe("Links card (S4)", () => {
       { id: 2, source_id: 4, target_id: 2, type: "Verifies", suspect: 0, source: end(4, "T"), target: end(2, "Battery") },
     ]);
     mount();
-    const raw = (await screen.findByText("Bağlantılar")).closest(".card");
-    await waitFor(() => expect(within(raw).queryByText("Yükleniyor…")).not.toBeInTheDocument());
+    const raw = await card(/^Bağlantılar/);
     expect(list(raw).getByText("Doğrular")).toBeInTheDocument();
     expect(list(raw).getByText("Şunun tarafından doğrulanır")).toBeInTheDocument();
   });
