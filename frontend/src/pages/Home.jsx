@@ -72,16 +72,16 @@ export default function Home() {
     <section className="home lx">
       <header className="lx-hero">
         <div className="lx-hello">
-          <p className="lx-date"><time dateTime={today.toLocaleDateString("sv")}>{today.toLocaleDateString(lang, { day: "numeric", month: "long", weekday: "long" })}</time></p>
-          <h1>{t("home.hello").replace("{name}", name)}</h1>
-          <p className="lx-title">{t("home.headline")}<i>{t("home.headlineAccent")}</i></p>
-          <Link className="lx-cta" to="/projects">{t("topbar.workspace")}</Link>
+          <h1>{t("topbar.home")}</h1>
+          <p className="lx-date">
+            {t("home.hello").replace("{name}", name)} · <time dateTime={today.toLocaleDateString("sv")}>{today.toLocaleDateString(lang, { day: "numeric", month: "long", weekday: "long" })}</time>
+          </p>
+          <Link className="lx-enter" to="/projects">{t("home.enter")}<span aria-hidden="true">→</span></Link>
         </div>
-        <img className="lx-seal" src="/brand.jpg" alt="" draggable="false" />
-        <svg className="lx-arcs" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M620 240C820 190 900 40 1100 0H1190C1010 60 930 200 760 240Z" />
-          <path d="M880 240C1080 200 1260 160 1440 60V150C1300 210 1150 230 1030 240Z" />
-        </svg>
+        <figure className="lx-brand">
+          <img className="lx-seal" src="/brand.jpg" alt="" draggable="false" />
+          <figcaption>TRAQS</figcaption>
+        </figure>
         <img className="lx-ribbon" src={ribbon} alt="" draggable="false" />
       </header>
       {failed && <p role="alert" className="error">{t("common.error")}</p>}
