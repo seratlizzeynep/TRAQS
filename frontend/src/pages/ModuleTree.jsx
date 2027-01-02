@@ -292,7 +292,7 @@ function ModuleCard({ module: m, requirements, tested, suspects, parts, number, 
   const { t } = useI18n();
   const people = m.assignees ?? [];
   return (
-    <li className="module-card">
+    <li className="module-card covered">
       <span className="module-cover" title={t("modules.coverHint")}>
         <b>{requirements ? `${Math.round((100 * tested) / requirements)} %` : "—"}</b>
         <small>{t("details.tested")}</small>
