@@ -97,9 +97,10 @@ export default function Traceability() {
   if (!data) return <p>{t("common.loading")}</p>;
   const { coverage: cov } = data;
   const toggle = (key) => setCollapsed((s) => { const n = new Set(s); n.has(key) ? n.delete(key) : n.add(key); return n; });
-  const show = (title, items) => items.length > 0 && setDetail({ title, items });
-  const count = (title, items) => (
-    <button type="button" className="linkish" disabled={items.length === 0} onClick={() => show(title, items)}>{items.length}</button>
+  // `fix`: the listed entries miss a link, so each can be opened right where links are added
+  const show = (title, items, fix) => items.length > 0 && setDetail({ title, items, fix });
+  const count = (title, items, fix) => (
+    <button type="button" className="linkish" disabled={items.length === 0} onClick={() => show(title, items, fix)}>{items.length}</button>
   );
   const testParts = [
     { key: "single", label: t("trace.testsSingle"), value: cov.tests.used - cov.tests.shared.length },
@@ -130,13 +131,14 @@ export default function Traceability() {
       {tab === "overview" && (
       <div role="tabpanel" id="tabpanel-overview" aria-labelledby="tab-overview">
       <div className="kpis">
-        {[...cov.pairs.map((p) => ({ name: `${p.upper} → ${p.lower}`, percent: p.downward_percent, done: p.upper_covered, total: p.upper_total })),
-          { name: `${cov.end_to_end.from} → ${cov.end_to_end.to}`, percent: cov.end_to_end.percent, done: cov.end_to_end.covered, total: cov.end_to_end.total }].map((k) => (
+        {[...cov.pairs.map((p) => ({ name: `${p.upper} → ${p.lower}`, about: t("trace.aboutPair").replace("{u}", p.upper).replace("{l}", p.lower), percent: p.downward_percent, done: p.upper_covered, total: p.upper_total })),
+          { name: `${cov.end_to_end.from} → ${cov.end_to_end.to}`, about: t("trace.aboutEnd").replace("{u}", cov.end_to_end.from).replace("{l}", cov.end_to_end.to), percent: cov.end_to_end.percent, done: cov.end_to_end.covered, total: cov.end_to_end.total }].map((k) => (
           <div key={k.name} className="kpi">
             <span className="kpi-name">{k.name}</span>
             <span className="kpi-value">{pctText(k.percent)}</span>
             <span className={`meter ${tone(k.percent ?? null)}`}><span style={{ width: `${k.percent ?? 0}%` }} /></span>
             <span className="muted">{k.done}/{k.total}</span>
+            <small className="muted">{k.about}</small>
           </div>
         ))}
       </div>
@@ -198,8 +200,8 @@ export default function Traceability() {
                     <td>{name}</td>
                     <td><span className={`badge ${tone(p.downward_percent)}`}>{pctText(p.downward_percent)}</span> {p.upper_covered}/{p.upper_total}</td>
                     <td><span className={`badge ${tone(p.upward_percent)}`}>{pctText(p.upward_percent)}</span> {p.lower_with_parent}/{p.lower_total}</td>
-                    <td>{count(`${name}: ${t("trace.uncovered")}`, p.uncovered)}</td>
-                    <td>{count(`${name}: ${t("trace.orphans")}`, p.orphans)}</td>
+                    <td>{count(`${name}: ${t("trace.uncovered")}`, p.uncovered, true)}</td>
+                    <td>{count(`${name}: ${t("trace.orphans")}`, p.orphans, true)}</td>
                     <td>{count(`${name}: ${t("trace.skipped")}`, p.skipped_level)}</td>
                     <td>{p.suspect_links}</td>
                   </tr>
@@ -209,7 +211,7 @@ export default function Traceability() {
                 <td>{cov.end_to_end.from} → {cov.end_to_end.to} ({t("trace.endToEnd")})</td>
                 <td><span className={`badge ${tone(cov.end_to_end.percent)}`}>{pctText(cov.end_to_end.percent)}</span> {cov.end_to_end.covered}/{cov.end_to_end.total}</td>
                 <td>–</td>
-                <td>{count(`${t("trace.endToEnd")}: ${t("trace.uncovered")}`, cov.end_to_end.uncovered)}</td>
+                <td>{count(`${t("trace.endToEnd")}: ${t("trace.uncovered")}`, cov.end_to_end.uncovered, true)}</td>
                 <td>–</td><td>–</td><td>–</td>
               </tr>
             </tbody>
@@ -288,7 +290,7 @@ export default function Traceability() {
                   </tr>
                   {n.gaps.map((g) => (
                     <tr key={g.type} className="gap-row">
-                      <td className="tree" style={{ paddingLeft: `${0.6 + (d + 1) * 1.4}rem` }}><span className="twisty" /><em>{gapText(g)}</em></td>
+                      <td className="tree" style={{ paddingLeft: `${0.6 + (d + 1) * 1.4}rem` }}><span className="twisty" /><em>{gapText(g)}</em> <Link className="add-missing" to={`/projects/${projectId}/objects/${n.id}`} state={{ tab: "links" }} aria-label={`${t("trace.addLink")}: ${n.display_id}`}>{t("trace.addLink")}</Link></td>
                       <td><span className={`badge purple level lv-${g.expected}`}>{g.expected}</span></td><td>–</td><td>–</td><td><span className="badge red gap-flag">{t("trace.gapBadge")}</span></td>
                     </tr>
                   ))}
@@ -306,7 +308,7 @@ export default function Traceability() {
         <Modal title={detail.title} wide closeOnBackdrop onClose={() => setDetail(null)}>
           <ul className="plain detail-list">
             {detail.items.map((o) => (
-              <li key={o.id}><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link> {o.heading} {o.level && <span className="badge gray">{o.level}</span>} {o.note && <span className="muted">{o.note}</span>}</li>
+              <li key={o.id}><Link to={`/projects/${projectId}/objects/${o.id}`}>{o.display_id}</Link> {o.heading} {o.level && <span className="badge gray">{o.level}</span>} {o.note && <span className="muted">{o.note}</span>}{detail.fix && <> <Link className="add-missing" to={`/projects/${projectId}/objects/${o.id}`} state={{ tab: "links" }} aria-label={`${t("trace.addLink")}: ${o.display_id}`} onClick={() => setDetail(null)}>{t("trace.addLink")}</Link></>}</li>
             ))}
           </ul>
           <div className="modal-actions"><button type="button" onClick={() => setDetail(null)}>{t("trace.close")}</button></div>

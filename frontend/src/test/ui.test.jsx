@@ -277,7 +277,7 @@ describe("signed in", () => {
     expect((await screen.findAllByText(/Priority/))[0]).toBeInTheDocument(); // attributes come from the definitions
     await openTab("Description");
     expect(screen.getByText("Lasts 8 h")).toBeInTheDocument();
-    await openTab(/^Links/);
+    await openTab(/^Traceability/);
     expect(await screen.findByText("deleted object")).toBeInTheDocument();
     expect(screen.getByText("suspect")).toBeInTheDocument();
     await openTab(/AI assistant/);
@@ -341,7 +341,7 @@ describe("signed in", () => {
       "POST /objects/1/links": (o) => { sent.push(JSON.parse(o.body)); return json(201, {}); },
     });
     mount("/projects/1/objects/1");
-    await openTab(/^Links/);
+    await openTab(/^Traceability/);
     await userEvent.click(await screen.findByRole("button", { name: "Assign requirements" }));
     await userEvent.click(await screen.findByRole("checkbox", { name: /No self-ignition/ }));
     await userEvent.click(screen.getByRole("checkbox", { name: /Stays dry/ }));
@@ -358,7 +358,7 @@ describe("signed in", () => {
     });
     mount("/projects/1/objects/5");
     for (const card of ["Description", "Comments"]) expect(await screen.findByRole("tab", { name: card })).toBeInTheDocument();
-    await openTab(/^Links/);
+    await openTab(/^Traceability/);
     expect(await screen.findByRole("button", { name: /^Objects\s*1$/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Test cases\s*0$/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Assign objects" })).toBeInTheDocument();
@@ -400,7 +400,7 @@ describe("signed in", () => {
       "DELETE /links/4": () => { removed.push(4); return json(204, null); },
     });
     mount("/projects/1/objects/1");
-    await openTab(/^Links/);
+    await openTab(/^Traceability/);
     await userEvent.click(await screen.findByRole("button", { name: /^Requirements\s*1$/ }));
     const dialog = within(screen.getAllByRole("dialog").at(-1));
     expect(dialog.getByText("Stays dry")).toBeInTheDocument();
@@ -420,7 +420,7 @@ describe("signed in", () => {
       "POST /objects/8/links": (o) => { sent.push(JSON.parse(o.body)); return json(201, {}); },
     });
     mount("/projects/1/objects/1");
-    await openTab(/^Links/);
+    await openTab(/^Traceability/);
     await userEvent.click(await screen.findByRole("button", { name: "Assign tests" }));
     await userEvent.click(await screen.findByRole("checkbox", { name: /Heat/ }));
     await userEvent.click(screen.getByRole("button", { name: "Assign selected (1)" }));

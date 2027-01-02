@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams, useNavigate } from "react-router-dom";
+import { Link, useLocation, useParams, useNavigate } from "react-router-dom";
 import { del, get, post } from "../api.js";
 import { ValueDisplay } from "../attributes/inputs.jsx";
 import { attrName } from "../attributes/labels.js";
@@ -35,6 +35,7 @@ export default function ItemList({ kind }) {
   const { t, lang } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const { projectId, level } = useParams();
   const [search, setSearch] = useState("");
   const [find, setFind] = useState(NO_FIND); // what is typed and dated in the filter panel
@@ -138,6 +139,13 @@ export default function ItemList({ kind }) {
   const bulk = useBulk(rows, () => load());
   const { chosen } = bulk;
   useEffect(() => { bulk.reset(); setAssigning(null); setBeside(null); setFind(NO_FIND); filters.clear(); }, [projectId, level, kind]);
+  // "no test" on a requirement leads here with the new test already aimed at it
+  useEffect(() => {
+    const target = location.state?.addFor;
+    if (kind !== "tests" || !target) return;
+    setAdding({ ...EMPTY, targets: [target] });
+    navigate(location.pathname, { replace: true, state: null });
+  }, [kind, location.state]);
   const setStatus = async (status) => {
     const word = t({ validated: "bulk.validate", rejected: "bulk.reject", not_reviewed: "bulk.reset" }[status]);
     if (!(await confirm(word, `${chosen.length} ${t("bulk.confirmStatus")}`, t("common.save")))) return;
@@ -181,7 +189,11 @@ export default function ItemList({ kind }) {
 
   const relation = (o) => {
     const rel = data.relations[o.id];
-    if (kind === "requirements") return rel?.tests ? rel.tests : <span className="badge red">{t("items.noTest")}</span>;
+    if (kind === "requirements") {
+      if (rel?.tests) return rel.tests;
+      if (!can(role, "test")) return <span className="badge red">{t("items.noTest")}</span>;
+      return <Link className="badge red add-missing" to={`/projects/${projectId}/tests`} state={{ addFor: o.id }} title={t("items.addTestFor")} aria-label={`${t("items.addTestFor")}: ${o.display_id}`}>{t("items.noTest")} +</Link>;
+    }
     return rel?.parents.length ? rel.parents.map((p) => <Link key={p.id} to={`/projects/${projectId}/objects/${p.id}`}>{p.display_id} </Link>) : <span className="badge yellow">{t("items.noLink")}</span>;
   };
 

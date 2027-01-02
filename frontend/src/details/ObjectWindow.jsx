@@ -27,7 +27,7 @@ import { useDetails } from "./useDetails.js";
 
 const ICONS = { info: "doc", text: "comment", result: "check", steps: "checklist", criteria: "checklist", why: "edit", map: "layers", trace: "trace", links: "link", tests: "shield", impact: "chart", comments: "comment", files: "import", approval: "check", ai: "gear", history: "swap" };
 // the menu reads in three parts: what the entry is, what it hangs on, what happens to it
-const GROUPS = [["quick.define", ["info", "text", "result", "steps", "criteria", "why"]], ["quick.trace", ["map", "trace", "links", "tests", "impact"]], ["quick.process", ["comments", "files", "approval", "ai", "history"]]];
+const GROUPS = [["quick.define", ["info", "text", "result", "steps", "criteria", "why"]], ["quick.trace", ["links", "tests", "impact"]], ["quick.process", ["comments", "files", "approval", "ai", "history"]]];
 
 // One part, requirement or test in a window over the page: a menu on the left, one card at a time on the right.
 export default function ObjectWindow({ projectId, objectId, startTab = "info", onOpen, onClose }) {
@@ -39,7 +39,9 @@ export default function ObjectWindow({ projectId, objectId, startTab = "info", o
   const [details, setDetails] = useDetails(objectId);
   const [relations, setRelations] = useState(null);
   const [moduleName, setModuleName] = useState(null);
-  const [tab, setTab] = useState(startTab);
+  // the links, the chain above and below and the mind map are three views of one tab
+  const [tab, setTab] = useState(["trace", "map"].includes(startTab) ? "links" : startTab);
+  const [view, setView] = useState(["trace", "map"].includes(startTab) ? startTab : "links");
   const [editing, setEditing] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -85,9 +87,7 @@ export default function ObjectWindow({ projectId, objectId, startTab = "info", o
     test && ["steps", "details.steps"],
     !part && !test && ["criteria", "details.criteria", details?.criteria.length],
     !part && !test && ["why", "details.rationale"],
-    ["map", "details.mindMap"],
-    ["trace", "details.traceability"],
-    ["links", "detail.links", near.length],
+    ["links", "details.traceability", near.length],
     !part && !test && ["tests", "quick.tests", tests.length],
     ["impact", "impact.title"],
     ["comments", "detail.comments"],
@@ -166,9 +166,16 @@ export default function ObjectWindow({ projectId, objectId, startTab = "info", o
                 {shown === "steps" && extra && <TestSteps {...extra} />}
                 {shown === "criteria" && extra && <CriteriaCard {...extra} />}
                 {shown === "why" && extra && <RationaleCard {...extra} />}
-                {shown === "map" && <MindMapView projectId={projectId} object={obj} onPick={(e, n) => { e.preventDefault(); onOpen(n.id); }} />}
-                {shown === "trace" && <TraceColumn projectId={projectId} object={obj} />}
-                {shown === "links" && <LinksCard obj={obj} projectId={projectId} writable={can(role, "trace")} />}
+                {shown === "links" && (
+                  <div className="qv-views" role="group" aria-label={t("details.traceability")}>
+                    {[["links", "detail.links"], ["trace", "details.upDown"], ["map", "details.mindMap"]].map(([id, label]) => (
+                      <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>{t(label)}</button>
+                    ))}
+                  </div>
+                )}
+                {shown === "links" && view === "map" && <MindMapView projectId={projectId} object={obj} onPick={(e, n) => { e.preventDefault(); onOpen(n.id); }} />}
+                {shown === "links" && view === "trace" && <TraceColumn projectId={projectId} object={obj} />}
+                {shown === "links" && view === "links" && <LinksCard obj={obj} projectId={projectId} writable={can(role, "trace")} />}
                 {shown === "tests" && (tests.length === 0 ? <p className="muted">{t("details.none")}</p> : (
                   <ul className="qv-list">{tests.map((n) => (
                     <li key={n.id}>

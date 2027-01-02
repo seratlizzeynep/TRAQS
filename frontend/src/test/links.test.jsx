@@ -52,7 +52,7 @@ function backend(me, links, extra = {}) {
   });
 }
 const sent = (key) => calls.filter(([k]) => k === key).map(([, b]) => b);
-const card = async (name = /^(Links|Bağlantılar)/) => {
+const card = async (name = /^(Traceability|İzlenebilirlik)/) => {
   await userEvent.click(await screen.findByRole("tab", { name }));
   const c = document.querySelector(".qv-body .bare-card");
   await waitFor(() => expect(within(c).queryByText(/Loading…|Yükleniyor…/)).not.toBeInTheDocument());
@@ -254,7 +254,7 @@ describe("Links card (S4)", () => {
       { id: 2, source_id: 4, target_id: 2, type: "Verifies", suspect: 0, source: end(4, "T"), target: end(2, "Battery") },
     ]);
     mount();
-    const raw = await card(/^Bağlantılar/);
+    const raw = await card(/^İzlenebilirlik/);
     expect(list(raw).getByText("Doğrular")).toBeInTheDocument();
     expect(list(raw).getByText("Şunun tarafından doğrulanır")).toBeInTheDocument();
   });

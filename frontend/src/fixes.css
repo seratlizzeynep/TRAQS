@@ -44,3 +44,17 @@
 .row-menu > :is(a, button) { display: flex; align-items: center; justify-content: flex-start; gap: .6rem; width: 100%; padding: .5rem .7rem; background: none; border: 0; border-radius: 6px; color: #30102a; font: inherit; font-size: .9rem; text-align: left; text-decoration: none; cursor: pointer; }
 .row-menu > :is(a, button):hover { background: #f5f0e6; }
 .row-menu > button.danger { color: #8a1f35; }
+
+/* From a gap straight to what fills it */
+a.add-missing { white-space: nowrap; font-weight: 700; }
+a.add-missing:hover { text-decoration: underline; }
+.kpi small { font-size: .72rem; }
+
+/* Screens that are not built yet */
+.nav-soon { margin-left: auto; padding: 0 .45rem; border: 1px solid currentColor; border-radius: 999px; font-size: .65rem; font-weight: 700; opacity: .75; }
+.leftnav.icons .nav-soon { display: none; }
+
+/* The three views of the traceability tab of an entry */
+.qv-views { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .9rem; }
+#root#root .qv-views button, .qv-views button { padding: .35rem .9rem; background: #fff; border: 1px solid #d9c9a0; border-radius: 999px; color: #30102a; font-size: .85rem; cursor: pointer; }
+#root#root .qv-views button[aria-pressed="true"], .qv-views button[aria-pressed="true"] { background: #3c1030; border-color: #3c1030; color: #fff; }

@@ -16,9 +16,9 @@ export const NAV_ITEMS = [
   { key: "assigned", icon: "user", path: "assigned", labelKey: "nav.assigned", action: "read" },
   { key: "tests", icon: "check", path: "tests", labelKey: "nav.tests", action: "read", branches: TEST_TYPES, kindKey: "test_type", branchLabel: "testtype" },
   { key: "traceability", icon: "trace", path: "traceability", labelKey: "nav.traceability", action: "read" },
-  { key: "analysis", icon: "chart", path: "analysis", labelKey: "nav.analysis", action: "read" },
-  { key: "changes", icon: "swap", path: "changes", labelKey: "nav.changes", action: "read" },
-  { key: "baselines", icon: "flag", path: "baselines", labelKey: "nav.baselines", action: "read" },
+  { key: "analysis", icon: "chart", path: "analysis", labelKey: "nav.analysis", action: "read", soon: true },
+  { key: "changes", icon: "swap", path: "changes", labelKey: "nav.changes", action: "read", soon: true },
+  { key: "baselines", icon: "flag", path: "baselines", labelKey: "nav.baselines", action: "read", soon: true },
 ];
 
 export const navFor = (role) => NAV_ITEMS.filter((i) => can(role, i.action));

@@ -148,6 +148,7 @@ export default function LeftNav({ projectId }) {
                 >
                   <span className="nav-icon"><Icon name={i.icon} size={17} /></span>
                   <span>{t(i.labelKey)}</span>
+                  {i.soon && <small className="nav-soon">{t("nav.soon")}</small>}
                   {i.key === "requirements" && kinds.requirements > 0 && <em aria-hidden="true">{kinds.requirements}</em>}
                 </NavLink>
                 {branches.length > 0 && (
