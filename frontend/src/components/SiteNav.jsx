@@ -24,7 +24,6 @@ export default function SiteNavOnWide() {
 function SiteNav() {
   const { t } = useI18n();
   const { user } = useAuth();
-  const entries = [["/", "layers", t("topbar.home")], ["/projects", "folder", t("projects.title")]];
   const mark = ({ isActive }) => (isActive ? "active" : undefined);
   return (
     <nav className="leftnav wide site" aria-label={t("app.name")}>
@@ -35,15 +34,26 @@ function SiteNav() {
         </span>
       </div>
       <ul className="leftnav-menu">
-        {entries.map(([to, icon, label]) => (
-          <li key={to}>
-            <div className="nav-row">
-              <NavLink to={to} end className={mark} title={label}>
-                <span className="nav-icon"><Icon name={icon} size={17} /></span><span>{label}</span>
-              </NavLink>
-            </div>
-          </li>
-        ))}
+        <li>
+          <div className="nav-row">
+            <NavLink to="/" end className={mark} title={t("topbar.home")}>
+              <span className="nav-icon"><Icon name="layers" size={17} /></span><span>{t("topbar.home")}</span>
+            </NavLink>
+          </div>
+        </li>
+        <li className="nav-tree">
+          {/* the workspace is a heading with what it holds branching under it */}
+          <span className="nav-trunk">
+            <span className="nav-icon"><Icon name="folder" size={17} /></span><span>{t("topbar.workspace")}</span>
+          </span>
+          <ul>
+            <li>
+              <div className="nav-row">
+                <NavLink to="/projects" end className={mark} title={t("projects.title")}><span>{t("projects.title")}</span></NavLink>
+              </div>
+            </li>
+          </ul>
+        </li>
       </ul>
       <div className="leftnav-foot">
         {user?.is_admin && (
