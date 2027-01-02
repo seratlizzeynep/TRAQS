@@ -72,7 +72,7 @@ describe("login", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/locked/i);
   });
 
-  it("signs in, lands on the home page and reaches the workspace from the top bar", async () => {
+  it("signs in, lands on the home page and reaches the workspace from its button", async () => {
     fakeApi({
       "POST /auth/login": json(200, { token: "t" }),
       "GET /auth/me": json(200, me()),
@@ -85,7 +85,9 @@ describe("login", () => {
     expect(await screen.findByRole("heading", { name: "Hello, Elif" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /^Account:/ }));
     expect(screen.queryByRole("button", { name: "Admin panel" })).not.toBeInTheDocument(); // a viewer has none
-    await userEvent.click(within(screen.getAllByRole("banner")[0]).getByRole("link", { name: "Workspace" })); // the home banner has one too
+    // the home page has no page links in the bar
+    expect(within(screen.getAllByRole("banner")[0]).queryByRole("link", { name: "Workspace" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("link", { name: "Back to the workspace" }));
     expect(await screen.findByRole("heading", { name: "Projects" })).toBeInTheDocument();
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open: Alpha" })).toBeInTheDocument();
@@ -662,11 +664,11 @@ describe("home page", () => {
   };
   const names = () => screen.getAllByRole("link", { name: /^Open: / }).map((a) => a.getAttribute("aria-label").slice(6));
 
-  it("shows the figures around the wheel and the projects, the urgent ones first, narrowed by name", async () => {
+  it("shows the totals beside the emblem and the projects, the urgent ones first, narrowed by name", async () => {
     home(me());
     expect(await screen.findByText("75% approved")).toBeInTheDocument();
     expect(names()).toEqual(["Beta", "Alpha"]);
-    expect(screen.getByRole("link", { name: /Add tests/ })).toHaveAttribute("href", "/projects/1/requirements");
+    expect(screen.getByRole("link", { name: /without a test/ })).toHaveAttribute("href", "/projects/1/requirements");
     await userEvent.type(screen.getByRole("searchbox", { name: "Search projects\u2026" }), "alp");
     expect(names()).toEqual(["Alpha"]);
   });

@@ -26,13 +26,15 @@ export default function TopBar({ projects: given }) {
   const navigate = useNavigate();
   const { parts } = useSection();
   const current = projectId && projects.find((p) => String(p.id) === projectId);
-  const outside = ["/", "/projects"].includes(useLocation().pathname);
+  // the home page has a bar of its own: its name on the left, no brand and no page links
+  const atHome = useLocation().pathname === "/";
   // only administrators and project managers have an admin panel; outside a project a manager chooses one
   const managed = projectId ? [] : projects.filter((p) => can(roleIn(user, p.id), "manage"));
   const canAdminister = adminSections(user, projectId).length > 0 || managed.length > 0;
   return (
-    <header className={projectId ? "topbar appbar" : "topbar"} role="banner">
-      {!projectId && (
+    <header className={projectId ? "topbar appbar" : atHome ? "topbar homebar" : "topbar"} role="banner">
+      {atHome && <Link to="/" className="homebar-title" aria-current="page">{t("topbar.home")}</Link>}
+      {!projectId && !atHome && (
         <Link to="/" className="topbar-brand">
           <span className="emblem"><img src="/brand.jpg" alt="" draggable="false" /></span>
           <span className="topbar-name">
@@ -48,11 +50,13 @@ export default function TopBar({ projects: given }) {
         </div>
       )}
 
-      <nav className="topbar-links" aria-label={t("topbar.pages")}>
-        <NavLink to="/" end>{t("topbar.home")}</NavLink>
-        {/* inside a project this is still the workspace */}
-        <NavLink to="/projects">{t("topbar.workspace")}</NavLink>
-      </nav>
+      {!atHome && (
+        <nav className="topbar-links" aria-label={t("topbar.pages")}>
+          <NavLink to="/" end>{t("topbar.home")}</NavLink>
+          {/* inside a project this is still the workspace */}
+          <NavLink to="/projects">{t("topbar.workspace")}</NavLink>
+        </nav>
+      )}
       <div className="topbar-actions">
         <ThemePicker />
         <Notifications />
