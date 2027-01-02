@@ -51,6 +51,11 @@ const answer = async (name) =>
   userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name }));
 
 // every card of an entry is a tab of its window
+// what can be done with a table row sits behind its three dots
+const rowAction = async (id, action) => {
+  await userEvent.click(screen.getByRole("button", { name: `Actions: ${id}` }));
+  await userEvent.click(screen.getByRole("button", { name: `${action} ${id}` }));
+};
 const openTab = async (name) => userEvent.click(await screen.findByRole("tab", { name }));
 
 describe("login", () => {
@@ -217,7 +222,7 @@ describe("signed in", () => {
     });
     mount("/projects/1/requirements");
     await screen.findByText("Battery");
-    await userEvent.click(screen.getByRole("button", { name: "Edit REQ-0002" }));
+    await rowAction("REQ-0002", "Edit");
     await userEvent.selectOptions(within(screen.getByRole("dialog")).getByLabelText("Priority"), "Should"); // select from the enumeration
     const weight = within(screen.getByRole("dialog")).getByLabelText("Weight");
     expect(weight).toHaveValue(2.5);

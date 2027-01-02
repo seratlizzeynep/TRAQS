@@ -9,7 +9,7 @@ import { AssignApprovers, LinkTests } from "../components/BulkAssign.jsx";
 import BulkBar from "../components/BulkBar.jsx";
 import EditObjectModal from "../components/EditObjectModal.jsx";
 import BannerCrumb from "../components/BannerCrumb.jsx";
-import OpenDetail from "../components/OpenDetail.jsx";
+import RowMenu from "../components/RowMenu.jsx";
 import DocumentView from "../details/DocumentView.jsx";
 import { useChanged } from "../changed.js";
 import Icon from "../components/Icon.jsx";
@@ -247,7 +247,7 @@ export default function ItemList({ kind }) {
       )}
 
       {asDocument && kind === "requirements" ? <DocumentView projectId={projectId} rows={rows} /> : <div className="table-wrap">
-        <table className="grid module-table" aria-label={title} {...cols.table}>
+        <table className="grid module-table items-table" aria-label={title} {...cols.table}>
           {cols.colgroup}
           <thead>
             <tr>
@@ -281,13 +281,11 @@ export default function ItemList({ kind }) {
                 {kind === "requirements" && filters.shows("upstream") && <td>{linked(o, "parents")}</td>}
                 {kind === "requirements" && filters.shows("downstream") && <td>{linked(o, "children")}</td>}
                 <td className="actions">
-                  <OpenDetail to={`/projects/${projectId}/objects/${o.id}`} id={o.display_id} />
-                  {writable && (
-                    <>
-                      <button type="button" aria-label={`${t("common.edit")} ${o.display_id}`} title={t("common.edit")} onClick={() => setEditing(o)}><Icon name="edit" /></button>
-                      {deletes && <button type="button" className="danger" aria-label={`${t("modules.delete")} ${o.display_id}`} title={t("modules.delete")} onClick={() => remove(o)}><Icon name="trash" /></button>}
-                    </>
-                  )}
+                  <RowMenu label={`${t("admin.actions")}: ${o.display_id}`}>
+                    <Link to={`/projects/${projectId}/objects/${o.id}`} aria-label={`${t("items.openDetail")}: ${o.display_id}`}><Icon name="open" />{t("items.openDetail")}</Link>
+                    {writable && <button type="button" aria-label={`${t("common.edit")} ${o.display_id}`} onClick={() => setEditing(o)}><Icon name="edit" />{t("common.edit")}</button>}
+                    {deletes && <button type="button" className="danger" aria-label={`${t("modules.delete")} ${o.display_id}`} onClick={() => remove(o)}><Icon name="trash" />{t("modules.delete")}</button>}
+                  </RowMenu>
                 </td>
               </tr>
             ))}

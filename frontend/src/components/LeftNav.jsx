@@ -45,6 +45,9 @@ export default function LeftNav({ projectId }) {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const role = roleIn(user, projectId);
+  // on a narrow screen the menu is folded behind a button; choosing an entry folds it again
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
   const items = navFor(role);
   // wide by default; the choice is remembered in this browser
   const [wide, setWide] = useState(() => stored("traqs.nav") !== "narrow");
@@ -97,12 +100,13 @@ export default function LeftNav({ projectId }) {
     return () => { current = false; window.removeEventListener("traqs:items-changed", load); };
   }, [projectId, pathname]);
   return (
-    <nav ref={navRef} className={`leftnav wide${wide ? "" : " icons"}`} style={{ "--nav-width": `${wide ? WIDTH.wide : WIDTH.narrow}px` }} aria-label={t("nav.label")}>
+    <nav ref={navRef} className={`leftnav wide${wide ? "" : " icons"}${menuOpen ? " open" : ""}`} style={{ "--nav-width": `${wide ? WIDTH.wide : WIDTH.narrow}px` }} aria-label={t("nav.label")}>
       <div className="leftnav-head">
         <Link to="/" className="leftnav-brand">
           <img src="/brand.jpg" alt="" draggable="false" />
           <b>TRAQS</b>
         </Link>
+        <button type="button" className="leftnav-burger" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{t("nav.menu")}</button>
         <button type="button" className="leftnav-toggle" style={toggleTop === null ? undefined : { top: toggleTop }} aria-pressed={wide} aria-label={t(wide ? "nav.narrow" : "nav.widen")} title={t(wide ? "nav.narrow" : "nav.widen")} onClick={widen}>
           <Icon name={wide ? "chevronLeft" : "chevronRight"} size={14} />
         </button>

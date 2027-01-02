@@ -90,6 +90,8 @@ export default function Home() {
       </header>
       {failed && <p role="alert" className="error">{t("common.error")}</p>}
 
+      {user.is_admin && <p className="hm-scope">{t("home.scopeNote")} <Link to="/projects">{t("home.allProjects")}</Link></p>}
+
       <div className="hm-lists">
           <section>
             <h2>{t("home.projects")}<Link className="hm-all" to="/projects">{t("home.allProjects")}</Link></h2>

@@ -776,4 +776,6 @@ export default {
   "modules.loose": "Nesneye bağlanmamış gereksinimler",
   "modules.looseHint": "Bu modüle ait, ancak henüz hiçbir nesne bunları karşılamıyor.",
   "modules.coverHint": "Bu modülün testi olan gereksinimlerinin oranı",
+  "nav.menu": "Menü",
+  "home.scopeNote": "Bu sayılar yalnızca üyesi olduğunuz projeleri kapsar.",
 };
