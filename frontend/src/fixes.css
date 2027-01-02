@@ -6,21 +6,6 @@
 .loose-reqs ul { margin: 0; padding: 0; list-style: none; }
 .loose-reqs li { display: flex; align-items: center; gap: .75rem; padding: .45rem 0; border-top: 1px solid var(--border); }
 
-/* Module cards: the coverage stands where the emblem was */
-/* workspace.css puts these cards in a layer, where its !important beats rules outside it */
-@layer workspace {
-  .module-cover { display: none; }
-  @media (min-width: 901px) {
-    #root#root .shell.in-project .module-cards li.module-card.covered::after { display: none !important; }
-    #root#root .shell.in-project .module-cards .module-cover { position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; width: 141px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; color: var(--c-gold-7); }
-  }
-}
-@media (max-width: 900px) {
-  .module-cards .module-cover { display: flex; align-items: baseline; gap: .4rem; padding: .6rem 1.2rem 0; }
-}
-.module-cover b { font-size: 1.7rem; }
-.module-cover small { font-size: .75rem; }
-.module-cover em { font-size: .72rem; font-style: normal; font-weight: 700; }
 
 /* Narrow screens: the project menu folds behind a button, in readable ink */
 .leftnav-burger { display: none; }

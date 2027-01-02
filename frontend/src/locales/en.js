@@ -775,7 +775,6 @@ export default {
   "details.responsible": "Responsible",
   "modules.loose": "Requirements not attached to an object",
   "modules.looseHint": "These belong to this module but no object satisfies them yet.",
-  "modules.coverHint": "Share of this module's requirements that have a test",
   "nav.menu": "Menu",
   "home.scopeNote": "These figures count only the projects you are a member of.",
   "items.addTestFor": "Add a test",

@@ -288,16 +288,11 @@ function ModuleTable({ module, alone, tree, q, writable, deletes, definitions, t
 
 // S3: the modules of a project as cards; an opened module shows its ordered object tree.
 // A module on the overview: its number and name, what is in it and who is responsible.
-function ModuleCard({ module: m, requirements, tested, suspects, parts, number, to, writable, deletes, manages, onView, onAdd, onEdit, onDelete }) {
+function ModuleCard({ module: m, requirements, parts, number, to, writable, deletes, manages, onView, onAdd, onEdit, onDelete }) {
   const { t } = useI18n();
   const people = m.assignees ?? [];
   return (
-    <li className="module-card covered">
-      <span className="module-cover" title={t("modules.coverHint")}>
-        <b>{requirements ? `${Math.round((100 * tested) / requirements)} %` : "—"}</b>
-        <small>{t("details.tested")}</small>
-        {suspects > 0 && <em>{suspects} {t("details.suspect")}</em>}
-      </span>
+    <li className="module-card">
       <header>
         <span className="module-no" data-word={t("modules.module")} aria-hidden="true">{String(number).padStart(2, "0")}</span>
         <strong className="module-name">{m.name}</strong>
@@ -404,11 +399,6 @@ export default function ModuleTree() {
     ...(relations[p.id]?.parents ?? []).map((n) => n.id),
     ...requirements.filter((r) => r.parent_id === p.id).map((r) => r.id),
   ]));
-  const factsOf = (m) => {
-    const own = flatten(trees[m.id] ?? []).filter(isRequirement);
-    const suspect = (o) => [...(relations[o.id]?.parents ?? []), ...(relations[o.id]?.children ?? [])].some((n) => n.suspect);
-    return { requirements: own.length, tested: own.filter((r) => relations[r.id]?.tests > 0).length, suspects: own.filter(suspect).length };
-  };
 
   return (
     <section>
@@ -444,7 +434,7 @@ export default function ModuleTree() {
       ) : (
         <ul className="module-cards">
           {cards.map(([m, number]) => (
-            <ModuleCard key={m.id} module={m} number={number} {...factsOf(m)} parts={countAll(partsOnly(trees[m.id] ?? []))} to={`/projects/${projectId}/modules/${m.id}`}
+            <ModuleCard key={m.id} module={m} number={number} requirements={flatten(trees[m.id] ?? []).filter(isRequirement).length} parts={countAll(partsOnly(trees[m.id] ?? []))} to={`/projects/${projectId}/modules/${m.id}`}
               writable={writable} deletes={deletes} manages={manages} onView={() => setViewing(m)} onAdd={() => setPeopleFor(m)}
               onEdit={() => setRenaming({ id: m.id, name: m.name })} onDelete={() => removeModule(m)} />
           ))}
