@@ -773,5 +773,7 @@ export default {
   "details.wholeProject": "Whole project",
   "details.tested": "Tested",
   "details.responsible": "Responsible",
-
+  "modules.loose": "Requirements not attached to an object",
+  "modules.looseHint": "These belong to this module but no object satisfies them yet.",
+  "modules.coverHint": "Share of this module's requirements that have a test",
 };

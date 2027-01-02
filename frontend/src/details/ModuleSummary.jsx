@@ -1,9 +1,8 @@
 import { useI18n } from "../i18n.jsx";
 
 // The facts of an opened module: what it holds and how well it is covered.
-export default function ModuleSummary({ module, objects, requirementsOf, relations }) {
+export default function ModuleSummary({ module, objects, requirements: reqs, relations }) {
   const { t } = useI18n();
-  const reqs = [...new Map(objects.flatMap(requirementsOf).map((r) => [r.id, r])).values()];
   const tested = reqs.filter((r) => relations[r.id]?.tests > 0).length;
   const suspects = [...objects, ...reqs].filter((o) => [...(relations[o.id]?.parents ?? []), ...(relations[o.id]?.children ?? [])].some((n) => n.suspect)).length;
   const people = (module.assignees ?? []).map((u) => u.full_name || u.username).join(", ");

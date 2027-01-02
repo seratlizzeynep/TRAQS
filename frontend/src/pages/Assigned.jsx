@@ -49,7 +49,7 @@ export default function Assigned() {
               {mine.map((m) => (
                 <li key={m.id} className="module-card">
                   <header>
-                    <span className="module-no" aria-hidden="true">{String(data.indexOf(m) + 1).padStart(2, "0")}</span>
+                    <span className="module-no" data-word={t("modules.module")} aria-hidden="true">{String(data.indexOf(m) + 1).padStart(2, "0")}</span>
                     <strong className="module-name"><Link to={`/projects/${projectId}/modules/${m.id}`}>{m.name}</Link></strong>
                   </header>
                   <ul className="card-parts">

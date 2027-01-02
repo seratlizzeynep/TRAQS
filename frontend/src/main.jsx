@@ -20,6 +20,7 @@ import "./styles.css";
 import "./shell.css";
 import "./home.css";
 import "./workspace.css";
+import "./fixes.css";
 import { pickRow } from "./rowPick.js";
 import { applyTheme, rememberedTheme } from "./theme.js";
 

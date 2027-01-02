@@ -773,5 +773,7 @@ export default {
   "details.wholeProject": "Tüm proje",
   "details.tested": "Test edilen",
   "details.responsible": "Sorumlu",
-
+  "modules.loose": "Nesneye bağlanmamış gereksinimler",
+  "modules.looseHint": "Bu modüle ait, ancak henüz hiçbir nesne bunları karşılamıyor.",
+  "modules.coverHint": "Bu modülün testi olan gereksinimlerinin oranı",
 };

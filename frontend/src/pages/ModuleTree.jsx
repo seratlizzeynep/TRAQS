@@ -67,7 +67,7 @@ export function zoneOf(clientY, rect) {
   return r < 0.25 ? "before" : r > 0.75 ? "after" : "child";
 }
 
-function ModuleTable({ module, alone, tree, q, writable, deletes, definitions, types, requirements, relations, onChanged, onError }) {
+function ModuleTable({ module, alone, tree, q, writable, deletes, definitions, types, requirements, attached, relations, onChanged, onError }) {
   const [confirm, confirmDialog] = useConfirm();
   const Frame = alone ? "div" : Panel; // an opened module needs no box that folds
   const { t } = useI18n();
@@ -94,6 +94,10 @@ function ModuleTable({ module, alone, tree, q, writable, deletes, definitions, t
     if (column === "col.reqs") { const ids = requirementsOf(node).map((r) => r.display_id); return ids.length ? ids : "—"; }
     return "—";
   };
+  // requirements of this module that hang on no object would otherwise be seen nowhere on this screen
+  const own = flatten(tree).filter(isRequirement);
+  const needle = wanted.toLocaleLowerCase();
+  const loose = own.filter((r) => !attached.has(r.id) && `${r.display_id} ${r.heading} ${r.text}`.toLocaleLowerCase().includes(needle));
   const rows = visibleRows(filterTree(parts, wanted, filters.active ? (n) => filters.passes((column) => textOf(n, column)) : null), collapsed);
   const columns = [
     ["col.tree", t("col.tree")], ["col.id", t("col.id")], ["col.text", t("col.text")],
@@ -152,7 +156,7 @@ function ModuleTable({ module, alone, tree, q, writable, deletes, definitions, t
       badge: <span className="badge">{countAll(parts)} {t("modules.objects")}</span>,
     })}>
       {alone && <BannerCrumb to={`/projects/${module.project_id}/modules`} back={t("nav.modules")} name={module.name} />}
-      {alone && <ModuleSummary module={module} objects={flatten(parts)} requirementsOf={requirementsOf} relations={relations} />}
+      {alone && <ModuleSummary module={module} objects={flatten(parts)} requirements={own} relations={relations} />}
       <div className="toolbar">
         {writable && (
           <button type="button" className="primary add-button" aria-haspopup="dialog" aria-label={t("modules.addObjectBtn")} onClick={openAdd}><Icon name="plus" />{t("modules.addObjectBtn").replace("+ ", "")}</button>
@@ -243,6 +247,21 @@ function ModuleTable({ module, alone, tree, q, writable, deletes, definitions, t
           </tbody>
         </table>
       </div>
+      {loose.length > 0 && (
+        <section className="loose-reqs" aria-label={t("modules.loose")}>
+          <h2>{t("modules.loose")} <span className="badge">{loose.length}</span></h2>
+          <p className="muted">{t("modules.looseHint")}</p>
+          <ul>
+            {loose.map((r) => (
+              <li key={r.id}>
+                <span className={`badge purple level lv-${r.attributes.level}`}>{r.attributes.level}</span>
+                <Link to={`/projects/${module.project_id}/objects/${r.id}`}>{r.display_id}</Link>
+                <span>{r.heading}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {flatten(parts).filter((n) => n.id === beside).map((n) => <SidePanel key={n.id} projectId={module.project_id} object={n} relations={relations[n.id]} onClose={() => setBeside(null)} />)}
       {writable && adding && (
         <Modal title={t("modules.newObject")} onClose={() => setAdding(false)}>
@@ -269,13 +288,18 @@ function ModuleTable({ module, alone, tree, q, writable, deletes, definitions, t
 
 // S3: the modules of a project as cards; an opened module shows its ordered object tree.
 // A module on the overview: its number and name, what is in it and who is responsible.
-function ModuleCard({ module: m, requirements, parts, number, to, writable, deletes, manages, onView, onAdd, onEdit, onDelete }) {
+function ModuleCard({ module: m, requirements, tested, suspects, parts, number, to, writable, deletes, manages, onView, onAdd, onEdit, onDelete }) {
   const { t } = useI18n();
   const people = m.assignees ?? [];
   return (
     <li className="module-card">
+      <span className="module-cover" title={t("modules.coverHint")}>
+        <b>{requirements ? `${Math.round((100 * tested) / requirements)} %` : "—"}</b>
+        <small>{t("details.tested")}</small>
+        {suspects > 0 && <em>{suspects} {t("details.suspect")}</em>}
+      </span>
       <header>
-        <span className="module-no" aria-hidden="true">{String(number).padStart(2, "0")}</span>
+        <span className="module-no" data-word={t("modules.module")} aria-hidden="true">{String(number).padStart(2, "0")}</span>
         <strong className="module-name">{m.name}</strong>
         <span className="card-pills" aria-hidden="true"><b>{requirements} {t("home.total.requirements")}</b><b>{parts} {t("modules.objects")}</b></span>
         <span className="module-tools">
@@ -373,7 +397,18 @@ export default function ModuleTree() {
   // the number on a card stays the module's place in the whole list
   const wanted = find.trim().toLocaleLowerCase();
   const cards = (modules ?? []).map((m, i) => [m, i + 1]).filter(([m]) => m.name.toLocaleLowerCase().includes(wanted));
-  const requirements = Object.values(trees).flatMap(flatten).filter(isRequirement);
+  const entries = Object.values(trees).flatMap(flatten);
+  const requirements = entries.filter(isRequirement);
+  // requirements that sit under an object, or are linked as satisfied by one, in any module
+  const attached = new Set(entries.filter(isPart).flatMap((p) => [
+    ...(relations[p.id]?.parents ?? []).map((n) => n.id),
+    ...requirements.filter((r) => r.parent_id === p.id).map((r) => r.id),
+  ]));
+  const factsOf = (m) => {
+    const own = flatten(trees[m.id] ?? []).filter(isRequirement);
+    const suspect = (o) => [...(relations[o.id]?.parents ?? []), ...(relations[o.id]?.children ?? [])].some((n) => n.suspect);
+    return { requirements: own.length, tested: own.filter((r) => relations[r.id]?.tests > 0).length, suspects: own.filter(suspect).length };
+  };
 
   return (
     <section>
@@ -402,14 +437,14 @@ export default function ModuleTree() {
       ) : shown ? (
         shown.map((m) => (
           <ModuleTable key={m.id} alone={!!opened} module={{ ...m, project_id: projectId }} tree={trees[m.id] ?? []} q={q} writable={writable} deletes={deletes}
-            definitions={definitions} types={types} requirements={requirements} relations={relations} onChanged={load} onError={fail} />
+            definitions={definitions} types={types} requirements={requirements} attached={attached} relations={relations} onChanged={load} onError={fail} />
         ))
       ) : cards.length === 0 ? (
         <p>{t("modules.noMatch")}</p>
       ) : (
         <ul className="module-cards">
           {cards.map(([m, number]) => (
-            <ModuleCard key={m.id} module={m} number={number} requirements={flatten(trees[m.id] ?? []).filter(isRequirement).length} parts={countAll(partsOnly(trees[m.id] ?? []))} to={`/projects/${projectId}/modules/${m.id}`}
+            <ModuleCard key={m.id} module={m} number={number} {...factsOf(m)} parts={countAll(partsOnly(trees[m.id] ?? []))} to={`/projects/${projectId}/modules/${m.id}`}
               writable={writable} deletes={deletes} manages={manages} onView={() => setViewing(m)} onAdd={() => setPeopleFor(m)}
               onEdit={() => setRenaming({ id: m.id, name: m.name })} onDelete={() => removeModule(m)} />
           ))}
