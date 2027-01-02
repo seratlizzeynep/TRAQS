@@ -12,8 +12,11 @@ import "@fontsource/inter/700.css";
 import "@fontsource/fraunces/400.css";
 import "@fontsource/fraunces/500.css";
 import "@fontsource/fraunces/600.css";
+import "@fontsource/cormorant-garamond/600.css";
+import "@fontsource/cormorant-garamond/700.css";
 import "./styles.css";
 import "./shell.css";
+import "./workspace.css";
 import { pickRow } from "./rowPick.js";
 import { applyTheme, rememberedTheme } from "./theme.js";
 
