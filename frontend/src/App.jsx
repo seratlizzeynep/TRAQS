@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { matchPath, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import AppBanner from "./components/AppBanner.jsx";
+import SiteNav from "./components/SiteNav.jsx";
 import TopBar from "./components/TopBar.jsx";
 import { useI18n } from "./i18n.jsx";
 import { NAV_ITEMS } from "./nav.js";
@@ -27,8 +28,11 @@ function Shell() {
   const outside = ["/", "/projects"].includes(pathname);
   // inside a project the menu takes the whole left side, with the emblem at its top
   const inProject = /^\/projects\/[^/]+/.test(pathname);
+  // the home page keeps its own look, without the side menu
+  const framed = !inProject && pathname !== "/";
   return (
-    <div className={inProject ? "shell in-project" : "shell"}>
+    <div className={inProject ? "shell in-project" : framed ? "shell framed" : "shell"}>
+      {framed && <SiteNav />}
       <TopBar />
       {!outside && <AppBanner />}
       <main className="main">

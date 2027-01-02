@@ -269,7 +269,7 @@ function ModuleTable({ module, alone, tree, q, writable, deletes, definitions, t
 
 // S3: the modules of a project as cards; an opened module shows its ordered object tree.
 // A module on the overview: its number and name, what is in it and who is responsible.
-function ModuleCard({ module: m, number, to, writable, deletes, manages, onView, onAdd, onEdit, onDelete }) {
+function ModuleCard({ module: m, requirements, parts, number, to, writable, deletes, manages, onView, onAdd, onEdit, onDelete }) {
   const { t } = useI18n();
   const people = m.assignees ?? [];
   return (
@@ -277,6 +277,7 @@ function ModuleCard({ module: m, number, to, writable, deletes, manages, onView,
       <header>
         <span className="module-no" aria-hidden="true">{String(number).padStart(2, "0")}</span>
         <strong className="module-name">{m.name}</strong>
+        <span className="card-pills" aria-hidden="true"><b>{requirements} {t("home.total.requirements")}</b><b>{parts} {t("modules.objects")}</b></span>
         <span className="module-tools">
           {manages && <button type="button" aria-haspopup="dialog" title={t("people.add")} aria-label={`${t("people.add")}: ${m.name}`} onClick={onAdd}><Icon name="userPlus" /></button>}
           <button type="button" aria-haspopup="dialog" title={t("people.assigned")} aria-label={`${t("people.assigned")}: ${m.name}`} onClick={onView}><Icon name="users" /></button>
@@ -408,7 +409,7 @@ export default function ModuleTree() {
       ) : (
         <ul className="module-cards">
           {cards.map(([m, number]) => (
-            <ModuleCard key={m.id} module={m} number={number} to={`/projects/${projectId}/modules/${m.id}`}
+            <ModuleCard key={m.id} module={m} number={number} requirements={flatten(trees[m.id] ?? []).filter(isRequirement).length} parts={countAll(partsOnly(trees[m.id] ?? []))} to={`/projects/${projectId}/modules/${m.id}`}
               writable={writable} deletes={deletes} manages={manages} onView={() => setViewing(m)} onAdd={() => setPeopleFor(m)}
               onEdit={() => setRenaming({ id: m.id, name: m.name })} onDelete={() => removeModule(m)} />
           ))}

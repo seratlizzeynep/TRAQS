@@ -17,6 +17,20 @@ const Icon = ({ d }) => (
   </svg>
 );
 
+// The counts and the approval bar on a project's card.
+function CardFigures({ figures: f }) {
+  const { t } = useI18n();
+  const total = f.validated + f.not_reviewed + f.rejected;
+  const percent = total === 0 ? 0 : Math.round((f.validated / total) * 100);
+  return (
+    <div className="card-figures">
+      <span className="card-pills"><b>{total} {t("home.total.requirements")}</b><b>{t("home.open.untested").replace("{n}", f.untested)}</b></span>
+      <span className="card-bar" aria-hidden="true"><i style={{ width: `${percent}%` }} /></span>
+      <small>{t("home.approved").replace("{n}", percent)}</small>
+    </div>
+  );
+}
+
 // S2: project list with role badges.
 export default function Projects() {
   const { t } = useI18n();
@@ -31,8 +45,14 @@ export default function Projects() {
 
   const [find, setFind] = useState("");
 
+  // how far each of one's own projects has come, for the card
+  const [figures, setFigures] = useState({});
+
   const load = () => get("/projects").then(setProjects).catch(() => setError(true));
   useEffect(() => { load(); }, []);
+  useEffect(() => {
+    get("/me/overview").then((l) => setFigures(Object.fromEntries((Array.isArray(l) ? l : []).map((f) => [f.id, f])))).catch(() => {});
+  }, []);
 
   // Save a change, then refresh this list and the top bar's project picker.
   const run = async (request) => {
@@ -94,6 +114,7 @@ export default function Projects() {
                 <span className="tile-kicker">{t("topbar.project")}</span>
                 <span className="project-name">{p.name}</span>
                 {p.description && <p>{p.description}</p>}
+                {figures[p.id] && <CardFigures figures={figures[p.id]} />}
               <div className="project-foot">
                 {can(roleIn(user, p.id), "manage") && (
                   <div className="project-actions">
@@ -115,7 +136,7 @@ export default function Projects() {
                     </button>
                   </div>
                 )}
-                <Link className="project-open" to={`/projects/${p.id}/modules`} aria-label={`${t("modules.open")}: ${p.name}`}><SharedIcon name="chevronRight" size={22} /></Link>
+                <Link className="project-open" to={`/projects/${p.id}/modules`} aria-label={`${t("modules.open")}: ${p.name}`}><span aria-hidden="true">{t("modules.open")} →</span></Link>
               </div>
               </div>
             </li>
