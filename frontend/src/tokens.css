@@ -1,0 +1,35 @@
+/* The colours used most across the stylesheets, in one place. The themeable plum shades
+   stay as var(--p-rrggbb) in those sheets (see theme.js). */
+:root {
+  --c-gold-1: #c9b278;
+  --c-gold-2: #e7d6ab;
+  --c-gold-3: #d9c9a0;
+  --c-gold-4: #c2a865;
+  --c-gold-5: #c9a662;
+  --c-gold-6: #c4ae7c;
+  --c-gold-7: #f3dc9c;
+  --c-gold-8: #d6c28f;
+  --c-gold-9: #91793e;
+  --c-gold-10: #d8caa6;
+  --c-gold-11: #8a6b2c;
+  --c-gold-12: #d9be86;
+  --c-gold-13: #d6c497;
+  --c-gold-14: #b3934a;
+  --c-gold-15: #f8ebc4;
+  --c-grey-1: #fbf3e2;
+  --c-grey-2: #8c7e74;
+  --c-grey-3: #f7eddb;
+  --c-paper-1: #fffdf9;
+  --c-paper-2: #fbf7ee;
+  --c-paper-3: #fbf7ef;
+  --c-paper-4: #faf4ec;
+  --c-paper-5: #faf7f0;
+  --c-plum-1: #3a1433;
+  --c-plum-2: #2e0e22;
+  --c-plum-3: #181019;
+  --c-plum-4: #2a0c22;
+  --c-plum-5: #3a1e30;
+  --c-plum-6: #524355;
+  --c-plum-7: #6b4a62;
+  --c-red-1: #8c2f45;
+}

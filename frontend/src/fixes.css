@@ -12,7 +12,7 @@
   .module-cover { display: none; }
   @media (min-width: 901px) {
     #root#root .shell.in-project .module-cards li.module-card.covered::after { display: none !important; }
-    #root#root .shell.in-project .module-cards .module-cover { position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; width: 141px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; color: #f3dc9c; }
+    #root#root .shell.in-project .module-cards .module-cover { position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; width: 141px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; color: var(--c-gold-7); }
   }
 }
 @media (max-width: 900px) {
@@ -25,7 +25,7 @@
 /* Narrow screens: the project menu folds behind a button, in readable ink */
 .leftnav-burger { display: none; }
 @media (max-width: 900px) {
-  #root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav .leftnav-burger { display: block; margin: .5rem auto; padding: .5rem 1.4rem; background: #fff; border: 1px solid #d9c9a0; border-radius: 999px; color: #30102a; -webkit-text-fill-color: #30102a; font-weight: 700; }
+  #root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav .leftnav-burger { display: block; margin: .5rem auto; padding: .5rem 1.4rem; background: #fff; border: 1px solid var(--c-gold-3); border-radius: 999px; color: #30102a; -webkit-text-fill-color: #30102a; font-weight: 700; }
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav:not(.open) > :not(.leftnav-head) { display: none !important; }
   #root#root#root#root#root#root#root#root#root#root#root#root#root#root .shell.in-project .leftnav.leftnav.leftnav .leftnav-menu :is(a:not(.active), a:not(.active) *, button:not(.active)) { color: #30102a !important; -webkit-text-fill-color: #30102a !important; opacity: 1 !important; }
 }
@@ -44,8 +44,8 @@
 #root#root table.items-table tbody tr:nth-child(even) td:nth-child(-n+2) { background: var(--tint); }
 #root#root table.items-table thead th:nth-child(-n+2) { background: var(--p-30102a, #30102a); }
 #root#root table.items-table td:last-child { width: 3rem; text-align: center; }
-.row-more { display: inline-grid; place-items: center; width: 2rem; height: 1.8rem; padding: 0; background: #fff; border: 1px solid #d9c9a0; border-radius: 6px; cursor: pointer; }
-.row-menu { position: fixed; z-index: 60; display: flex; flex-direction: column; min-width: 10rem; padding: .3rem; background: #fff; border: 1px solid #d9c9a0; border-radius: 10px; box-shadow: 0 10px 24px rgba(20, 10, 24, .2); }
+.row-more { display: inline-grid; place-items: center; width: 2rem; height: 1.8rem; padding: 0; background: #fff; border: 1px solid var(--c-gold-3); border-radius: 6px; cursor: pointer; }
+.row-menu { position: fixed; z-index: 60; display: flex; flex-direction: column; min-width: 10rem; padding: .3rem; background: #fff; border: 1px solid var(--c-gold-3); border-radius: 10px; box-shadow: 0 10px 24px rgba(20, 10, 24, .2); }
 .row-menu > :is(a, button) { display: flex; align-items: center; justify-content: flex-start; gap: .6rem; width: 100%; padding: .5rem .7rem; background: none; border: 0; border-radius: 6px; color: #30102a; font: inherit; font-size: .9rem; text-align: left; text-decoration: none; cursor: pointer; }
 .row-menu > :is(a, button):hover { background: #f5f0e6; }
 .row-menu > button.danger { color: #8a1f35; }
@@ -61,7 +61,7 @@ a.add-missing:hover { text-decoration: underline; }
 
 /* The three views of the traceability tab of an entry */
 .qv-views { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .9rem; }
-#root#root .qv-views button, .qv-views button { padding: .35rem .9rem; background: #fff; border: 1px solid #d9c9a0; border-radius: 999px; color: #30102a; font-size: .85rem; cursor: pointer; }
+#root#root .qv-views button, .qv-views button { padding: .35rem .9rem; background: #fff; border: 1px solid var(--c-gold-3); border-radius: 999px; color: #30102a; font-size: .85rem; cursor: pointer; }
 #root#root .qv-views button[aria-pressed="true"], .qv-views button[aria-pressed="true"] { background: #3c1030; border-color: #3c1030; color: #fff; }
 
 .loose-reqs li a { color: var(--p-3c2a40, #3c2a40); font-weight: 700; }
